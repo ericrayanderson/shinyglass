@@ -69,9 +69,8 @@
 * The dashboard demo turns on the new options and adds live controls for the
   glass style, motion and pointer shine. The inputs demo shows the new
   progress bar and range slider.
-* The hosted demos are on shinyapps.io again for now. They can be published
-  by hand with the deploy-shinyapps workflow. The Connect Cloud workflow
-  stays in place for later use.
+* The hosted demos are on Posit Connect Cloud again. They are published by
+  the Deploy Connect Cloud demos workflow.
 * On phones, the Harbor notes chat demo no longer shifts its layout when the
   chat history and toolbar load after the page.
 
@@ -220,7 +219,7 @@
   in the deploy environment, the chat bundle gets a temporary `.Renviron`.
   shinyapps.io does not accept rsconnect `envVars`. The value is not
   logged. Hosted app:
-  [Harbor notes](https://ericrayanderson.shinyapps.io/shinyglass-chat/).
+  [Harbor notes](https://ericrayanderson-shinyglass-chat.share.connect.posit.cloud/).
 * shinychat 0.5 `page_chat()` and `chat_ui()` pick up the glass pack:
   full-window header and history sidebar, message bubbles, a floating
   composer, thinking panels, tool rows, citation chips, artifact
@@ -443,8 +442,8 @@
 * Theme delivery is dual-channel (`shinyglass` + legacy `glassPreset`) with a
   self-healing `oncustommessage` proxy so preset/intensity/showModal survive
   host message rewrites (e.g. shinyapps.io).
-* Demo app `intensity-slider-demo.R`; live [shinyglass-demo](https://ericrayanderson.shinyapps.io/shinyglass-demo/)
-  and [shinyglass-dashboard](https://ericrayanderson.shinyapps.io/shinyglass-dashboard/)
+* Demo app `intensity-slider-demo.R`; live [shinyglass-demo](https://ericrayanderson-shinyglass-demo.share.connect.posit.cloud/)
+  and [shinyglass-dashboard](https://ericrayanderson-shinyglass-dashboard.share.connect.posit.cloud/)
   ship `glass_intensity_slider()` in the UI.
 * iOS 27 material polish: stronger darkened edges, brighter specular highlights,
   intensity-scaled fill/blur for clearer layer separation and readability.
