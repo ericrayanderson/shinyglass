@@ -2,11 +2,14 @@ name: bslib compatibility
 on:
   push:
     branches: [main]
-    paths: ['R/**', 'frontend/**', 'tests/testthat/test-bslib.R', '.github/workflows/bslib.yml']
+    paths: ['DESCRIPTION', 'R/**', 'frontend/**', 'tests/testthat/test-bslib.R', 'inst/scripts/browser/adoption*', '.github/workflows/bslib.yml']
   pull_request:
-    paths: ['R/**', 'frontend/**', 'tests/testthat/test-bslib.R', '.github/workflows/bslib.yml']
+    paths: ['DESCRIPTION', 'R/**', 'frontend/**', 'tests/testthat/test-bslib.R', 'inst/scripts/browser/adoption*', '.github/workflows/bslib.yml']
 permissions:
   contents: read
+concurrency:
+  group: bslib-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   bslib:
     runs-on: ubuntu-latest
@@ -14,7 +17,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        version: ['0.6.2', '0.9.0']
+        version: ['0.6.2', '0.7.0', '0.9.0']
     steps:
       - uses: actions/checkout@v4
       - uses: r-lib/actions/setup-r@v2
@@ -23,17 +26,53 @@ jobs:
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           needs: install
-          extra-packages: any::testthat, any::pkgload, local::.
-      - name: Exercise archived bslib against the installed Shiny
+          extra-packages: any::testthat, any::pkgload, any::ellipsis, local::.
+      - name: Install archived hosts in a separate library
         shell: Rscript {0}
         env:
           BSLIB_VERSION: ${{ matrix.version }}
         run: |
           version <- Sys.getenv("BSLIB_VERSION")
-          lib <- tempfile("old-bslib-")
+          hosts <- if (version == "0.6.2") {
+            c(htmltools = "0.5.7", sass = "0.4.9", bslib = version, shiny = "1.8.0")
+          } else {
+            c(bslib = version)
+          }
+          lib <- file.path(Sys.getenv("RUNNER_TEMP"), "archived-shiny")
           dir.create(lib)
-          url <- sprintf("https://cran.r-project.org/src/contrib/Archive/bslib/bslib_%s.tar.gz", version)
-          install.packages(url, lib = lib, repos = NULL, type = "source")
           .libPaths(c(lib, .libPaths()))
-          stopifnot(as.character(packageVersion("bslib")) == version)
-          testthat::test_local(filter = "adoption|bslib", reporter = "summary")
+          for (pkg in names(hosts)) {
+            if (as.character(packageVersion(pkg)) == hosts[[pkg]]) next
+            url <- sprintf("https://cran.r-project.org/src/contrib/Archive/%s/%s_%s.tar.gz",
+                           pkg, pkg, hosts[[pkg]])
+            install.packages(url, lib = lib, repos = NULL, type = "source")
+            stopifnot(as.character(packageVersion(pkg)) == hosts[[pkg]])
+          }
+          cat("R_LIBS=", lib, "\n", sep = "", file = Sys.getenv("GITHUB_ENV"), append = TRUE)
+      - name: Verify loaded versions and exercise page composition and preview
+        shell: Rscript {0}
+        env:
+          BSLIB_VERSION: ${{ matrix.version }}
+        run: |
+          version <- Sys.getenv("BSLIB_VERSION")
+          library(shiny)
+          stopifnot(as.character(getNamespaceVersion("bslib")) == version)
+          if (version == "0.6.2") {
+            stopifnot(as.character(getNamespaceVersion("shiny")) == "1.8.0",
+                      as.character(getNamespaceVersion("htmltools")) == "0.5.7",
+                      as.character(getNamespaceVersion("sass")) == "0.4.9")
+          }
+          testthat::test_local(filter = "adoption|bslib|glass-(app|preview|split|demo)", reporter = "summary")
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test the installed host's sidebar, navigation and visible charts
+        working-directory: inst/scripts/browser
+        env:
+          RUN_ADOPTION: '1'
+          GLASS_BROWSERS: chromium
+        run: |
+          npm ci
+          export CHROME_PATH="$(command -v google-chrome)"
+          npx playwright test adoption.spec.js --workers=1 \
+            -g 'needs no glass UI|standard sidebar|short navigation|changing title|phone tabs|wrapped title'

@@ -35,7 +35,12 @@ to see which path will be used.
 
 These are specific configurations tested during development. The matrix
 describes the interactions covered. It is not a minimum version list.
-CI also exercises bslib 0.6.2, 0.9.0 and the latest release.
+Version 1.0 requires Shiny 1.8.0, bslib 0.6.2, htmltools 0.5.7 and
+sass 0.4.9 or later. This gives the page theme Bootstrap 5.3, responsive
+sidebars and color modes. You can keep an explicit Bootstrap 3 or 4 theme
+in the app. Update the R packages first if your project pins older versions.
+CI exercises the oldest supported Shiny and bslib pair as well as bslib
+0.7.0, 0.9.0 and the current release.
 Python has a separate installed-wheel test using two independent sessions.
 The R browser reports include the installed package versions.
 

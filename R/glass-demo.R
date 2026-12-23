@@ -49,9 +49,6 @@ glass_demo <- function(name = NULL, plain = FALSE, file = NULL) {
     writeLines(enc2utf8(lines), con, useBytes = TRUE, sep = "\n")
     return(invisible(file))
   }
-  if (utils::packageVersion("bslib") < "0.6.2") {
-    stop("Update bslib to 0.6.2 or later to run a starter.", call. = FALSE)
-  }
   if (plain) {
     # Isolate the copy so Shiny never loads another app's global.R or www.
     tmp <- tempfile("shinyglass-")

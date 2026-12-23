@@ -2191,7 +2191,7 @@
   // Shiny, bslib and ion.rangeSlider create some controls after the page
   // has mounted. Preserve accessible names and state supplied by the host.
   var nativeSelector = "input.js-range-slider,.irs--shiny,.bslib-sidebar-resize-handle," +
-    ".shiny-date-range-input,input.shiny-input-file," +
+    ".shiny-date-range-input,input.shiny-input-file,.bslib-sidebar-layout[data-bslib-sidebar-open]," +
     "i[role=presentation][aria-label],.sg-phone-nav i[aria-label]";
   var pendingNative = new Set();
   var nativeFrame = 0;
@@ -2325,6 +2325,17 @@
     pendingNative.clear();
     items.forEach(function (el) {
       if (!el.isConnected) return;
+      // bslib 0.6 used a single opening policy. Expose the corresponding
+      // responsive flags to the same CSS and sheet logic as later releases.
+      // bslib still owns the toggle, expanded state and input binding.
+      if (el.matches(".bslib-sidebar-layout")) {
+        var open = el.dataset.bslibSidebarOpen;
+        if (!["open","closed","desktop"].includes(open) || el.hasAttribute("data-collapsible-mobile")) return;
+        el.dataset.collapsibleDesktop = el.dataset.collapsibleMobile = "true";
+        el.dataset.openDesktop = open === "closed" ? "closed" : "open";
+        el.dataset.openMobile = open === "open" ? "open" : "closed";
+        return;
+      }
       if (el.matches(".shiny-date-range-input")) return nameDateRange(el);
       if (el.matches("input.shiny-input-file")) return fileHitbox(el);
       if (el.matches("input.js-range-slider")) return nativeRange(el);

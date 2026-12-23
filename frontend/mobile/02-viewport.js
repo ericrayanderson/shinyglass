@@ -38,7 +38,12 @@
       const wrapped = full > 70;
       if (h) h.classList.toggle("sg-wrapped",wrapped);
       root.classList.add("sg-compact");
-      if (wrapped) h.style.setProperty("--sg-title-gap",Math.max(0,full-h.offsetHeight)+"px");
+      if (wrapped) {
+        h.style.setProperty("--sg-title-gap",Math.max(0,full-h.offsetHeight)+"px");
+        // Measuring the shorter bar can anchor the document before its
+        // spacer is set. Preserve the user's exact position in that case.
+        if (target.scrollTop !== y) target.scrollTo({top:y,behavior:"instant"});
+      }
     } else if (y < 12) root.classList.remove("sg-compact");
   }
   function refresh() {

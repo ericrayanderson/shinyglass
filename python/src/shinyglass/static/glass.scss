@@ -8487,11 +8487,12 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       display: flow-root;
     }
     // A title only needs to make space for actions on its current page.
-    // A hidden sidebar in a different tab must not narrow the title.
+    // Stop at the layout. In WebKit a selector reaching through it to the
+    // toggle can stay matched after its containing tab becomes inactive.
     body:has(> .sg-nav-host) {
       --sg-title-sidebar: 0px;
       &:has(> :is(.container-fluid,.container) > .tab-content > .tab-pane.active >
-             .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"] > .collapse-toggle) {
+             .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"]) {
         --sg-title-sidebar: 56px;
       }
     }
@@ -8843,8 +8844,15 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       body:has(> nav.sg-nav-host) > :is(.container-fluid,.container) > .tab-content >
         .tab-pane > .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"],
       body.bslib-page-sidebar:has(> div.navbar .bslib-page-title) > .bslib-sidebar-layout[data-collapsible-mobile="true"] {
-        // bslib creates a dedicated toggle row only below Bootstrap sm.
-        @media (max-width:575.98px) { grid-template-rows: 0 1fr; }
+        // With the button in the title row, both columns share a single
+        // track. In bslib 0.6 and 0.7 row one contains the app. Since 0.8
+        // that row is reserved for the button and the app uses row two.
+        @media (max-width:575.98px) {
+          grid-template-rows: 1fr;
+          > .main, > .sidebar { grid-row: 1 / 2; }
+          // Older hosts reserve the button's height as top padding.
+          > .main { --_toggle-collective-height: var(--sg-inset); }
+        }
         @media (min-width:576px) {
           > .main { padding-inline: var(--sg-step) !important; }
         }
@@ -8967,6 +8975,8 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       flex-wrap: wrap;
       align-items: center;
       row-gap: .125rem;
+      // bslib 0.6 sets both physical sides to 5px with !important.
+      &.nav-underline > li > a { padding-inline: var(--bs-navbar-nav-link-padding-x) !important; }
       > li > a, > .nav-item > .nav-link {
         padding: .59rem var(--bs-navbar-nav-link-padding-x);
         @media (any-pointer: coarse) {

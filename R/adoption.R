@@ -76,8 +76,11 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
     # page_*() passes a complete Bootstrap theme even when the app has
     # supplied no branding. Align that case with an ordinary fluidPage().
     base <- loc$theme
+    # bslib 0.6 distinguishes the string "5" (its page default) from the
+    # number 5 inside the Sass bundle. Match only an untouched default.
     if (identical(args$design, "adaptive") && !is.null(base) &&
-        identical(base, bslib::bs_theme(version = 5))) base <- NULL
+        (identical(base, bslib::bs_theme(version = "5")) ||
+         identical(base, bslib::bs_theme(version = 5)))) base <- NULL
     theme <- do.call(glass_theme, c(args, list(.base = base)))
     if (length(loc$path)) {
       # A page wrapped in tagList() still owns its Bootstrap dependency.
