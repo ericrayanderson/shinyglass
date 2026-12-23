@@ -385,3 +385,122 @@ test('an OS accessibility setting overrides a live request for system defaults',
   await expect(page.locator('html')).toHaveAttribute('data-glass-contrast','more');
   await expect(page.locator('html')).toHaveAttribute('data-sg-contrast','system');
 });
+
+
+test('daylight follows local boundaries, resumes across sleep and resets cleanly', async ({page}) => {
+  const time = await page.evaluate(() => new Date(2026, 5, 21, 16, 59, 45).getTime());
+  await page.clock.install({time: new Date(time)});
+  await boot(page);
+  await page.addStyleTag({path:path.resolve(__dirname,'../../../python/src/shinyglass/static/glass-rules-light.css')});
+  const scene = value => page.evaluate(v=>window.shinyglass.setScene(v), value);
+  const html = page.locator('html');
+  await scene('daylight');
+  await expect(html).toHaveAttribute('data-sg-phase', 'day');
+  const image = () => page.evaluate(()=>getComputedStyle(document.body,'::before').backgroundImage);
+  const day = await image();
+  expect(day).toContain('radial-gradient');
+  await page.clock.fastForward(16000);
+  await expect(html).toHaveAttribute('data-sg-phase','sunset');
+  expect(await image()).not.toBe(day);
+  await page.evaluate(()=>{
+    Object.defineProperty(document,'hidden',{value:true,configurable:true});
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await page.clock.fastForward(4*60*60*1000);
+  await expect(html).toHaveAttribute('data-sg-phase','sunset');
+  await page.evaluate(()=>{
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(html).toHaveAttribute('data-sg-phase','night');
+  await scene('seasonal');
+  await expect(html).toHaveAttribute('data-sg-phase','summer');
+  await scene('southern');
+  await expect(html).toHaveAttribute('data-sg-phase','winter');
+  await scene('constructor');
+  await expect(html).toHaveAttribute('data-glass-scene','default');
+  await expect(html).not.toHaveAttribute('data-sg-phase',/.+/);
+});
+
+for (const host of ['theme','overlay']) {
+  test('wallpaper is isolated from content and stops in high-contrast mode on '+host,async({page})=>{
+    await boot(page);
+    await page.setViewportSize({width:520,height:400});
+    await page.addStyleTag({path:path.resolve(__dirname,host==='theme'
+      ? '../../../python/src/shinyglass/static/glass-rules-light.css' : '../../css-overlay/overlay.css')});
+    await page.evaluate(()=>{
+      const root = document.documentElement;
+      root.dataset.glassControls='false';
+      document.body.innerHTML='<h1>Field notes</h1><button class="btn btn-primary">Save</button>';
+      window.shinyglass.update({scene:'procedural', design:'adaptive', performance:'full',
+        tokens:{'--glass-mesh-at-1':'18% 5%', '--glass-mesh-color-1':'#008899',
+          '--glass-wallpaper-blur':'18px','--glass-wallpaper-brightness':'0.8'}});
+    });
+    const surface = () => page.evaluate(()=>{
+      const css=getComputedStyle(document.body,'::before');
+      return {image:css.backgroundImage,display:css.display,filter:css.filter,
+        child:getComputedStyle(document.querySelector('button')).filter};
+    });
+    const look=await surface();
+    expect(look.image).toContain('radial-gradient');
+    expect(look.image).toContain('18% 5%');
+    expect(look.filter).toContain('18px');
+    expect(look.filter).toContain('0.8');
+    expect(look.child).not.toContain('blur(');
+    expect(look.display).not.toBe('none');
+    await page.screenshot({path:test.info().outputPath('mesh.png')});
+    await page.evaluate(()=>{
+      const root = document.documentElement;
+      root.dataset.glassWallpaper='true';
+      root.style.setProperty('--glass-wallpaper','linear-gradient(red,blue)');
+    });
+    expect((await surface()).image).toContain('linear-gradient');
+    await page.evaluate(()=>window.shinyglass.update({transparency:'reduce'}));
+    expect((await surface()).display).toBe('none');
+    await page.evaluate(()=>window.shinyglass.update({transparency:'system',contrast:'more'}));
+    expect((await surface()).display).toBe('none');
+    await page.evaluate(()=>window.shinyglass.update({contrast:'system',performance:'light'}));
+    expect((await surface()).filter).toBe('none');
+  });
+}
+
+
+test('body ink clears 4.5 over extreme photo and mesh brightness settings',async ({page})=>{
+  const {PNG}=require('pngjs');
+  const luminance=rgb=>{
+    const [r,g,b]=rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+    return .2126*r+.7152*g+.0722*b;
+  };
+  const limits={};
+  await boot(page);
+  await page.setViewportSize({width:360,height:400});
+  await page.addStyleTag({path:path.resolve(__dirname,'../../../python/src/shinyglass/static/theme-light.css')});
+  for(const mode of ['light','dark']) for(const source of ['photo','mesh']){
+    const color=await page.evaluate(({mode,source})=>{
+      const root=document.documentElement, dark=mode==='dark';
+      document.body.replaceChildren();
+      const extreme=dark?'#fff':'#000';
+      window.shinyglass.update({preset:mode,design:'adaptive',scene:source==='mesh'?'procedural':'default',
+        performance:'full',motion:false});
+      root.dataset.glassWallpaper=String(source==='photo');
+      root.style.setProperty('--glass-wallpaper','linear-gradient('+extreme+','+extreme+')');
+      root.style.setProperty('--glass-wallpaper-blur','0px');
+      root.style.setProperty('--glass-wallpaper-brightness',dark?'1.6':'0.4');
+      for(let i=1;i<=3;i++){
+        root.style.setProperty('--glass-mesh-color-'+i, extreme);
+        root.style.setProperty('--glass-mesh-at-'+i, '50% 50%');
+      }
+      return getComputedStyle(document.body).color.match(/\d+/g).slice(0,3).map(Number);
+    },{mode,source});
+    const foreground=luminance(color);
+    const png=PNG.sync.read(await page.screenshot({animations:'disabled'}));
+    let minimum=21;
+    for(let y=10;y<png.height;y+=10) for(let x=10;x<png.width;x+=10) {
+      const i=4*(png.width*y+x);
+      const paper=luminance(Array.from(png.data.subarray(i,i+3)));
+      minimum=Math.min(minimum,(Math.max(paper,foreground)+.05)/(Math.min(paper,foreground)+.05));
+    }
+    limits[mode+' '+source]=minimum;
+  }
+  expect(Math.min(...Object.values(limits)),JSON.stringify(limits)).toBeGreaterThanOrEqual(4.5);
+});

@@ -17,7 +17,10 @@ def compile_overlay():
     ]
     files = [STYLES / (layer + ".scss") for layer in layers]
     files.extend(sorted((ROOT / "frontend/legacy").glob("*.scss")))
-    source = "\n".join(f.read_text(encoding="utf-8") for f in files)
+    # Use the same photo and scene rules. The second part of this module
+    # implements Bootstrap 5 input classes, which are owned by the host.
+    scenes = (STYLES / "17-scenes.scss").read_text().split(".glass-accent-input {", 1)[0]
+    source = scenes + "\n" + "\n".join(f.read_text(encoding="utf-8") for f in files)
     return sass.compile(string=source, output_style="compressed", precision=8)
 
 

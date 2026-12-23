@@ -10,10 +10,11 @@ glass_scenes()
 A named character vector: names are scene ids, values are labels.
 }
 \description{
-Curated page backgrounds for \code{\link[=glass_theme]{glass_theme()}} \verb{scene=}. Each name ships
-light and dark gradient/orb packs. Pair with \verb{wallpaper=} for a user photo;
-the photo is blurred and washed so body ink stays above the contrast floor
-documented in \code{\link[=glass_css_tokens]{glass_css_tokens()}}.
+The adaptive design starts with a neutral canvas. Choose a scene for a
+colored backdrop. \code{daylight} uses the browser's local time. \code{seasonal}
+and \code{southern} follow the meteorological seasons in the northern and
+southern hemispheres. \code{procedural} is a three-color mesh. Customize
+placement, colors or a photo with \code{\link[=glass_wallpaper]{glass_wallpaper()}}.
 }
 \examples{
 names(glass_scenes())

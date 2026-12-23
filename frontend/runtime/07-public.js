@@ -32,6 +32,7 @@
   window.shinyglass.setAmbientMotion = function (on) {
     setAmbientMotion(!!on);
   };
+  window.shinyglass.getScenes = function () { return Object.assign({}, GLASS_SCENES); };
   window.shinyglass.setScene = function (name) {
     setScene(name);
   };

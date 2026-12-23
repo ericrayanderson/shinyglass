@@ -90,7 +90,7 @@ app = App(app_ui, None)
 | `radius` | `"1.5rem"` | Corner radius |
 | `intensity` | `0.5` | Ultra Clear (`0`) to Tinted (`1`); iOS 27 midpoint. The web cannot read the OS slider. |
 | `plot_surface` | `"opaque"` | Adaptive mode protects plot and table contrast |
-| `scene` | `"default"` | `tahoe` / `dusk` / `mesh` / `aurora` / `harbor` / `grove` |
+| `scene` | `"default"` | Named, local daylight, seasonal or procedural scenes from `glass_scenes()` |
 | `flatten` | `False` | Print / screenshot mode (or `?glass_flatten=1`) |
 | `persist` | `False` | Remember preset, intensity, scene, plot surface |
 | `refraction` | `True` | Chromium squircle lens. Safari/Firefox keep blur and tint |
@@ -288,3 +288,22 @@ shared = glass_import_tokens(data)
 Use `colors["text"]` on the specified background. Apply the original
 `colors["primary"]` to the app for responsive light and dark ink.
 Both R and Python read the same flat Tokens Studio or plain JSON files.
+
+
+### Wallpaper
+
+Use `glass_app(app_ui, server, scene="daylight")` for a local clock,
+`scene="seasonal"` for northern seasons or `scene="southern"` for southern
+seasons. A mesh uses CSS gradients. Its seed leaves the app's random
+stream untouched.
+
+```python
+from shinyglass import glass_app, glass_wallpaper
+
+mesh = glass_wallpaper(colors=["#007AFF", "#AF52DE", "#30B87A"], seed=17)
+app = glass_app(app_ui, server, wallpaper=mesh)
+```
+
+A photo can use `glass_wallpaper("./lake.jpg", blur=28, brightness=0.85)`.
+Use a public image and check text contrast. Reduced transparency, higher
+contrast and flatten mode remove this decoration.

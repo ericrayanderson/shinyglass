@@ -120,7 +120,12 @@ from .brand import (
     glass_import_tokens,
 )
 
+from .wallpaper import (
+    glass_wallpaper,
+)
+
 __all__ = [
+    "glass_wallpaper",
     "glass_brand",
     "glass_export_tokens",
     "glass_import_tokens",

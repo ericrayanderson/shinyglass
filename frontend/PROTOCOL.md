@@ -20,7 +20,7 @@ after an update. Individual controls can also emit more specific events.
 | `intensity` | Number from 0 to 1 |
 | `material` | `regular`, `clear` |
 | `plot_surface` | `clear`, `opaque` |
-| `scene` | `default`, `tahoe`, `dusk`, `mesh`, `aurora`, `harbor`, `grove` |
+| `scene` | `default`, `tahoe`, `dusk`, `mesh`, `aurora`, `harbor`, `grove`, `daylight`, `seasonal`, `southern`, `procedural` |
 | `style` | `default`, `clear`, `tinted` |
 | `icon_style` | `clear`, `color`, `all` |
 | `design` | `adaptive`, `classic`, `minimal` |

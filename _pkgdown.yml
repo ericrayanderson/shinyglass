@@ -207,6 +207,10 @@ reference:
   - glass_export_profile
   - glass_import_profile
 
+- title: Wallpaper
+  contents:
+  - glass_wallpaper
+
 articles:
 - title: Guides
   contents:

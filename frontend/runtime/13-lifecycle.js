@@ -47,6 +47,7 @@
     // The early head script already sets the preset; still initialize listeners.
     applyPreset(mode, { force: true });
     bindExternalColorMode();
+    refreshScene();
     if (rootEl().dataset.sgBootstrap) bindDashboardControls();
     bindNativeControls();
     bindPresetSelects(document);

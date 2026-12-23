@@ -2,8 +2,39 @@ const { test, expect } = require('@playwright/test');
 test.skip(!process.env.RUN_MOBILE, 'Set RUN_MOBILE=1');
 test.use({viewport:{width:390,height:844}, hasTouch:true});
 test.beforeEach(async ({ page }) => {
-  await page.goto('http://127.0.0.1:3953/');
+  await page.goto('http://127.0.0.1:'+(process.env.GLASS_MOBILE_PORT||3953)+'/');
   await expect(page.locator('#visits')).toHaveText('239',{timeout:25000});
+});
+
+test('sidebar and appearance have independent touch targets in the phone title',async ({page},info)=>{
+  const toggle=page.locator('.collapse-toggle').first();
+  const appearance=page.getByRole('button',{name:'Appearance'});
+  await expect(page.locator('.sg-phone-nav')).toBeVisible();
+  for(const direction of ['ltr','rtl']) {
+    await page.evaluate(d=>document.documentElement.dir=d,direction);
+    for(const width of [320,390,620]) {
+      await page.setViewportSize({width,height:780});
+      await expect.poll(()=>page.evaluate(()=>{
+        const elements=['.collapse-toggle','.sg-appearance'].map(sel=>document.querySelector(sel));
+        const rects=elements.map(el=>el.getBoundingClientRect());
+        return rects.every((r,i)=>r.width>=44&&r.height>=44&&r.x>=0&&r.right<=innerWidth&&
+          elements[i].contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)))&&
+          (rects[0].right+6<=rects[1].x||rects[1].right+6<=rects[0].x);
+      })).toBe(true);
+    }
+  }
+  await page.evaluate(()=>document.documentElement.dir='ltr');
+  await page.setViewportSize({width:390,height:844});
+  await appearance.tap();
+  const dialog=page.locator('dialog.sg-preferences');
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel('Scene').selectOption('daylight');
+  await expect(page.locator('html')).toHaveAttribute('data-sg-phase',/dawn|day|sunset|night/);
+  await page.screenshot({path:info.outputPath('phone-appearance.png')});
+  await page.keyboard.press('Escape');
+  await expect(dialog).not.toBeVisible();
+  await toggle.tap();
+  await expect(page.locator('.sg-drawer')).toBeVisible();
 });
 test('phone sheets preserve Shiny input, focus and live tabs',async ({page},info) => {
   const bar = page.locator('.sg-phone-nav');

@@ -353,3 +353,19 @@
     color: var(--sg-on-accent,#fff) !important;
   }
 }
+
+// Keep existing Bootstrap and AdminLTE stacking contexts intact. Only
+// opt-in scene hosts get a decorative plane below their main content.
+@media screen {
+  :root[data-glass-preset]:is([data-glass-scene]:not([data-glass-scene="default"]),[data-glass-wallpaper="true"]) {
+    body { background: var(--glass-page-bg, var(--sg-canvas)); }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -8%;
+      z-index: -2;
+      pointer-events: none;
+    }
+    .content-wrapper, body > .wrapper { background-color: transparent; }
+  }
+}

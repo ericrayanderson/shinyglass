@@ -43,7 +43,11 @@
         "mesh",
         "aurora",
         "harbor",
-        "grove"
+        "grove",
+        "daylight",
+        "seasonal",
+        "southern",
+        "procedural"
       ]
     },
     "style": {

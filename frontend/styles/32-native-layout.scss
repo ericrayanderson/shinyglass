@@ -249,7 +249,11 @@
           position: fixed;
           top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;
           left: auto !important;
-          right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
+          right: calc(1rem + var(--sg-title-extra, 0px) + env(safe-area-inset-right, 0px)) !important;
+          &:dir(rtl) {
+            right: auto !important;
+            left: calc(1rem + var(--sg-title-extra, 0px) + env(safe-area-inset-left, 0px)) !important;
+          }
           // The shared title button must clear the sticky navbar between
           // Bootstrap sm and the phone breakpoint, but stay below modals.
           z-index: 1031 !important;
@@ -272,10 +276,11 @@
         }
       }
       &[data-glass-controls="true"] body:has(> .sg-nav-host) {
-        > .navbar .navbar-header { max-width: calc(100% - 6.5rem); }
-        .bslib-sidebar-layout:first-child > .collapse-toggle {
-          right: calc(4.4rem + env(safe-area-inset-right, 0px)) !important;
-        }
+        // Share the offset with the high-specificity host rule. Both
+        // buttons keep their own full-size target and hit-testing layer.
+        --sg-title-extra: 56px;
+        > .navbar .navbar-header { max-width: calc(100% - 3.5rem - var(--sg-title-extra)); }
+        > .sg-appearance:dir(rtl) { inset-inline-end: calc(1rem + env(safe-area-inset-left, 0px)); }
       }
     }
     // A short row of numeric value boxes is a single group. Leave

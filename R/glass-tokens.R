@@ -1,9 +1,10 @@
 #' Named wallpaper scenes
 #'
-#' Curated page backgrounds for [glass_theme()] `scene=`. Each name ships
-#' light and dark gradient/orb packs. Pair with `wallpaper=` for a user photo;
-#' the photo is blurred and washed so body ink stays above the contrast floor
-#' documented in [glass_css_tokens()].
+#' The adaptive design starts with a neutral canvas. Choose a scene for a
+#' colored backdrop. `daylight` uses the browser's local time. `seasonal`
+#' and `southern` follow the meteorological seasons in the northern and
+#' southern hemispheres. `procedural` is a three-color mesh. Customize
+#' placement, colors or a photo with [glass_wallpaper()].
 #'
 #' @return A named character vector: names are scene ids, values are labels.
 #' @seealso [glass_scene_input()], [glass_theme()]
@@ -14,13 +15,17 @@
 #' glass_scenes()[["aurora"]]
 glass_scenes <- function() {
   c(
-    default = "Default orbs",
+    default = "Default",
     tahoe = "Lake Tahoe mist",
     dusk = "Warm dusk",
     mesh = "Soft RGB mesh",
     aurora = "Aurora veil",
     harbor = "Harbor morning",
-    grove = "Orchard grove"
+    grove = "Orchard grove",
+    daylight = "Local daylight",
+    seasonal = "Seasons in the north",
+    southern = "Seasons in the south",
+    procedural = "Generated mesh"
   )
 }
 
@@ -34,8 +39,7 @@ glass_scenes <- function() {
     return(choices[[1]])
   }
   scene <- as.character(scene)
-  # glass_theme() default is the full choices vector; match.arg() only
-  # accepts length > 1 when arg is identical to choices.
+  # Keep the earlier vector form accepted by existing callers.
   if (length(scene) > 1L) {
     scene <- scene[[1]]
   }
@@ -212,7 +216,15 @@ glass_css_tokens <- function() {
     c("fill-sheen-end", "--glass-fill-sheen-end", "surface", "End of the surface reflection."),
     c("edge-span", "--glass-edge-span", "surface", "Width of the edge reflection."),
     c("table-scrim", "--glass-table-scrim", "content", "Background below table rows."),
-    c("table-stripe", "--glass-table-stripe", "content", "Alternating table row fill.")
+    c("table-stripe", "--glass-table-stripe", "content", "Alternating table row fill."),
+    c("wallpaper-blur", "--glass-wallpaper-blur", "scene", "Photo blur radius."),
+    c("wallpaper-brightness", "--glass-wallpaper-brightness", "scene", "Photo brightness multiplier."),
+    c("mesh-color-1", "--glass-mesh-color-1", "scene", "Mesh color 1."),
+    c("mesh-color-2", "--glass-mesh-color-2", "scene", "Mesh color 2."),
+    c("mesh-color-3", "--glass-mesh-color-3", "scene", "Mesh color 3."),
+    c("mesh-at-1", "--glass-mesh-at-1", "scene", "Mesh center 1 as a pair of percentages."),
+    c("mesh-at-2", "--glass-mesh-at-2", "scene", "Mesh center 2 as a pair of percentages."),
+    c("mesh-at-3", "--glass-mesh-at-3", "scene", "Mesh center 3 as a pair of percentages.")
   )
   as.data.frame(
     do.call(rbind, lapply(rows, function(r) {

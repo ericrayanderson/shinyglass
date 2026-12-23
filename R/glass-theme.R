@@ -48,11 +48,11 @@
 #' @param persist Remember preset, intensity, accent, material, plot surface,
 #'   and scene in `localStorage` for this app path. Default `FALSE` (opt in).
 #'   Set to `TRUE` to restore preferences on the next visit.
-#' @param scene Wallpaper scene id from [glass_scenes()] (`"default"`,
-#'   `"tahoe"`, `"dusk"`, `"mesh"`, `"aurora"`, `"harbor"`, `"grove"`).
-#' @param wallpaper Optional image URL painted as a frosted photo behind the
-#'   glass (https, data URI, or site-relative path). Photos are blurred and
-#'   washed so body ink stays above the contrast floor (see [glass_css_tokens()]).
+#' @param scene Wallpaper scene id from [glass_scenes()]. The adaptive
+#'   default is a quiet, solid canvas.
+#' @param wallpaper A [glass_wallpaper()] setting or an image URL
+#'   (https, data image URI, or site-relative path). Check the contrast of
+#'   text on each photo in both appearances.
 #' @param flatten `TRUE` starts in print/export flatten mode (no backdrop
 #'   blur). See [glass_flatten()].
 #' @param tokens Named list of public CSS token overrides (see
@@ -160,7 +160,7 @@ glass_theme <- function(
     nav_morph = TRUE,
     ambient_motion = TRUE,
     persist = FALSE,
-    scene = c("default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"),
+    scene = "default",
     wallpaper = NULL,
     flatten = FALSE,
     tokens = NULL,
@@ -242,8 +242,13 @@ glass_theme <- function(
   )
   icon_style <- match.arg(icon_style)
   primary <- .glass_normalize_color(primary)
-  wallpaper <- .glass_normalize_wallpaper(wallpaper)
   user_tokens <- .glass_normalize_token_list(tokens)
+  if (inherits(wallpaper, "shinyglass_wallpaper")) {
+    if (is.null(wallpaper$image)) scene <- "procedural"
+    user_tokens <- .glass_merge(wallpaper$tokens, user_tokens)
+    wallpaper <- wallpaper$image
+  }
+  wallpaper <- .glass_normalize_wallpaper(wallpaper)
 
   # Sass still needs a single pack of $glass-* defaults at compile time.
   # Runtime light/dark comes from dual CSS variable packs in glass.scss.
@@ -1053,7 +1058,7 @@ glass_resolved_preset <- function(input, default = c("light", "dark")) {
 }
 
 .glass_normalize_wallpaper <- function(wallpaper) {
-  if (is.null(wallpaper) || (is.character(wallpaper) && !nzchar(wallpaper))) {
+  if (is.null(wallpaper) || identical(wallpaper, "")) {
     return(NULL)
   }
   if (!(is.character(wallpaper) && length(wallpaper) == 1L && !is.na(wallpaper))) {
@@ -1064,13 +1069,14 @@ glass_resolved_preset <- function(input, default = c("light", "dark")) {
   }
   wallpaper <- trimws(wallpaper)
   wallpaper <- sub("^url\\((['\"]?)(.*)\\1\\)$", "\\2", wallpaper)
-  if (grepl("[\"'<>\\\\]", wallpaper)) {
+  if (grepl("[\"'<>\\\\]|[[:cntrl:]]", wallpaper)) {
     stop(
       "`wallpaper` must not contain quotes, backslashes, or HTML. Pass the bare URL, for example \"https://example.com/photo.jpg\".",
       call. = FALSE
     )
   }
-  if (!grepl("^(https?:|data:image/|/|\\./)", wallpaper, ignore.case = TRUE)) {
+  if (startsWith(wallpaper, "//") ||
+      !grepl("^(https?://[^/[:space:]]+|data:image/|/|\\./)", wallpaper, ignore.case = TRUE)) {
     stop(
       "`wallpaper` must be an https URL, a data:image/... URI, or a path starting with \"/\" or \"./\". ",
       "Do not pass a javascript: URL or a bare filename. Pass NULL to use the scene wallpaper.",
@@ -1158,7 +1164,7 @@ glass_resolved_preset <- function(input, default = c("light", "dark")) {
       "if(typeof st.primary==='string'&&st.primary)prim=st.primary;",
       "if(st.material==='clear'||st.material==='regular')material=st.material;",
       "if(st.plotSurface==='clear'||st.plotSurface==='opaque')plotSurface=st.plotSurface;",
-      "if(st.scene&&scenes[st.scene])scene=st.scene;",
+      "if(typeof st.scene==='string'&&scenes[st.scene]===1)scene=st.scene;",
       "root.dataset.glassPersistRestored='true';}",
       "}catch(e){}",
       "}",

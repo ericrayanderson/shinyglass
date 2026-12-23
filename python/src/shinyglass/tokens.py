@@ -64,16 +64,28 @@ _TOKEN_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ('edge-span', '--glass-edge-span', 'surface', 'Width of the edge reflection.'),
     ('table-scrim', '--glass-table-scrim', 'content', 'Background below table rows.'),
     ('table-stripe', '--glass-table-stripe', 'content', 'Alternating table row fill.'),
+    ('wallpaper-blur', '--glass-wallpaper-blur', 'scene', 'Photo blur radius.'),
+    ('wallpaper-brightness', '--glass-wallpaper-brightness', 'scene', 'Photo brightness multiplier.'),
+    ('mesh-color-1', '--glass-mesh-color-1', 'scene', 'Mesh color 1.'),
+    ('mesh-color-2', '--glass-mesh-color-2', 'scene', 'Mesh color 2.'),
+    ('mesh-color-3', '--glass-mesh-color-3', 'scene', 'Mesh color 3.'),
+    ('mesh-at-1', '--glass-mesh-at-1', 'scene', 'Mesh center 1 as a pair of percentages.'),
+    ('mesh-at-2', '--glass-mesh-at-2', 'scene', 'Mesh center 2 as a pair of percentages.'),
+    ('mesh-at-3', '--glass-mesh-at-3', 'scene', 'Mesh center 3 as a pair of percentages.'),
 )
 
 _SCENES: dict[str, str] = {
-    "default": "Default orbs",
+    "default": "Default",
     "tahoe": "Lake Tahoe mist",
     "dusk": "Warm dusk",
     "mesh": "Soft RGB mesh",
     "aurora": "Aurora veil",
     "harbor": "Harbor morning",
     "grove": "Orchard grove",
+    "daylight": "Local daylight",
+    "seasonal": "Seasons in the north",
+    "southern": "Seasons in the south",
+    "procedural": "Generated mesh",
 }
 
 
