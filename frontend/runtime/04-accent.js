@@ -27,11 +27,31 @@
     }
   }
 
+  // A selected tab uses tinted ink on a pale or dark pill. Retain the
+  // hue while moving toward the nearest endpoint that clears 5.5:1.
+  function accentInk(parsed, dark) {
+    function channel(v) {
+      v /= 255;
+      return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
+    }
+    var rgb;
+    for (var step = 0; step <= 40; step++) {
+      rgb = [parsed.r,parsed.g,parsed.b].map(function (x) {
+        return blend(x,dark ? 255 : 0,step / 40);
+      });
+      var l = .2126*channel(rgb[0]) + .7152*channel(rgb[1]) + .0722*channel(rgb[2]);
+      if (dark ? (l+.05)/.079 >= 5.5 : 1.05/(l+.05) >= 5.5) break;
+    }
+    return "rgb(" + rgb.join(",") + ")";
+  }
+
   function setPrimary(color) {
     var parsed = parseCssColor(color);
     if (!parsed) return;
     var root = rootEl();
     root.dataset.glassPrimary = parsed.hex;
+    root.style.setProperty("--sg-accent-light",accentInk(parsed,false));
+    root.style.setProperty("--sg-accent-dark",accentInk(parsed,true));
     // Pick the higher contrast of pure black and white for opaque accents.
     var linear = [parsed.r, parsed.g, parsed.b].map(function (value) {
       var c = value / 255;

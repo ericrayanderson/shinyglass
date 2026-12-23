@@ -464,7 +464,7 @@
       var el = nodes[i];
       if (el.closest("[data-glass-no-refract], [data-sg-image]")) continue;
       if (rootEl().dataset.glassDesign === "adaptive" &&
-          el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well")) continue;
+          el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well,.sg-nav-host")) continue;
       if (el.parentElement) {
         var parentHit = el.parentElement.closest(REFRACT_SELECTOR);
         if (parentHit && !el.matches(".sg-dialog[open]")) continue;

@@ -8166,3 +8166,279 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .nav-link.active { font-weight: 650; }
   }
 }
+
+// System-style grouped content. Reserve luminous materials for controls
+// and navigation, with flat reading surfaces and no ambient drift by default.
+:root {
+  --sg-tint-ink: var(--sg-accent-light,#005dbf);
+  --sg-track: rgba(100,100,110,.13);
+  --sg-plate: rgba(255,255,255,.88);
+  --sg-glint: rgba(255,255,255,.9);
+  --sg-rim: rgba(65,72,86,.09);
+  --sg-raised: 0 4px 15px rgba(22,29,43,.075), 0 1px 3px rgba(22,29,43,.05);
+  --sg-selection: inset 0 1px .5px var(--sg-glint), 0 1px 5px rgba(29,33,43,.1);
+}
+:root[data-glass-preset="dark"] {
+  --sg-tint-ink: var(--sg-accent-dark,#83c6ff);
+  --sg-track: rgba(185,185,200,.17);
+  --sg-plate: rgba(54,54,59,.96);
+  --sg-glint: rgba(255,255,255,.22);
+  --sg-rim: rgba(255,255,255,.12);
+  --sg-raised: 0 4px 18px rgba(0,0,0,.25);
+}
+:root[data-glass-design="adaptive"] {
+  --sg-paper: #fff;
+  --sg-ink: #161618;
+  --sg-canvas: #f2f2f7;
+  --sg-muted: #56565d;
+  --sg-line: rgba(60,60,67,.14);
+  --sg-rise: 0 1px 2px rgba(28,28,30,.025);
+  --sg-float: var(--sg-raised);
+  --sg-radius: clamp(.85rem, var(--glass-radius,1.5rem), 1.625rem);
+  &[data-glass-preset="dark"] {
+    --sg-paper: #1c1c1e;
+    --sg-ink: #f7f7fa;
+    --sg-muted: #b8b8c0;
+    --sg-canvas: #09090b;
+    --sg-line: rgba(234,234,245,.15);
+  }
+  &:is([data-glass-scene="default"],:not([data-glass-scene])):not([data-glass-wallpaper="true"]):not([data-sg-wallpaper]) {
+    body { background: var(--sg-canvas) !important; }
+    body::before, body::after { display: none; }
+  }
+  .sg-toolbar, .sg-filters, .sg-summary, .sg-inspector { border: 0; }
+  :where(h1,h2,h3) { font-weight: 650; line-height: 1.2; }
+  .sg-search input {
+    border-radius: 2rem !important;
+    min-height: var(--sg-touch);
+    padding-inline: 1rem;
+    border-color: transparent !important;
+    background: var(--sg-track) !important;
+    box-shadow: none;
+  }
+  .sg-choices .shiny-options-group {
+    background: var(--sg-track);
+    gap: .1rem;
+    label > span { font-weight: 500; }
+    label input:checked + span {
+      border-color: var(--sg-rim);
+      background: var(--sg-plate);
+      box-shadow: var(--sg-selection);
+      font-weight: 650;
+    }
+  }
+  .sg-switch .checkbox input[type="checkbox"] {
+    width: 3.125rem;
+    height: 1.875rem;
+    padding: 0;
+    border: 0 !important;
+    background: #797980 !important;
+    &::before {
+      margin: .16rem;
+      border-radius: 1rem;
+      height: 1.55rem;
+      width: 1.72rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.23);
+      transition: transform .3s var(--sg-spring);
+    }
+    &:checked { background: #188145 !important; }
+    &:checked::before { transform: translateX(1.085rem); }
+    &:dir(rtl):checked::before { transform: translateX(-1.085rem); }
+  }
+  .sg-toolbar > :is(.btn,.sg-dialog-host > button), .sg-dock .btn { border-radius: 2rem; }
+  .sg-dock, .sg-tabbar { border-color: var(--sg-rim); border-radius: 2rem; }
+  .sg-dialog { border-radius: calc(var(--sg-radius) + .45rem); }
+  .sg-dialog .sg-close { color: var(--sg-tint-ink); font-weight: 600; }
+  .sg-preferences header button { color: var(--sg-tint-ink); }
+  .sg-appearance { border-color: var(--sg-rim); }
+}
+.sg-icon {
+  flex: none;
+  vertical-align: -.2em;
+  overflow: visible;
+}
+:where(.nav-link,.btn,[role="button"]) .sg-icon { margin-inline-end: .2em; }
+.sg-scroll-boundary {
+  pointer-events: none;
+  user-select: none;
+  position: fixed;
+  inset-inline: 0;
+  max-height: 36vh;
+  background: color-mix(in srgb, var(--sg-canvas) 65%, transparent);
+  mask-image: linear-gradient(var(--sg-shade),#000 0%,rgba(0,0,0,.9) 35%,rgba(0,0,0,.35) 70%,transparent);
+  -webkit-mask-image: linear-gradient(var(--sg-shade),#000 0%,rgba(0,0,0,.9) 35%,rgba(0,0,0,.35) 70%,transparent);
+  &[hidden] { display: none; }
+  &.sg-edge-top { top: 0; z-index: 1029; --sg-shade: to bottom; }
+  &.sg-edge-bottom { bottom: 0; z-index: 1032; --sg-shade: to top; }
+}
+// Backdrop luminance is suggested by the edge gradient, never by filtering
+// controls or text. Fallback navigation uses a solid plate.
+:root[data-glass-design="adaptive"]:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]):not([data-glass-forced-colors]) {
+  .sg-scroll-boundary { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    :is(.sg-phone-nav,.sg-dock,.sg-tabbar,.sg-appearance,.sg-toolbar) {
+      background: color-mix(in srgb, var(--sg-paper) 38%, var(--glass-bg));
+      -webkit-backdrop-filter: saturate(165%) blur(var(--glass-blur));
+      backdrop-filter: saturate(165%) blur(var(--glass-blur));
+      box-shadow: inset 0 1px 1px var(--sg-glint), inset 0 -1px 1px var(--sg-rim), var(--sg-raised);
+    }
+  }
+}
+@media (max-width:767.98px) {
+  :root.sg-mobile {
+    .sg-phone-nav {
+      max-width: 34rem;
+      margin-inline: auto;
+      isolation: isolate;
+      gap: 0;
+      padding: .25rem;
+      border-radius: 2.5rem;
+      border-color: var(--sg-rim);
+      scrollbar-width: none;
+      .sg-phone-selection {
+        position: absolute;
+        left: 0;
+        top: .25rem;
+        bottom: .25rem;
+        z-index: -1;
+        pointer-events: none;
+        background: var(--sg-plate);
+        border: 1px solid var(--sg-rim);
+        border-radius: 2.25rem;
+        box-shadow: var(--sg-selection);
+        transition: transform .35s var(--sg-spring), width .35s var(--sg-spring);
+      }
+      > button {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        gap: .125rem;
+        flex: 1 0 4rem;
+        min-width: max-content;
+        max-width: 75vw;
+        padding-inline: .6rem;
+        border-radius: 2rem;
+        font-weight: 520;
+        letter-spacing: -.01em;
+        &:has(:is(svg,i)) { min-height: 3.125rem; font-size: Max(.73rem, .73em); }
+        :is(svg,i) { width: 1.4rem; height: 1.4rem; font-size: 1.4rem; }
+        &[aria-current] {
+          color: var(--sg-tint-ink);
+          background: transparent;
+          text-decoration: none;
+          font-weight: 700;
+          .sg-icon { stroke-width: 2.35; }
+        }
+      }
+    }
+  }
+}
+:root:is([data-glass-motion="false"],[data-sg-motion-limited="true"]) .sg-phone-nav .sg-phone-selection { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root.sg-mobile .sg-phone-nav .sg-phone-selection, .sg-switch .checkbox input::before { transition: none; }
+}
+@media (forced-colors: active) {
+  :root.sg-mobile .sg-phone-nav > button[aria-current] { color: Highlight; text-decoration: underline; }
+  .sg-scroll-boundary { display: none; }
+}
+@media print {
+  .sg-scroll-boundary { display: none; }
+}
+
+// At phone widths a simple navbar becomes the page title. Its original
+// controls remain in the bottom bar. overflow-x:hidden on body would create
+// a second scroll container and silently disable sticky positioning.
+@media (max-width:767.98px) {
+  html.sg-mobile.sg-bottom-nav, html.sg-mobile.sg-bottom-nav body {
+    overflow-x: clip;
+  }
+  :root.sg-mobile.sg-bottom-nav[data-glass-design="adaptive"] {
+    body.bslib-page-navbar.bslib-flow-mobile { overflow-y: visible; }
+    body > nav.navbar.sg-nav-host {
+      position: sticky;
+      top: env(safe-area-inset-top,0px);
+      z-index: 1030;
+      min-height: 4.25rem;
+      padding: .5rem .625rem !important;
+      margin: 0 !important;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+      &::before, &::after { display: none; }
+      .navbar-header { max-width: calc(100% - 3.5rem); }
+      .navbar-brand {
+        display: block;
+        font-size: 1.875rem;
+        font-weight: 690;
+        line-height: 1.16;
+        letter-spacing: -.035em;
+        transition: font-size var(--sg-speed) var(--sg-ease);
+        white-space: normal;
+        overflow-wrap: anywhere;
+        margin: 0;
+        color: var(--sg-ink) !important;
+      }
+    }
+    &.sg-compact body > nav.navbar.sg-nav-host .navbar-brand { font-size: 1.25rem; }
+    body:has(> .sg-nav-host) > .sg-appearance {
+      top: calc(.68rem + env(safe-area-inset-top,0px));
+      bottom: auto;
+    }
+    .sg-sticky { top: calc(4.25rem + env(safe-area-inset-top,0px)); }
+    &:is([data-sg-motion-limited="true"],[data-glass-motion="false"]) body > nav.navbar.sg-nav-host .navbar-brand {
+      transition: none;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root.sg-mobile.sg-bottom-nav[data-glass-design="adaptive"] body > nav.navbar.sg-nav-host .navbar-brand {
+    transition: none;
+  }
+}
+
+// tableOutput() can have display:contents. Absolutely positioned decorations
+// on that wrapper would attach to the entire viewport. Leave layout-only
+// renderUI wrappers free of chrome and give data tables a local scroll box.
+:root[data-glass-preset] div.shiny-table-output:has(> table) {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+}
+:root:is([data-glass-design="adaptive"],[data-glass-design="minimal"]) .shiny-html-output {
+  &::before, &::after { content: none !important; display: none !important; }
+  &.shiny-table-output:has(> table) {
+    color: var(--sg-ink);
+    background: var(--sg-paper);
+    border-radius: var(--sg-radius);
+    border: 0;
+    box-shadow: var(--sg-rise);
+    padding: .3rem .8rem;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    > table {
+      width: 100%;
+      background: transparent;
+      margin-bottom: 0;
+      --bs-table-bg: transparent;
+      --bs-table-color: var(--sg-ink);
+      --bs-table-border-color: var(--sg-line);
+      font-variant-numeric: tabular-nums;
+    }
+    tr:last-child > td { border-block-end: 0; }
+    td, th { padding-block: var(--sg-step); }
+    th { color: var(--sg-muted); font-size: .875rem; font-weight: 600; }
+  }
+}
+:root.sg-mobile[data-glass-design="adaptive"] .sg-sticky { z-index: 1029; }
+:root.sg-mobile[data-glass-design="adaptive"] .sg-edge-top { z-index: 1028; }
+:root.sg-mobile div.shiny-table-output > table.shiny-table:is([style*="width:auto"],[style*="width: auto"]) {
+  width: 100% !important;
+}
+@media (forced-colors: active) {
+  .sg-phone-selection { border: 2px solid Highlight; }
+}

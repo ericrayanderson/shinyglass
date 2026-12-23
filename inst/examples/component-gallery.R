@@ -15,7 +15,7 @@ ui <- page_fluid(
     .sg-gallery .card{margin:0 0 1.25rem}.sg-gallery h1{font-size:2rem;margin:1.5rem 0}
     .sg-gallery .sg-group{margin-block:.75rem}.sg-gallery .sg-toast{bottom:4rem}
     .sg-gallery .sg-tabbar{position:static;margin:0}
-    .sg-gallery .sg-dock{margin-top:1.25rem}
+    .sg-gallery .sg-dock{margin-top:1.25rem;position:static}
     .sg-gallery .sg-data-band{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
     .sg-gallery .sg-data-band .sg-legend{margin-inline-end:auto}
     .sg-gallery a[href='#gallery']{color:var(--sg-ink)}

@@ -60,3 +60,37 @@ test('gesture works on a panel, leaves controls alone and responds to rotation',
   await expect(page.locator('.sg-phone-nav button[aria-current]')).toHaveText('Log');
   await expect(page.locator('.sg-phone-nav')).toHaveCount(1);
 });
+for (const scheme of ['light','dark']) {
+  test('soft scroll edge, icon layout and stationary labels in '+scheme, async ({page},info) => {
+    await page.emulateMedia({colorScheme:scheme,reducedMotion:'reduce'});
+    await page.setViewportSize({width:375,height:620});
+    const bar = page.locator('.sg-phone-nav');
+    await expect(bar.locator('svg.sg-icon')).toHaveCount(3);
+    await bar.getByText('Log').click();
+    await expect(page.locator('#log')).toContainText('River');
+    await expect(bar.getByText('Log')).toHaveAttribute('aria-current','page');
+    await expect.poll(() => bar.evaluate(nav => {
+      const pill = nav.querySelector('.sg-phone-selection').getBoundingClientRect();
+      const item = nav.querySelector('[aria-current]').getBoundingClientRect();
+      return Math.abs(pill.x-item.x) + Math.abs(pill.width-item.width);
+    })).toBeLessThan(2);
+    const gap = await bar.evaluate(nav => nav.getBoundingClientRect().top -
+      document.querySelector('.sg-appearance').getBoundingClientRect().bottom);
+    expect(gap).toBeGreaterThanOrEqual(0);
+    await expect(page.locator('#log')).toHaveCSS('display','block');
+    expect(await page.locator('#log').evaluate(el =>
+      el.querySelector('table').offsetWidth / el.clientWidth)).toBeGreaterThan(.88);
+    expect(await page.locator('#log').evaluate(el => getComputedStyle(el,'::before').display)).toBe('none');
+    await expect(page.locator('.sg-edge-bottom')).toBeVisible();
+    await expect(page.locator('.sg-edge-bottom')).toHaveCSS('pointer-events','none');
+    await page.evaluate(() => window.scrollTo(0,150));
+    await expect(page.locator('.sg-edge-top')).toBeVisible();
+    await page.screenshot({path:info.outputPath('soft-edge-'+scheme+'.png')});
+    await page.evaluate(() => shinyglass.setScrollEdge(false));
+    await expect(page.locator('.sg-scroll-boundary:visible')).toHaveCount(0);
+    await page.evaluate(() => shinyglass.setScrollEdge(true));
+    await expect(page.locator('.sg-edge-bottom')).toBeVisible();
+    await page.evaluate(() => shinyglass.configure({transparency:'reduce'}));
+    await expect(page.locator('.sg-scroll-boundary:visible')).toHaveCount(0);
+  });
+}
