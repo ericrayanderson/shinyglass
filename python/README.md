@@ -42,11 +42,27 @@ pip install dist/shinyglass-*.whl
 ```
 
 Default themes use **precompiled CSS**. **libsass is not required** at runtime.
-For custom `primary` / `blur` / `radius`, install the optional extra:
+Six-digit hex accents work through CSS variables, including every built-in
+profile. Install the optional extra to compile the accent into Bootstrap
+itself, or to change the base theme, blur, saturation or radius:
 
 ```bash
 pip install "shinyglass[theme]"   # pulls libsass
 ```
+
+## Reuse a look
+
+```python
+from shinyglass import glass_app, glass_profile, glass_export_profile, glass_import_profile
+
+look = glass_profile("studio", primary="#006747")
+app = glass_app(app_ui, server, config=look)
+glass_export_profile(look, file="studio.json")
+```
+
+Use `glass_import_profile(file="studio.json")` in another R or Python app.
+The file only carries portable appearance choices. The app can override
+individual settings, for example with `preset="auto"`.
 
 ## Usage
 
@@ -68,7 +84,7 @@ app = App(app_ui, None)
 | Argument | Default | |
 | --- | --- | --- |
 | `preset` | `"auto"` | `"light"`, `"dark"`, or `"auto"` |
-| `primary` | `"#007AFF"` | Accent (custom → needs `[theme]`) |
+| `primary` | `"#007AFF"` | Six-digit hex accent |
 | `blur` | `36` | Backdrop blur px |
 | `saturation` | `200` | Backdrop saturate % |
 | `radius` | `"1.5rem"` | Corner radius |

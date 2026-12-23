@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from inspect import iscoroutinefunction
+import re
 import warnings
 from pathlib import Path
 from typing import Any, Literal, Mapping
@@ -112,14 +113,17 @@ def _tokens(preset: Preset) -> dict[str, str]:
     }
 
 
-def _is_default_knobs(
+def _can_use_precompiled(
     primary: str,
     blur: float | int,
     saturation: float | int,
     radius: str,
 ) -> bool:
     return (
-        primary == _DEFAULT_PRIMARY
+        (primary == _DEFAULT_PRIMARY or (
+            isinstance(primary, str) and re.fullmatch(r"#[a-fA-F0-9]{6}", primary)
+            and not _libsass_available()
+        ))
         and float(blur) == float(_DEFAULT_BLUR)
         and float(saturation) == float(_DEFAULT_SATURATION)
         and radius == _DEFAULT_RADIUS
@@ -506,8 +510,9 @@ def glass_theme(
 
     Intensity, ``plot_surface``, scene, flatten, persist, and JS knobs are
     applied in the early head script and shared ``shiny-glass.js`` — they do
-    **not** require libsass. Custom ``primary`` / ``blur`` / ``radius`` still
-    need the optional ``shinyglass[theme]`` extra (or a monorepo checkout).
+    **not** require libsass. Six-digit hex accents also work at runtime.
+    Install ``shinyglass[theme]`` to compile a custom Bootstrap palette,
+    blur, saturation, radius, or base theme.
 
     Parameters
     ----------
@@ -620,7 +625,7 @@ def glass_theme(
     # the precompiled CSS path — they do not need a Sass recompile.
     use_precompiled = (
         not _allow_compile
-        and _is_default_knobs(primary, blur, saturation, radius)
+        and _can_use_precompiled(primary, blur, saturation, radius)
         and has_vendored_static()
         and base is None
     )

@@ -1,6 +1,6 @@
 """Exercise the real Shiny session and wheel, without any optional CSS compiler."""
 from shiny import reactive, render, ui
-from shinyglass import glass_app, update_glass_theme
+from shinyglass import glass_app, glass_profile, update_glass_theme
 
 app_ui = ui.page_fluid(
     ui.h2("Station log"),
@@ -29,4 +29,4 @@ def server(input, output, session):
     def _():
         update_glass_theme(session, preset="light", performance="auto")
 
-app = glass_app(app_ui, server)
+app = glass_app(app_ui, server, config=glass_profile("forest"))

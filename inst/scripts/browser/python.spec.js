@@ -12,6 +12,8 @@ test('real Python sessions deliver one update per action without sharing state',
       });
       await page.goto('http://127.0.0.1:3960/');
       await expect(page.locator('#summary')).toHaveText('North logged 0 night shifts',{timeout:20000});
+      await expect(page.locator('html')).toHaveAttribute('data-glass-primary','#006747');
+      await expect(page.locator('#night')).toHaveCSS('background-color','rgb(0, 103, 71)');
       await page.evaluate(()=>{
         window.primaryChanges=[];
         document.documentElement.addEventListener('shinyglass:primary',e=>window.primaryChanges.push(e.detail.primary));
