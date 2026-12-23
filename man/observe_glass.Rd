@@ -28,7 +28,7 @@ Registers \code{\link[=observe_glass_theme_toggle]{observe_glass_theme_toggle()}
 \examples{
 if (interactive()) {
   library(shiny)
-  ui <- glass_page(title = "Hello, glass", plotOutput("plot"))
+  ui <- glass_page(title = "Hello, glass", controls = TRUE, plotOutput("plot"))
   server <- function(input, output, session) {
     observe_glass(input, session)
     output$plot <- renderPlot(plot(1:10), bg = "transparent")

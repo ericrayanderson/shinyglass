@@ -33,7 +33,7 @@ def test_assets_resolve():
 
 def test_glass_theme_defaults_use_precompiled_when_available():
     theme = glass_theme()
-    assert theme.name == "shinyglass-light"
+    assert theme.name == "shinyglass-auto"
     css = theme.to_css()
     assert isinstance(css, str)
     assert len(css) > 10_000
@@ -49,10 +49,23 @@ def test_compiled_or_precompiled_css_has_sidebar_hooks():
     assert "main-sidebar" in css
 
 
-def test_dark_preset_differs():
-    light = glass_theme(preset="light").to_css()
-    dark = glass_theme(preset="dark").to_css()
-    assert light != dark
+def test_modes_share_the_same_css_and_have_different_boot_state():
+    light = glass_theme(preset="light")
+    dark = glass_theme(preset="dark")
+    assert light.to_css() == dark.to_css()
+    for mode, theme in (("dark", dark), ("light", light), ("auto", glass_theme())):
+        head = str(next(d for d in theme._html_dependencies() if d.name == "shinyglass-preset").head)
+        assert f"var p='{mode}'" in head
+        assert "glassDesign='adaptive'" in head
+        assert "plotSurface='opaque'" in head
+        assert any(d.name == "shinyglass-mobile" for d in theme._html_dependencies())
+
+
+def test_custom_sass_retains_only_user_token_overrides():
+    pytest.importorskip("sass")
+    theme = glass_theme(primary="#47664F", tokens={"blur": "9px"})
+    assert theme._glass_tokens == {"--glass-blur": "9px"}
+    assert "#47664f" in theme.to_css().lower()
 
 
 def test_html_deps_include_js():

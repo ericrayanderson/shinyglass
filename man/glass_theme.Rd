@@ -5,7 +5,7 @@
 \title{Liquid Glass theme for 'shiny'}
 \usage{
 glass_theme(
-  preset = c("light", "dark", "auto"),
+  preset = c("auto", "light", "dark"),
   primary = "#007AFF",
   blur = 36,
   saturation = 200,
@@ -36,7 +36,7 @@ glass_theme(
   font = c("matched", "system"),
   ...,
   .base = NULL,
-  design = c("classic", "adaptive", "minimal"),
+  design = c("adaptive", "classic", "minimal"),
   controls = FALSE,
   density = c("auto", "compact", "comfortable"),
   performance = c("auto", "full", "light"),
@@ -44,7 +44,7 @@ glass_theme(
 )
 }
 \arguments{
-\item{preset}{\code{"light"}, \code{"dark"}, or \code{"auto"}. \code{"auto"} follows
+\item{preset}{\code{"light"}, \code{"dark"}, or \code{"auto"}. The default \code{"auto"} follows
 \code{prefers-color-scheme} and updates when the OS theme changes.}
 
 \item{primary}{Accent color for buttons, links, and focus rings.
@@ -62,8 +62,8 @@ Prefer larger concentric radii (default \verb{1.5rem}).}
 and maps to a low \code{intensity} (\code{0.12}) when \code{intensity} is omitted, so
 older apps stay clearer than the midpoint. Prefer \code{intensity}.}
 
-\item{plot_surface}{\code{"clear"} (default) keeps plot/table hosts translucent
-so wallpaper shows through. \code{"opaque"} densifies \code{.shiny-plot-output},
+\item{plot_surface}{\code{"clear"} (classic design) keeps plot/table hosts translucent
+so wallpaper shows through. \code{"opaque"} (default) densifies \code{.shiny-plot-output},
 plotly, gt, and DT hosts (~94\% panel fill, readable ink) while leaving
 nav and controls on Liquid Glass. Also available as the CSS class
 \code{.glass-plot-surface-opaque} on a host or ancestor.}
@@ -89,7 +89,7 @@ reduced-motion settings take priority.}
 
 \item{persist}{Remember preset, intensity, accent, material, plot surface,
 and scene in \code{localStorage} for this app path. Default \code{FALSE} (opt in).
-\code{\link[=glass_page]{glass_page()}} turns this on.}
+Set to \code{TRUE} to restore preferences on the next visit.}
 
 \item{scene}{Wallpaper scene id from \code{\link[=glass_scenes]{glass_scenes()}} (\code{"default"},
 \code{"tahoe"}, \code{"dusk"}, \code{"mesh"}, \code{"aurora"}, \code{"harbor"}, \code{"grove"}).}
@@ -165,7 +165,7 @@ bundled font.}
 
 \item{.base}{An existing Bootstrap 5 theme. Prefer \code{\link[=glass]{glass()}} for composition.}
 
-\item{design}{Use classic glass, adaptive content surfaces or minimal styling.}
+\item{design}{Use adaptive content surfaces (default), classic glass or minimal styling.}
 
 \item{controls}{Add a client-side appearance button. With \code{persist = TRUE}
 choices are saved per app in the current browser.}

@@ -52,7 +52,7 @@ theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia"
 ```
 
 For a new page, the same launcher works. For the original design, use
-`theme = shinyglass::glass_theme(preset = "auto")` at page creation.
+`theme = shinyglass::glass_theme(design = "classic", preset = "light")` at page creation.
 The [migration guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.html) covers dashboards, split apps and optional checks.
 Use `shinyglass::glass_migrate("app.R")` to preview the change without running or editing the app. Classic pages without a theme move
 to Bootstrap 5. Check older CSS and plugins, or use
@@ -86,6 +86,7 @@ library(shiny)
 library(shinyglass)
 
 ui <- glass_page(
+  controls = TRUE,
   title = "Hello, glass",
   persist = TRUE,
   scene = "tahoe",
@@ -104,13 +105,13 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 ```
 
-`glass_page()` includes Light / Dark / Auto, the intensity slider, and accent
-wells. `persist = TRUE` (the default for `glass_page()`) remembers those
+`glass_page(controls = TRUE)` includes Light / Dark / Auto, the intensity slider, and accent
+wells. `persist = TRUE` remembers those
 choices between visits.
 
 ## Quick recipe
 
-On an existing bslib page, pass `glass_theme()` as `theme` and observe the controls:
+To place your own controls inside a bslib sidebar, use the theme directly.
 
 ```r
 library(shiny)
@@ -161,7 +162,7 @@ sidebar is opt-in: `floating_sidebar = TRUE`.
 
 Dense charts and tables can opt into a regular panel with
 `glass_theme(plot_surface = "opaque")` while nav and controls stay on glass.
-The default `"clear"` look still shows the wallpaper through plot hosts.
+Choose `plot_surface = "clear"` to show wallpaper through plot hosts.
 Use `glass_plot_surface_input()` to toggle live (ggplot / plotly / gt / DT).
 
 Named wallpaper scenes (`tahoe`, `dusk`, `mesh`, `aurora`, `harbor`, `grove`)
@@ -214,8 +215,7 @@ More: [examples](https://github.com/ericrayanderson/shinyglass/tree/main/inst/ex
 
 ## Choose a material hierarchy
 
-The development version keeps `glass_theme()` on the classic design.
-`glass(ui)` starts in adaptive mode with OS color mode, opaque chart panels
+All entry points start in adaptive mode with OS color mode, opaque chart panels
 and quiet content cards. Minimal mode removes background effects. To add
 an appearance dialog and save preferences locally for this app, use
 

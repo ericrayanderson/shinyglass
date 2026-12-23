@@ -52,6 +52,7 @@ ui <- function(request) {
   if (!icon_style %in% c("clear", "color", "all")) icon_style <- "clear"
 
   theme <- glass_theme(
+    design = match.arg(qs$design %||% "adaptive", c("adaptive", "classic", "minimal")),
     preset = preset,
     refraction = on("refraction"),
     morph = on("morph"),

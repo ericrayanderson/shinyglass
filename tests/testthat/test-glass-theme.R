@@ -142,10 +142,18 @@ test_that("compiled CSS ships dual light/dark variable packs", {
   expect_match(css, "stroke='%23fff'|stroke=\"%23fff\"|stroke='%23FFF'")
 })
 
-test_that("active-on-primary ink is light, not color-contrast black", {
+test_that("default active text uses Bootstrap AA contrast", {
+  vars <- bslib::bs_get_variables(glass_theme(primary = "#007AFF"),
+    c("min-contrast-ratio", "component-active-color", "pagination-active-color"))
+  expect_equal(as.numeric(vars[["min-contrast-ratio"]]), 4.5)
+  for (name in c("component-active-color", "pagination-active-color")) {
+    expect_match(vars[[name]], "^#000(000)?$")
+  }
+})
+
+test_that("classic design retains the legacy light active ink", {
   skip_if_not_installed("bslib")
-  # Bootstrap color-contrast(#007AFF) is black at 4.5:1; glass_theme must fix.
-  th <- glass_theme(primary = "#007AFF")
+  th <- glass_theme(primary = "#007AFF", design = "classic")
   vars <- bslib::bs_get_variables(
     th,
     c(

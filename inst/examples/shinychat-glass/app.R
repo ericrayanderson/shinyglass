@@ -1093,11 +1093,11 @@ harbor_page <- tagList(
         .shiny-chat-page-sidebar shiny-chat-history:empty { min-height: 126px; }
       }
       /* On narrow screens shinychat moves the toolbar into the sidebar
-         after it starts. Hold the toolbar's height (167px with its
-         padding) until then, so the history list and inputs stay put. */
+         after it starts. Keep the same minimum height before and after
+         mounting so changing fonts or density never shrinks the slot. */
       @media (max-width: 799px) {
-        .shiny-chat-page-sidebar > .shiny-chat-page-controls-mount-mobile:empty {
-          min-height: 167px;
+        .shiny-chat-page-sidebar > .shiny-chat-page-controls-mount-mobile {
+          min-height: 10.5rem;
         }
       }
 

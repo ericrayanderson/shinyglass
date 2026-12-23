@@ -14,7 +14,7 @@
 #' without recompiling Sass or reloading the page. Accent color can also be
 #' updated live with [update_glass_theme()] `primary=` (CSS variables).
 #'
-#' @param preset `"light"`, `"dark"`, or `"auto"`. `"auto"` follows
+#' @param preset `"light"`, `"dark"`, or `"auto"`. The default `"auto"` follows
 #'   `prefers-color-scheme` and updates when the OS theme changes.
 #' @param primary Accent color for buttons, links, and focus rings.
 #'   Defaults to system blue (`#007AFF`).
@@ -26,8 +26,8 @@
 #' @param material `"regular"` (adaptive, most UI). `"clear"` is deprecated
 #'   and maps to a low `intensity` (`0.12`) when `intensity` is omitted, so
 #'   older apps stay clearer than the midpoint. Prefer `intensity`.
-#' @param plot_surface `"clear"` (default) keeps plot/table hosts translucent
-#'   so wallpaper shows through. `"opaque"` densifies `.shiny-plot-output`,
+#' @param plot_surface `"clear"` (classic design) keeps plot/table hosts translucent
+#'   so wallpaper shows through. `"opaque"` (default) densifies `.shiny-plot-output`,
 #'   plotly, gt, and DT hosts (~94% panel fill, readable ink) while leaving
 #'   nav and controls on Liquid Glass. Also available as the CSS class
 #'   `.glass-plot-surface-opaque` on a host or ancestor.
@@ -47,7 +47,7 @@
 #'   reduced-motion settings take priority.
 #' @param persist Remember preset, intensity, accent, material, plot surface,
 #'   and scene in `localStorage` for this app path. Default `FALSE` (opt in).
-#'   [glass_page()] turns this on.
+#'   Set to `TRUE` to restore preferences on the next visit.
 #' @param scene Wallpaper scene id from [glass_scenes()] (`"default"`,
 #'   `"tahoe"`, `"dusk"`, `"mesh"`, `"aurora"`, `"harbor"`, `"grove"`).
 #' @param wallpaper Optional image URL painted as a frosted photo behind the
@@ -102,7 +102,7 @@
 #'   and Android get a close match instead of Segoe UI or Roboto. Inter is
 #'   tuned with optical sizing and rounded punctuation. `"system"` skips the
 #'   bundled font.
-#' @param design Use classic glass, adaptive content surfaces or minimal styling.
+#' @param design Use adaptive content surfaces (default), classic glass or minimal styling.
 #' @param controls Add a client-side appearance button. With `persist = TRUE`
 #'   choices are saved per app in the current browser.
 #' @param density Component spacing. Auto keeps touch targets comfortable.
@@ -147,7 +147,7 @@
 #' @family glass themes
 #' @export
 glass_theme <- function(
-    preset = c("light", "dark", "auto"),
+    preset = c("auto", "light", "dark"),
     primary = "#007AFF",
     blur = 36,
     saturation = 200,
@@ -177,7 +177,7 @@ glass_theme <- function(
     motion = TRUE,
     font = c("matched", "system"),
     ..., .base = NULL,
-    design = c("classic", "adaptive", "minimal"),
+    design = c("adaptive", "classic", "minimal"),
     controls = FALSE, density = c("auto", "compact", "comfortable"),
     performance = c("auto", "full", "light"), mobile = design == "adaptive") {
   design <- match.arg(design)
