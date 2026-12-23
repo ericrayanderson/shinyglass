@@ -43,12 +43,21 @@ for (const host of hosts) {
     await page.locator('#station').fill('Hudson');
     await page.locator('#station').press('Tab');
     await expect(page.locator('#heading')).toContainText('Hudson');
+    // Visibility starts before Bootstrap's opening transition and focus
+    // transfer have finished. In WebKit that can redirect an edit.
+    await page.evaluate(()=>{
+      window.dialogShown=new Promise(resolve=>window.jQuery(document)
+        .one('shown.bs.modal','#shiny-modal',()=>resolve(true)));
+    });
     await page.locator('#detail').click();
+    await page.evaluate(()=>window.dialogShown);
     const modal=page.locator('.modal-content');
     await expect(modal).toBeVisible();
-    await expect(page.locator('#alias')).toHaveValue('Hudson');
+    const alias=page.locator('#alias.shiny-bound-input');
+    await expect(alias).toHaveValue('Hudson');
     await stamp('modal');
-    await page.locator('#alias').fill('North');
+    await alias.fill('North');
+    await expect(alias).toHaveValue('North');
     await expect.poll(()=>aliases.at(-1)).toBe('North');
     await page.locator('#save').click();
     await expect(modal).toHaveCount(0);
