@@ -18,7 +18,7 @@ glass_theme(
   nav_morph = TRUE,
   ambient_motion = TRUE,
   persist = FALSE,
-  scene = c("default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"),
+  scene = "default",
   wallpaper = NULL,
   flatten = FALSE,
   tokens = NULL,
@@ -91,12 +91,12 @@ reduced-motion settings take priority.}
 and scene in \code{localStorage} for this app path. Default \code{FALSE} (opt in).
 Set to \code{TRUE} to restore preferences on the next visit.}
 
-\item{scene}{Wallpaper scene id from \code{\link[=glass_scenes]{glass_scenes()}} (\code{"default"},
-\code{"tahoe"}, \code{"dusk"}, \code{"mesh"}, \code{"aurora"}, \code{"harbor"}, \code{"grove"}).}
+\item{scene}{Wallpaper scene id from \code{\link[=glass_scenes]{glass_scenes()}}. The adaptive
+default is a quiet, solid canvas.}
 
-\item{wallpaper}{Optional image URL painted as a frosted photo behind the
-glass (https, data URI, or site-relative path). Photos are blurred and
-washed so body ink stays above the contrast floor (see \code{\link[=glass_css_tokens]{glass_css_tokens()}}).}
+\item{wallpaper}{A \code{\link[=glass_wallpaper]{glass_wallpaper()}} setting or an image URL
+(https, data image URI, or site-relative path). Check the contrast of
+text on each photo in both appearances.}
 
 \item{flatten}{\code{TRUE} starts in print/export flatten mode (no backdrop
 blur). See \code{\link[=glass_flatten]{glass_flatten()}}.}

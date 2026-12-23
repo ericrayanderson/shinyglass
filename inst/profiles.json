@@ -4,7 +4,7 @@
     "design": ["adaptive", "minimal", "classic"],
     "preset": ["auto", "light", "dark"],
     "style": ["default", "clear", "tinted"],
-    "scene": ["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"],
+    "scene": ["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove", "daylight", "seasonal", "southern", "procedural"],
     "density": ["auto", "compact", "comfortable"],
     "performance": ["auto", "light", "full"],
     "font": ["matched", "system"],

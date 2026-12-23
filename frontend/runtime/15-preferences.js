@@ -124,7 +124,8 @@
       const el = document.createElement(Array.isArray(options) ? "select" : "input");
       if (Array.isArray(options)) {
         for (const value of options) {
-          el.add(new Option(value[0].toUpperCase() + value.slice(1), value));
+          const name = label === "Scene" ? api.getScenes()[value] : value[0].toUpperCase() + value.slice(1);
+          el.add(new Option(name, value));
         }
       } else {
         Object.assign(el, options);
@@ -140,7 +141,7 @@
     field("Intensity", { type: "range", min: 0, max: 1, step: 0.01 },
       api.getIntensity, v => api.setIntensity(Number(v)));
     field("Accent", { type: "color" }, () => api.getPrimary() || "#007aff", api.setPrimary);
-    field("Scene", ["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"],
+    field("Scene", Object.keys(api.getScenes()),
       api.getScene, api.setScene);
     field("Chart surface", ["opaque", "clear"], api.getPlotSurface, api.setPlotSurface);
     const labels = { design: "Design", density: "Density", performance: "Rendering",

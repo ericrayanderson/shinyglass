@@ -5720,16 +5720,96 @@ body.glass-scroll-edge .bslib-sidebar-layout > .main::before {
   --glass-wallpaper-wash: rgba(0, 0, 0, 0.55);
 }
 
-// Optional photo wallpaper: frosted + washed so body ink stays readable.
-:root[data-glass-wallpaper="true"] body::before {
-  background-image:
-    linear-gradient(var(--glass-wallpaper-wash), var(--glass-wallpaper-wash)),
-    var(--glass-wallpaper);
-  background-size: cover;
-  background-position: center;
-  filter: blur(48px) saturate(1.1) brightness(0.92);
-  opacity: 0.58;
-  transform: scale(1.08);
+// Frozen fields of light. The clock only changes the palette at phase boundaries.
+$sg-skies: (
+  "dawn": (#ffac77, #be8edf, #82bfea),
+  "day": (#3ab1eb, #81d6d6, #8a98e4),
+  "sunset": (#f38d65, #df70a4, #8776d3),
+  "night": (#4d5cbf, #8b62da, #3f89b6),
+  "winter": (#4686cd, #8bbee6, #9991db),
+  "spring": (#76bd70, #f79dc0, #66bdb5),
+  "summer": (#23a7c1, #3494da, #f6bd64),
+  "autumn": (#e88c48, #cd5a62, #b7834d)
+);
+
+@each $phase, $colors in $sg-skies {
+  :root[data-sg-phase="#{$phase}"] {
+    --sg-sky-one: #{nth($colors,1)};
+    --sg-sky-two: #{nth($colors,2)};
+    --sg-sky-three: #{nth($colors,3)};
+  }
+}
+
+:root[data-sg-phase], :root[data-glass-scene="procedural"] {
+  --glass-page-bg: linear-gradient(160deg, #f8f9fc, #e6eef4);
+  &[data-glass-preset="dark"] { --glass-page-bg: linear-gradient(160deg, #11111b, #06070e); }
+  // Limit the sum of three overlapping fields. Even three identical
+  // centers at peak brightness must leave the foreground legible.
+  --sg-field-alpha: .59;
+  &[data-glass-preset="dark"] { --sg-field-alpha: .45; }
+  &:not([data-glass-wallpaper="true"]) body::before {
+    opacity: var(--sg-field-alpha);
+    animation: none;
+    background-image:
+      radial-gradient(ellipse 75% 85% at var(--glass-mesh-at-1, 9% 12%),
+        color-mix(in srgb, var(--sg-sky-one, var(--glass-mesh-color-1, #007aff)) 36%, transparent), transparent 94%),
+      radial-gradient(ellipse 65% 78% at var(--glass-mesh-at-2, 85% 20%),
+        color-mix(in srgb, var(--sg-sky-two, var(--glass-mesh-color-2, #af52de)) 29%, transparent), transparent 90%),
+      radial-gradient(ellipse 80% 76% at var(--glass-mesh-at-3, 54% 84%),
+        color-mix(in srgb, var(--sg-sky-three, var(--glass-mesh-color-3, #30b87a)) 30%, transparent), transparent 90%);
+    filter: blur(var(--glass-wallpaper-blur, 0px)) brightness(var(--glass-wallpaper-brightness, 1));
+  }
+  body::after { display: none; }
+}
+
+// Optional photos get a static wash. Only the decorative plane is filtered.
+:root[data-glass-wallpaper="true"] {
+  body { background: var(--sg-canvas, var(--glass-body-bg)) !important; }
+  &[data-glass-preset="dark"] body::before { opacity: .39; }
+  body::before {
+    background-image:
+      linear-gradient(var(--glass-wallpaper-wash), var(--glass-wallpaper-wash)),
+      var(--glass-wallpaper);
+    background-size: cover;
+    background-position: center;
+    filter: blur(var(--glass-wallpaper-blur, 48px)) saturate(1.1) brightness(var(--glass-wallpaper-brightness, 0.92));
+    opacity: .46;
+    animation: none;
+  }
+  body::after { display: none; }
+}
+
+@mixin sg-hide-scene {
+  body { background: var(--sg-canvas, var(--glass-body-bg)) !important; }
+  body::before, body::after { display: none !important; }
+}
+
+:root[data-glass-preset] {
+  &[data-sg-light="true"] {
+    &[data-glass-scene="procedural"], &[data-sg-phase] {
+      body::before { filter: none !important; }
+    }
+    &[data-glass-wallpaper="true"] body::before {
+      // Avoid a large full-screen blur in light rendering mode.
+      filter: none !important;
+      opacity: .16;
+    }
+  }
+  &[data-sg-transparency="reduce"], &[data-sg-contrast="more"],
+  &[data-glass-flatten="true"], &[data-glass-design="minimal"] {
+    @include sg-hide-scene;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  :root[data-glass-preset] { @include sg-hide-scene; }
+}
+
+@media (forced-colors: active) {
+  :root[data-glass-preset] {
+    body { background: Canvas !important; }
+    body::before, body::after { display: none !important; }
+  }
 }
 
 .glass-accent-input {
@@ -8893,7 +8973,11 @@ html[data-glass-preset] .offcanvas-backdrop.show {
           position: fixed;
           top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;
           left: auto !important;
-          right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
+          right: calc(1rem + var(--sg-title-extra, 0px) + env(safe-area-inset-right, 0px)) !important;
+          &:dir(rtl) {
+            right: auto !important;
+            left: calc(1rem + var(--sg-title-extra, 0px) + env(safe-area-inset-left, 0px)) !important;
+          }
           // The shared title button must clear the sticky navbar between
           // Bootstrap sm and the phone breakpoint, but stay below modals.
           z-index: 1031 !important;
@@ -8916,10 +9000,11 @@ html[data-glass-preset] .offcanvas-backdrop.show {
         }
       }
       &[data-glass-controls="true"] body:has(> .sg-nav-host) {
-        > .navbar .navbar-header { max-width: calc(100% - 6.5rem); }
-        .bslib-sidebar-layout:first-child > .collapse-toggle {
-          right: calc(4.4rem + env(safe-area-inset-right, 0px)) !important;
-        }
+        // Share the offset with the high-specificity host rule. Both
+        // buttons keep their own full-size target and hit-testing layer.
+        --sg-title-extra: 56px;
+        > .navbar .navbar-header { max-width: calc(100% - 3.5rem - var(--sg-title-extra)); }
+        > .sg-appearance:dir(rtl) { inset-inline-end: calc(1rem + env(safe-area-inset-left, 0px)); }
       }
     }
     // A short row of numeric value boxes is a single group. Leave

@@ -153,6 +153,7 @@ def generate():
         if folder == "styles":
             content = content.replace("/* SG_SRGB_TABLE */", srgb_table())
         if folder == "runtime":
+            content = content.replace("/* SG_SCENES */", json.dumps(catalog["_SCENES"], indent=2))
             content = content.replace("/* SG_LIVE_FIELDS */", json.dumps(fields, indent=2))
         yield ROOT / target, content
     rows, scenes = catalog["_TOKEN_ROWS"], catalog["_SCENES"]
@@ -160,6 +161,9 @@ def generate():
             r[1] != "--glass-" + r[0] or len(r) != 4 for r in rows):
         raise ValueError("Duplicate or malformed token")
     yield from package_packs(rows)
+    theme_py = ROOT / "python/src/shinyglass/theme.py"
+    scene_type = "Scene = Literal[" + ", ".join(map(json.dumps, scenes)) + "]"
+    yield theme_py, re.sub(r"^Scene = Literal.*$", scene_type, theme_py.read_text(), flags=re.M)
     r = ROOT / "R/glass-tokens.R"
     py = ROOT / "python/src/shinyglass/tokens.py"
     q = json.dumps

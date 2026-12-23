@@ -6,7 +6,7 @@ from inspect import iscoroutinefunction
 import re
 import warnings
 from pathlib import Path
-from typing import Any, Literal, Mapping
+from typing import Any, Literal, Mapping, get_args
 
 from htmltools import HTMLDependency, Tag, tags
 from shiny.ui import Theme
@@ -22,11 +22,12 @@ from ._assets import (
 )
 from ._version import __version__
 from ._packs import PACKS
+from .wallpaper import _Wallpaper, _image_url
 
 Preset = Literal["light", "dark", "auto"]
 PlotSurface = Literal["clear", "opaque"]
 Material = Literal["regular", "clear"]
-Scene = Literal["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"]
+Scene = Literal["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove", "daylight", "seasonal", "southern", "procedural"]
 
 _DEFAULT_PRIMARY = "#007AFF"
 _DEFAULT_BLUR = 36
@@ -35,15 +36,7 @@ _DEFAULT_RADIUS = "1.5rem"
 _DEFAULT_INTENSITY = 0.5
 _CLEAR_MATERIAL_INTENSITY = 0.12
 
-GLASS_SCENES: tuple[str, ...] = (
-    "default",
-    "tahoe",
-    "dusk",
-    "mesh",
-    "aurora",
-    "harbor",
-    "grove",
-)
+GLASS_SCENES: tuple[str, ...] = get_args(Scene)
 
 _FONT_STACK = (
     "-apple-system, BlinkMacSystemFont, "
@@ -191,7 +184,7 @@ def _preset_head(
         "if(typeof st.primary==='string'&&st.primary)prim=st.primary;"
         "if(st.material==='clear'||st.material==='regular')material=st.material;"
         "if(st.plotSurface==='clear'||st.plotSurface==='opaque')plotSurface=st.plotSurface;"
-        "if(st.scene&&scenes[st.scene])scene=st.scene;"
+        "if(typeof st.scene==='string'&&scenes[st.scene]===1)scene=st.scene;"
         "root.dataset.glassPersistRestored='true';}"
         "}catch(e){}}"
         "try{var q=new URLSearchParams(location.search||'');"
@@ -442,7 +435,7 @@ def glass_theme(
     plot_surface: str | None = None,
     material: str = "regular",
     scene: str = "default",
-    wallpaper: str | None = None,
+    wallpaper: str | _Wallpaper | None = None,
     flatten: bool = False,
     persist: bool = False,
     tint: bool = True,
@@ -515,10 +508,10 @@ def glass_theme(
         ``"regular"``. ``"clear"`` is deprecated and maps to intensity
         ``0.12`` when ``intensity`` is omitted.
     scene
-        Named wallpaper pack: ``default``, ``tahoe``, ``dusk``, ``mesh``,
-        ``aurora``, ``harbor``, ``grove``.
+        A name from glass_scenes(). Daylight and seasonal scenes use
+        the browser's local clock.
     wallpaper
-        Optional https / data-URI / site-relative photo. Blurred and washed.
+        A photo URL or a glass_wallpaper() setting.
     flatten
         Start in print / screenshot flatten mode (no backdrop blur).
     persist
@@ -583,6 +576,13 @@ def glass_theme(
     if not motion:
         ambient_motion = morph = press = nav_morph = minimize_tabs = False
         pointer_specular = nav_pill = False
+    if isinstance(wallpaper, _Wallpaper):
+        if wallpaper.image is None:
+            scene = "procedural"
+        from .tokens import _normalize_tokens
+        tokens = {**wallpaper.tokens, **_normalize_tokens(tokens)}
+        wallpaper = wallpaper.image
+    wallpaper = _image_url(wallpaper)
     if scene not in GLASS_SCENES:
         raise ValueError(f"scene must be one of {GLASS_SCENES}")
     if not 0.0 <= float(intensity) <= 1.0:

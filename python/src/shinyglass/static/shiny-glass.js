@@ -1133,18 +1133,61 @@
   }
 
   var GLASS_SCENES = {
-    default: true,
-    tahoe: true,
-    dusk: true,
-    mesh: true,
-    aurora: true,
-    harbor: true,
-    grove: true
-  };
+  "default": "Default",
+  "tahoe": "Lake Tahoe mist",
+  "dusk": "Warm dusk",
+  "mesh": "Soft RGB mesh",
+  "aurora": "Aurora veil",
+  "harbor": "Harbor morning",
+  "grove": "Orchard grove",
+  "daylight": "Local daylight",
+  "seasonal": "Seasons in the north",
+  "southern": "Seasons in the south",
+  "procedural": "Generated mesh"
+};
+  var phaseTimer = 0;
+
+  function hasScene(name) {
+    return typeof name === "string" &&
+      Object.prototype.hasOwnProperty.call(GLASS_SCENES, name);
+  }
+
+  // Schedule only the next local boundary. Never ask for geolocation,
+  // send local time to the server or keep a background tab polling.
+  function refreshScene() {
+    var root = rootEl(), scene = root.dataset.glassScene;
+    if (phaseTimer) clearTimeout(phaseTimer);
+    phaseTimer = 0;
+    if (scene !== "daylight" && scene !== "seasonal" && scene !== "southern") {
+      delete root.dataset.sgPhase;
+      return;
+    }
+    if (document.hidden) return;
+    var now = new Date(), next = new Date(now.getTime());
+    var phase;
+    if (scene === "daylight") {
+      var h = now.getHours();
+      phase = h < 6 || h >= 20 ? "night" : h < 9 ? "dawn" : h < 17 ? "day" : "sunset";
+      next.setHours(h < 6 ? 6 : h < 9 ? 9 : h < 17 ? 17 : h < 20 ? 20 : 30, 0, 0, 0);
+    } else {
+      var quarter = Math.floor((now.getMonth() + 1) / 3);
+      phase = ["winter", "spring", "summer", "autumn"][(quarter + (scene === "southern" ? 2 : 0)) % 4];
+      // Check once each local midnight, also covering time-zone changes.
+      next.setHours(24, 0, 0, 0);
+    }
+    root.dataset.sgPhase = phase;
+    phaseTimer = setTimeout(refreshScene, Math.max(1000, next.getTime() - now.getTime()));
+  }
+  document.addEventListener("visibilitychange", refreshScene);
+  window.addEventListener("pageshow", refreshScene);
+  window.addEventListener("pagehide", function () {
+    clearTimeout(phaseTimer);
+    phaseTimer = 0;
+  });
 
   function setScene(name) {
-    if (!GLASS_SCENES[name]) name = "default";
-    rootEl().dataset.glassScene = name;
+    rootEl().dataset.glassScene = hasScene(name) ? name : "default";
+    refreshScene();
     persistStateSoon();
   }
 
@@ -1230,6 +1273,7 @@
   window.shinyglass.setAmbientMotion = function (on) {
     setAmbientMotion(!!on);
   };
+  window.shinyglass.getScenes = function () { return Object.assign({}, GLASS_SCENES); };
   window.shinyglass.setScene = function (name) {
     setScene(name);
   };
@@ -1557,7 +1601,11 @@
     "mesh",
     "aurora",
     "harbor",
-    "grove"
+    "grove",
+    "daylight",
+    "seasonal",
+    "southern",
+    "procedural"
   ],
   "style": [
     "default",
@@ -1967,7 +2015,7 @@
     "select[data-glass-scene-input], [data-glass-scene-input] select",
     function () {
       var v = $(this).val();
-      if (!v || !GLASS_SCENES[v]) return;
+      if (!hasScene(v)) return;
       if (window.shinyglass && typeof window.shinyglass.setScene === "function") {
         window.shinyglass.setScene(v);
       }
@@ -2493,6 +2541,7 @@
     // The early head script already sets the preset; still initialize listeners.
     applyPreset(mode, { force: true });
     bindExternalColorMode();
+    refreshScene();
     if (rootEl().dataset.sgBootstrap) bindDashboardControls();
     bindNativeControls();
     bindPresetSelects(document);
@@ -2820,7 +2869,8 @@
       const el = document.createElement(Array.isArray(options) ? "select" : "input");
       if (Array.isArray(options)) {
         for (const value of options) {
-          el.add(new Option(value[0].toUpperCase() + value.slice(1), value));
+          const name = label === "Scene" ? api.getScenes()[value] : value[0].toUpperCase() + value.slice(1);
+          el.add(new Option(name, value));
         }
       } else {
         Object.assign(el, options);
@@ -2836,7 +2886,7 @@
     field("Intensity", { type: "range", min: 0, max: 1, step: 0.01 },
       api.getIntensity, v => api.setIntensity(Number(v)));
     field("Accent", { type: "color" }, () => api.getPrimary() || "#007aff", api.setPrimary);
-    field("Scene", ["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"],
+    field("Scene", Object.keys(api.getScenes()),
       api.getScene, api.setScene);
     field("Chart surface", ["opaque", "clear"], api.getPlotSurface, api.setPlotSurface);
     const labels = { design: "Design", density: "Density", performance: "Rendering",

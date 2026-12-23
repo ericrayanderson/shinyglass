@@ -83,7 +83,7 @@
     "select[data-glass-scene-input], [data-glass-scene-input] select",
     function () {
       var v = $(this).val();
-      if (!v || !GLASS_SCENES[v]) return;
+      if (!hasScene(v)) return;
       if (window.shinyglass && typeof window.shinyglass.setScene === "function") {
         window.shinyglass.setScene(v);
       }
