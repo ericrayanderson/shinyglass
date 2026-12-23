@@ -29,7 +29,12 @@ update_glass_theme(
   motion = NULL,
   design = NULL,
   density = NULL,
-  performance = NULL
+  performance = NULL,
+  specular = NULL,
+  nav_morph = NULL,
+  contrast = NULL,
+  transparency = NULL,
+  text_size = NULL
 )
 }
 \arguments{
@@ -70,6 +75,16 @@ when \code{intensity} is omitted it is sent as intensity \code{0.12}.}
 intensity when \code{intensity} is not given.}
 
 \item{design, density, performance}{Optional display settings as in \code{\link[=glass_theme]{glass_theme()}}.}
+
+\item{specular, nav_morph}{Optional logicals for highlights and compact
+navigation. See \code{\link[=glass_theme]{glass_theme()}}.}
+
+\item{contrast}{Increase contrast with \code{"more"} or follow \code{"system"}.}
+
+\item{transparency}{Choose \code{"reduce"} or \code{"system"}. System accessibility
+settings still take priority.}
+
+\item{text_size}{Reading size, one of \code{"system"}, \code{"large"}, or \code{"larger"}.}
 }
 \value{
 \code{session}, invisibly.

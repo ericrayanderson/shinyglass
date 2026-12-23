@@ -88,19 +88,48 @@ test('inserted intensity slider responds to keyboard and server updates', async 
   expect(await page.evaluate(() => document.documentElement.style.getPropertyValue('--glass-accent'))).toBe('#af52de');
 });
 
-test('reconnect restores message hook and forwards unrelated host messages', async ({ page }) => {
+test('reconnect leaves the host hook intact and routes each object once',async({page})=>{
   await boot(page);
-  await page.evaluate(() => {
+  const result=await page.evaluate(async()=>{
+    const hostCalls=[], primary=[];
+    const handler=message=>hostCalls.push(message.other);
+    Shiny.oncustommessage=handler;
+    for(let i=0;i<3;i++) {
+      $(document).trigger('shiny:connected');
+      $(document).trigger('shiny:disconnected');
+    }
     $(document).trigger('shiny:connected');
-    $(document).trigger('shiny:disconnected');
-    window.forwarded = [];
-    Shiny.oncustommessage = message => forwarded.push(message);
-    $(document).trigger('shiny:connected');
-    Shiny.oncustommessage({ shinyglass: { preset: 'dark', intensity: 0.8 }, other: 'keep' });
+    document.documentElement.addEventListener('shinyglass:primary',e=>primary.push(e.detail.primary));
+    const msg={shinyglass:{preset:'dark',intensity:.8,primary:'#927e41'},other:'keep'};
+    const event=$.Event('shiny:message',{message:{custom:msg}});
+    $(document).trigger(event);
+    Shiny.oncustommessage(msg);
+    handlers.shinyglass(msg.shinyglass);
+    await Promise.resolve();
+    return [hostCalls,primary,Shiny.oncustommessage===handler,window.__shinyglassHookInterval];
   });
-  await expect(page.locator('html')).toHaveAttribute('data-glass-preset', 'dark');
-  expect(await page.evaluate(() => shinyglass.getIntensity())).toBe(0.8);
-  expect(await page.evaluate(() => forwarded.some(x => x.other === 'keep'))).toBe(true);
+  await expect(page.locator('html')).toHaveAttribute('data-glass-preset','dark');
+  expect(await page.evaluate(()=>shinyglass.getIntensity())).toBe(.8);
+  expect(result.slice(0,3)).toEqual([['keep'],['#927e41'],true]);
+  expect(result[3]).toBeFalsy();
+});
+
+test('the message fallback respects cancellation and survives missing handlers',async({page})=>{
+  await boot(page);
+  const modes=await page.evaluate(async()=>{
+    const fire=(preset)=>{
+      const event=$.Event('shiny:message',{message:{custom:{shinyglass:{preset}}}});
+      $(document).trigger(event);
+    };
+    $(document).one('shiny:message',e=>e.preventDefault());
+    fire('dark');
+    await Promise.resolve();
+    const before=shinyglass.getPreset();
+    fire('dark');
+    await Promise.resolve();
+    return [before,shinyglass.getPreset()];
+  });
+  expect(modes).toEqual(['light','dark']);
 });
 
 test('reactive text updates do not sample unchanged media or rewrite widget styles', async ({ page }) => {
@@ -312,4 +341,47 @@ test('specular highlights stay static when the pointer moves', async ({ page }) 
   await page.waitForTimeout(50);
   expect(await page.evaluate(() => layoutReads)).toBe(0);
   expect(await page.evaluate(() => document.querySelector('.card').style.getPropertyValue('--glass-specular-x'))).toBe('');
+});
+
+test('the live protocol returns an immutable snapshot and ignores unknown fields',async({page})=>{
+  await boot(page,'auto');
+  await page.addStyleTag({path:path.resolve(__dirname,'../../../python/src/shinyglass/static/glass-rules-light.css')});
+  const results=await page.evaluate(()=>{
+    const api=window.shinyglass, root=document.documentElement;
+    const events=[];
+    root.addEventListener('shinyglass:change',e=>events.push(e.detail));
+    const first=api.update({
+      text_size:'larger',contrast:'more',transparency:'reduce',specular:false,nav_morph:false,
+      primary:'rebeccapurple',density:'comfortable',performance:'light',design:'adaptive',
+      intensity:0,tokens:{radius:'22px'},future_field:'ignored'
+    });
+    const height=getComputedStyle(root).fontSize;
+    api.update({intensity:2,density:'huge',press:'no',primary:'not-a-color'});
+    const next=api.update({preset:'dark',contrast:'system',material:'clear',intensity:.75});
+    return {
+      version:api.protocolVersion,first,next,events,frozen:Object.isFrozen(first),
+      radius:root.style.getPropertyValue('--glass-radius'),height,
+      reduced:root.dataset.glassReducedTransparency
+    };
+  });
+  expect(results.version).toBe(1);
+  expect(results.frozen).toBe(true);
+  expect(results.first).toMatchObject({
+    preset:'auto',resolved_preset:'light',text_size:'larger',contrast:'more',transparency:'reduce',
+    intensity:0,primary:'#663399',specular:false,nav_morph:false,density:'comfortable',light_rendering:true
+  });
+  expect(results.first).not.toHaveProperty('future_field');
+  expect(results.next).toMatchObject({preset:'dark',contrast:'system',intensity:.75,primary:'#663399'});
+  expect(results.events).toHaveLength(2);
+  expect(results.radius).toBe('22px');
+  expect(parseFloat(results.height)).toBeGreaterThanOrEqual(22);
+  expect(results.reduced).toBe('reduce');
+});
+
+test('an OS accessibility setting overrides a live request for system defaults',async({page})=>{
+  await boot(page);
+  await page.emulateMedia({contrast:'more'});
+  await page.evaluate(()=>shinyglass.update({contrast:'system',intensity:.82}));
+  await expect(page.locator('html')).toHaveAttribute('data-glass-contrast','more');
+  await expect(page.locator('html')).toHaveAttribute('data-sg-contrast','system');
 });

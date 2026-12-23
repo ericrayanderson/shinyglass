@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "shinyglass live theme message v1",
+  "type": "object",
+  "properties": {
+    "preset": {
+      "type": "string",
+      "enum": [
+        "light",
+        "dark",
+        "auto"
+      ]
+    },
+    "primary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "intensity": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "material": {
+      "type": "string",
+      "enum": [
+        "regular",
+        "clear"
+      ]
+    },
+    "plot_surface": {
+      "type": "string",
+      "enum": [
+        "clear",
+        "opaque"
+      ]
+    },
+    "scene": {
+      "type": "string",
+      "enum": [
+        "default",
+        "tahoe",
+        "dusk",
+        "mesh",
+        "aurora",
+        "harbor",
+        "grove"
+      ]
+    },
+    "style": {
+      "type": "string",
+      "enum": [
+        "default",
+        "clear",
+        "tinted"
+      ]
+    },
+    "icon_style": {
+      "type": "string",
+      "enum": [
+        "clear",
+        "color",
+        "all"
+      ]
+    },
+    "design": {
+      "type": "string",
+      "enum": [
+        "adaptive",
+        "classic",
+        "minimal"
+      ]
+    },
+    "density": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "compact",
+        "comfortable"
+      ]
+    },
+    "performance": {
+      "type": "string",
+      "enum": [
+        "auto",
+        "full",
+        "light"
+      ]
+    },
+    "contrast": {
+      "type": "string",
+      "enum": [
+        "system",
+        "more"
+      ]
+    },
+    "transparency": {
+      "type": "string",
+      "enum": [
+        "system",
+        "reduce"
+      ]
+    },
+    "text_size": {
+      "type": "string",
+      "enum": [
+        "system",
+        "large",
+        "larger"
+      ]
+    },
+    "tokens": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "tint": {
+      "type": "boolean"
+    },
+    "ambient_motion": {
+      "type": "boolean"
+    },
+    "flatten": {
+      "type": "boolean"
+    },
+    "refraction": {
+      "type": "boolean"
+    },
+    "morph": {
+      "type": "boolean"
+    },
+    "press": {
+      "type": "boolean"
+    },
+    "scroll_edge": {
+      "type": "boolean"
+    },
+    "minimize_tabs": {
+      "type": "boolean"
+    },
+    "floating_sidebar": {
+      "type": "boolean"
+    },
+    "pointer_specular": {
+      "type": "boolean"
+    },
+    "nav_pill": {
+      "type": "boolean"
+    },
+    "motion": {
+      "type": "boolean"
+    },
+    "specular": {
+      "type": "boolean"
+    },
+    "nav_morph": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": false
+}

@@ -474,6 +474,12 @@ glass_theme <- function(
 #' @param pointer_specular,nav_pill,motion Optional logicals. See
 #'   [glass_theme()].
 #' @param design,density,performance Optional display settings as in [glass_theme()].
+#' @param specular,nav_morph Optional logicals for highlights and compact
+#'   navigation. See [glass_theme()].
+#' @param contrast Increase contrast with `"more"` or follow `"system"`.
+#' @param transparency Choose `"reduce"` or `"system"`. System accessibility
+#'   settings still take priority.
+#' @param text_size Reading size, one of `"system"`, `"large"`, or `"larger"`.
 #' @param style Optional `"default"`, `"clear"`, or `"tinted"`. Also sets
 #'   intensity when `intensity` is not given.
 #'
@@ -525,7 +531,9 @@ update_glass_theme <- function(
     pointer_specular = NULL,
     nav_pill = NULL,
     style = NULL,
-    motion = NULL, design = NULL, density = NULL, performance = NULL) {
+    motion = NULL, design = NULL, density = NULL, performance = NULL,
+    specular = NULL, nav_morph = NULL, contrast = NULL,
+    transparency = NULL, text_size = NULL) {
   if (missing(session) || is.null(session)) {
     .glass_need_session("update_glass_theme")
   }
@@ -619,6 +627,19 @@ update_glass_theme <- function(
   if (!is.null(design)) payload$design <- match.arg(design, c("classic", "adaptive", "minimal"))
   if (!is.null(density)) payload$density <- match.arg(density, c("auto", "compact", "comfortable"))
   if (!is.null(performance)) payload$performance <- match.arg(performance, c("auto", "full", "light"))
+  if (!is.null(specular)) {
+    .glass_assert_flag(specular, "specular")
+    payload$specular <- specular
+  }
+  if (!is.null(nav_morph)) {
+    .glass_assert_flag(nav_morph, "nav_morph")
+    payload$nav_morph <- nav_morph
+  }
+  if (!is.null(contrast)) payload$contrast <- match.arg(contrast, c("system", "more"))
+  if (!is.null(transparency)) {
+    payload$transparency <- match.arg(transparency, c("system", "reduce"))
+  }
+  if (!is.null(text_size)) payload$text_size <- match.arg(text_size, c("system", "large", "larger"))
   if (!length(payload)) return(invisible(session))
 
   # Dual-channel delivery: structured shinyglass payload + legacy glassPreset

@@ -5,6 +5,7 @@ on:
     branches: [main, master]
     paths:
       - "python/**"
+      - "inst/scripts/browser/python*"
       - "frontend/**"
       - "inst/scss/**"
       - "inst/js/**"
@@ -16,6 +17,7 @@ on:
     branches: [main, master]
     paths:
       - "python/**"
+      - "inst/scripts/browser/python*"
       - "frontend/**"
       - "inst/scss/**"
       - "inst/js/**"
@@ -142,3 +144,14 @@ jobs:
           print("isolated wheel OK", len(css), "css bytes")
           PY
           /tmp/sg-venv/bin/pytest -q tests
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Run live Shiny sessions against the isolated wheel
+        working-directory: inst/scripts/browser
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          export PATH="/tmp/sg-venv/bin:$PATH"
+          RUN_PYTHON=1 npx playwright test python.spec.js

@@ -26,6 +26,14 @@ for (const host of hosts) {
     test.setTimeout(65000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
+    // Shiny can debounce text. Check what actually left the browser before
+    // submitting the modal, even on a loaded runner with many live apps.
+    const aliases=[];
+    page.on('websocket',socket=>socket.on('framesent',({payload})=>{
+      if(typeof payload!=='string'||!payload.includes('"alias"'))return;
+      const message=JSON.parse(payload);
+      if(message.method==='update'&&message.data.alias)aliases.push(message.data.alias);
+    }));
     await visit(page,host,'light',1194);
     const stamp=scheme=>page.screenshot({path:info.outputPath(host+'-'+scheme+'.png')});
     await stamp('light');
@@ -41,6 +49,7 @@ for (const host of hosts) {
     await expect(page.locator('#alias')).toHaveValue('Hudson');
     await stamp('modal');
     await page.locator('#alias').fill('North');
+    await expect.poll(()=>aliases.at(-1)).toBe('North');
     await page.locator('#save').click();
     await expect(modal).toHaveCount(0);
     await expect(page.locator('#heading')).toContainText('North');

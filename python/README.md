@@ -63,17 +63,17 @@ app_ui = ui.page_sidebar(
 app = App(app_ui, None)
 ```
 
-### Parameters (same spirit as R)
+### Theme parameters
 
 | Argument | Default | |
 | --- | --- | --- |
-| `preset` | `"light"` | `"light"`, `"dark"`, or `"auto"` |
+| `preset` | `"auto"` | `"light"`, `"dark"`, or `"auto"` |
 | `primary` | `"#007AFF"` | Accent (custom → needs `[theme]`) |
 | `blur` | `36` | Backdrop blur px |
 | `saturation` | `200` | Backdrop saturate % |
 | `radius` | `"1.5rem"` | Corner radius |
 | `intensity` | `0.5` | Ultra Clear (`0`) to Tinted (`1`); iOS 27 midpoint. The web cannot read the OS slider. |
-| `plot_surface` | `"clear"` | `"opaque"` densifies plot / table hosts (~94% panel); chrome stays glass |
+| `plot_surface` | `"opaque"` | Adaptive mode protects plot and table contrast |
 | `scene` | `"default"` | `tahoe` / `dusk` / `mesh` / `aurora` / `harbor` / `grove` |
 | `flatten` | `False` | Print / screenshot mode (or `?glass_flatten=1`) |
 | `persist` | `False` | Remember preset, intensity, scene, plot surface |
@@ -89,6 +89,28 @@ app = App(app_ui, None)
 | `style` | `"default"` | `"clear"` or `"tinted"` sets the starting intensity |
 | `motion` | `True` | `False` turns off every motion effect |
 | `font` | `"matched"` | Bundled Inter (SIL OFL 1.1, served locally) off Apple devices. `"system"` skips it |
+
+### Live changes
+
+Call the helper in a regular reactive effect. It queues the change on the
+current Shiny session and awaits delivery during the session flush.
+Omitted settings retain their values. System accessibility settings
+take priority.
+
+```python
+from shiny import reactive
+from shinyglass import update_glass_theme
+
+def server(input, output, session):
+    @reactive.effect
+    @reactive.event(input.night)
+    def switch_to_night():
+        update_glass_theme(session, preset="dark", density="comfortable")
+```
+
+This example expects a button named `night`. The
+[live settings reference](https://github.com/ericrayanderson/shinyglass/blob/main/frontend/PROTOCOL.md)
+lists all fields and their accepted values.
 
 ### Controls and tokens
 

@@ -29,6 +29,13 @@ bslib so host variables and fonts survive composition.
 
 ## Runtime contract
 
+[The live protocol](PROTOCOL.md) and the installed JSON schema come from
+`tools/frontend.py`. Both adapters check their function signatures and
+validation against this schema. Public Shiny named handlers receive
+messages at startup and after a reconnect. A namespaced listener observes
+only glass messages as a fallback. A weak set prevents the same update
+object from running twice. Do not assign to the host message handler.
+
 The early head script sets `data-glass-*` on the document root before
 paint. The runtime reads that state, owns media listeners and input
 bindings, and exposes setters. The optics bundle applies progressive

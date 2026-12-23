@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from inspect import iscoroutinefunction
 import warnings
 from pathlib import Path
 from typing import Any, Literal, Mapping
@@ -762,18 +763,43 @@ def update_glass_theme(
     design: str | None = None,
     density: str | None = None,
     performance: str | None = None,
+    specular: bool | None = None,
+    nav_morph: bool | None = None,
+    contrast: str | None = None,
+    transparency: str | None = None,
+    text_size: str | None = None,
 ) -> None:
-    """Send a ``shinyglass`` custom message (same payload as R)."""
+    """Queue one live theme update using the public Shiny session API.
+
+    Call inside a regular reactive effect or a module. Shiny delivers the
+    update after the session flush, including effects without any outputs.
+    This function is synchronous. The flush callback awaits the network I/O.
+    """
     payload: dict[str, Any] = {}
     for key, value, options in (
         ("design", design, ("classic", "adaptive", "minimal")),
         ("density", density, ("auto", "compact", "comfortable")),
         ("performance", performance, ("auto", "full", "light")),
+        ("contrast", contrast, ("system", "more")),
+        ("transparency", transparency, ("system", "reduce")),
+        ("text_size", text_size, ("system", "large", "larger")),
     ):
         if value is not None:
             if value not in options:
                 raise ValueError(f"Unknown {key}")
             payload[key] = value
+    for key, flag in (
+        ("tint", tint), ("ambient_motion", ambient_motion), ("flatten", flatten),
+        ("refraction", refraction), ("morph", morph), ("press", press),
+        ("scroll_edge", scroll_edge), ("minimize_tabs", minimize_tabs),
+        ("floating_sidebar", floating_sidebar), ("pointer_specular", pointer_specular),
+        ("nav_pill", nav_pill), ("motion", motion), ("specular", specular),
+        ("nav_morph", nav_morph),
+    ):
+        if flag is not None:
+            if not isinstance(flag, bool):
+                raise ValueError(f"{key} must be a boolean")
+            payload[key] = flag
     if preset is not None:
         if preset not in ("light", "dark", "auto"):
             raise ValueError('preset must be "light", "dark", or "auto"')
@@ -790,10 +816,13 @@ def update_glass_theme(
         if scene not in GLASS_SCENES:
             raise ValueError(f"scene must be one of {GLASS_SCENES}")
         payload["scene"] = scene
-    if flatten is not None:
-        payload["flatten"] = bool(flatten)
     if primary is not None:
-        payload["primary"] = primary
+        from .controls import glass_system_colors
+
+        if not isinstance(primary, str) or not primary.strip():
+            raise ValueError("primary must be a non-empty color")
+        colors = {key.lower(): color for key, color in glass_system_colors().items()}
+        payload["primary"] = colors.get(primary.strip().lower(), primary.strip())
     if material is not None:
         if material not in ("regular", "clear"):
             raise ValueError('material must be "regular" or "clear"')
@@ -802,45 +831,42 @@ def update_glass_theme(
             _deprecate_clear_material()
             if intensity is None:
                 payload["intensity"] = _CLEAR_MATERIAL_INTENSITY
-    if ambient_motion is not None:
-        payload["ambient_motion"] = bool(ambient_motion)
-    if tint is not None:
-        payload["tint"] = bool(tint)
-    if refraction is not None:
-        payload["refraction"] = bool(refraction)
-    if morph is not None:
-        payload["morph"] = bool(morph)
-    if press is not None:
-        payload["press"] = bool(press)
-    if scroll_edge is not None:
-        payload["scroll_edge"] = bool(scroll_edge)
-    if minimize_tabs is not None:
-        payload["minimize_tabs"] = bool(minimize_tabs)
     if icon_style is not None:
         if icon_style not in ("clear", "color", "all"):
             raise ValueError('icon_style must be "clear", "color", or "all"')
         payload["icon_style"] = icon_style
-    if floating_sidebar is not None:
-        payload["floating_sidebar"] = bool(floating_sidebar)
-    if pointer_specular is not None:
-        payload["pointer_specular"] = bool(pointer_specular)
-    if nav_pill is not None:
-        payload["nav_pill"] = bool(nav_pill)
     if style is not None:
         if style not in ("default", "clear", "tinted"):
             raise ValueError('style must be "default", "clear", or "tinted"')
         payload["style"] = style
         if intensity is None and style in ("clear", "tinted"):
             payload["intensity"] = 0.12 if style == "clear" else 1.0
-    if motion is not None:
-        payload["motion"] = bool(motion)
     if tokens:
-        payload["tokens"] = dict(tokens)
+        from .tokens import _normalize_tokens
+
+        normalized = _normalize_tokens(tokens)
+        if normalized:
+            payload["tokens"] = normalized
     if not payload:
         return
-    session.send_custom_message("shinyglass", payload)
+    messages: list[tuple[str, Any]] = [("shinyglass", payload)]
     if preset is not None:
-        session.send_custom_message("glassPreset", preset)
+        messages.append(("glassPreset", preset))
+
+    send = session.send_custom_message
+    if iscoroutinefunction(send):
+        # AppSession and SessionProxy both expose an async sender. Await it
+        # on the owning session so exceptions follow Shiny's error handling
+        # and a legacy preset cannot overtake its accompanying settings.
+        async def flush() -> None:
+            for name, value in messages:
+                await send(name, value)
+
+        session.on_flushed(flush, once=True)
+    else:
+        # Some embedding hosts have a synchronous, immediately sending API.
+        for name, value in messages:
+            send(name, value)
 
 
 def _css_width(width: str | float | None) -> str | None:
