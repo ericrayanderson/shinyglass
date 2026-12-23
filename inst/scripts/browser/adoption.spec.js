@@ -131,6 +131,16 @@ test('short navigation stays directly accessible on a tablet in portrait',async(
   await open(page,'bslib',810);
   const tab=page.locator('.navbar-nav').getByText('Readings');
   await expect(tab).toBeVisible();
+  for(const width of [810,1280,810]) {
+    await page.setViewportSize({width,height:844});
+    await expect.poll(()=>tab.evaluate(el=>{
+      const css=getComputedStyle(el);
+      return Math.min(parseFloat(css.paddingLeft),parseFloat(css.paddingRight));
+    })).toBeGreaterThanOrEqual(12);
+    if (await page.evaluate(()=>matchMedia('(any-pointer:coarse)').matches)) {
+      expect(Math.round((await tab.boundingBox()).height)).toBeGreaterThanOrEqual(44);
+    }
+  }
   await expect(page.locator('.navbar-toggle')).toBeHidden();
   await expect(page.locator('.sg-phone-nav')).toHaveCount(0);
   await page.screenshot({path:info.outputPath('tablet-portrait.png')});

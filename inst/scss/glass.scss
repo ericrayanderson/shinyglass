@@ -9031,6 +9031,9 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .navbar-collapse { gap: .5rem; }
     .navbar-nav {
       @include sg-floating;
+      // bslib sets this to zero for underline navigation. Bootstrap uses
+      // the variable in the expanded navbar, even after the underline goes.
+      --bs-navbar-nav-link-padding-x: .95rem;
       border-radius: 2rem;
       margin-block: 0;
       padding: .215rem;
@@ -9042,7 +9045,10 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       align-items: center;
       row-gap: .125rem;
       > li > a, > .nav-item > .nav-link {
-        padding: .59rem .95rem;
+        padding: .59rem var(--bs-navbar-nav-link-padding-x);
+        @media (any-pointer: coarse) {
+          padding-block: Max(.59rem, calc(22px - .675em));
+        }
         border: 0 !important;
         border-radius: 2rem !important;
         font-size: .935rem;
