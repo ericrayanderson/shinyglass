@@ -49,9 +49,9 @@ table.numbers :is(th,td):first-child{overflow-wrap:anywhere;padding-left:0}
 @media(prefers-reduced-transparency:reduce),(forced-colors:active){nav{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
 @media print{header,.filters{display:none}body{padding:0}h2{break-after:avoid}tr{break-inside:avoid}.table{overflow:visible}}
 </style>
-<header><nav aria-label="Project"><a href="../">shinyglass</a><a href="evidence.json">Data</a><a href="https://github.com/ericrayanderson/shinyglass/actions/runs/51261055142">CI run</a></nav></header>
+<header><nav aria-label="Project"><a href="../">shinyglass</a><a href="evidence.json">Data</a><a href="https://github.com/ericrayanderson/shinyglass/actions/runs/51261479443">CI run</a></nav></header>
 <main>
-<p class="eyebrow">Browser tests · <a href="https://github.com/ericrayanderson/shinyglass/commit/c41e34d2519be152cdade4b32a3d5d4bc1cf6f6b">Commit c41e34d2</a> · 2026-12-23 06:12 UTC</p>
+<p class="eyebrow">Browser tests · <a href="https://github.com/ericrayanderson/shinyglass/commit/4a7eaf01866cc6c65b41d629bb7fefb428486349">Commit 4a7eaf01</a> · 2026-12-23 06:19 UTC</p>
 <h1>Quality report</h1>
 <p>Results from Chromium, Firefox and WebKit on Linux. The same examples run in light and dark appearances with native Shiny inputs and bslib layouts.</p>
 <dl class="stats">
@@ -94,8 +94,8 @@ table.numbers :is(th,td):first-child{overflow-wrap:anywhere;padding-left:0}
 <article>
 <p>After 10 warmup cycles, two Chromium sessions replaced the same controls 80 times. The table shows changes after garbage collection.</p>
 <div class="table" tabindex="0" role="region" aria-label="Changes in memory"><table class="numbers"><thead>
-<tr><th>App</th><th>Nodes</th><th>Listeners</th><th>JS heap</th></tr></thead><tbody><tr><td>shinyglass</td><td>+16</td><td>+0</td><td>+0.69 MiB</td></tr><tr><td>Plain bslib</td><td>+14,336</td><td>+270</td><td>+1.86 MiB</td></tr></tbody></table></div>
-<p>In a separate stress test with 120 cards and 1,000 table rows, the median render took 50 ms and the median update took 33 ms over 10 rounds.</p>
+<tr><th>App</th><th>Nodes</th><th>Listeners</th><th>JS heap</th></tr></thead><tbody><tr><td>shinyglass</td><td>+16</td><td>+0</td><td>+0.68 MiB</td></tr><tr><td>Plain bslib</td><td>+14,336</td><td>+270</td><td>+1.85 MiB</td></tr></tbody></table></div>
+<p>In a separate stress test with 120 cards and 1,000 table rows, the median render took 102 ms and the median update took 33 ms over 10 rounds.</p>
 <p>Timing depends on the runner. Use the <a href="https://github.com/ericrayanderson/shinyglass/tree/main/frontend/benchmarks">benchmark instructions</a> to measure your own app.</p>
 </article>
 </div>
