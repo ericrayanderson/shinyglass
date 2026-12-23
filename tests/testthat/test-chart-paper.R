@@ -38,6 +38,19 @@ test_that("opaque exports cover a contrasting canvas while clear exports preserv
   # Exercise the default PNG backend, including Quartz on macOS, using
   # the same device selection as an ordinary PNG download.
   before <- grDevices::dev.list()
+  # Quartz can apply a color profile when writing PNGs. Compare exact
+  # samples drawn through the same device, including the canvas underneath.
+  swatch <- function(color) {
+    ref <- tempfile(fileext = ".png")
+    on.exit(unlink(ref), add = TRUE)
+    grDevices::png(ref, width = 120, height = 120, bg = color)
+    tryCatch({
+      graphics::par(mar = rep(0, 4))
+      graphics::plot.new()
+      graphics::rect(0, 0, 1, 1, col = color, border = NA)
+    }, finally = grDevices::dev.off())
+    png::readPNG(ref)[60, 60, 1:3]
+  }
   path <- tempfile(fileext = ".png")
   on.exit(unlink(path), add = TRUE)
   render <- function(preset, surface) {
@@ -47,15 +60,17 @@ test_that("opaque exports cover a contrasting canvas while clear exports preserv
       ggplot2::geom_point() + theme_glass(preset, surface = surface)
     print(p)
   }
+  canvas <- swatch("#FF00FF")
   for (preset in c("light", "dark")) {
     render(preset, "opaque")
     image <- png::readPNG(path)
-    rgb <- grDevices::col2rgb(glass_plot_colors(preset, surface = "opaque")$paper)
-    expect_equal(round(image[1, 1, 1:3] * 255), as.numeric(rgb))
-    expect_equal(round(image[249, 339, 1:3] * 255), as.numeric(rgb))
+    paper <- swatch(glass_plot_colors(preset, surface = "opaque")$paper)
+    expect_false(identical(paper, canvas))
+    expect_identical(image[1, 1, 1:3], paper)
+    expect_identical(image[249, 339, 1:3], paper)
   }
   render("dark", "clear")
-  expect_equal(png::readPNG(path)[1, 1, 1:3], c(1, 0, 1))
+  expect_identical(png::readPNG(path)[1, 1, 1:3], canvas)
   expect_identical(grDevices::dev.list(), before)
 })
 

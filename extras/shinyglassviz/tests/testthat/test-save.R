@@ -1,21 +1,37 @@
 test_that("base and ggplot files have solid backgrounds and requested dimensions", {
   skip_if_not_installed("png")
   skip_if_not(capabilities("png"))
+  # Quartz can apply a color profile when writing PNGs. Compare exact
+  # samples drawn through the same device, including the canvas underneath.
+  swatch <- function(color) {
+    ref <- tempfile(fileext = ".png")
+    on.exit(unlink(ref), add = TRUE)
+    grDevices::png(ref, width = 120, height = 120, bg = color)
+    tryCatch({
+      graphics::par(mar = rep(0, 4))
+      graphics::plot.new()
+      graphics::rect(0, 0, 1, 1, col = color, border = NA)
+    }, finally = grDevices::dev.off())
+    png::readPNG(ref)[60, 60, 1:3]
+  }
+  night <- swatch("#1C1C1E")
+  day <- swatch("#FFFFFF")
+  expect_false(identical(day, night))
   a <- tempfile(fileext = ".PNG")
   b <- tempfile()
   on.exit(unlink(c(a, b)))
   save_glass_plot(a, graphics::plot(datasets::cars), preset = "dark", width = 4, height = 3, res = 96)
   image <- png::readPNG(a)
   expect_equal(dim(image)[1:2], c(288, 384))
-  expect_equal(round(image[1, 1, 1:3] * 255), c(28, 28, 30))
+  expect_identical(image[1, 1, 1:3], night)
   save_glass_plot(b, quote(graphics::plot(datasets::cars)), quoted = TRUE, format = "png")
-  expect_equal(png::readPNG(b)[1, 1, 1:3], c(1, 1, 1))
+  expect_identical(png::readPNG(b)[1, 1, 1:3], day)
   if (requireNamespace("ggplot2", quietly = TRUE)) {
     unlink(b)
     plot <- ggplot2::ggplot(datasets::mtcars, ggplot2::aes(wt, mpg)) + ggplot2::geom_point()
     save_glass_plot(b, plot, format = "png", preset = "dark")
     image <- png::readPNG(b)
-    expect_equal(round(image[1, 1, 1:3] * 255), c(28, 28, 30))
+    expect_identical(image[1, 1, 1:3], night)
   }
 })
 
