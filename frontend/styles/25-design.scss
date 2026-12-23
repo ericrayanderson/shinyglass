@@ -151,54 +151,7 @@
   line-height: 1;
   cursor: pointer;
   border-radius: 50%;
-}
-.sg-preferences {
-  margin: auto;
-  width: 24rem;
-  max-width: calc(100% - 2rem);
-  max-height: 85vh;
-  max-height: 85dvh;
-  overscroll-behavior: contain;
-  padding: 0 1.25rem 1rem;
-  border-radius: 1.5rem;
-  &::backdrop { background: rgba(12, 21, 39, .32); }
-  header, label {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    margin: 0;
-    padding: .45rem 0;
-    min-height: 3.25rem;
-    border-bottom: 1px solid var(--sg-line);
-    font-weight: 500;
-  }
-  header {
-    position: sticky;
-    top: 0;
-    background: var(--sg-paper);
-    font-weight: 650;
-    font-size: 1.25rem;
-    z-index: 1;
-  }
-  button, select, input {
-    color: inherit;
-    accent-color: var(--glass-accent);
-    max-width: 100%;
-    min-height: 44px;
-    cursor: pointer;
-  }
-  button, select {
-    background: var(--sg-canvas);
-    border: 1px solid var(--sg-line);
-    border-radius: .85rem;
-    padding: .4rem .75rem;
-    font-size: 1rem;
-  }
-  input[type="checkbox"] { width: 1.25rem; }
-}
-@media print {
+}@media print {
   .sg-preferences, .sg-appearance { display: none !important; }
   .sg-surface { background: white !important; color: black; backdrop-filter: none !important; }
 }

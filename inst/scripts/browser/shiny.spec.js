@@ -91,7 +91,7 @@ test('adopted dashboard keeps bindings, appearance preferences and focus', async
   await expect(page.locator('.card').first()).toHaveCSS('backdrop-filter', 'none');
   await trigger.click();
   await expect(dialog.getByLabel('Accent')).toHaveValue('#006747');
-  await dialog.getByRole('combobox', { name: 'Mode', exact: true }).selectOption('dark');
+  await dialog.getByRole('radio', { name: 'Dark', exact: true }).click();
   await dialog.getByLabel('Design').selectOption('minimal');
   await dialog.getByLabel('Contrast').selectOption('more');
   await dialog.getByLabel('Transparency').selectOption('reduce');
