@@ -73,7 +73,7 @@ glass_demo()
 #> 1                             Set a daily goal and compare a week of movement.
 #> 2    Explore a sample portfolio and see how a price change affects allocation.
 #> 3               Compare hourly forecasts and switch units across three cities.
-#> 4                     Follow an offline route and inspect stops along the way.
+#> 4                   Follow a harbor walk and plan your pace on an offline map.
 #> 5    Compare operating profit across regions and inspect the quarterly ledger.
 #> 6                      Filter recruitment status across fictional study sites.
 #> 7               Model a discount and export the adjusted orders as a CSV file.

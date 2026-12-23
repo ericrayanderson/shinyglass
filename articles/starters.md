@@ -100,7 +100,7 @@ time.
 | health | Activity | Set a daily goal and compare a week of movement. |
 | portfolio | Portfolio | Explore a sample portfolio and see how a price change affects allocation. |
 | weather | Forecast | Compare hourly forecasts and switch units across three cities. |
-| maps | Trail guide | Follow an offline route and inspect stops along the way. |
+| maps | Trail guide | Follow a harbor walk and plan your pace on an offline map. |
 | executive | Business review | Compare operating profit across regions and inspect the quarterly ledger. |
 | clinical-trials | Study progress | Filter recruitment status across fictional study sites. |
 | sales | Sales | Model a discount and export the adjusted orders as a CSV file. |
