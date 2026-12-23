@@ -27,7 +27,7 @@ from .controls import (
     observe_glass_scene,
     observe_glass_theme_toggle,
 )
-from .plots import glass_plot_colors, glass_resolved_preset
+from .plots import glass_palette, glass_plot_colors, glass_resolved_preset
 from .theme import (
     GLASS_SCENES,
     glass_intensity_slider,
@@ -127,6 +127,7 @@ __all__ = [
     "glass_css_tokens",
     "glass_flatten",
     "glass_plot_colors",
+    "glass_palette",
     "glass_plot_surface_input",
     "glass_preset_input",
     "glass_resolved_preset",

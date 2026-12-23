@@ -153,6 +153,8 @@ plotly_glass <- function(p = NULL, preset = NULL, input = NULL,
       color = pal$ink,
       tickfont = list(color = pal$ink)
     ),
+    hoverlabel = list(bgcolor = .glass_paper(pal), font = list(color = pal$ink)),
+    colorway = glass_palette(8, preset = pal$preset),
     legend = list(bgcolor = pal$paper, font = list(color = pal$ink)),
     margin = list(l = 56, r = 24, t = 36, b = 64)
   )

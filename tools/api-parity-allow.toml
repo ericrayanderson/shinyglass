@@ -4,6 +4,16 @@
 # entries so this list stays accurate.
 
 [r_only]
+glass_brand = "R PNG raster and contrast helper."
+glass_export_tokens = "R jsonlite token exchange."
+glass_import_tokens = "R jsonlite token exchange."
+scale_color_glass = "ggplot2 scale for R."
+scale_fill_glass = "ggplot2 scale for R."
+glass_map_options = "Options for the leaflet and mapgl R packages."
+reactable_theme_glass = "reactable R widget theme."
+highcharter_glass = "highcharter R widget theme."
+echarts4r_glass = "echarts4r R widget theme."
+ggiraph_glass = "ggiraph R widget theme."
 glass_config = "R argument lists for do.call. Python accepts a dictionary via **kwargs."
 glass = "R Shiny page and bs_theme adoption."
 glass_inspect = "Inspects R htmltools objects."
