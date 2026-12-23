@@ -9028,11 +9028,108 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       }
       &:disabled, &.disabled { cursor: not-allowed; opacity: .65; }
     }
-    .input-group .form-control:not(:last-child) {
+    // Make start and end separate affordances with a plain-language divider.
+    // A narrow sidebar needs the same reflow as a very small display.
+    &.shiny-date-range-input:not(.sg-toolbar *) {
+      container-type: inline-size;
+      container-name: sg-date;
+    }
+    &.shiny-date-range-input > .input-daterange.input-group {
+      display: grid;
+      align-items: center;
+      grid-template-columns: minmax(0, 1fr) fit-content(22%) minmax(0, 1fr);
+      gap: .45rem;
+      width: 100%;
+      > input.form-control[type="text"] {
+        width: 100% !important;
+        height: auto;
+        min-width: 0;
+        padding-inline: .35rem;
+        text-align: center;
+        margin: 0;
+        font-variant-numeric: tabular-nums;
+        border-radius: .85rem !important;
+      }
+      > .input-group-addon,
+      .input-group-text {
+        display: block;
+        width: auto;
+        min-width: 0;
+        height: auto;
+        margin: 0;
+        padding: 0;
+        background: none !important;
+        border: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+        font-size: var(--sg-label);
+        color: var(--sg-muted);
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      @container sg-date (max-width: 17rem) {
+        grid-template-columns: minmax(0, 1fr);
+        gap: .2rem;
+      }
+    }
+
+    // Preserve the native chooser, progress, drop zone and file name.
+    .input-group:has(> label .btn-file input.shiny-input-file) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: .5rem;
+      label.input-group-btn {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        margin: 0;
+        .btn.btn-file {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          position: relative;
+          border: 1px solid transparent !important;
+          border-radius: 2rem !important;
+          background: var(--sg-control-fill) !important;
+          color: var(--sg-tint-ink) !important;
+          font-size: .95rem;
+          font-weight: 570;
+          min-height: var(--sg-touch);
+          padding: .5rem 1rem;
+          box-shadow: none;
+          -webkit-backdrop-filter: none;
+          backdrop-filter: none;
+          &:has(:focus-visible) { outline: 3px solid var(--sg-tint-ink); outline-offset: 2px; }
+          &:hover { background: var(--sg-track) !important; }
+          input[data-sg-hitbox] {
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            cursor: pointer;
+            margin: 0;
+          }
+        }
+      }
+      > input.form-control[readonly][type="text"]:not(.selectized):not(.shiny-input-checkbox):not(.irs-hidden-input) {
+        flex: 1 1 7em;
+        width: 0;
+        min-width: 0;
+        padding-inline: .2rem;
+        margin: 0;
+        text-overflow: ellipsis;
+        background: transparent !important;
+      }
+    }
+
+    .input-group:not(.input-daterange) .form-control:not(:last-child) {
       border-start-end-radius: 0 !important;
       border-end-end-radius: 0 !important;
     }
-    .input-group .form-control:not(:first-child) {
+    .input-group:not(.input-daterange) .form-control:not(:first-child) {
       border-start-start-radius: 0 !important;
       border-end-start-radius: 0 !important;
     }
@@ -9077,10 +9174,9 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .shiny-input-container .form-control:enabled:focus { color: var(--sg-ink); }
   }
 
-  // Standalone settings rows in a group get switches. Checkbox groups and
+  // Standalone settings rows get switches. Checkbox groups and
   // radio lists retain discrete selection indicators.
-  :is(.sidebar,form.well,.card-body,.modal-body,.sg-inspector,.sg-filters)
-    .shiny-input-container:not(.shiny-input-checkboxgroup) > .checkbox:not(.sg-switch *) {
+  .shiny-input-container:not(.shiny-input-checkboxgroup,.shiny-input-container-inline,.form-inline *) > .checkbox:not(.sg-switch *) {
     margin: 0;
     > label:has(> input.shiny-input-checkbox + span) {
       display: flex;
@@ -9229,6 +9325,11 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 }
 
 :root[data-glass-design="adaptive"] {
+  // Avoid touching edges when an ungrouped inline action row wraps.
+  :is(.container-fluid,.tab-pane,[class^="col-"],.card-body,form.well):not(.form-inline):has(> .btn + .btn)
+    > .btn:is(:has(+ .btn), .btn + .btn) {
+    margin-block: .25rem;
+  }
   .btn:not(.btn-group *,.input-group *), .sg-open, .sg-close {
     border-radius: 3rem !important;
     min-height: var(--sg-touch);

@@ -176,3 +176,50 @@ test('closing a transient modal releases its Bootstrap instance and restores foc
   await expect.poll(()=>page.evaluate(()=>window.modalInstance())).toBe(false);
   await expect(page.locator('#details')).toBeFocused();
 });
+
+test('small forms retain date endpoints, RTL switches and the native chooser',async({page},info)=>{
+  test.setTimeout(60000);
+  await page.setViewportSize({width:320,height:850});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page);
+  const start=page.getByRole('textbox',{name:'Zeitraum Beginn'});
+  const end=page.getByRole('textbox',{name:'Zeitraum Ende'});
+  await expect(start).toHaveValue('2025-02-01');
+  await expect(end).toHaveValue('2025-03-01');
+  const file=page.locator('#attachment');
+  const button=page.locator('.btn-file:has(#attachment)');
+  for (const colorScheme of ['light','dark']) {
+    await page.emulateMedia({colorScheme});
+    await expect(page.locator('html')).toHaveAttribute('data-glass-preset',colorScheme);
+    const dates=await page.locator('#period input').evaluateAll(items=>items.map(input=>({
+      y:input.getBoundingClientRect().y,
+      height:input.offsetHeight,
+      clipped:input.scrollWidth>input.clientWidth+1
+    })));
+    expect(dates).toHaveLength(2);
+    expect(dates[0].y).toBeCloseTo(dates[1].y,0);
+    expect(dates.every(item=>!item.clipped&&item.height>=44)).toBe(true);
+    const box=await button.boundingBox();
+    const target=await file.boundingBox();
+    expect(target.height).toBeGreaterThanOrEqual(42);
+    expect(Math.abs(target.y-box.y)).toBeLessThanOrEqual(2);
+    expect(Math.abs(target.width-box.width)).toBeLessThanOrEqual(3);
+    const rtl=page.locator('#enabled');
+    await expect(rtl).toHaveCSS('direction','rtl');
+    await expect(rtl).toHaveCSS('appearance','none');
+    expect((await rtl.boundingBox()).x).toBeLessThan((await page.locator('#enabled + span').boundingBox()).x);
+    await page.locator('#pin').focus();
+    await page.keyboard.press('Tab');
+    await expect(file).toBeFocused();
+    await expect(page.locator('.glass-file-scrim.is-active')).toHaveCount(0);
+    await page.screenshot({path:info.outputPath('form-'+colorScheme+'.png')});
+  }
+  const [chooser]=await Promise.all([page.waitForEvent('filechooser'),button.click()]);
+  await chooser.setFiles({name:'Düsseldorf.csv',mimeType:'text/csv',buffer:Buffer.from('value\n1')});
+  await expect(page.locator('#filename')).toHaveText('Düsseldorf.csv');
+  await expect(page.locator('.glass-file-scrim.is-active')).toHaveCount(0);
+  await page.setViewportSize({width:260,height:850});
+  await expect.poll(async()=> (await end.boundingBox()).y-(await start.boundingBox()).y).toBeGreaterThan(44);
+  const overflow=await page.locator('#period').evaluate(el=>el.scrollWidth-el.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(1);
+});
