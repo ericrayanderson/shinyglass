@@ -45,7 +45,7 @@ glass_mobile <- function(title = NULL, navigation = c("auto", "bottom", "inline"
 .glass_mobile_dependency <- function() {
   htmltools::htmlDependency(
     name = "shinyglass-mobile", version = as.character(utils::packageVersion("shinyglass")),
-    src = system.file("js", package = "shinyglass"),
+    src = system.file("js", "min", package = "shinyglass"),
     script = "glass-mobile.js", all_files = FALSE
   )
 }

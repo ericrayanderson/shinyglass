@@ -13,6 +13,7 @@ from ._assets import (
     _package_static,
     has_vendored_static,
     js_dir,
+    runtime_dir,
     package_root,
     precompiled_theme_css,
     scss_path,
@@ -357,7 +358,7 @@ class GlassTheme(Theme):
         else:
             deps = list(super()._html_dependencies())
 
-        js_src = str(js_dir())
+        js_src = str(runtime_dir())
         deps.append(
             HTMLDependency(
                 name="shinyglass-preset",

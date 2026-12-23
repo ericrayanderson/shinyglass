@@ -2,7 +2,7 @@
 
 from htmltools import HTMLDependency, tags
 
-from ._assets import js_dir
+from ._assets import runtime_dir
 from ._version import __version__
 
 
@@ -24,9 +24,9 @@ def glass_lens(*children, profile="regular", image=None, renderer="auto", class_
             raise ValueError("Supply a nonempty image URL")
         layer = [
             HTMLDependency(name="shinyglass-lens", version=__version__,
-                           source={"subdir": str(js_dir())},
-                           script={"src": "glass-lens.js"}, all_files=False),
-            tags.img(class_="sg-environment", src=image, alt="", decoding="async"),
+                           source={"subdir": str(runtime_dir() / "lens")},
+                           script={"src": "glass-lens.js"}, all_files=True),
+            tags.img(class_="sg-environment", src=image, alt="", loading="lazy", decoding="async"),
             tags.canvas(class_="sg-reflection", aria_hidden="true"),
         ]
     return tags.div(*layer, *children, class_=("sg-surface sg-lens " + (class_ or "")).strip(),

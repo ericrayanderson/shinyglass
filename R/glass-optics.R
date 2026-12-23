@@ -34,11 +34,11 @@ glass_lens <- function(..., profile = c("regular", "thin", "deep", "crystal"),
       htmltools::htmlDependency(
         name = "shinyglass-lens",
         version = as.character(utils::packageVersion("shinyglass")),
-        src = system.file("js", package = "shinyglass"),
-        script = "glass-lens.js", all_files = FALSE
+        src = system.file("js", "min", "lens", package = "shinyglass"),
+        script = "glass-lens.js", all_files = TRUE
       ),
       htmltools::tags$img(class = "sg-environment", src = image, alt = "",
-                          decoding = "async"),
+                          loading = "lazy", decoding = "async"),
       htmltools::tags$canvas(class = "sg-reflection", `aria-hidden` = "true")
     )
   }

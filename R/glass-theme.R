@@ -366,7 +366,7 @@ glass_theme <- function(
   theme <- bslib::bs_add_rules(theme, bridge)
 
   pkg_version <- as.character(utils::packageVersion("shinyglass"))
-  js_src <- system.file("js", package = "shinyglass")
+  js_src <- system.file("js", "min", package = "shinyglass")
 
   # Early head script: set data-glass-preset before first paint.
   # "auto" resolves prefers-color-scheme on the client.

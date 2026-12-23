@@ -34,6 +34,14 @@ ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
   host <- query$host
   if (is.null(host)) host <- "bslib"
+  if (host == "delivery") {
+    return(fluidPage(lang = "en", titlePanel("Expedition"),
+      filters(), textOutput("heading"),
+      div(style = "height: 5000px"),
+      glass_lens(actionButton("inspect", "Inspect"), image = "delivery-img.svg"),
+      glass_lens(actionButton("pin", "Pin"), image = "delivery-img.svg")
+    ))
+  }
   if (host == "ranges") {
     return(fluidPage(lang = "en",
       titlePanel("Observations"), textOutput("heading"),
