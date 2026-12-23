@@ -24,16 +24,19 @@
         b: parseInt(h.slice(4, 6), 16),
       };
     }
-    m = color.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
-    if (m) {
-      var r = parseInt(m[1], 10);
-      var g = parseInt(m[2], 10);
-      var b = parseInt(m[3], 10);
-      function toHex(n) {
-        var s = n.toString(16);
-        return s.length === 1 ? "0" + s : s;
-      }
-      return { hex: "#" + toHex(r) + toHex(g) + toHex(b), r: r, g: g, b: b };
+    // Normalize named, functional and modern CSS colors with the browser's
+    // own parser. Only the uncommon path creates a 1px scratch canvas.
+    if (!window.CSS || !CSS.supports("color",color) || /^(var\(|currentcolor|inherit|initial|unset|revert)/i.test(color)) return null;
+    var canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 1;
+    var ctx = canvas.getContext("2d");
+    if (ctx) {
+      ctx.fillStyle = color;
+      ctx.fillRect(0,0,1,1);
+      var rgb = ctx.getImageData(0,0,1,1).data;
+      if (!rgb[3]) return null;
+      function toHex(n) { return ("0" + n.toString(16)).slice(-2); }
+      return {hex:"#"+toHex(rgb[0])+toHex(rgb[1])+toHex(rgb[2]),r:rgb[0],g:rgb[1],b:rgb[2]};
     }
     return null;
   }

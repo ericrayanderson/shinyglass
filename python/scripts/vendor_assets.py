@@ -126,6 +126,7 @@ def vendor(*, quiet: bool = False) -> Path:
     )
 
     shutil.copy2(scss_src, STATIC / "glass.scss")
+    shutil.copy2(root / "inst" / "protocol.json", STATIC / "protocol.json")
     shutil.copy2(root / "inst" / "icons" / "outline.json", STATIC / "outline.json")
     shutil.copy2(js_src, STATIC / "shiny-glass.js")
     shutil.copy2(root / "inst" / "js" / "glass-lens.js", STATIC / "glass-lens.js")
@@ -173,7 +174,7 @@ def vendor(*, quiet: bool = False) -> Path:
             [
                 "shinyglass static assets",
                 "source=inst",
-                "files=min/,outline.json,glass.scss,shiny-glass.js,glass-ios27.js,glass-lens.js,glass-mobile.js,glass-intensity-head.js,theme-light.css,theme-dark.css,"
+                "files=protocol.json,min/,outline.json,glass.scss,shiny-glass.js,glass-ios27.js,glass-lens.js,glass-mobile.js,glass-intensity-head.js,theme-light.css,theme-dark.css,"
                 "glass-rules-light.css,glass-rules-dark.css",
             ]
         )
