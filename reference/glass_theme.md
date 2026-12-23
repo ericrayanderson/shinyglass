@@ -46,7 +46,8 @@ glass_theme(
   style = c("default", "clear", "tinted"),
   motion = TRUE,
   font = c("matched", "system"),
-  ...
+  ...,
+  .base = NULL
 )
 ```
 
@@ -238,6 +239,12 @@ glass_theme(
 
   Additional arguments forwarded to
   [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html).
+
+- .base:
+
+  An existing Bootstrap 5 theme. Prefer
+  [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+  for composition.
 
 ## Value
 

@@ -31,6 +31,33 @@ Development builds (GitHub):
 remotes::install_github("ericrayanderson/shinyglass")
 ```
 
+## Apply glass in one line
+
+On the development branch, add this just before `shinyApp(ui, server)`
+in a classic Shiny or bslib application. No observer or server edit is
+required.
+
+``` r
+
+ui <- shinyglass::glass(ui)
+```
+
+To preserve a Bootstrap 5 brand theme, pass it directly.
+
+``` r
+
+theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia") |>
+  shinyglass::glass()
+```
+
+For a new page use `theme = shinyglass::glass_theme(preset = "auto")`.
+Use `glass_inspect(ui)` to preview migration. Unthemed classic pages
+move to Bootstrap 5. Check older CSS and plugins, or use
+`glass(ui, strategy = "overlay")` for a lighter visual treatment that
+keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this
+overlay automatically. A second call leaves an already decorated page
+unchanged.
+
 ## Mobile support
 
 The same app works on desktop and phone with no extra code. Controls are
@@ -44,7 +71,7 @@ a phone-sized frame](reference/figures/phone-frame-harbor.png)
 
 *Harbor notes on desktop and on a phone, from the same code.*
 
-## Quick start
+## Optional appearance controls
 
 ``` r
 
@@ -217,6 +244,10 @@ Create and update a Liquid Glass theme for your Shiny app.
 
 - [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
   : Liquid Glass theme for 'shiny'
+
+- [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+  [`glass_inspect()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+  : Apply glass to an existing Shiny page or bslib theme
 
 - [`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
   : Update glass theme options in a running app

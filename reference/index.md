@@ -11,6 +11,10 @@ Create and update a Liquid Glass theme for your Shiny app.
 - [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
   : Liquid Glass theme for 'shiny'
 
+- [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+  [`glass_inspect()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+  : Apply glass to an existing Shiny page or bslib theme
+
 - [`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
   : Update glass theme options in a running app
 
