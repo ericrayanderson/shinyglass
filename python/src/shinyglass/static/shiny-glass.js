@@ -3211,7 +3211,9 @@
         scrolling : doc.scrollingElement;
       if (view && topBar && view.scrollTop > 1) {
         const r = topBar.getBoundingClientRect();
-        if (r.bottom > 0 && r.top < 48 && r.height < innerHeight/3) above = r.bottom+28;
+        // A pinned phone title can sit below a cutout taller than 48px.
+        const pinned = r.top < 48 || topBar.classList.contains("sg-nav-host");
+        if (r.bottom > 0 && pinned && r.height < innerHeight/3) above = r.bottom+28;
       }
       if (view && bottomBar && view.scrollHeight - view.clientHeight - view.scrollTop > 1) {
         const r = bottomBar.getBoundingClientRect();

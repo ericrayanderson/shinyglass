@@ -15,6 +15,9 @@
   let options, source, links = [], bar, pending, toolbar, heading;
   let swipe, drawer;
   let pill, inlineHost;
+  // Late fonts and wrapping translations change tab geometry without
+  // resizing the viewport. Never observe the animated selection itself.
+  const tabSize = window.ResizeObserver && new ResizeObserver(viewport);
   const safe = el => !(el.hidden || el.matches(".disabled,.d-none,.hidden,[aria-disabled='true']") ||
     el.style.display === "none");
   function current(el) {
@@ -51,7 +54,10 @@
       inlineHost.classList.remove("sg-tab-host");
       inlineHost = null;
     }
-    if (bar) bar.remove();
+    if (bar) {
+      if (tabSize) tabSize.disconnect();
+      bar.remove();
+    }
     bar = pill = null;
     if (source) {
       source.classList.remove("sg-nav-source");
@@ -62,6 +68,7 @@
     source = null;
     root.classList.remove("sg-bottom-nav");
     root.style.removeProperty("--sg-nav-height");
+    root.style.removeProperty("--sg-header-height");
   }
   function navigation() {
     if (options.navigation === "inline") return resetBar();
@@ -122,6 +129,11 @@
     source.classList.add("sg-nav-source");
     if (host) host.classList.add("sg-nav-host");
     doc.body.append(bar);
+    if (tabSize) {
+      tabSize.observe(bar);
+      if (host) tabSize.observe(host);
+      bar.querySelectorAll("button").forEach(el => tabSize.observe(el));
+    }
     root.classList.add("sg-bottom-nav");
     sync();
   }

@@ -223,3 +223,35 @@ test('Bootstrap 3 keeps its tab binding in the floating desktop navbar',async({p
     await expect(page.locator('#route')).toBeVisible();
   }
 });
+
+test('a changing title uses only the room left by visible sidebar buttons',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page,'bslib');
+  const title=page.locator('.navbar-brand');
+  const bar=page.locator('.sg-phone-nav');
+  await expect(bar).toBeVisible();
+  const lines=()=>title.evaluate(el=>{
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  });
+  await title.evaluate(n=>n.textContent='Business review');
+  await expect.poll(lines).toBe(1);
+  const toggle=page.locator('.bslib-sidebar-layout .collapse-toggle').first();
+  for (const width of [390,320]) {
+    await page.setViewportSize({width,height:844});
+    await expect.poll(async()=>{
+      const button=await toggle.boundingBox();
+      const box=await title.boundingBox();
+      return box.x+box.width<button.x;
+    }).toBe(true);
+  }
+  await bar.getByText('About').tap();
+  await expect(toggle).toBeHidden();
+  await expect.poll(lines).toBe(1);
+  await page.screenshot({path:info.outputPath('title-without-sidebar.png')});
+  await title.evaluate(n=>n.textContent='Öffentliche Verkehrsmittel im Zentrum');
+  await expect.poll(lines).toBeGreaterThan(1);
+  expect(await title.evaluate(n=>n.scrollHeight-n.clientHeight)).toBeLessThanOrEqual(1);
+  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThan(2);
+});

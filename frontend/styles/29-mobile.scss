@@ -36,7 +36,8 @@
 @media (max-width: 767.98px) {
   :root.sg-mobile {
     &[data-glass-density="auto"] { --sg-step: .425rem; --sg-touch: Max(44px, 2.75rem); }
-    scroll-padding-block: 4rem calc(var(--sg-nav-height) + var(--sg-keyboard-inset));
+    scroll-padding-block: calc(var(--sg-header-height,4.25rem) + env(safe-area-inset-top,0px))
+      calc(var(--sg-nav-height) + var(--sg-keyboard-inset) + env(safe-area-inset-bottom,0px));
     :is(.btn,.nav-link,.sg-open,.sg-close,button.collapse-toggle,.sg-menu > summary) {
       min-height: 44px;
       min-width: 44px;
@@ -53,9 +54,10 @@
     }
     .sg-nav-host :is(.navbar-toggler,.navbar-toggle,.navbar-collapse), .sg-nav-source { display: none !important; }
     &.sg-bottom-nav {
-      body { padding-bottom: var(--sg-nav-height) !important; }
-      .sg-appearance { bottom: calc(var(--sg-nav-height) + .5rem); }
-      .sg-dock { bottom: var(--sg-nav-height); }
+      --sg-bottom-clearance: calc(var(--sg-nav-height) + env(safe-area-inset-bottom,0px));
+      body { padding-bottom: var(--sg-bottom-clearance) !important; }
+      .sg-appearance { bottom: calc(var(--sg-bottom-clearance) + .5rem); }
+      .sg-dock { bottom: var(--sg-bottom-clearance); }
     }
     .sg-phone-nav {
       display: flex;

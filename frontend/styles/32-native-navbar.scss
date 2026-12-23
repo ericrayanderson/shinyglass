@@ -89,3 +89,15 @@
     .navbar-nav > li > a { white-space: normal; overflow-wrap: anywhere; }
   }
 }
+
+// A transparent pinned title still needs to obscure scrolled text if
+// accessibility, export or app preferences turn off the scroll boundary.
+:root[data-glass-design="adaptive"][data-glass-preset]:is([data-glass-scroll-edge="false"],
+    [data-glass-reduced-transparency],[data-glass-contrast="more"],
+    [data-glass-forced-colors],[data-glass-flatten="true"]) {
+  body > nav.navbar:is(.sg-nav-host,.navbar-static-top,.navbar-expand-md,.navbar-expand-lg),
+  body.bslib-page-navbar > nav.navbar:not(.fixed-bottom),
+  body.bslib-page-sidebar > div.navbar:has(.bslib-page-title) {
+    background: var(--sg-canvas) !important;
+  }
+}
