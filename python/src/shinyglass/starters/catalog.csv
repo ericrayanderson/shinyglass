@@ -13,3 +13,9 @@ environment,River watch,Compare daily river levels with a reference line across 
 explore,Bike share,Filter and sort station records and export the selection.
 modeling,Trip model,Fit a simple regression and inspect predictions and residuals.
 field,Field log,Record bird observations and download a session log with coordinates.
+research,Space desk,Retrieve astronomy sources offline or summarize matches with a local model.
+notes,Notes,Write and search a notebook during the session.
+projects,Exhibition,Create tasks and assign owners or move work across a project board.
+calendar,Day planner,Select a day in the monthly calendar and add events to an agenda.
+media,Sound studies,Play two original audio studies and inspect their musical scores.
+kitchen-sink,Control room,Try familiar Shiny inputs and bslib cards with a live swatch preview.
