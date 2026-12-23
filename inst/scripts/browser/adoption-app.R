@@ -52,6 +52,8 @@ ui <- function(request) {
       sliderInput("month", "Month", 5, 9, 7),
       sliderInput("days", "Days", 1, 31, c(10, 20)),
       textOutput("selection"),
+      sliderInput("percent", "Change in price", -40, 40, 0, step = 1, post = "%", width = "100%"),
+      textOutput("percent_value"),
       actionButton("reset", "Set range"),
       actionButton("append", "Add a slider"),
       uiOutput("inserted")
@@ -137,6 +139,7 @@ server <- function(input, output, session) {
   })
   values <- reactive(series()[[input$metric]])
   unit <- reactive(if (input$metric == "Temp") "\u00b0F" else " mph")
+  output$percent_value <- renderText(req(input$percent))
   output$mean <- renderText(paste0(round(mean(values()), 1), unit()))
   output$peak <- renderText(paste0(max(values()), unit()))
   output$total <- renderText(length(values()))

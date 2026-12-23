@@ -30,6 +30,29 @@ async function audit(page,info,id) {
   expect(results.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
 }
 
+test('slider focus preserves value and arrows step exactly once after a resize',async({page})=>{
+  await visit(page,'ranges');
+  const thumb=page.getByRole('slider',{name:'Change in price'});
+  const current=page.locator('#percent_value');
+  await expect(current).toHaveText('0');
+  for(const width of [390,1280,320,910]) {
+    await page.setViewportSize({width,height:830});
+    await thumb.focus();
+    await expect(thumb).toHaveAttribute('aria-valuenow','0');
+    await page.keyboard.press('ArrowRight');
+    await expect(current).toHaveText('1');
+    await expect(thumb).toBeFocused();
+    await expect(thumb).toHaveAttribute('aria-valuetext','1%');
+    await page.keyboard.press('ArrowLeft');
+    await expect(current).toHaveText('0');
+    await page.keyboard.press('ArrowDown');
+    await expect(current).toHaveText('-1');
+    await page.keyboard.press('ArrowUp');
+    await expect(current).toHaveText('0');
+    await page.locator('#reset').focus();
+  }
+});
+
 test('keyboard access to single and double sliders survives reactive changes',async({page},info)=>{
   await visit(page,'ranges');
   const slider=name=>page.getByRole('slider',{name,exact:true});
