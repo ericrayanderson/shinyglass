@@ -26,7 +26,7 @@
 glass_app <- function(ui, server, onStart = NULL, options = list(), uiPattern = "/",
                       enableBookmarking = NULL, ...,
                       config = getOption("shinyglass.defaults", list()),
-                      strategy = c("auto", "theme", "overlay")) {
+                      strategy = c("auto", "theme", "overlay", "static")) {
   page <- glass(ui, ..., config = config, strategy = match.arg(strategy))
   shiny::shinyApp(page, server, onStart = onStart, options = options,
                   uiPattern = uiPattern, enableBookmarking = enableBookmarking)

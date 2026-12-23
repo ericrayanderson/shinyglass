@@ -13,7 +13,7 @@ glass_app(
   enableBookmarking = NULL,
   ...,
   config = getOption("shinyglass.defaults", list()),
-  strategy = c("auto", "theme", "overlay")
+  strategy = c("auto", "theme", "overlay", "static")
 )
 }
 \arguments{
@@ -38,7 +38,10 @@ at application startup or supply a list inside a per-session UI function.}
 
 \item{strategy}{\code{auto} preserves explicit older Bootstrap themes and
 AdminLTE pages via a CSS overlay. \code{theme} installs a Bootstrap 5 theme.
-\code{overlay} keeps the host framework and its layout in place.}
+\code{overlay} keeps the host framework and its layout in place.
+\code{static} adds an external stylesheet only, with no shinyglass script,
+inline style or Sass compilation. This path accepts a page and \code{preset}
+("auto", "light" or "dark"). The host app still has its own dependencies.}
 }
 \value{
 A Shiny app object.

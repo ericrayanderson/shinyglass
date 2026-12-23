@@ -1,0 +1,37 @@
+// Share the application's grouped palette, control ink and material recipes.
+// All media queries here work before the first paint and without JavaScript.
+@mixin sg-static-light {
+  @include sg-controls-light;
+  @include sg-page-light;
+  @include sg-material-light;
+  --glass-bg: rgba(255,255,255,.49);
+  --glass-bg-hover: rgba(30,35,42,.08);
+  --glass-accent: #007aff;
+  --sg-solid: #0064d8;
+  color-scheme: light;
+}
+@mixin sg-static-dark {
+  @include sg-controls-dark;
+  @include sg-page-dark;
+  @include sg-material-dark;
+  --glass-bg: rgba(44,44,47,.45);
+  --glass-bg-hover: rgba(245,245,255,.13);
+  --glass-accent: #0a84ff;
+  --sg-solid: #0064d8;
+  color-scheme: dark;
+}
+@mixin sg-static-lens {
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) and (color: color-mix(in srgb, black, white)) {
+    @media screen {
+      @include sg-translucent;
+    }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more), (forced-colors: active) {
+    --sg-lens-filter: none;
+    --sg-lip: inset 0 0 transparent;
+    --sg-chrome: var(--sg-paper);
+    --sg-outline: currentColor;
+    --sg-line: currentColor;
+    --sg-muted: var(--sg-ink);
+  }
+}

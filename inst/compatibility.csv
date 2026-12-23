@@ -21,3 +21,5 @@ reactable,0.4.5,Existing UI,Render an interactive table
 plotly,4.10.4,Existing UI,Chart and toolbar
 leaflet,2.2.3,Existing UI,Map controls
 echarts4r,0.6.0,Existing UI,Canvas host
+quarto,1.5.1,Format extension,Render an HTML report and dashboard
+shinylive,0.6.0,Local CSS,WebR execution and reactive tree selection

@@ -1,56 +1,14 @@
 
-// The page has two planes. Content uses solid grouped surfaces. The
-// navigation bar itself is a clear layout container, with one lens per
-// group of actions. No filter runs across the width of the page.
-@mixin sg-reading {
-  background: var(--sg-paper) !important;
-  color: var(--sg-ink) !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  -webkit-backdrop-filter: none;
-  backdrop-filter: none;
-  &::before, &::after { content: none; }
-}
-
-@mixin sg-floating {
-  background: var(--sg-chrome) !important;
-  border: 1px solid var(--sg-outline) !important;
-  box-shadow: var(--sg-lip), var(--sg-raised) !important;
-  color: var(--sg-ink);
-  -webkit-backdrop-filter: var(--sg-lens-filter);
-  backdrop-filter: var(--sg-lens-filter);
-  &::before, &::after { content: none; }
-}
-
 :root[data-glass-design="adaptive"] {
-  --sg-chrome: var(--sg-paper);
-  --sg-lens-filter: none;
-  --sg-lip: inset 0 0 transparent;
-  --sg-outline: var(--sg-rim);
-  --sg-section: calc(var(--sg-step) * 2);
-  --sg-inset: calc(var(--sg-step) * 2.5);
-  --sg-subtle: rgba(118,118,128,.105);
-  --sg-key: #808087;
-  --sg-rule: #d8d8de;
-  --sg-chrome-ink: var(--sg-ink);
-  --sg-label: .875rem;
-  --sg-bar: 2.75rem;
-  --sg-small: .8125rem;
-  --sg-title: clamp(1.625rem, 2.1vw, 2.125rem);
+  @include sg-material-light;
   &[data-glass-preset="dark"] {
-    --sg-rule: #38383d;
-    --sg-key: #99999f;
-    --sg-subtle: rgba(158,158,168,.17);
+    @include sg-material-dark;
   }
   // A static plate is the fallback and is always used when transparency
   // or processing is limited. Blur and gradients sit behind the glyphs.
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     &:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]):not([data-glass-forced-colors]) {
-      --sg-chrome: color-mix(in srgb, var(--sg-paper) 48%, var(--glass-bg));
-      --sg-lens-filter: saturate(165%) blur(clamp(10px, var(--glass-blur), 32px));
-      --sg-outline: color-mix(in srgb, var(--sg-ink) 6%, transparent);
-      --sg-lip: inset .6px 1px .9px var(--sg-glint), inset -.5px -.7px .9px var(--sg-glint),
-        inset 0 0 2.5px rgba(22,25,36,.08);
+      @include sg-translucent;
       &[data-glass-specular="false"] { --sg-lip: inset 0 0 transparent; }
     }
   }

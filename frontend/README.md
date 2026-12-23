@@ -137,3 +137,23 @@ for each legacy Bootstrap or dashboard stack. Shiny maps resource paths
 per process. Sharing the same name and version across incompatible
 dependency directories can return a 404 for the Selectize scripts. When
 adding a host to the matrix, route it through the shared URL helper.
+
+## Portable delivery
+
+Run `python tools/portable.py` before vendoring the Python assets. It
+compiles the same `30-surfaces.scss` mixins used by the application into
+the HTML package, R, Quarto and a local Shinylive example. The build has
+an 8.5 kB gzip limit. Check generated files with
+`python tools/portable.py --check`. Pack the HTML distribution with
+`npm pack ./web`. To install the Quarto formats from a checkout, zip
+`_extensions` and run `quarto add path/to/extension.zip` in a project.
+
+The portable workflow renders both Quarto formats and runs a real WebR
+session. From the repository root run `Rscript tools/prepare_portable.R`.
+From `inst/scripts/browser`, run
+`RUN_STATIC_R=1 RUN_PORTABLE_SITES=1 GLASS_BROWSERS=chromium,firefox,webkit npx playwright test portable.spec.js`.
+Use `RUN_PYTHON=1` to include a Python app installed from a wheel.
+For Firefox install Selenium 4 and geckodriver, or allow Selenium Manager
+to locate the driver. Firefox under Playwright can repeatedly reload the
+service worker registration page. The WebR test launches the same Firefox
+binary with WebDriver for that interaction only.

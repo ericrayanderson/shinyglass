@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Lake conditions</title>
+  <link rel="stylesheet" href="glass.css">
+</head>
+<body>
+<main class="sg-page">
+  <h1>Lake conditions</h1>
+  <nav aria-label="Observations" class="sg-toolbar">
+    <a href="#weather">Weather</a>
+    <a href="#water">Water</a>
+    <a href="#log">Station log</a>
+  </nav>
+  <article class="sg-content" id="weather">
+    <h2>Weather</h2>
+    <p class="sg-title">63°F</p>
+    <p class="sg-muted">Light breeze from the west</p>
+  </article>
+  <article class="sg-content" id="water">
+    <h2>Water</h2>
+    <table class="sg-table">
+      <thead><tr><th>Station</th><th>Surface</th><th>Depth</th></tr></thead>
+      <tbody>
+        <tr><th>North pier</th><td>54°F</td><td>8 ft</td></tr>
+        <tr><th>West buoy</th><td>52°F</td><td>41 ft</td></tr>
+      </tbody>
+    </table>
+  </article>
+  <details class="sg-content" id="log">
+    <summary>Station log</summary>
+    <p>Readings taken at 8 a.m. The west buoy was recalibrated yesterday.</p>
+  </details>
+</main>
+</body>
+</html>

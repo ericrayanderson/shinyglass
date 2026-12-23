@@ -1,0 +1,20 @@
+{
+  "name": "@ericrayanderson/shinyglass",
+  "version": "1.0.0",
+  "description": "Liquid Glass controls and grouped reading surfaces for HTML, Shiny and Quarto",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ericrayanderson/shinyglass.git",
+    "directory": "web"
+  },
+  "style": "glass.css",
+  "exports": {
+    ".": "./glass.css",
+    "./glass.css": "./glass.css",
+    "./light.css": "./light.css",
+    "./dark.css": "./dark.css"
+  },
+  "files": ["glass.css", "dark.css", "light.css", "example.html"],
+  "sideEffects": ["*.css"]
+}

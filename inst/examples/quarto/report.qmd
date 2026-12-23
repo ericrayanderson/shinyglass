@@ -1,0 +1,17 @@
+---
+title: "Orchard notes"
+format: shinyglass-html
+---
+
+::: {.sg-content}
+## Field record
+
+Five orange trees were measured from age 118 to 1,582 days. Compare their
+circumference at the first and last visit.
+
+```{r}
+#| echo: false
+d <- subset(Orange, age %in% range(age))
+knitr::kable(xtabs(circumference ~ Tree + age, d))
+```
+:::
