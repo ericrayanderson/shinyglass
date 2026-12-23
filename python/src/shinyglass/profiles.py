@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from ._assets import static_dir
+from ._exchange import read_object, write_object
 
 
 @lru_cache(maxsize=1)
@@ -54,39 +55,16 @@ def glass_export_profile(
 ) -> str:
     """Serialize portable settings and optionally write them to a local file."""
     settings = glass_profile() if profile is None else _validate(profile)
-    text = json.dumps({"version": _catalog()["version"], "settings": settings}, indent=2)
-    if file is not None:
-        Path(file).write_text(text + "\n", encoding="utf-8")
-    return text
-
-
-def _unique(pairs):
-    data = dict(pairs)
-    if len(data) != len(pairs):
-        raise ValueError("Duplicate JSON field.")
-    return data
+    return write_object({"version": _catalog()["version"], "settings": settings}, file)
 
 
 def glass_import_profile(
     text: str | None = None, file: str | Path | None = None
 ) -> dict[str, Any]:
     """Read a versioned R or Python profile from JSON text or a local file."""
-    if (text is None) == (file is None):
-        raise ValueError("Supply either text or a file.")
-    if file is not None:
-        path = Path(file)
-        if not path.is_file() or path.stat().st_size > 16384:
-            raise ValueError("Expected a local profile up to 16 KiB.")
-        text = path.read_text(encoding="utf-8")
-    if not isinstance(text, str) or len(text.encode("utf-8")) > 16384:
-        raise ValueError("Expected a JSON profile up to 16 KiB.")
-    try:
-        data = json.loads(text, object_pairs_hook=_unique)
-    except RecursionError as exc:
-        raise ValueError("Invalid profile.") from exc
+    data = read_object(text, file, 16_384)
     if (
-        not isinstance(data, dict)
-        or set(data) != {"settings", "version"}
+        set(data) != {"settings", "version"}
         or type(data["version"]) is not int
         or data["version"] != _catalog()["version"]
     ):

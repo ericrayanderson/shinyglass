@@ -21,6 +21,7 @@ from ._assets import (
     scss_path,
 )
 from ._version import __version__
+from ._packs import PACKS
 
 Preset = Literal["light", "dark", "auto"]
 PlotSurface = Literal["clear", "opaque"]
@@ -69,47 +70,15 @@ _BOOTSTRAP_STUBS = """
 
 
 def _tokens(preset: Preset) -> dict[str, str]:
-    # Match R .glass_tokens() so compiled CSS stays in the same dialect.
-    if preset == "light":
-        return {
-            "body_bg": "#f2f2f7",
-            "body_color": "#1d1d1f",
-            "glass_bg": "rgba(255, 255, 255, 0.30)",
-            "glass_bg_hover": "rgba(255, 255, 255, 0.41)",
-            "glass_border": "rgba(255, 255, 255, 0.85)",
-            "glass_shadow": "rgba(0, 0, 0, 0.10)",
-            "glass_elevated_shadow": "rgba(0, 0, 0, 0.16)",
-            "glass_highlight": "rgba(255, 255, 255, 1)",
-            "glass_specular": "rgba(255, 255, 255, 0.95)",
-            "glass_menu_bg": "rgba(255, 255, 255, 0.84)",
-            "glass_menu_color": "#1d1d1f",
-            "page_bg": (
-                "linear-gradient(160deg, #eef1f8 0%, #f5f5f7 42%, "
-                "#ebe8f4 78%, #e6eef8 100%)"
-            ),
-            "orb_1": "rgba(0, 122, 255, 0.18)",
-            "orb_2": "rgba(175, 82, 222, 0.12)",
-            "orb_3": "rgba(90, 200, 250, 0.14)",
-        }
+    """Map the public CSS pack to the Bootstrap compiler's Sass variables."""
+    names = (
+        "body_bg", "body_color", "glass_bg", "glass_bg_hover", "glass_border",
+        "glass_shadow", "glass_elevated_shadow", "glass_highlight", "glass_specular",
+        "glass_menu_bg", "glass_menu_color", "page_bg", "orb_1", "orb_2", "orb_3",
+    )
     return {
-        "body_bg": "#000000",
-        "body_color": "#f5f5f7",
-        "glass_bg": "rgba(255, 255, 255, 0.16)",
-        "glass_bg_hover": "rgba(255, 255, 255, 0.23)",
-        "glass_border": "rgba(255, 255, 255, 0.55)",
-        "glass_shadow": "rgba(0, 0, 0, 0.48)",
-        "glass_elevated_shadow": "rgba(0, 0, 0, 0.62)",
-        "glass_highlight": "rgba(255, 255, 255, 0.60)",
-        "glass_specular": "rgba(255, 255, 255, 0.69)",
-        "glass_menu_bg": "rgba(58, 58, 60, 0.79)",
-        "glass_menu_color": "#f5f5f7",
-        "page_bg": (
-            "linear-gradient(160deg, #0a0a12 0%, #000000 45%, "
-            "#100a16 80%, #060a14 100%)"
-        ),
-        "orb_1": "rgba(10, 132, 255, 0.28)",
-        "orb_2": "rgba(191, 90, 242, 0.20)",
-        "orb_3": "rgba(100, 210, 255, 0.16)",
+        name: PACKS[preset]["--glass-" + name.removeprefix("glass_").replace("_", "-")]
+        for name in names
     }
 
 

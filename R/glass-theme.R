@@ -249,21 +249,21 @@ glass_theme <- function(
   # Runtime light/dark comes from dual CSS variable packs in glass.scss.
   # Always use the Bootstrap base (not darkly) so switching preset does not
   # fight Bootswatch dark chrome.
-  pack <- .glass_tokens("light", blur, saturation, radius)
+  pack <- glass_token_pack("light")
 
   defaults <- list(
     version = 5,
     preset = "bootstrap",
     primary = primary,
-    "body-bg" = pack$body_bg,
-    "body-color" = pack$body_color,
+    "body-bg" = pack[["--glass-body-bg"]],
+    "body-color" = pack[["--glass-body-color"]],
     "font-family-sans-serif" = .glass_font_stack(),
     "border-radius" = "1.1rem",
     "border-radius-lg" = radius,
     "border-radius-sm" = "0.85rem",
     "card-border-width" = "1px",
-    "card-border-color" = pack$glass_border,
-    "input-border-color" = pack$glass_border,
+    "card-border-color" = pack[["--glass-border"]],
+    "input-border-color" = pack[["--glass-border"]],
     "navbar-padding-y" = "0.75rem",
     "btn-font-weight" = 600,
     "btn-font-size" = "0.9375rem",
@@ -324,22 +324,22 @@ glass_theme <- function(
   theme <- bslib::bs_add_variables(
     theme,
     # Shared knobs still used by Sass ($glass-blur, etc.)
-    "glass-bg" = pack$glass_bg,
-    "glass-bg-hover" = pack$glass_bg_hover,
-    "glass-border" = pack$glass_border,
-    "glass-shadow" = pack$glass_shadow,
-    "glass-elevated-shadow" = pack$glass_elevated_shadow,
+    "glass-bg" = pack[["--glass-bg"]],
+    "glass-bg-hover" = pack[["--glass-bg-hover"]],
+    "glass-border" = pack[["--glass-border"]],
+    "glass-shadow" = pack[["--glass-shadow"]],
+    "glass-elevated-shadow" = pack[["--glass-elevated-shadow"]],
     "glass-blur" = paste0(blur, "px"),
     "glass-saturate" = paste0(saturation, "%"),
     "glass-radius" = radius,
-    "glass-highlight" = pack$glass_highlight,
-    "glass-specular" = pack$glass_specular,
-    "glass-menu-bg" = pack$glass_menu_bg,
-    "glass-menu-color" = pack$glass_menu_color,
-    "glass-page-bg" = pack$page_bg,
-    "glass-orb-1" = pack$orb_1,
-    "glass-orb-2" = pack$orb_2,
-    "glass-orb-3" = pack$orb_3
+    "glass-highlight" = pack[["--glass-highlight"]],
+    "glass-specular" = pack[["--glass-specular"]],
+    "glass-menu-bg" = pack[["--glass-menu-bg"]],
+    "glass-menu-color" = pack[["--glass-menu-color"]],
+    "glass-page-bg" = pack[["--glass-page-bg"]],
+    "glass-orb-1" = pack[["--glass-orb-1"]],
+    "glass-orb-2" = pack[["--glass-orb-2"]],
+    "glass-orb-3" = pack[["--glass-orb-3"]]
   )
 
   glass_scss <- system.file("scss", "glass.scss", package = "shinyglass")
@@ -1089,46 +1089,6 @@ glass_resolved_preset <- function(input, default = c("light", "dark")) {
   linear <- ifelse(x <= .04045, x / 12.92, ((x + .055) / 1.055)^2.4)
   y <- sum(c(.2126, .7152, .0722) * linear)
   if ((y + .05) / .05 > 1.05 / (y + .05)) dark else light
-}
-
-.glass_tokens <- function(preset, blur, saturation, radius) {
-  if (preset == "light") {
-    list(
-      body_bg = "#f2f2f7",
-      body_color = "#1d1d1f",
-      glass_bg = "rgba(255, 255, 255, 0.30)",
-      glass_bg_hover = "rgba(255, 255, 255, 0.41)",
-      glass_border = "rgba(255, 255, 255, 0.85)",
-      glass_shadow = "rgba(0, 0, 0, 0.10)",
-      glass_elevated_shadow = "rgba(0, 0, 0, 0.16)",
-      glass_highlight = "rgba(255, 255, 255, 1)",
-      glass_specular = "rgba(255, 255, 255, 0.95)",
-      glass_menu_bg = "rgba(255, 255, 255, 0.84)",
-      glass_menu_color = "#1d1d1f",
-      page_bg = "linear-gradient(160deg, #eef1f8 0%, #f5f5f7 42%, #ebe8f4 78%, #e6eef8 100%)",
-      orb_1 = "rgba(0, 122, 255, 0.18)",
-      orb_2 = "rgba(175, 82, 222, 0.12)",
-      orb_3 = "rgba(90, 200, 250, 0.14)"
-    )
-  } else {
-    list(
-      body_bg = "#000000",
-      body_color = "#f5f5f7",
-      glass_bg = "rgba(255, 255, 255, 0.16)",
-      glass_bg_hover = "rgba(255, 255, 255, 0.23)",
-      glass_border = "rgba(255, 255, 255, 0.55)",
-      glass_shadow = "rgba(0, 0, 0, 0.48)",
-      glass_elevated_shadow = "rgba(0, 0, 0, 0.62)",
-      glass_highlight = "rgba(255, 255, 255, 0.22)",
-      glass_specular = "rgba(255, 255, 255, 0.69)",
-      glass_menu_bg = "rgba(58, 58, 60, 0.79)",
-      glass_menu_color = "#f5f5f7",
-      page_bg = "linear-gradient(160deg, #0a0a12 0%, #000000 45%, #100a16 80%, #060a14 100%)",
-      orb_1 = "rgba(10, 132, 255, 0.28)",
-      orb_2 = "rgba(191, 90, 242, 0.20)",
-      orb_3 = "rgba(100, 210, 255, 0.16)"
-    )
-  }
 }
 
 .glass_preset_head_script <- function(

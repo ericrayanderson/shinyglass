@@ -21,7 +21,8 @@ dependencies = [
 [project.optional-dependencies]
 # Optional Sass compilation for Bootstrap customization
 theme = ["libsass>=0.22"]
-dev = ["pytest>=7.0", "libsass>=0.22", "build", "matplotlib"]
+logo = ["Pillow>=10"]
+dev = ["Pillow>=10", "pytest>=7.0", "libsass>=0.22", "build", "matplotlib"]
 
 [project.urls]
 Homepage = "https://github.com/ericrayanderson/shinyglass"
