@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "lib": ["ES2019"],
+    "types": ["@figma/plugin-typings"],
+    "target": "ES2017",
+    "module": "none",
+    "strict": true,
+    "noEmitOnError": true,
+    "outFile": "dist/runtime.js"
+  },
+  "files": ["library.ts", "plugin.ts"]
+}

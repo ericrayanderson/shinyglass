@@ -124,6 +124,19 @@
             <label class="file action"><input class="sr-only" type="file" accept="application/json,.json" id="import">Import JSON</label>
             <a class="action" id="download" download="shinyglass.json">Save JSON</a>
           </div>
+          <h3>Design tokens</h3>
+          <p class="note">Save a snapshot of the current preview as JSON. Choose CSS values or the Tokens Studio format for Figma.</p>
+          <div class="buttons">
+            <button id="tokens-css" type="button">CSS values</button>
+            <button id="tokens-figma" type="button">Figma tokens</button>
+          </div>
+          <h3>Figma kit</h3>
+          <p class="note">Build 10 editable components in a local design file. The kit uses the default theme.</p>
+          <div class="design-pair">
+            <a href="engine/field-guide-light.svg"><img loading="lazy" width="390" height="854" src="engine/field-guide-light.svg" alt="Preview the light SVG"/></a>
+            <a href="engine/field-guide-dark.svg"><img loading="lazy" width="390" height="854" src="engine/field-guide-dark.svg" alt="Preview the dark SVG"/></a>
+          </div>
+          <a class="action" id="kit" href="engine/shinyglass-figma.zip" download>Download kit (.zip)</a>
         </details>
         <div class="buttons bottom-actions">
           <a href="#preview" class="action mobile">Preview</a>

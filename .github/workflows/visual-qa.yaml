@@ -52,6 +52,7 @@ jobs:
           GLASS_BROWSERS: chromium,firefox,webkit
       - name: Check downloadable R and Python examples
         run: |
+          npm ci --prefix figma && npm test --prefix figma
           python tools/gallery.py --check
           cd inst/scripts/browser
           npx playwright test docs.spec.js --workers=2 --output=docs-results
