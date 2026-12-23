@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Theme designer · shinyglass</title>
+  <meta name="description" content="Try Liquid Glass materials, accent colors and layout settings. Copy a launcher for R or Python, or share a theme profile.">
+  <link rel="stylesheet" href="../studio.css">
+  <link rel="stylesheet" href="designer.css">
+  <script type="module" src="designer.js"></script>
+</head>
+<body>
+  <a class="skip" href="#settings">Skip to theme settings</a>
+  <header class="mast">
+    <a class="brand" href="../index.html"><span class="drop"></span>shinyglass</a>
+    <nav aria-label="Documentation">
+      <a href="../gallery/index.html">Gallery</a>
+      <a href="../articles/interface.html">Design guide</a>
+      <a href="../reference/index.html">Reference</a>
+    </nav>
+  </header>
+  <main>
+    <div class="title-row">
+      <h1>Theme designer</h1>
+      <div class="buttons">
+        <button type="button" class="reset link" id="reset">Reset</button>
+        <button type="button" id="share">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6 4-4 4 4m-4-4v13m-5-5H5q-2 0-2 2v7q0 3 3 3h12q3 0 3-3v-7q0-2-2-2h-2"/></svg>Copy link
+        </button>
+        <button type="button" class="primary" id="get-code">Get code</button>
+      </div>
+    </div>
+    <noscript>Use JavaScript for the preview or <a href="../articles/theming.html">read the theming guide</a>.</noscript>
+    <p role="status" id="loading">Loading the theme engine…</p>
+    <p role="alert" class="warning" id="error" hidden></p>
+    <div class="columns" id="designer" hidden>
+      <section class="screen" id="preview" aria-label="Live preview">
+        <div class="bar">
+          <div class="preview-title">
+            <h2>Preview</h2>
+            <output id="size" aria-label="Preview width"></output>
+          </div>
+          <div class="buttons">
+            <fieldset class="segmented">
+              <legend class="sr-only">Preview width</legend>
+              <label><input type="radio" name="width" value="fit" checked>Fit</label>
+              <label><input type="radio" name="width" value="phone">Phone</label>
+            </fieldset>
+            <button type="button" class="circle" aria-label="Expand preview" title="Expand preview" id="expand" aria-expanded="false" aria-controls="stage">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6m0-6-7 7m-5 11H3v-6m0 6 7-7"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="stage">
+          <iframe title="Field guide with live theme" id="app"></iframe>
+        </div>
+        <div class="preview-foot">
+          <p>Try the toolbar or open <strong>Materials</strong> and <strong>Type</strong> in the preview.</p>
+          <button id="inspect" type="button" aria-haspopup="dialog">Inspect preview</button>
+          <a href="#settings" class="mobile">Edit theme</a>
+        </div>
+      </section>
+      <section aria-labelledby="setting-title" id="settings">
+        <h2 id="setting-title" class="sr-only">Theme settings</h2>
+        <div class="sheet">
+          <div class="setting">
+            <label for="profile">Profile</label>
+            <select id="profile"></select>
+            <p class="note" id="profile-note"></p>
+          </div>
+          <fieldset class="setting">
+            <legend>Appearance</legend>
+            <div class="segmented">
+              <label><input type="radio" name="preset" value="auto" checked>Auto</label>
+              <label><input type="radio" name="preset" value="light">Light</label>
+              <label><input type="radio" name="preset" value="dark">Dark</label>
+            </div>
+          </fieldset>
+          <fieldset class="setting">
+            <legend>Design</legend>
+            <div class="segmented">
+              <label><input type="radio" name="design" value="adaptive" checked>Adaptive</label>
+              <label><input type="radio" name="design" value="minimal">Minimal</label>
+              <label><input type="radio" name="design" value="classic">Classic</label>
+            </div>
+          </fieldset>
+          <div class="setting">
+            <div class="line">
+              <label for="intensity">Intensity</label>
+              <output for="intensity" id="percent"></output>
+            </div>
+            <input id="intensity" type="range" min="0" max="1" step=".01" value=".5" aria-describedby="scale">
+            <div class="line note" id="scale"><span>Ultra clear</span><span>Tinted</span></div>
+          </div>
+          <div class="setting">
+            <div class="line">
+              <label for="accent">Accent</label>
+              <label class="file">
+                <input id="logo" type="file" accept="image/png" class="sr-only" aria-describedby="privacy">Use a logo
+              </label>
+            </div>
+            <div class="color">
+              <input id="accent" type="color" value="#007aff">
+              <input id="hex" type="text" aria-label="Accent hex value" spellcheck="false" autocomplete="off" maxlength="7" value="#007AFF">
+              <button type="button" class="link" id="inherit">Use app color</button>
+            </div>
+            <p id="privacy" class="note">PNG logos stay in this browser. Only the color goes into the theme.</p>
+            <div class="palette" id="palette"></div>
+          </div>
+          <div class="setting">
+            <label for="scene">Wallpaper</label>
+            <select name="scene" id="scene"></select>
+            <p class="note" id="scene-note"></p>
+          </div>
+        </div>
+        <details class="sheet">
+          <summary>Layout and motion</summary>
+          <div id="options"></div>
+        </details>
+        <details class="sheet" id="exchange">
+          <summary>Import or export</summary>
+          <p class="note">Bring these settings into another app with <code>glass_import_profile()</code>.</p>
+          <div class="buttons">
+            <label class="file action"><input class="sr-only" type="file" accept="application/json,.json" id="import">Import JSON</label>
+            <a class="action" id="download" download="shinyglass.json">Save JSON</a>
+          </div>
+        </details>
+        <div class="buttons bottom-actions">
+          <a href="#preview" class="action mobile">Preview</a>
+          <button id="code-bottom" class="primary">Get code</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <p>The preview runs the package's CSS and JavaScript with sample data. Check your own app's fonts, data and custom styles.</p>
+    <a href="../articles/migrating.html">Upgrade an app</a>
+  </footer>
+  <dialog id="output" aria-labelledby="output-title">
+    <form method="dialog">
+      <h2 id="output-title">Use this theme</h2>
+      <button autofocus>Done</button>
+    </form>
+    <div class="output-body">
+      <fieldset class="segmented">
+        <legend class="sr-only">Programming language</legend>
+        <label><input type="radio" name="lang" value="r" checked>R</label>
+        <label><input type="radio" name="lang" value="python">Python</label>
+      </fieldset>
+      <p id="how"></p>
+      <pre tabindex="0" aria-label="Launch code"><code id="code"></code></pre>
+      <div class="buttons">
+        <button class="primary" id="copy">Copy code</button>
+        <a href="../articles/migrating.html">Migration guide</a>
+      </div>
+    </div>
+    <div class="status" id="copy-status" role="status"></div>
+  </dialog>
+  <div id="feedback" class="status" role="status"></div>
+</body>
+</html>

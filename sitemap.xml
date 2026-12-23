@@ -15,8 +15,12 @@
 <url><loc>https://ericrayanderson.github.io/shinyglass/articles/starters.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/articles/theming.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/authors.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/designer/index.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/designer/preview.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/gallery/index.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/index.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/news/index.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/playground/index.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/dt_options_glass.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_accent_input.html</loc></url>
@@ -26,7 +30,9 @@
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_brand.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_config.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_dashboard.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_demo.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_diagnostics.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_export_tokens.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_flatten.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_icon.html</loc></url>
@@ -42,6 +48,7 @@
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_preset_input.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_project.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_react_dependency.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_resolved_preset.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_scene_input.html</loc></url>

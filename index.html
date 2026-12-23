@@ -5,21 +5,22 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>shinyglass • Liquid Glass themes for Shiny • shinyglass</title>
-<script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="lightswitch.js"></script><script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="shinyglass • Liquid Glass themes for Shiny">
-<meta name="description" content="Liquid Glass themes for R Shiny. One function, glass_theme(), for translucent surfaces, backdrop blur, and system typography on Bootstrap-based apps. Runtime light/dark/auto switching included.
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<script src="extra.js"></script><meta property="og:title" content="shinyglass • Liquid Glass themes for Shiny">
+<meta name="description" content="Change one line in an existing Shiny app to add Liquid Glass navigation and controls. Keep your R or Python server, UI and bslib theme.
 ">
-<meta property="og:description" content="Liquid Glass themes for R Shiny. One function, glass_theme(), for translucent surfaces, backdrop blur, and system typography on Bootstrap-based apps. Runtime light/dark/auto switching included.
+<meta property="og:description" content="Change one line in an existing Shiny app to add Liquid Glass navigation and controls. Keep your R or Python server, UI and bslib theme.
 ">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-primary" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="index.html">shinyglass</a>
 
@@ -33,6 +34,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="active nav-item"><a class="nav-link" href="index.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="gallery/index.html">Gallery</a></li>
+<li class="nav-item"><a class="nav-link" href="designer/index.html">Designer</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
@@ -59,6 +62,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ericrayanderson/shinyglass" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -71,184 +82,101 @@
 </h1></div>
 <!-- badges: start -->
 
-<p>Add Liquid Glass to an existing <a href="https://shiny.posit.co/" class="external-link">Shiny</a> app by changing its last line. Keep your UI, server, modules and <a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a> theme.</p>
+<p>Give an existing <a href="https://shiny.posit.co/" class="external-link">Shiny</a> app Liquid Glass navigation and controls. Change the last line of <code>app.R</code> and keep your UI, server, modules and <a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a> theme.</p>
 <div class="sourceCode" id="cb1"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="st">- shinyApp(ui, server)</span></span>
 <span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="va">+ shinyglass::glass_app(ui, server)</span></span></code></pre></div>
-<p>The development version uses adaptive navigation and controls, follows the system appearance, and keeps data surfaces readable. No <code><a href="https://ericrayanderson.github.io/shinyglass/">library(shinyglass)</a></code> or observer is needed.</p>
-<p><a href="https://ericrayanderson.github.io/shinyglass/">Documentation</a> · <a href="https://ericrayanderson.github.io/shinyglass/articles/theming.html">Theming guide</a> · <a href="https://ericrayanderson.github.io/shinyglass/news/index.html">Release notes</a></p>
 <p align="center">
-<img src="reference/figures/bslib-dashboard.png" width="100%" alt="A bslib dashboard with the shinyglass theme in light mode: glass sidebar, value boxes, a plot card, and a data table"></p>
+<img src="reference/figures/guide-plain-390-light.png" width="31%" alt="Trail guide in the original Shiny app, with navigation in a menu"><img src="reference/figures/guide-glass-390-light.png" width="31%" alt="The same app with a floating tab bar, light appearance"><img src="reference/figures/guide-glass-390-dark.png" width="31%" alt="The same app following the dark system appearance"></p>
+<p><strong>Trail guide</strong> runs the same map, form and server in all three screenshots. <a href="https://ericrayanderson.github.io/shinyglass/gallery/index.html?app=maps">Compare 20 apps and download their source</a> · <a href="https://ericrayanderson.github.io/shinyglass/playground/index.html">Try the browser editor</a></p>
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
-<p>CRAN <strong>0.6.0</strong>:</p>
+<p>The one-line launcher is in the 1.0 development build. The current CRAN release (0.6.0) uses the earlier theme API.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"shinyglass"</span><span class="op">)</span></span></code></pre></div>
-<p>Development builds (GitHub):</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ericrayanderson/shinyglass"</span><span class="op">)</span></span></code></pre></div>
+<p>Run the example above from R, or try the change on your own app.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_demo.html">glass_demo</a></span><span class="op">(</span><span class="st">"maps"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="apply-glass-in-one-line">Apply glass in one line<a class="anchor" aria-label="anchor" href="#apply-glass-in-one-line"></a>
+<h2 id="use-it-in-your-app">Use it in your app<a class="anchor" aria-label="anchor" href="#use-it-in-your-app"></a>
 </h2>
-<p>If a framework launches your app, decorate the completed page where you return it.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span></span></code></pre></div>
-<p>Existing Bootstrap 5 themes keep their branding. You can also compose a theme directly.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#006747"</span>, base_font <span class="op">=</span> <span class="st">"Georgia"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>For a new page, the same launcher works. For the original design, use <code>theme = shinyglass::glass_theme(design = "classic", preset = "light")</code> at page creation. The <a href="https://ericrayanderson.github.io/shinyglass/articles/migrating.html">migration guide</a> covers dashboards, split apps and optional checks. Use <code>shinyglass::glass_migrate("app.R")</code> to preview the change without running or editing the app. Classic pages without a theme move to Bootstrap 5. Check older CSS and plugins, or use <code>glass(ui, strategy = "overlay")</code> for a lighter visual treatment that keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay automatically. A second call leaves an already decorated page unchanged.</p>
-</div>
-<div class="section level2">
-<h2 id="mobile-support">Mobile support<a class="anchor" aria-label="anchor" href="#mobile-support"></a>
-</h2>
-<p>The same app works on desktop and phone with no extra code. Controls are sized for touch, sidebars and popovers open and close as expected on a phone, and pages do not scroll sideways. On a desktop, each live demo has a Phone view button that shows it in a phone-sized frame.</p>
-<p align="center">
-<img src="reference/figures/harbor-notes.png" width="58%" alt="Harbor notes chat on a desktop browser, light mode"><img src="reference/figures/phone-frame-harbor.png" width="36%" alt="The same Harbor notes app in a phone-sized frame"></p>
-<p align="center">
-<em>Harbor notes on desktop and on a phone, from the same code.</em>
-</p>
-</div>
-<div class="section level2">
-<h2 id="optional-appearance-controls">Optional appearance controls<a class="anchor" aria-label="anchor" href="#optional-appearance-controls"></a>
-</h2>
-<p>To let visitors switch appearance locally, add <code>controls = TRUE</code> to <code><a href="reference/glass_app.html">glass_app()</a></code>. Use <code>persist = TRUE</code> to remember their choices in the browser.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>If a plot needs to react to explicit Shiny inputs, these helpers also work with the original page API.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/glass_page.html">glass_page</a></span><span class="op">(</span></span>
-<span>  controls <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  title <span class="op">=</span> <span class="st">"Hello, glass"</span>,</span>
-<span>  persist <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  scene <span class="op">=</span> <span class="st">"tahoe"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html" class="external-link">sliderInput</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"Bars"</span>, <span class="fl">5</span>, <span class="fl">30</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"plot"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="reference/observe_glass.html">observe_glass</a></span><span class="op">(</span><span class="va">input</span>, <span class="va">session</span><span class="op">)</span></span>
-<span>  <span class="va">output</span><span class="op">$</span><span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="va">pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/glass_plot_colors.html">glass_plot_colors</a></span><span class="op">(</span>input <span class="op">=</span> <span class="va">input</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">pal</span><span class="op">$</span><span class="va">fill</span>, border <span class="op">=</span> <span class="cn">NA</span>, col.axis <span class="op">=</span> <span class="va">pal</span><span class="op">$</span><span class="va">ink</span><span class="op">)</span></span>
-<span>  <span class="op">}</span>, bg <span class="op">=</span> <span class="st">"transparent"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
-<p><code>glass_page(controls = TRUE)</code> includes Light / Dark / Auto, the intensity slider, and accent wells. <code>persist = TRUE</code> remembers those choices between visits.</p>
-</div>
-<div class="section level2">
-<h2 id="quick-recipe">Quick recipe<a class="anchor" aria-label="anchor" href="#quick-recipe"></a>
-</h2>
-<p>To place your own controls inside a bslib sidebar, use the theme directly.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/page_sidebar.html" class="external-link">page_sidebar</a></span><span class="op">(</span></span>
-<span>  title <span class="op">=</span> <span class="st">"Existing app"</span>,</span>
-<span>  theme <span class="op">=</span> <span class="fu"><a href="reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span>, intensity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  sidebar <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/sidebar.html" class="external-link">sidebar</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="reference/glass_theme_toggle.html">glass_theme_toggle</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="reference/glass_intensity_slider.html">glass_intensity_slider</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  <span class="st">"Main column"</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="reference/observe_glass.html">observe_glass</a></span><span class="op">(</span><span class="va">input</span>, <span class="va">session</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
-<p>Intensity runs from <code>0</code> (Ultra Clear) to <code>1</code> (Tinted). The default is <code>0.5</code>. Do not pass <code>material = "clear"</code>; that argument is deprecated.</p>
-<p>The installed package has the full recipe (options, the 0.5.0 migration, and pitfalls): <code><a href="reference/shinyglass-package.html">?shinyglass</a></code> and <code><a href="articles/shinyglass.html">vignette("shinyglass")</a></code>.</p>
-</div>
-<div class="section level2">
-<h2 id="theming">Theming<a class="anchor" aria-label="anchor" href="#theming"></a>
-</h2>
-<p>The intensity slider mirrors iOS 27 <strong>Settings → Appearance → Liquid Glass</strong> (continuous Ultra Clear → Tinted). The default is <code>0.5</code>, Apple’s midpoint. Browsers cannot read that OS slider, so the in-app control is the supported way to match the look. Reduce Transparency paints solid fills with no backdrop blur. Increase Contrast and forced colors override the glass variables.</p>
-<p>Defaults also follow iOS 27 as far as a browser can. Chromium refracts the backdrop through a squircle lens. Safari and Firefox keep blur and tint. Active pills and tabs spring into each other, buttons press with a short spring, and floating bars pick up a scroll-edge fade. Tab bars shrink while you scroll down, and on desktop dashboards the top bar shrinks into a centred pill. Specular highlights follow the mouse over cards, bars and buttons (<code>pointer_specular = FALSE</code> keeps them static). Pick the iOS 27 look with <code>style = "clear"</code> or <code>style = "tinted"</code>, and turn every motion effect off with <code>motion = FALSE</code>. Icons in bars and non-primary buttons are monochrome clear glass (<code>icon_style = "clear"</code>). Pass <code>icon_style = "color"</code> to keep author colors. The detached sidebar is opt-in: <code>floating_sidebar = TRUE</code>.</p>
-<p>Dense charts and tables can opt into a regular panel with <code>glass_theme(plot_surface = "opaque")</code> while nav and controls stay on glass. Choose <code>plot_surface = "clear"</code> to show wallpaper through plot hosts. Use <code><a href="reference/glass_plot_surface_input.html">glass_plot_surface_input()</a></code> to toggle live (ggplot / plotly / gt / DT).</p>
-<p>Named wallpaper scenes (<code>tahoe</code>, <code>dusk</code>, <code>mesh</code>, <code>aurora</code>, <code>harbor</code>, <code>grove</code>) and optional <code>wallpaper=</code> photos stay behind a blur + wash so text meets the contrast floor. For chromote, PDF, or screenshots, call <code><a href="reference/glass_flatten.html">glass_flatten()</a></code> or open the app with <code>?glass_flatten=1</code>.</p>
-<p>Text uses the system font on Apple devices. Elsewhere shinyglass serves a bundled copy of Inter, tuned toward SF Pro, from the app itself with no CDN. Inter is licensed under the SIL Open Font License 1.1 (see <code>inst/fonts/inter/OFL.txt</code>). Pass <code>font = "system"</code> to use the platform font instead.</p>
-<p>Power users can read <code><a href="reference/glass_css_tokens.html">glass_css_tokens()</a></code> and override <code>--glass-*</code> variables with <code>glass_theme(tokens = list(blur = "28px"))</code> without forking SCSS.</p>
-<p align="center">
-<img src="https://raw.githubusercontent.com/ericrayanderson/shinyglass/main/man/figures/intensity-slider.gif" width="72%" alt="Glass intensity changing from clear to tinted"></p>
-</div>
-<div class="section level2">
-<h2 id="live-demos">Live demos<a class="anchor" aria-label="anchor" href="#live-demos"></a>
-</h2>
-<p>Apps may take a moment to wake up.</p>
+<p><code><a href="reference/glass_app.html">glass_app()</a></code> accepts the arguments you already pass to <code>shinyApp()</code>, including bookmarking and launch options. No package attachment, observer or extra inputs are required.</p>
 <table class="table">
 <colgroup>
-<col width="40%">
-<col width="60%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr>
-<th>Demo</th>
-<th>Explore</th>
+<th>Where you start</th>
+<th>What to change</th>
 </tr></thead>
 <tbody>
 <tr>
-<td><a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">Harbor notes</a></td>
-<td>Flagship chat on Liquid Glass</td>
+<td><code>app.R</code></td>
+<td>Replace <code>shinyApp</code> with <code><a href="reference/glass_app.html">shinyglass::glass_app</a></code>.</td>
 </tr>
 <tr>
-<td><a href="https://ericrayanderson.shinyapps.io/glass-demo/" class="external-link">Basics</a></td>
-<td>Theme switching and core controls</td>
+<td>
+<code>ui.R</code> or a framework</td>
+<td>Return <code>shinyglass::glass(ui)</code> from your UI file or function.</td>
 </tr>
 <tr>
-<td><a href="https://ericrayanderson.shinyapps.io/glass-dashboard/" class="external-link">Dashboard</a></td>
-<td>Cards, plots, and tables</td>
+<td>Shared Bootstrap 5 theme</td>
+<td>Pipe your existing <code>bs_theme()</code> into <code><a href="reference/glass.html">shinyglass::glass()</a></code>.</td>
 </tr>
 <tr>
-<td><a href="https://ericrayanderson.shinyapps.io/glass-inputs/" class="external-link">Inputs</a></td>
-<td>Shiny input controls</td>
-</tr>
-<tr>
-<td><a href="https://ericrayanderson.shinyapps.io/glass-olympics/" class="external-link">Olympic medals</a></td>
-<td>A complete dashboard</td>
+<td><a href="https://github.com/ericrayanderson/shinyglass/tree/main/python" class="external-link">Shiny for Python</a></td>
+<td>Import <code>from shinyglass import glass_app as App</code> and keep your <code>App(...)</code> call.</td>
 </tr>
 </tbody>
 </table>
-<p>These five are the hosted set. plotly + gt stays a local example in <code>inst/examples/plotly-gt-demo.R</code>.</p>
-<p align="center">
-<img src="reference/figures/harbor-notes.png" width="48%" alt="Harbor notes chat on Liquid Glass, light mode"><img src="reference/figures/harbor-notes-dark.png" width="48%" alt="Harbor notes chat on Liquid Glass, dark mode"></p>
-<p>Harbor notes is the flagship demo: a shinychat window on the dusk wallpaper, with a floating composer, a scripted reply (thinking, a citation, and a tide-table tool card), and an offcanvas sources panel. <a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">Open Harbor notes</a>. The hosted app answers with Gemini Flash and falls back to a local script if the API errors. The same app is in <code>inst/examples/shinychat-glass</code>.</p>
+<p>Choose one route. To preview the edit without running or changing the app, try <code>shinyglass::glass_migrate("app.R")</code>. Use <code>shinyglass::glass_audit(".")</code> to check a larger project for common migration issues.</p>
+<p>A Bootstrap 5 theme keeps its colors and fonts. Classic Shiny pages without an explicit theme upgrade to Bootstrap 5. For older plugins that need the original Bootstrap, use <code>strategy = "overlay"</code>. Explicit Bootstrap 3 and 4 themes and supported AdminLTE dashboards use this overlay automatically. <a href="https://ericrayanderson.github.io/shinyglass/articles/migrating.html">Read the migration guide</a>.</p>
 </div>
 <div class="section level2">
-<h2 id="compatibility">Compatibility<a class="anchor" aria-label="anchor" href="#compatibility"></a>
+<h2 id="what-changes">What changes<a class="anchor" aria-label="anchor" href="#what-changes"></a>
 </h2>
-<p>Built for Bootstrap 5 and bslib. See <a href="https://ericrayanderson.github.io/shinyglass/articles/compatibility.html">compatibility</a> for supported widgets and older layouts.</p>
-<p>More: <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/examples" class="external-link">examples</a> · <a href="https://github.com/ericrayanderson/shinyglass/tree/main/python" class="external-link">experimental Python package</a> · <a href="https://github.com/ericrayanderson/shinyglass/blob/main/inst/scripts/VISUAL-QA.md" class="external-link">testing</a> · <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/scripts" class="external-link">deployment</a></p>
+<p>The default design follows the device’s appearance. Navigation and controls float above content. Charts, tables and cards keep a steady background. On phones, simple top-level tabs move to the bottom and collapsible sidebars open as sheets. More complex menus stay with the original navigation.</p>
+<p>To let people adjust the appearance and remember their choices in this browser, add two optional arguments.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>The design follows Apple’s <a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass" class="external-link">Liquid Glass guidance</a> within browser capabilities. Supported Chromium browsers can refract the backdrop. Safari and Firefox use blur, highlights and tint. System settings for reduced motion, reduced transparency and contrast take priority where the browser exposes them.</p>
 </div>
 <div class="section level2">
-<h2 id="choose-a-material-hierarchy">Choose a material hierarchy<a class="anchor" aria-label="anchor" href="#choose-a-material-hierarchy"></a>
+<h2 id="explore">Explore<a class="anchor" aria-label="anchor" href="#explore"></a>
 </h2>
-<p>All entry points start in adaptive mode with OS color mode, opaque chart panels and quiet content cards. Minimal mode removes background effects. To add an appearance dialog and save preferences locally for this app, use</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="va">ui</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
-<p>Keyboard users can press Escape to dismiss the dialog. OS accessibility preferences take precedence. For a single group try <code>glass_surface(..., material = "solid")</code>. For low-powered devices use <code>performance = "light"</code>. Call <code>update_glass_theme(session, design = "minimal")</code> to change the design during a session.</p>
-</div>
-<div class="section level2">
-<h2 id="explore-the-components">Explore the components<a class="anchor" aria-label="anchor" href="#explore-the-components"></a>
-</h2>
-<p>Run the searchable gallery in R to try navigation, sheets, commands, inputs, analytical displays, and feedback with a real Shiny session.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<ul>
+<li>
+<a href="https://ericrayanderson.github.io/shinyglass/designer/index.html">Theme designer</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/interface.html">interface design</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/theming.html">theming</a>
+</li>
+<li>
+<a href="https://ericrayanderson.github.io/shinyglass/articles/starters.html">Starter projects</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/analytics.html">data displays</a>
+</li>
+<li>
+<a href="https://ericrayanderson.github.io/shinyglass/articles/compatibility.html">Compatibility</a>, <a href="https://ericrayanderson.github.io/shinyglass/articles/accessibility.html">accessibility</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/performance.html">performance</a>
+</li>
+<li>
+<a href="https://ericrayanderson.github.io/shinyglass/quality/index.html">Browser test results</a>, <a href="https://ericrayanderson.github.io/shinyglass/reference/index.html">reference</a> and <a href="https://ericrayanderson.github.io/shinyglass/news/index.html">release notes</a>
+</li>
+</ul>
+<p>To try the 40 optional component helpers with a live Shiny session, run</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/component-gallery.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>The same 40 component helpers are available in Python. Use <code><a href="reference/glass_toolbar.html">glass_segmented_control()</a></code> like a radio input, <code><a href="reference/glass_switch.html">glass_filter_chips()</a></code> like a checkbox group, and <code><a href="reference/glass_sheet.html">glass_confirmation_dialog()</a></code> like an action button. For analytical dashboards, see the <a href="frontend/benchmarks/README.html">benchmark results</a>.</p>
+<p>Hosted examples include <a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">Harbor notes</a>, <a href="https://ericrayanderson.shinyapps.io/glass-demo/" class="external-link">Basics</a>, <a href="https://ericrayanderson.shinyapps.io/glass-dashboard/" class="external-link">Dashboard</a>, <a href="https://ericrayanderson.shinyapps.io/glass-inputs/" class="external-link">Inputs</a> and <a href="https://ericrayanderson.shinyapps.io/glass-olympics/" class="external-link">Olympic medals</a>. Deployed examples can use an earlier version.</p>
 </div>
 </div>
-  </main><aside class="col-md-3"><div class="links">
-<h2 data-toc-skip>Links</h2>
+  </main><aside class="col-md-3"><div class="resources">
+<h2 data-toc-skip>Resources</h2>
 <ul class="list-unstyled">
-<li><p><a href="https://github.com/ericrayanderson/shinyglass" class="external-link">Source code</a> <a href="https://github.com/ericrayanderson/shinyglass/issues" class="external-link">Report a bug</a> <a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">Harbor notes</a> · <a href="https://ericrayanderson.shinyapps.io/glass-demo/" class="external-link">Basics</a> · <a href="https://ericrayanderson.shinyapps.io/glass-dashboard/" class="external-link">Dashboard</a> · <a href="https://ericrayanderson.shinyapps.io/glass-inputs/" class="external-link">Inputs</a> · <a href="https://ericrayanderson.shinyapps.io/glass-olympics/" class="external-link">Olympics</a></p></li>
+<li>
+<p><a href="gallery/index.html">Gallery</a></p>
+<p><a href="articles/migrating.html">Migration guide</a></p>
+<p><a href="quality/index.html">Browser checks</a></p>
+<p><a href="https://github.com/ericrayanderson/shinyglass" class="external-link">Source code</a></p>
+<p><a href="https://github.com/ericrayanderson/shinyglass/issues" class="external-link">Report a bug</a></p>
+</li>
 </ul>
 </div>
 

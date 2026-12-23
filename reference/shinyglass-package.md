@@ -109,8 +109,7 @@ To keep the earlier design use `design = "classic"` and
   CSS. `page_react_html()` has no `theme` argument; pass
   `extra_deps = glass_theme_dependencies()`.
 
-- shinychat: `page_chat(theme = glass_theme())`. bslib
-  [`offcanvas()`](https://rstudio.github.io/bslib/reference/offcanvas.html)
+- shinychat: `page_chat(theme = glass_theme())`. bslib `offcanvas()`
   uses the same material.
 
 - Reduced transparency, increased contrast, and forced colors override

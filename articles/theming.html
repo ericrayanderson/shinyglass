@@ -5,17 +5,18 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Theming and light/dark • shinyglass</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Theming and light/dark">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Theming and light/dark">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-primary" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
@@ -29,6 +30,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../index.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../gallery/index.html">Gallery</a></li>
+<li class="nav-item"><a class="nav-link" href="../designer/index.html">Designer</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
@@ -55,6 +58,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ericrayanderson/shinyglass" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -78,24 +89,36 @@
     
     
 <div class="section level2">
-<h2 id="basics">Basics<a class="anchor" aria-label="anchor" href="#basics"></a>
+<h2 id="start-with-your-app">Start with your app<a class="anchor" aria-label="anchor" href="#start-with-your-app"></a>
 </h2>
+<p>Change the function that launches your app. Leave the page, inputs,
+server, modules and existing bslib theme in place.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_page.html">glass_page</a></span><span class="op">(</span></span>
-<span>  controls <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  title <span class="op">=</span> <span class="st">"Liquid Glass"</span>,</span>
-<span>  persist <span class="op">=</span> <span class="cn">TRUE</span>,</span>
-<span>  scene <span class="op">=</span> <span class="st">"tahoe"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"p"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>glass_page(controls = TRUE)</code> adds the Light / Dark / Auto
-toggle, intensity slider, and accent wells. Use [observe_glass()] if the
-server needs the values. For a bare page, pass
-<code>theme = glass_theme()</code> to <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> /
-<code><a href="https://rdrr.io/pkg/shiny/man/navbarPage.html" class="external-link">navbarPage()</a></code> / <code><a href="https://rstudio.github.io/bslib/reference/page_sidebar.html" class="external-link">bslib::page_sidebar()</a></code>.</p>
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
+<p>Open the <a href="https://ericrayanderson.github.io/shinyglass/designer/index.html">theme
+designer</a> to preview different choices. Choose <strong>Phone</strong>
+and select <strong>Materials</strong> in the preview to compare fills
+over the same landscape. In <strong>Type</strong>, check the font sizes
+and card spacing. Try <strong>Use a logo</strong> to derive a starting
+color from a local PNG. Check the extracted accent against your brand.
+The text colors in the palette meet a 4.5 to 1 contrast target on the
+solid backgrounds shown. Test your own content over the actual
+background as well.</p>
+<p><strong>Get code</strong> gives you the launch call for R or Python.
+Keep the variable names and extra launch arguments from your own app.
+<strong>Copy link</strong> shares appearance settings. Your code, files
+and logo stay local. The preview uses a sample layout and the package’s
+browser code. It cannot inspect an existing app’s theme, styles or
+server behavior.</p>
+<p>To let visitors adjust the appearance, set
+<code>controls = TRUE</code>. To save their choices on this device, add
+<code>persist = TRUE</code>.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>For explicit input values in the server, set up the individual
+controls or use [glass_page()] with [observe_glass()]. For a shared
+theme, use [glass_theme()] or pipe an existing Bootstrap 5 theme into
+[glass()].</p>
 </div>
 <div class="section level2">
 <h2 id="share-a-look">Share a look<a class="anchor" aria-label="anchor" href="#share-a-look"></a>
@@ -104,7 +127,7 @@ server needs the values. For a bare page, pass
 launcher or page. Choosing a profile is optional. With no settings the
 app follows system appearance and honors an existing Bootstrap 5
 theme.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_profiles.html">glass_profiles</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">look</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_profiles.html">glass_profile</a></span><span class="op">(</span><span class="st">"studio"</span>, primary <span class="op">=</span> <span class="st">"#006747"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, config <span class="op">=</span> <span class="va">look</span><span class="op">)</span></span></code></pre></div>
@@ -113,7 +136,7 @@ theme.</p>
 <code>forest</code> pairs a green accent with a soft backdrop. Use a
 profile <strong>or</strong> individual settings. Explicit arguments
 always win.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_profiles.html">glass_export_profile</a></span><span class="op">(</span><span class="va">look</span>, file <span class="op">=</span> <span class="st">"studio.json"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, config <span class="op">=</span> <span class="fu"><a href="../reference/glass_profiles.html">glass_import_profile</a></span><span class="op">(</span>file <span class="op">=</span> <span class="st">"studio.json"</span><span class="op">)</span>,</span>
 <span>          density <span class="op">=</span> <span class="st">"comfortable"</span><span class="op">)</span></span></code></pre></div>
@@ -153,7 +176,7 @@ recompile and no full page reload.</p>
 <div class="section level2">
 <h2 id="runtime-updates-from-the-server">Runtime updates from the server<a class="anchor" aria-label="anchor" href="#runtime-updates-from-the-server"></a>
 </h2>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
 <span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/glass_theme_toggle.html">glass_theme_toggle</a></span><span class="op">(</span>selected <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span>,</span>
@@ -233,7 +256,7 @@ up a new color.</p>
 <div class="section level2">
 <h2 id="theme-toggle-helper">Theme toggle helper<a class="anchor" aria-label="anchor" href="#theme-toggle-helper"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
 <span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/glass_theme_toggle.html">glass_theme_toggle</a></span><span class="op">(</span><span class="op">)</span>,           <span class="co"># Light / Dark / Auto buttons</span></span>
@@ -250,7 +273,7 @@ server can stay in sync.</p>
 <div class="section level2">
 <h2 id="behavior-knobs">Behavior knobs<a class="anchor" aria-label="anchor" href="#behavior-knobs"></a>
 </h2>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span></span>
 <span>  preset <span class="op">=</span> <span class="st">"auto"</span>,</span>
 <span>  primary <span class="op">=</span> <span class="st">"#AF52DE"</span>,</span>
@@ -346,7 +369,7 @@ follows that split:</p>
 Optional <code><a href="../reference/dt_options_glass.html">dt_options_glass()</a></code> keeps DataTables inside the
 card (<code>scrollX</code>, wrapping headers). The visible skin is still
 package CSS, not a DT theme dialect.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
 <span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>plot_surface <span class="op">=</span> <span class="st">"opaque"</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="../reference/glass_plot_surface_input.html">glass_plot_surface_input</a></span><span class="op">(</span><span class="op">)</span>,</span>
@@ -363,7 +386,7 @@ variables, including the refraction cues <code>--glass-refract-a</code>,
 and <code>--glass-refract-contrast</code>. Those scale with intensity.
 They are color and backdrop boosts, not a lens displacement. Override
 them without forking SCSS:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">th</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>tokens <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>blur <span class="op">=</span> <span class="st">"28px"</span>, radius <span class="op">=</span> <span class="st">"1.25rem"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># or later:</span></span>
 <span><span class="co"># th &lt;- glass_add_tokens(th, list(`--glass-bg` = "rgba(255,255,255,0.3)"))</span></span></code></pre></div>
@@ -378,7 +401,7 @@ control. It mirrors iOS 27 <strong>Settings → Appearance → Liquid
 Glass</strong>. The web cannot read that OS slider, so the in-app
 control is intentional. It is the supported way to match the system look
 from a Shiny app:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_intensity_slider.html">glass_intensity_slider</a></span><span class="op">(</span><span class="st">"glass_intensity"</span>, value <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span></span></code></pre></div>
 <p>All three JS behaviors default to <code>TRUE</code> (same as 0.1.x).
 They respect <code>prefers-reduced-motion: reduce</code> where relevant.
@@ -392,18 +415,18 @@ tint.</p>
 <p><strong>Breaking in 0.2.0:</strong> light/dark surfaces are dual CSS
 packs, not a Bootswatch <code>darkly</code> rebuild. Prefer CSS custom
 properties over Sass <code>$glass-*</code> tokens when customizing:</p>
-<div class="sourceCode" id="cb10"><pre class="sourceCode css"><code class="sourceCode css"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="in">:root</span> {</span>
-<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a>  <span class="co">/* shared knobs also set by glass_theme(blur=..., radius=...) */</span></span>
-<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>  <span class="va">--glass-blur</span><span class="ch">:</span> <span class="dv">36</span><span class="dt">px</span><span class="op">;</span></span>
-<span id="cb10-4"><a href="#cb10-4" tabindex="-1"></a>  <span class="va">--glass-radius</span><span class="ch">:</span> <span class="dv">1.25</span><span class="dt">rem</span><span class="op">;</span></span>
-<span id="cb10-5"><a href="#cb10-5" tabindex="-1"></a>  <span class="va">--bs-primary</span><span class="ch">:</span> <span class="cn">#007AFF</span><span class="op">;</span>       <span class="co">/* also updated by update_glass_theme(primary=) */</span></span>
-<span id="cb10-6"><a href="#cb10-6" tabindex="-1"></a>  <span class="va">--glass-primary</span><span class="ch">:</span> <span class="cn">#007AFF</span><span class="op">;</span></span>
-<span id="cb10-7"><a href="#cb10-7" tabindex="-1"></a>}</span>
-<span id="cb10-8"><a href="#cb10-8" tabindex="-1"></a></span>
-<span id="cb10-9"><a href="#cb10-9" tabindex="-1"></a><span class="in">:root</span><span class="ex">[</span><span class="ss">data-glass-preset</span><span class="op">=</span><span class="st">"dark"</span><span class="ex">]</span> {</span>
-<span id="cb10-10"><a href="#cb10-10" tabindex="-1"></a>  <span class="co">/* override a dark-pack value if needed */</span></span>
-<span id="cb10-11"><a href="#cb10-11" tabindex="-1"></a>  <span class="va">--glass-bg</span><span class="ch">:</span> <span class="fu">rgba(</span><span class="dv">255</span><span class="op">,</span> <span class="dv">255</span><span class="op">,</span> <span class="dv">255</span><span class="op">,</span> <span class="dv">0.1</span><span class="fu">)</span><span class="op">;</span></span>
-<span id="cb10-12"><a href="#cb10-12" tabindex="-1"></a>}</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre class="sourceCode css"><code class="sourceCode css"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="in">:root</span> {</span>
+<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a>  <span class="co">/* shared knobs also set by glass_theme(blur=..., radius=...) */</span></span>
+<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a>  <span class="va">--glass-blur</span><span class="ch">:</span> <span class="dv">36</span><span class="dt">px</span><span class="op">;</span></span>
+<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a>  <span class="va">--glass-radius</span><span class="ch">:</span> <span class="dv">1.25</span><span class="dt">rem</span><span class="op">;</span></span>
+<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a>  <span class="va">--bs-primary</span><span class="ch">:</span> <span class="cn">#007AFF</span><span class="op">;</span>       <span class="co">/* also updated by update_glass_theme(primary=) */</span></span>
+<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a>  <span class="va">--glass-primary</span><span class="ch">:</span> <span class="cn">#007AFF</span><span class="op">;</span></span>
+<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a>}</span>
+<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a></span>
+<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="in">:root</span><span class="ex">[</span><span class="ss">data-glass-preset</span><span class="op">=</span><span class="st">"dark"</span><span class="ex">]</span> {</span>
+<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a>  <span class="co">/* override a dark-pack value if needed */</span></span>
+<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a>  <span class="va">--glass-bg</span><span class="ch">:</span> <span class="fu">rgba(</span><span class="dv">255</span><span class="op">,</span> <span class="dv">255</span><span class="op">,</span> <span class="dv">255</span><span class="op">,</span> <span class="dv">0.1</span><span class="fu">)</span><span class="op">;</span></span>
+<span id="cb11-12"><a href="#cb11-12" tabindex="-1"></a>}</span></code></pre></div>
 <p>Apps that overrode Sass-only <code>$glass-*</code> tokens should
 target <code>--glass-*</code> or <code>[data-glass-preset="dark"]</code>
 instead.</p>
@@ -411,22 +434,22 @@ instead.</p>
 <div class="section level2">
 <h2 id="client-helpers">Client helpers<a class="anchor" aria-label="anchor" href="#client-helpers"></a>
 </h2>
-<div class="sourceCode" id="cb11"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb11-1"><a href="#cb11-1" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setPreset</span>(<span class="st">"dark"</span>)<span class="op">;</span> <span class="co">// or "light" / "auto"</span></span>
-<span id="cb11-2"><a href="#cb11-2" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getPreset</span>()<span class="op">;</span>       <span class="co">// resolved "light" | "dark"</span></span>
-<span id="cb11-3"><a href="#cb11-3" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getMode</span>()<span class="op">;</span>         <span class="co">// requested mode incl. "auto"</span></span>
-<span id="cb11-4"><a href="#cb11-4" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setTint</span>(<span class="kw">false</span>)<span class="op">;</span></span>
-<span id="cb11-5"><a href="#cb11-5" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setPrimary</span>(<span class="st">"#AF52DE"</span>)<span class="op">;</span></span>
-<span id="cb11-6"><a href="#cb11-6" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getPrimary</span>()<span class="op">;</span></span>
-<span id="cb11-7"><a href="#cb11-7" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setPlotSurface</span>(<span class="st">"opaque"</span>)<span class="op">;</span> <span class="co">// or "clear"</span></span>
-<span id="cb11-8"><a href="#cb11-8" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getPlotSurface</span>()<span class="op">;</span></span>
-<span id="cb11-9"><a href="#cb11-9" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setScene</span>(<span class="st">"aurora"</span>)<span class="op">;</span></span>
-<span id="cb11-10"><a href="#cb11-10" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">enterFlatten</span>()<span class="op">;</span></span>
-<span id="cb11-11"><a href="#cb11-11" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setTokens</span>({ <span class="st">"--glass-blur"</span><span class="op">:</span> <span class="st">"28px"</span> })<span class="op">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre class="sourceCode js"><code class="sourceCode javascript"><span id="cb12-1"><a href="#cb12-1" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setPreset</span>(<span class="st">"dark"</span>)<span class="op">;</span> <span class="co">// or "light" / "auto"</span></span>
+<span id="cb12-2"><a href="#cb12-2" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getPreset</span>()<span class="op">;</span>       <span class="co">// resolved "light" | "dark"</span></span>
+<span id="cb12-3"><a href="#cb12-3" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getMode</span>()<span class="op">;</span>         <span class="co">// requested mode incl. "auto"</span></span>
+<span id="cb12-4"><a href="#cb12-4" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setTint</span>(<span class="kw">false</span>)<span class="op">;</span></span>
+<span id="cb12-5"><a href="#cb12-5" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setPrimary</span>(<span class="st">"#AF52DE"</span>)<span class="op">;</span></span>
+<span id="cb12-6"><a href="#cb12-6" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getPrimary</span>()<span class="op">;</span></span>
+<span id="cb12-7"><a href="#cb12-7" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setPlotSurface</span>(<span class="st">"opaque"</span>)<span class="op">;</span> <span class="co">// or "clear"</span></span>
+<span id="cb12-8"><a href="#cb12-8" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">getPlotSurface</span>()<span class="op">;</span></span>
+<span id="cb12-9"><a href="#cb12-9" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setScene</span>(<span class="st">"aurora"</span>)<span class="op">;</span></span>
+<span id="cb12-10"><a href="#cb12-10" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">enterFlatten</span>()<span class="op">;</span></span>
+<span id="cb12-11"><a href="#cb12-11" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">setTokens</span>({ <span class="st">"--glass-blur"</span><span class="op">:</span> <span class="st">"28px"</span> })<span class="op">;</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="teal">Teal<a class="anchor" aria-label="anchor" href="#teal"></a>
 </h2>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>teal.bs_theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># then teal::init(...) as usual</span></span></code></pre></div>
 </div>
@@ -445,14 +468,14 @@ for this app path so a refresh restores the last look.</p>
 behind the content. Use [glass_scenes()] to list the choices or
 <code>update_glass_theme(session, scene = "aurora")</code> to change one
 live. For a scene picker, add [glass_scene_input()].</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, scene <span class="op">=</span> <span class="st">"daylight"</span><span class="op">)</span></span></code></pre></div>
 <p>The local clock controls dawn at 6 am, day at 9 am, sunset at 5 pm,
 and night at 8 pm. These are clock boundaries. No location data is used.
 The seasonal scenes use the months of March, June, September and
 December for changes. Choose <code>"seasonal"</code> for the northern
 hemisphere or <code>"southern"</code> for the southern hemisphere.</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Generate a three-color mesh locally</span></span>
 <span><span class="va">mesh</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_wallpaper.html">glass_wallpaper</a></span><span class="op">(</span>colors <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"#007AFF"</span>, <span class="st">"#AF52DE"</span>, <span class="st">"#30B87A"</span><span class="op">)</span>, seed <span class="op">=</span> <span class="fl">17</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, wallpaper <span class="op">=</span> <span class="va">mesh</span><span class="op">)</span></span>
@@ -474,7 +497,7 @@ image.</p>
 <p>Backdrop blur and translucent fills break chromote screenshots,
 print-to-PDF, and static HTML. Enter flatten to swap glass fills to the
 opaque menu pack and drop <code>backdrop-filter</code>:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_flatten.html">glass_flatten</a></span><span class="op">(</span><span class="va">session</span>, <span class="cn">TRUE</span><span class="op">)</span>   <span class="co"># or update_glass_theme(session, flatten = TRUE)</span></span>
 <span><span class="co"># window.shinyglass.enterFlatten()</span></span>
 <span><span class="co"># ?glass_flatten=1</span></span></code></pre></div>
@@ -485,7 +508,7 @@ opaque menu pack and drop <code>backdrop-filter</code>:</p>
 <div class="section level2">
 <h2 id="plots-that-match-the-chrome">Plots that match the chrome<a class="anchor" aria-label="anchor" href="#plots-that-match-the-chrome"></a>
 </h2>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">output</span><span class="op">$</span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
 <span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
 <span>    <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span><span class="op">)</span> <span class="op">+</span></span>
@@ -520,7 +543,7 @@ changing the requested slider value.</p>
 <p>To disable only the idle decorative animation, use
 <code>glass_theme(ambient_motion = FALSE)</code>. To disable all
 optional effects, use:</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>tint <span class="op">=</span> <span class="cn">FALSE</span>, specular <span class="op">=</span> <span class="cn">FALSE</span>, nav_morph <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>            ambient_motion <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span></code></pre></div>
 <p>This retains glass surfaces and blur; it is not a zero-paint-cost

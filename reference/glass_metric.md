@@ -12,7 +12,7 @@ glass_metric(label, value, unit = NULL, previous = NULL)
 
 glass_metric_group(..., label = "Key figures")
 
-glass_sparkline(values, label = "Trend")
+glass_sparkline(values, label = "Trend", area = FALSE)
 
 glass_trend(value, previous, unit = NULL)
 
@@ -53,6 +53,11 @@ glass_status_badge(
 - values:
 
   Finite numeric observations.
+
+- area:
+
+  Shade between the line and zero. With shading, the scale always
+  includes zero.
 
 - labels, colors:
 

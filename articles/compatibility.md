@@ -140,9 +140,7 @@ on independent local servers.
 
 - Open bslib sidebars **reserve** space in main so content is not buried
   under the floating chrome.
-- Nested
-  [`layout_sidebar()`](https://rstudio.github.io/bslib/reference/sidebar.html)
-  does **not** double-float.
+- Nested `layout_sidebar()` does **not** double-float.
 - AdminLTE left sidebars keep fixed AdminLTE geometry; glass is visual
   overlay only.
 

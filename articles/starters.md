@@ -2,6 +2,11 @@
 
 ## Compare the same app
 
+Open the [app
+gallery](https://ericrayanderson.github.io/shinyglass/gallery/index.html)
+to compare screenshots, choose R or Python and download either version.
+The phone and desktop images come from running each app in a browser.
+
 Call
 [`glass_demo()`](https://ericrayanderson.github.io/shinyglass/reference/glass_demo.md)
 to see the catalog. Try an example from the console. Close the running
@@ -115,3 +120,107 @@ time.
 
 The examples use illustrative data. Changes to notes, controls and other
 app state last only for the current session unless you download a copy.
+
+## Create a project
+
+For a new folder, use the New Project wizard in RStudio and choose
+**Shiny app with shinyglass**. Select `starter` for a small weather app
+or `mobile` for Day hikes. Pick `dashboard` for Home energy or `desktop`
+for the field guide. You can create the same files from any R console.
+
+``` r
+
+shinyglass::glass_project("hikes", "mobile")
+shiny::runApp("hikes")
+```
+
+In Python use `glass_project("hikes", "mobile")` from shinyglass and run
+`shiny run hikes/app.py`. Try the Quarry route and select **Plan**. Give
+yourself 15 minutes of rest. At 15 minutes per kilometer, a 6 km walk
+with that break takes 105 minutes. The routes are examples.
+
+### Home screen installation
+
+The mobile project includes a web app manifest, icons and a service
+worker. Serve the project at its own HTTPS path with a trailing slash,
+for example `https://example.org/hikes/`. In Safari, use the Share menu
+and choose **Add to Home Screen**. In supporting desktop and Android
+browsers use the install option in the address bar or browser menu.
+
+To enable installation in an existing app, first run
+`shinyglass::glass_install_files("www", name = "My app")` once in the
+app directory. Add `shinyglass::glass_mobile(installable = TRUE)` in the
+UI, for example as the header of a bslib page. Use your own PNG icons of
+the same sizes if desired. Ensure the server exposes these files
+directly under the app path. Check your deployment policies before
+including the worker. If a different worker controls that path,
+shinyglass leaves it in charge.
+
+Shiny still needs a live server. The worker shows a reconnect link on a
+network failure when opening the app. It never caches app responses or
+restores lost sessions. Browsers and hosts determine which install
+options appear. If you only want to restyle your existing app, call
+`shinyglass::glass_app(ui, server)` and skip these steps.
+
+### Arrange a dashboard
+
+``` r
+
+shinyglass::glass_project("energy", "dashboard")
+shiny::runApp("energy")
+```
+
+Choose **Edit layout**. Drag a handle or tap its arrows. To move a card
+with the keyboard, focus its handle and press an arrow key, Home or End.
+Press **Done** to hide the handles. Change the price and move the
+Scenario card. The estimate still uses the same input and server logic.
+
+For an existing group of cards, pass the cards to
+[`glass_dashboard()`](https://ericrayanderson.github.io/shinyglass/reference/glass_dashboard.md).
+In R you can use named arguments for stable labels. In Python pass a
+list such as `keys=["Sales", "Returns"]`. A unique layout ID and
+`persist = TRUE` save the order in this browser. Choose **Reset** while
+editing to clear that layout. Storage is shared by users of the same
+browser profile at this site, path and ID. Use public labels and leave
+persistence off on shared computers. The control values stay in Shiny.
+
+``` r
+
+library(shinyglass)
+
+glass_toolbar(
+  Find = glass_shortcut(shiny::textInput("q", "Find"), "Mod+Shift+Enter"),
+  Print = shiny::actionButton("print", "Print"),
+  label = "Report tools", id = "report", customize = TRUE, persist = TRUE
+)
+```
+
+In a toolbar, select **Customize** to hide or show actions as well as
+move them. The shortcut focuses the text input on Control-Shift-Enter or
+Command-Shift-Enter if the browser has not reserved that combination.
+Always offer a visible way to perform the action. Avoid shortcuts that
+conflict with the browser, assistive technology or the operating system.
+
+### Browse places with a desktop toolbar
+
+``` r
+
+shinyglass::glass_project("guide", "desktop")
+shiny::runApp("guide")
+```
+
+The field guide combines a bslib sidebar, compact controls and an
+inspector. Press **Next**, then **Save**. Switch the collection to
+**Saved** to see your selection. Saved places last for the current
+session. **Customize** changes the toolbar for the next visit too.
+Choose **Commands** to run any action even if you removed its button.
+
+Outside a text field, use Control on Windows or Linux and Command on a
+Mac. Combine it with slash to search, Enter to save or remove a place,
+and Shift plus Enter for the next place. The commands also work with a
+mouse or touch. Try a narrow window to see the sidebar become a sheet.
+
+To use the Python version, call `glass_project("guide", "desktop")` and
+run `shiny run guide/app.py`. In either version, the sample text and
+illustrations are local files in the project’s public `www` folder. Keep
+sensitive files out of that folder.

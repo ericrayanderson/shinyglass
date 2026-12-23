@@ -1,27 +1,43 @@
 # Theming and light/dark
 
-## Basics
+## Start with your app
+
+Change the function that launches your app. Leave the page, inputs,
+server, modules and existing bslib theme in place.
 
 ``` r
 
-library(shiny)
-library(shinyglass)
-
-ui <- glass_page(
-  controls = TRUE,
-  title = "Liquid Glass",
-  persist = TRUE,
-  scene = "tahoe",
-  plotOutput("p")
-)
+shinyglass::glass_app(ui, server)
 ```
 
-`glass_page(controls = TRUE)` adds the Light / Dark / Auto toggle,
-intensity slider, and accent wells. Use \[observe_glass()\] if the
-server needs the values. For a bare page, pass `theme = glass_theme()`
-to [`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) /
-[`navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html) /
-[`bslib::page_sidebar()`](https://rstudio.github.io/bslib/reference/page_sidebar.html).
+Open the [theme
+designer](https://ericrayanderson.github.io/shinyglass/designer/index.html)
+to preview different choices. Choose **Phone** and select **Materials**
+in the preview to compare fills over the same landscape. In **Type**,
+check the font sizes and card spacing. Try **Use a logo** to derive a
+starting color from a local PNG. Check the extracted accent against your
+brand. The text colors in the palette meet a 4.5 to 1 contrast target on
+the solid backgrounds shown. Test your own content over the actual
+background as well.
+
+**Get code** gives you the launch call for R or Python. Keep the
+variable names and extra launch arguments from your own app. **Copy
+link** shares appearance settings. Your code, files and logo stay local.
+The preview uses a sample layout and the package’s browser code. It
+cannot inspect an existing app’s theme, styles or server behavior.
+
+To let visitors adjust the appearance, set `controls = TRUE`. To save
+their choices on this device, add `persist = TRUE`.
+
+``` r
+
+shinyglass::glass_app(ui, server, controls = TRUE, persist = TRUE)
+```
+
+For explicit input values in the server, set up the individual controls
+or use \[glass_page()\] with \[observe_glass()\]. For a shared theme,
+use \[glass_theme()\] or pipe an existing Bootstrap 5 theme into
+\[glass()\].
 
 ## Share a look
 

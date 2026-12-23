@@ -1,0 +1,201 @@
+@import url("./fonts/shinyglass-inter.css");
+
+/* Use the gallery's type and materials in pkgdown without loading the Shiny runtime. */
+html {
+  --site-accent:#005dbf;
+  --site-ink:#18181b;
+  --site-secondary:#50525b;
+  --site-rule:rgba(13,26,53,.115);
+  --site-field:#f2f3f6;
+  --site-paper:#fff;
+  --site-background:rgba(249,249,252,.84);
+  --site-add:#006738;
+}
+html[data-bs-theme=dark] {
+  --site-accent:#80c4ff;
+  --site-ink:#f5f5f7;
+  --site-secondary:#babac2;
+  --site-rule:rgba(232,239,255,.18);
+  --site-field:#232326;
+  --site-paper:#111113;
+  --site-background:rgba(22,22,25,.88);
+  --site-add:#79eca4;
+}
+body {
+  background-color:var(--site-paper);
+  color:var(--site-ink);
+  font:100%/1.58 -apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;
+  letter-spacing:-.012em;
+  -webkit-text-size-adjust:100%;
+}
+body a { color:var(--site-accent); text-underline-offset:.18em }
+body a:hover { color:var(--site-accent); text-decoration-thickness:2px }
+body > nav.navbar {
+  background:var(--site-background)!important;
+  -webkit-backdrop-filter:blur(24px) saturate(150%); backdrop-filter:blur(24px) saturate(150%);
+  border:0;
+  box-shadow:inset 0 -1px var(--site-rule);
+  color:var(--site-ink);
+  padding-block:9px;
+}
+.navbar .navbar-brand {
+  display:flex;
+  align-items:center;
+  gap:9px;
+  font-size:1.25rem;
+  font-weight:720;
+  letter-spacing:-.045em;
+}
+.navbar .navbar-brand::before {
+  content:"";
+  width:30px; height:30px; border-radius:50%;
+  background:radial-gradient(ellipse at 33% 18%,white,transparent 25%),
+    radial-gradient(ellipse at 68% 108%,#e2faff 8%,#69e4ff 24%,transparent 48%),
+    linear-gradient(145deg,#68dbff,#0073e8 60%,#2b20af);
+  box-shadow:inset 0 0 2px white,0 4px 9px #0c548d21;
+}
+.navbar .nav-link,.navbar .navbar-brand,.navbar .navbar-toggler,
+.navbar .nav-item.active>.nav-link,.navbar .dropdown-item:not(.active) {
+  color:var(--site-ink);
+}
+.navbar .nav-text.text-muted { font-size:.8rem; color:var(--site-secondary)!important }
+.navbar .nav-link,.navbar .dropdown-item {
+  font-size:.93rem;
+  line-height:1.4;
+  font-weight:520;
+  border-radius:22px;
+  min-height:42px;
+  align-content:center;
+}
+.navbar .nav-link { display:inline-flex; align-items:center; padding:9px 12px }
+.navbar .nav-item.active>.nav-link,.navbar .nav-link:hover,
+.navbar .nav-link:focus-visible,.navbar .dropdown-item:hover {
+  background:var(--site-field);
+  color:var(--site-accent);
+}
+.navbar .dropdown-menu {
+  background:var(--site-paper); border:1px solid var(--site-rule);
+  padding:7px; border-radius:22px; max-width:min(350px,90vw);
+  max-height:min(700px,78vh); overflow-y:auto;
+  box-shadow:0 8px 36px rgba(18,25,54,.15);
+}
+.navbar .dropdown-item { white-space:normal; min-width:min(225px,72vw) }
+.navbar .dropdown-menu:has([data-bs-theme-value]) .dropdown-item { min-width:0 }
+.navbar #search-input {
+  border:0; background:var(--site-field); color:var(--site-ink);
+  border-radius:40px; padding:.59rem 1rem;
+}
+.navbar #search-input::placeholder { color:var(--site-secondary); opacity:1 }
+.navbar input:focus-visible { outline:3px solid var(--site-accent); outline-offset:2px }
+.navbar .navbar-toggler {
+  border-radius:50%; border:0; background-color:var(--site-field);
+  padding:.7rem; font-size:.95rem;
+}
+main h1, main h2, main h3, aside h2 { color:var(--site-ink); font-weight:680; letter-spacing:-.038em }
+main h1 { font-size:clamp(2rem,4.3vw,3.4rem); line-height:1.08; overflow-wrap:anywhere }
+main h2 { font-size:clamp(1.5rem,2.8vw,2.05rem) }
+main h3 { font-size:1.35rem; letter-spacing:-.023em }
+main section { scroll-margin-top:76px }
+main .page-header { margin-bottom:1.4rem; border-bottom:0; min-height:0 }
+body .template-home main .page-header { padding:0; margin:0 0 .75rem }
+.template-home main .page-header h1 { font-size:clamp(2.4rem,5vw,4.25rem); letter-spacing:-.06em }
+.template-home .page-header + p { font-size:clamp(1.08rem,1.6vw,1.23rem); line-height:1.55 }
+.template-home .links p { margin-bottom:.5rem }
+.template-home aside h2 { font-size:1.07rem }
+.template-home aside { font-size:.94rem }
+.template-home aside .text-muted { color:var(--site-secondary)!important }
+main div.sourceCode {
+  padding:0;
+  border:0;
+  background:var(--site-field);
+  border-radius:16px;
+}
+main div.sourceCode pre { padding:1.1rem 1.2rem; margin:0; white-space:pre; overflow:auto }
+main .sourceCode code { font-size:.916rem; letter-spacing:normal }
+main .sourceCode .co { color:var(--site-secondary) }
+main .sourceCode.diff .st,main code.diff .st { color:var(--site-secondary) }
+main .sourceCode.diff .va,main code.diff .va { color:var(--site-add); font-weight:bold }
+.template-home p[align=center] {
+  display:flex; align-items:center; gap:2.5%; margin:2rem auto;
+  max-width:704px; justify-content:center;
+}
+.template-home img[src*="guide-"] {
+  border-radius:clamp(13px,2.5vw,28px);
+  box-shadow:0 6px 22px rgba(17,29,57,.09),0 0 0 1px var(--site-rule);
+}
+.template-home main table { width:100% }
+body td,body th,aside a { overflow-wrap:anywhere }
+@media (min-width:992px) {
+  body>.container { padding-block-start:2rem }
+  .template-home main { padding-inline-end:clamp(24px,4vw,65px) }
+}
+@media (min-width:992px) and (max-width:1199px) {
+  .navbar .nav-link { font-size:.89rem }
+  .navbar .nav-text { display:none }
+  .navbar #search-input { max-width:155px }
+}
+@media (max-width:991.98px) {
+  .navbar .navbar-collapse { max-height:78vh; overflow-y:auto; padding-block:6px }
+  .navbar .navbar-nav { gap:2px }
+  .navbar .dropdown-menu { max-height:none; max-width:100%; box-shadow:none }
+}
+@media (max-width:576px) {
+  body>.container { padding-block-start:1rem }
+  .template-home .sourceCode.diff code { font-size:clamp(.75rem,3.48vw,.9rem) }
+  .template-home main div.sourceCode { margin-inline:0 }
+  main div.sourceCode pre { padding-inline:.78rem }
+  .template-home p[align=center] { margin-block:1.5rem }
+}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more) {
+  body>nav.navbar { background:var(--site-paper)!important; backdrop-filter:none; -webkit-backdrop-filter:none }
+}
+@media (prefers-contrast:more),(forced-colors:active) {
+  body a { text-decoration:underline }
+  .navbar .nav-item.active>.nav-link { outline:2px solid currentColor }
+  .template-home img[src*="guide-"] { outline:1px solid currentColor }
+}
+
+body .navbar .navbar-brand { letter-spacing:-.035em }
+.template-home main .page-header h1 { margin-bottom:0; padding-bottom:0 }
+main div.sourceCode.launcher-diff {
+  display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center;
+  border-radius:16px; overflow:hidden; padding:.9rem 1.1rem; gap:.6rem;
+}
+main div.launcher-diff .btn-copy-ex { display:none }
+main div.launcher-diff pre {
+  padding:0; margin:0; border:0; background:transparent; min-width:0;
+}
+.copy-launcher,.manual-launcher {
+  padding:.65rem 1rem; border-radius:32px; border:0;
+  color:var(--site-accent); background:var(--site-paper);
+  font-size:.9rem; font-weight:600;
+}
+.copy-launcher { min-height:44px }
+.copy-launcher:focus-visible { outline:3px solid var(--site-accent) }
+.manual-launcher { width:100%; border-radius:12px }
+@media(max-width:576px) {
+  main div.sourceCode.launcher-diff { padding:.85rem }
+  .copy-launcher { width:100% }
+  .template-home .page-header { padding-top:1rem!important }
+}
+
+.navbar .algolia-autocomplete .aa-dropdown-menu {
+  border:1px solid var(--site-rule); background:var(--site-paper); border-radius:18px;
+  padding:6px; box-shadow:0 12px 36px #07082414;
+  overflow-x:hidden;
+}
+.navbar .algolia-autocomplete .aa-dropdown-menu .aa-suggestion {
+  font-size:.93rem; padding:.65rem; white-space:normal; overflow-wrap:anywhere;
+  min-height:44px; border-radius:12px;
+}
+.navbar .aa-suggestion.aa-cursor { background:var(--site-field); color:var(--site-accent) }
+.navbar .aa-suggestion .search-details { white-space:normal; display:inline; font-weight:600 }
+@media(max-width:991.98px) {
+  .navbar .navbar-collapse { padding-inline:.35rem; margin-left:0!important }
+  .navbar .navbar-collapse:has(.aa-suggestion) { overflow-x:hidden }
+  .navbar .algolia-autocomplete { width:100% }
+  .navbar .algolia-autocomplete .aa-dropdown-menu {
+    position:static!important; width:100%; max-height:none;
+    box-shadow:none; overflow:visible;
+  }
+}

@@ -243,3 +243,20 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 
 - [`glass_wallpaper()`](https://ericrayanderson.github.io/shinyglass/reference/glass_wallpaper.md)
   : Tune a photo or generate a repeatable color mesh
+
+## Project
+
+- [`glass_project()`](https://ericrayanderson.github.io/shinyglass/reference/glass_project.md)
+  [`glass_install_files()`](https://ericrayanderson.github.io/shinyglass/reference/glass_project.md)
+  : Create an editable project or add home screen assets
+
+## Workspace
+
+- [`glass_dashboard()`](https://ericrayanderson.github.io/shinyglass/reference/glass_dashboard.md)
+  [`glass_shortcut()`](https://ericrayanderson.github.io/shinyglass/reference/glass_dashboard.md)
+  : Arrange dashboard panels and add keyboard shortcuts
+
+## Diagnostics
+
+- [`glass_diagnostics()`](https://ericrayanderson.github.io/shinyglass/reference/glass_diagnostics.md)
+  : Inspect a running app in the browser

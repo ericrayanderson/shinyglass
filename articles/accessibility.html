@@ -5,17 +5,18 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Accessibility and verification • shinyglass</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Accessibility and verification">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Accessibility and verification">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-primary" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
@@ -29,6 +30,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../index.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../gallery/index.html">Gallery</a></li>
+<li class="nav-item"><a class="nav-link" href="../designer/index.html">Designer</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
@@ -55,6 +58,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ericrayanderson/shinyglass" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -129,6 +140,37 @@ Up and Page Down move by ten, and Home and End go to the current limits.
 The minimum cannot cross the maximum. Escape dismisses a phone sidebar
 sheet and restores focus to the original button. Swiping is
 optional.</p>
+</div>
+<div class="section level2">
+<h2 id="inspect-an-app-while-developing">Inspect an app while developing<a class="anchor" aria-label="anchor" href="#inspect-an-app-while-developing"></a>
+</h2>
+<p>Add <code><a href="../reference/glass_diagnostics.html">shinyglass::glass_diagnostics()</a></code> as a child of the
+UI. In Python, use <code><a href="../reference/glass_diagnostics.html">glass_diagnostics()</a></code> from shinyglass.
+Leave the launcher and server as they are. You can also try
+<strong>Inspect preview</strong> in the <a href="https://ericrayanderson.github.io/shinyglass/designer/index.html">theme
+designer</a>.</p>
+<p>Choose <strong>Inspect app</strong> in a running session. Use the
+arrow keys to move between tabs. The <strong>Appearance</strong> tab
+shows the requested and resolved color modes. <strong>Tokens</strong>
+lets you search the CSS properties on the page root.
+<strong>Checks</strong> samples up to 250 controls in the current
+viewport. Choose a finding to focus its control. Check its name, target
+area and surrounding spacing. Review the color pairs with your own
+content, including hover and focus states. The tool skips uncertain
+pairs, including text on an image or translucent surface. Use the pixel
+tests below for those cases.</p>
+<p>Under <strong>Timing</strong>, choose <strong>Measure frames</strong>
+and interact with the app. The panel closes for the three-second sample.
+Choose <strong>View results</strong> to return. The report gives the
+median, ninety-fifth percentile and longest interval between browser
+animation callbacks. A 60 Hz display refreshes roughly every 16.7 ms.
+Compare the same interaction on the same browser and device. A slow
+interval can also be caused by the host or another tab.</p>
+<p><strong>Save report</strong> downloads a local JSON file with the
+current appearance, the latest check counts and the latest timing
+sample. Missing results are marked <code>null</code>. The report
+excludes IDs, CSS values, URLs, input values and page text. Remove the
+diagnostics button before sharing an app if visitors don’t need it.</p>
 </div>
 <div class="section level2">
 <h2 id="what-is-tested">What is tested<a class="anchor" aria-label="anchor" href="#what-is-tested"></a>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <title>Field guide · Theme preview</title>
+  <link rel="stylesheet" href="../fonts/shinyglass-inter.css">
+  <link rel="stylesheet" href="engine/theme.css">
+  <link rel="stylesheet" href="preview.css">
+  <link rel="stylesheet" href="engine/glass-diagnostics.css">
+  <script src="boot.js"></script>
+  <script defer src="engine/jquery.min.js"></script>
+  <script defer src="engine/shiny-glass.js"></script>
+  <script defer src="engine/glass-ios27.js"></script>
+  <script defer src="engine/glass-diagnostics.js"></script>
+  <script defer src="preview.js"></script>
+</head>
+<body>
+  <nav class="navbar navbar-expand-md" aria-label="Field guide">
+    <div class="container-fluid">
+      <span class="navbar-brand">Field guide</span>
+      <div class="navbar-collapse">
+        <ul class="navbar-nav nav" role="tablist" aria-label="Examples">
+          <li class="nav-item" role="presentation"><button class="nav-link active" type="button" id="open-place" role="tab" aria-selected="true" aria-controls="place">
+            <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4"/><circle cx="8" cy="9" r="1.5"/><path d="m3 17 4-4 3 3 6-7 6 7"/></svg>Places</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" type="button" id="open-materials" role="tab" aria-selected="false" aria-controls="materials" tabindex="-1">
+            <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 10 5-10 5L2 8zm-10 9 10 5 10-5M2 16l10 5 10-5"/></svg>Materials</button></li>
+          <li class="nav-item" role="presentation"><button class="nav-link" type="button" id="open-type" role="tab" aria-selected="false" aria-controls="type" tabindex="-1">
+            <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 19 4-11 4 11m-6.5-3h5M11 19l5.5-15L22 19m-9-5h7"/></svg>Type</button></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+  <main class="tab-content">
+    <section id="place" class="tab-pane active" role="tabpanel" aria-labelledby="open-place">
+      <div class="art">
+        <img id="view" alt="Sunset reflected on a quiet lake" src="engine/marsh.svg" width="800" height="360">
+        <div class="sg-group sg-toolbar" role="group" aria-label="Places">
+          <button class="btn btn-default" id="previous" aria-label="Previous place">
+            <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+          </button>
+          <button class="btn btn-default" id="next" aria-label="Next place">
+            <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg>
+          </button>
+          <button class="btn btn-default" id="save" aria-pressed="false">
+            <svg class="sg-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20C10 18 3 14 3 8.9 3 4 9 2.4 12 6.7 15 2.4 21 4 21 8.9 21 14 14 18 12 20Z"/></svg>Save
+          </button>
+        </div>
+      </div>
+      <div class="place-grid">
+        <div aria-live="polite" class="description">
+          <h1 id="name">Mirror marsh</h1>
+          <p id="distance">4.2 km · 65 min</p>
+          <p id="note">Follow the boardwalk to the reeds. Look for herons at dusk.</p>
+        </div>
+        <div class="card bslib-card">
+          <div class="card-body">
+            <div class="form-group shiny-input-radiogroup shiny-input-container shiny-input-container-inline" role="radiogroup" aria-labelledby="units-label" id="units">
+              <label class="control-label" id="units-label">Distance</label>
+              <div class="shiny-options-group">
+                <label class="radio-inline"><input type="radio" name="units" value="km" checked><span>Kilometers</span></label>
+                <label class="radio-inline"><input type="radio" name="units" value="mi"><span>Miles</span></label>
+              </div>
+            </div>
+            <div class="form-group shiny-input-container">
+              <div class="checkbox"><label><input type="checkbox" class="shiny-input-checkbox" id="details" checked><span>Trail notes</span></label></div>
+            </div>
+            <button class="btn btn-default btn-primary action-button" id="visit">Next place</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="tab-pane" id="materials" role="tabpanel" aria-labelledby="open-materials" hidden>
+      <div id="samples">
+        <div class="sg-surface" id="sample" data-sg-material="regular">
+          <h2 id="material-name">Regular</h2>
+          <p id="material-note"></p>
+        </div>
+      </div>
+      <div class="chooser">
+        <label for="material" class="control-label">Material</label>
+        <select id="material" class="form-select"></select>
+      </div>
+      <p id="recipe"><code id="material-code"></code></p>
+    </section>
+    <section class="tab-pane" id="type" role="tabpanel" aria-labelledby="open-type" hidden>
+      <div class="card bslib-card">
+        <div class="card-body">
+          <h1>Trail guide</h1>
+          <h2>Walking routes</h2>
+          <h3>At the water’s edge</h3>
+          <p>Read the trail notes before setting off.</p>
+          <small>Distances are illustrative.</small>
+        </div>
+      </div>
+      <div class="card bslib-card measures">
+        <div class="card-header">Type and spacing</div>
+        <div class="card-body"><dl id="metrics"></dl></div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

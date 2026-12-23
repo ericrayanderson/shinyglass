@@ -5,17 +5,18 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>Run and adapt a starter app • shinyglass</title>
-<script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Run and adapt a starter app">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
+<script src="../extra.js"></script><meta property="og:title" content="Run and adapt a starter app">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-primary" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top " aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
@@ -29,6 +30,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="../index.html">Get started</a></li>
+<li class="nav-item"><a class="nav-link" href="../gallery/index.html">Gallery</a></li>
+<li class="nav-item"><a class="nav-link" href="../designer/index.html">Designer</a></li>
 <li class="active nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
@@ -55,6 +58,14 @@
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json">
 </form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/ericrayanderson/shinyglass" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-lightswitch" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true" aria-label="Light switch"><span class="fa fa-sun"></span></button>
+  <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdown-lightswitch">
+<li><button class="dropdown-item" data-bs-theme-value="light"><span class="fa fa-sun"></span> Light</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="dark"><span class="fa fa-moon"></span> Dark</button></li>
+    <li><button class="dropdown-item" data-bs-theme-value="auto"><span class="fa fa-adjust"></span> Auto</button></li>
+  </ul>
+</li>
       </ul>
 </div>
 
@@ -80,6 +91,10 @@
 <div class="section level2">
 <h2 id="compare-the-same-app">Compare the same app<a class="anchor" aria-label="anchor" href="#compare-the-same-app"></a>
 </h2>
+<p>Open the <a href="https://ericrayanderson.github.io/shinyglass/gallery/index.html">app
+gallery</a> to compare screenshots, choose R or Python and download
+either version. The phone and desktop images come from running each app
+in a browser.</p>
 <p>Call <code><a href="../reference/glass_demo.html">glass_demo()</a></code> to see the catalog. Try an example
 from the console. Close the running app before starting the next
 one.</p>
@@ -294,6 +309,106 @@ swatch preview.</td>
 <p>The examples use illustrative data. Changes to notes, controls and
 other app state last only for the current session unless you download a
 copy.</p>
+</div>
+<div class="section level2">
+<h2 id="create-a-project">Create a project<a class="anchor" aria-label="anchor" href="#create-a-project"></a>
+</h2>
+<p>For a new folder, use the New Project wizard in RStudio and choose
+<strong>Shiny app with shinyglass</strong>. Select <code>starter</code>
+for a small weather app or <code>mobile</code> for Day hikes. Pick
+<code>dashboard</code> for Home energy or <code>desktop</code> for the
+field guide. You can create the same files from any R console.</p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_project.html">glass_project</a></span><span class="op">(</span><span class="st">"hikes"</span>, <span class="st">"mobile"</span><span class="op">)</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="st">"hikes"</span><span class="op">)</span></span></code></pre></div>
+<p>In Python use <code>glass_project("hikes", "mobile")</code> from
+shinyglass and run <code>shiny run hikes/app.py</code>. Try the Quarry
+route and select <strong>Plan</strong>. Give yourself 15 minutes of
+rest. At 15 minutes per kilometer, a 6 km walk with that break takes 105
+minutes. The routes are examples.</p>
+<div class="section level3">
+<h3 id="home-screen-installation">Home screen installation<a class="anchor" aria-label="anchor" href="#home-screen-installation"></a>
+</h3>
+<p>The mobile project includes a web app manifest, icons and a service
+worker. Serve the project at its own HTTPS path with a trailing slash,
+for example <code>https://example.org/hikes/</code>. In Safari, use the
+Share menu and choose <strong>Add to Home Screen</strong>. In supporting
+desktop and Android browsers use the install option in the address bar
+or browser menu.</p>
+<p>To enable installation in an existing app, first run
+<code>shinyglass::glass_install_files("www", name = "My app")</code>
+once in the app directory. Add
+<code>shinyglass::glass_mobile(installable = TRUE)</code> in the UI, for
+example as the header of a bslib page. Use your own PNG icons of the
+same sizes if desired. Ensure the server exposes these files directly
+under the app path. Check your deployment policies before including the
+worker. If a different worker controls that path, shinyglass leaves it
+in charge.</p>
+<p>Shiny still needs a live server. The worker shows a reconnect link on
+a network failure when opening the app. It never caches app responses or
+restores lost sessions. Browsers and hosts determine which install
+options appear. If you only want to restyle your existing app, call
+<code>shinyglass::glass_app(ui, server)</code> and skip these steps.</p>
+</div>
+<div class="section level3">
+<h3 id="arrange-a-dashboard">Arrange a dashboard<a class="anchor" aria-label="anchor" href="#arrange-a-dashboard"></a>
+</h3>
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_project.html">glass_project</a></span><span class="op">(</span><span class="st">"energy"</span>, <span class="st">"dashboard"</span><span class="op">)</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="st">"energy"</span><span class="op">)</span></span></code></pre></div>
+<p>Choose <strong>Edit layout</strong>. Drag a handle or tap its arrows.
+To move a card with the keyboard, focus its handle and press an arrow
+key, Home or End. Press <strong>Done</strong> to hide the handles.
+Change the price and move the Scenario card. The estimate still uses the
+same input and server logic.</p>
+<p>For an existing group of cards, pass the cards to
+<code><a href="../reference/glass_dashboard.html">glass_dashboard()</a></code>. In R you can use named arguments for
+stable labels. In Python pass a list such as
+<code>keys=["Sales", "Returns"]</code>. A unique layout ID and
+<code>persist = TRUE</code> save the order in this browser. Choose
+<strong>Reset</strong> while editing to clear that layout. Storage is
+shared by users of the same browser profile at this site, path and ID.
+Use public labels and leave persistence off on shared computers. The
+control values stay in Shiny.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/glass_toolbar.html">glass_toolbar</a></span><span class="op">(</span></span>
+<span>  Find <span class="op">=</span> <span class="fu"><a href="../reference/glass_dashboard.html">glass_shortcut</a></span><span class="op">(</span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/textInput.html" class="external-link">textInput</a></span><span class="op">(</span><span class="st">"q"</span>, <span class="st">"Find"</span><span class="op">)</span>, <span class="st">"Mod+Shift+Enter"</span><span class="op">)</span>,</span>
+<span>  Print <span class="op">=</span> <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton</a></span><span class="op">(</span><span class="st">"print"</span>, <span class="st">"Print"</span><span class="op">)</span>,</span>
+<span>  label <span class="op">=</span> <span class="st">"Report tools"</span>, id <span class="op">=</span> <span class="st">"report"</span>, customize <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>In a toolbar, select <strong>Customize</strong> to hide or show
+actions as well as move them. The shortcut focuses the text input on
+Control-Shift-Enter or Command-Shift-Enter if the browser has not
+reserved that combination. Always offer a visible way to perform the
+action. Avoid shortcuts that conflict with the browser, assistive
+technology or the operating system.</p>
+</div>
+<div class="section level3">
+<h3 id="browse-places-with-a-desktop-toolbar">Browse places with a desktop toolbar<a class="anchor" aria-label="anchor" href="#browse-places-with-a-desktop-toolbar"></a>
+</h3>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_project.html">glass_project</a></span><span class="op">(</span><span class="st">"guide"</span>, <span class="st">"desktop"</span><span class="op">)</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="st">"guide"</span><span class="op">)</span></span></code></pre></div>
+<p>The field guide combines a bslib sidebar, compact controls and an
+inspector. Press <strong>Next</strong>, then <strong>Save</strong>.
+Switch the collection to <strong>Saved</strong> to see your selection.
+Saved places last for the current session. <strong>Customize</strong>
+changes the toolbar for the next visit too. Choose
+<strong>Commands</strong> to run any action even if you removed its
+button.</p>
+<p>Outside a text field, use Control on Windows or Linux and Command on
+a Mac. Combine it with slash to search, Enter to save or remove a place,
+and Shift plus Enter for the next place. The commands also work with a
+mouse or touch. Try a narrow window to see the sidebar become a
+sheet.</p>
+<p>To use the Python version, call
+<code>glass_project("guide", "desktop")</code> and run
+<code>shiny run guide/app.py</code>. In either version, the sample text
+and illustrations are local files in the project’s public
+<code>www</code> folder. Keep sensitive files out of that folder.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

@@ -25,7 +25,8 @@ glass_mobile(
   sidebar = c("sheet", "inline"),
   swipe = FALSE,
   haptics = FALSE,
-  sticky = TRUE
+  sticky = TRUE,
+  installable = FALSE
 )
 ```
 
@@ -58,6 +59,14 @@ glass_mobile(
   [`glass_toolbar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
   when scrolling.
 
+- installable:
+
+  Link a web app manifest and icons created by
+  [`glass_install_files()`](https://ericrayanderson.github.io/shinyglass/reference/glass_project.md).
+  Requires those files in the app's public directory. See
+  [`glass_project()`](https://ericrayanderson.github.io/shinyglass/reference/glass_project.md)
+  for a complete mobile starter.
+
 ## Value
 
 Page configuration and an optional heading. Include once per page.
@@ -76,17 +85,17 @@ bslib::page_fluid(
 #>   <h1 class="sg-heading">Weather</h1>
 #>   <div class="sg-stack">
 #>     <div class="tabbable">
-#>       <ul class="nav nav-tabs" data-tabsetid="6148">
+#>       <ul class="nav nav-tabs" data-tabsetid="9412">
 #>         <li class="active">
-#>           <a href="#tab-6148-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today">Today</a>
+#>           <a href="#tab-9412-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today">Today</a>
 #>         </li>
 #>         <li>
-#>           <a href="#tab-6148-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week">Week</a>
+#>           <a href="#tab-9412-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week">Week</a>
 #>         </li>
 #>       </ul>
-#>       <div class="tab-content" data-tabsetid="6148">
-#>         <div class="tab-pane active" data-value="Today" id="tab-6148-1">Clear</div>
-#>         <div class="tab-pane" data-value="Week" id="tab-6148-2">Cloudy</div>
+#>       <div class="tab-content" data-tabsetid="9412">
+#>         <div class="tab-pane active" data-value="Today" id="tab-9412-1">Clear</div>
+#>         <div class="tab-pane" data-value="Week" id="tab-9412-2">Cloudy</div>
 #>       </div>
 #>     </div>
 #>   </div>

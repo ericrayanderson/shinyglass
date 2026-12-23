@@ -12,7 +12,14 @@ buttons by label.
 ## Usage
 
 ``` r
-glass_toolbar(..., label = "Tools")
+glass_toolbar(
+  ...,
+  label = "Tools",
+  customize = FALSE,
+  id = NULL,
+  keys = NULL,
+  persist = FALSE
+)
 
 glass_tabbar(inputId, label, choices, selected = NULL)
 
@@ -42,6 +49,15 @@ glass_dock(..., label = "Quick actions")
 - label:
 
   Accessible name or visible input label.
+
+- customize:
+
+  Offer controls for hiding and reordering toolbar items.
+
+- id, keys, persist:
+
+  Layout settings as in
+  [`glass_dashboard()`](https://ericrayanderson.github.io/shinyglass/reference/glass_dashboard.md).
 
 - inputId:
 
