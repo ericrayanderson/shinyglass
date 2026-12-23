@@ -1,4 +1,5 @@
 const {test,expect}=require('@playwright/test');
+const {openSessionDialog}=require('./session-dialog');
 const fs=require('node:fs');
 const {execFileSync}=require('node:child_process');
 
@@ -164,14 +165,13 @@ test('moving and rebinding controls preserves them and removing them disposes pl
 
 test('closing a transient modal releases its Bootstrap instance and restores focus',async({page})=>{
   await open(page);
-  // Bootstrap ignores dismissals until the opening transition completes.
-  await page.evaluate(()=>{
-    window.modalShown=new Promise(resolve=>window.jQuery(document).one('shown.bs.modal',()=>resolve(true)));
+  // Keep the interval between input binding and the shown event measurable.
+  await page.addStyleTag({
+    content:'#shiny-modal.modal.fade .modal-dialog{transition:opacity 400ms linear!important}'
   });
   await page.locator('#details').focus();
-  await page.locator('#details').press('Enter');
+  await openSessionDialog(page,'Enter');
   await expect(page.locator('#inside')).toBeVisible();
-  await page.evaluate(()=>window.modalShown);
   expect(await page.evaluate(()=>{
     const modal=document.getElementById('shiny-modal');
     window.modalInstance=()=>Boolean(bootstrap.Modal.getInstance(modal));

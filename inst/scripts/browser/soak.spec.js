@@ -2,6 +2,7 @@
 // Shiny sessions. Compare the same UI and updates under stock bslib.
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs');
+const {openSessionDialog}=require('./session-dialog');
 const seconds=Number(process.env.SOAK_SECONDS||0);
 const rounds=Number(process.env.SOAK_ROUNDS||20);
 const activity=process.env.SOAK_ACTIVITY||'mixed';
@@ -27,10 +28,11 @@ async function launch(browser,port) {
     await expect(page.locator('#dynamic_note.shiny-bound-input')).toHaveValue('Messung '+count);
     await expect(page.locator('#dynamic .selectize-control')).toHaveCount(1);
     if(count%8===0) {
-      await page.locator('#details').click();
+      await openSessionDialog(page);
       await expect(page.locator('#inside')).toHaveValue('الإسكندرية');
       await page.getByRole('button',{name:'Schließen',exact:true}).click();
-      await expect(page.locator('#inside')).toHaveCount(0);
+      const host=port===3976?'shinyglass':'bslib';
+      await expect(page.locator('#inside'),`${host} dialog after cycle ${count}`).toHaveCount(0);
       await page.emulateMedia({colorScheme:count%16===0?'light':'dark'});
     }
   };
