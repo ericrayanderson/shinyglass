@@ -90,7 +90,7 @@
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#006747"</span>, base_font <span class="op">=</span> <span class="st">"Georgia"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>For a new page use <code>theme = shinyglass::glass_theme(preset = "auto")</code>. Use <code>glass_inspect(ui)</code> to preview migration. Unthemed classic pages move to Bootstrap 5. Check older CSS and plugins, or use <code>glass(ui, strategy = "overlay")</code> for a lighter visual treatment that keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay automatically. A second call leaves an already decorated page unchanged.</p>
+<p>For a new page use <code>theme = shinyglass::glass_theme(preset = "auto")</code>. Use <code>glass_inspect(ui)</code> to preview migration. Classic pages without a theme move to Bootstrap 5. Check older CSS and plugins, or use <code>glass(ui, strategy = "overlay")</code> for a lighter visual treatment that keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay automatically. A second call leaves an already decorated page unchanged.</p>
 </div>
 <div class="section level2">
 <h2 id="mobile-support">Mobile support<a class="anchor" aria-label="anchor" href="#mobile-support"></a>
@@ -221,6 +221,14 @@
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="va">ui</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>Keyboard users can press Escape to dismiss the dialog. OS accessibility preferences take precedence. For a single group try <code>glass_surface(..., material = "solid")</code>. For low-powered devices use <code>performance = "light"</code>. Call <code>update_glass_theme(session, design = "minimal")</code> to change the design during a session.</p>
+</div>
+<div class="section level2">
+<h2 id="explore-the-components">Explore the components<a class="anchor" aria-label="anchor" href="#explore-the-components"></a>
+</h2>
+<p>Run the searchable gallery in R to try navigation, sheets, commands, inputs, analytical displays, and feedback with a real Shiny session.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/component-gallery.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>The same 40 component helpers are available in Python. Use <code><a href="reference/glass_toolbar.html">glass_segmented_control()</a></code> like a radio input, <code><a href="reference/glass_switch.html">glass_filter_chips()</a></code> like a checkbox group, and <code><a href="reference/glass_sheet.html">glass_confirmation_dialog()</a></code> like an action button. For analytical dashboards, see the <a href="frontend/benchmarks/README.html">benchmark results</a>.</p>
 </div>
 </div>
   </main><aside class="col-md-3"><div class="links">

@@ -51,8 +51,8 @@ theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia"
 ```
 
 For a new page use `theme = shinyglass::glass_theme(preset = "auto")`.
-Use `glass_inspect(ui)` to preview migration. Unthemed classic pages
-move to Bootstrap 5. Check older CSS and plugins, or use
+Use `glass_inspect(ui)` to preview migration. Classic pages without a
+theme move to Bootstrap 5. Check older CSS and plugins, or use
 `glass(ui, strategy = "overlay")` for a lighter visual treatment that
 keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this
 overlay automatically. A second call leaves an already decorated page
@@ -253,6 +253,25 @@ preferences take precedence. For a single group try
 `update_glass_theme(session, design = "minimal")` to change the design
 during a session.
 
+## Explore the components
+
+Run the searchable gallery in R to try navigation, sheets, commands,
+inputs, analytical displays, and feedback with a real Shiny session.
+
+``` r
+
+shiny::runApp(system.file("examples/component-gallery.R", package = "shinyglass"))
+```
+
+The same 40 component helpers are available in Python. Use
+[`glass_segmented_control()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+like a radio input,
+[`glass_filter_chips()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+like a checkbox group, and
+[`glass_confirmation_dialog()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+like an action button. For analytical dashboards, see the [benchmark
+results](https://ericrayanderson.github.io/shinyglass/frontend/benchmarks/README.md).
+
 # Package index
 
 ## Theme
@@ -389,6 +408,53 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 
 - [`dt_options_glass()`](https://ericrayanderson.github.io/shinyglass/reference/dt_options_glass.md)
   : DT options that pair with glass plot surfaces
+
+## Components
+
+- [`glass_toolbar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_tabbar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_segmented_control()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_navigation_stack()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_inspector()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_command_palette()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_search_field()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_breadcrumbs()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_floating_menu()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_dock()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  : Navigation and toolbars
+- [`glass_switch()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_range_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_stepper()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_picker()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_date_picker()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_date_range()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_color_picker()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_filter_chips()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_token_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  : Glass input controls
+- [`glass_sheet()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_bottom_sheet()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_popover()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_notification()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_toast()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_progress()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_skeleton()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_empty_state()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_error_state()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_confirmation_dialog()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  : Sheets, popovers and user feedback
+- [`glass_metric()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_metric_group()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_sparkline()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_trend()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_legend()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_filter_bar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_summary()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_activity_feed()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_timeline()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_status_badge()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  : Analytical displays
 
 # Articles
 

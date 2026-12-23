@@ -134,3 +134,50 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 
 - [`dt_options_glass()`](https://ericrayanderson.github.io/shinyglass/reference/dt_options_glass.md)
   : DT options that pair with glass plot surfaces
+
+## Components
+
+- [`glass_toolbar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_tabbar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_segmented_control()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_navigation_stack()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_inspector()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_command_palette()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_search_field()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_breadcrumbs()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_floating_menu()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  [`glass_dock()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+  : Navigation and toolbars
+- [`glass_switch()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_range_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_stepper()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_picker()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_date_picker()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_date_range()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_color_picker()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_filter_chips()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  [`glass_token_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+  : Glass input controls
+- [`glass_sheet()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_bottom_sheet()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_popover()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_notification()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_toast()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_progress()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_skeleton()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_empty_state()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_error_state()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  [`glass_confirmation_dialog()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+  : Sheets, popovers and user feedback
+- [`glass_metric()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_metric_group()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_sparkline()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_trend()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_legend()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_filter_bar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_summary()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_activity_feed()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_timeline()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  [`glass_status_badge()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
+  : Analytical displays

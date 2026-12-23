@@ -51,8 +51,8 @@ theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia"
 ```
 
 For a new page use `theme = shinyglass::glass_theme(preset = "auto")`.
-Use `glass_inspect(ui)` to preview migration. Unthemed classic pages
-move to Bootstrap 5. Check older CSS and plugins, or use
+Use `glass_inspect(ui)` to preview migration. Classic pages without a
+theme move to Bootstrap 5. Check older CSS and plugins, or use
 `glass(ui, strategy = "overlay")` for a lighter visual treatment that
 keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this
 overlay automatically. A second call leaves an already decorated page
@@ -252,3 +252,22 @@ preferences take precedence. For a single group try
 `performance = "light"`. Call
 `update_glass_theme(session, design = "minimal")` to change the design
 during a session.
+
+## Explore the components
+
+Run the searchable gallery in R to try navigation, sheets, commands,
+inputs, analytical displays, and feedback with a real Shiny session.
+
+``` r
+
+shiny::runApp(system.file("examples/component-gallery.R", package = "shinyglass"))
+```
+
+The same 40 component helpers are available in Python. Use
+[`glass_segmented_control()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
+like a radio input,
+[`glass_filter_chips()`](https://ericrayanderson.github.io/shinyglass/reference/glass_switch.md)
+like a checkbox group, and
+[`glass_confirmation_dialog()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md)
+like an action button. For analytical dashboards, see the [benchmark
+results](https://ericrayanderson.github.io/shinyglass/frontend/benchmarks/README.md).
