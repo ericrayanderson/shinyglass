@@ -7,7 +7,7 @@
 glass_preview(path = ".", ...)
 }
 \arguments{
-\item{path}{A directory with \code{app.R} or a UTF-8 R file. Defaults to
+\item{path}{An app directory or a UTF-8 R file. Defaults to
 the current directory.}
 
 \item{...}{Options for \code{\link[shiny:runApp]{shiny::runApp()}}, such as \code{port} and
@@ -18,11 +18,12 @@ as described in \code{\link[=glass]{glass()}}.}
 The value returned by \code{\link[shiny:runApp]{shiny::runApp()}} when the app stops.
 }
 \description{
-Run this in the folder that contains your \code{app.R}, or give a path to
-another single-file app. The preview applies the same one-line change
+Run this in the folder that contains your \code{app.R} or your \code{ui.R} and
+\code{server.R} files. The preview applies the same edit
 as \code{\link[=glass_migrate]{glass_migrate()}} in memory and runs the result using \code{\link[shiny:runApp]{shiny::runApp()}}.
 Stop the app as usual to return to the console. Restart the preview
-to pick up edits. For a permanent change, use \code{\link[=glass_app]{glass_app()}} in the file.
+to pick up edits. For a permanent change, use \code{\link[=glass_app]{glass_app()}} in \code{app.R}
+or \code{\link[=glass]{glass()}} at the end of \code{ui.R}.
 }
 \details{
 \strong{Only run apps you trust.} This executes the app and its support
@@ -31,10 +32,12 @@ not write a copy or modify the source. The app can still write files
 or make other changes of its own. Use \code{\link[=glass_migrate]{glass_migrate()}} to inspect the
 edit without running code.
 
-The file must return one direct \code{shinyApp(...)} or
-\code{shiny::shinyApp(...)} call, optionally assigned to a name. A split
-\code{ui.R} and \code{server.R} app or framework should use \code{\link[=glass]{glass()}} at the
-UI return point. This preview is for local development.
+A single file must return one direct \code{shinyApp(...)} or
+\code{shiny::shinyApp(...)} call, optionally assigned to a name. Split
+apps must return a standard page in \code{ui.R} and a function in \code{server.R}.
+The preview shares \code{global.R} and \verb{R/} helpers between the two scripts,
+using a local environment for \code{global.R}. It also serves \verb{www/} assets.
+This preview is for local development.
 }
 \examples{
 if (interactive()) {

@@ -14,8 +14,8 @@ glass_migrate(path = ".", output = NULL)
 directory containing \code{app.R}, \code{ui.R}, \code{server.R} or \code{global.R}. Defaults
 to the current directory.}
 
-\item{path}{A UTF-8 R script, or a directory containing \code{app.R}. Defaults
-to the current directory.}
+\item{path}{A UTF-8 R script, or a directory containing \code{app.R} or
+\code{ui.R}. Defaults to the current directory.}
 
 \item{output}{Optional path to a new R file. An existing file is never
 overwritten. The default only previews the proposed change.}
@@ -37,10 +37,12 @@ legitimate repetitions. Review the report in the context of the running app.
 
 \code{glass_migrate()} previews a single top-level \code{shinyApp(...)} or
 \code{shiny::shinyApp(...)} call, optionally assigned to a name. It only
-changes the function name. For a framework or a split app with no direct
-launcher, wrap the completed UI in \code{\link[=glass]{glass()}} instead. An existing glass
-launcher needs no migration. To run a trusted single-file app with the
-proposed change in memory, use \code{\link[=glass_preview]{glass_preview()}}.
+changes the function name. In a split app, it wraps the page returned
+by \code{ui.R} in \code{\link[=glass]{glass()}}. It recognizes standard Shiny, bslib and dashboard
+constructors, UI functions and a final \code{ui} name, including an outer
+\code{shinyUI()}. Custom launchers and already decorated pages need no
+automated edit. Use \code{\link[=glass_preview]{glass_preview()}} to run a trusted app with the
+proposed change in memory.
 }
 \examples{
 ui <- shiny::fluidPage(shiny::textInput("name", "Name"))
