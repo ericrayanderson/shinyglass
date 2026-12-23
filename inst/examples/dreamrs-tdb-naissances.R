@@ -2,7 +2,7 @@
 # Source: https://github.com/dreamRs/shinyapps/tree/main/tdb-naissances
 #
 # Run:
-#   shiny::runApp(system.file("examples", "dreamrs-tdb-naissances.R", package = "shinyglass"))
+#   Rscript inst/examples/dreamrs-tdb-naissances.R
 #
 # Requires: shinyWidgets, apexcharter, leaflet, reactable, sf, dplyr
 

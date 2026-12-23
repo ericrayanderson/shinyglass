@@ -369,3 +369,12 @@
     .content-wrapper, body > .wrapper { background-color: transparent; }
   }
 }
+
+// In Bootstrap 3 the brand floats in a fixed-height header. A long app
+// title needs to reserve its full wrapped height above the first input.
+@media (max-width: 767.98px) {
+  :root.sg-mobile.sg-bottom-nav[data-sg-bootstrap="3"][data-glass-design="adaptive"] body > nav.navbar.sg-nav-host {
+    .navbar-header { max-width: 100%; margin: 0; }
+    .navbar-brand { float: none; padding: .35rem 0; height: auto; }
+  }
+}

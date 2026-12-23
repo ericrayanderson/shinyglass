@@ -24,6 +24,7 @@ jobs:
           extra-packages: |
             any::pkgload
             any::lintr
+            any::shinyWidgets
             any::shinydashboard
             any::shinydashboardPlus
             any::bs4Dash

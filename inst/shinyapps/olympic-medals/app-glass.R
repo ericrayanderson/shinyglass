@@ -7,7 +7,6 @@ library(dplyr)
 library(data.table)
 library(reactable)
 library(tidyr)
-library(shinyglass)
 
 local({
   hits <- file.path(getwd(), "phone-preview", "phone-preview.R")
@@ -42,7 +41,6 @@ medals_summer <- readRDS(file = "datas/medals_summer.rds")
 
 olympics_page <- fluidPage(
   title = "R-Olympics",
-  theme = glass_theme(preset = glass_preset),
   tags$head(
     tags$link(
       rel = "icon", type = "image/png", sizes = "32x32",
@@ -269,4 +267,4 @@ ui <- function(request) {
   phone_preview(olympics_page, app = "olympics", request = request)
 }
 
-shinyApp(ui = ui, server = server)
+shinyglass::glass_app(ui, server, preset = glass_preset)

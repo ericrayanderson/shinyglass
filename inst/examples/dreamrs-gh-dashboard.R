@@ -2,7 +2,7 @@
 # Source: https://github.com/dreamRs/shinyapps/tree/main/gh-dashboard
 #
 # Run:
-#   shiny::runApp(system.file("examples", "dreamrs-gh-dashboard.R", package = "shinyglass"))
+#   Rscript inst/examples/dreamrs-gh-dashboard.R
 #
 # Requires: shinyWidgets, phosphoricons, shinyjs, gh, ggplot2, data.table
 

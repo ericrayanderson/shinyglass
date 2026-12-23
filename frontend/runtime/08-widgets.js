@@ -23,6 +23,23 @@
     widgetStyles.set(el, known);
   }
 
+  // The rolling SVG contains repeated columns of all ten digits. Expose
+  // one formatted value instead, including after updateStatiCard().
+  function syncWidgetValue(el) {
+    if (!el.matches(".stati-value.stati-card-animated[data-value]")) return;
+    var previous = widgetValues.get(el);
+    var value = el.dataset.value;
+    if (!value || el.hasAttribute("aria-labelledby")) return;
+    if (el.hasAttribute("aria-label") && el.getAttribute("aria-label") !== previous) return;
+    if (el.hasAttribute("role") && el.getAttribute("role") !== "img") return;
+    if (!el.hasAttribute("role")) el.setAttribute("role", "img");
+    if (value !== previous) {
+      el.setAttribute("aria-label", value);
+      if (el.title === previous || (previous === undefined && el.title === "0")) el.title = value;
+      widgetValues.set(el, value);
+    }
+  }
+
   function scheduleWidgetOverrides() {
     if (widgetFrame !== null) return;
     widgetFrame = window.requestAnimationFrame(function () {
@@ -35,19 +52,20 @@
   function applyWidgetGlassOverrides() {
     document.querySelectorAll(".stati").forEach(function (el) {
       setWidgetStyles(el, {
-        background: "var(--glass-bg)",
-        "background-color": "var(--glass-bg)",
+        background: "var(--sg-widget-bg,var(--glass-bg))",
+        "background-color": "var(--sg-widget-bg,var(--glass-bg))",
         color: "inherit",
-        "box-shadow": "0 8px 32px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight)"
+        "box-shadow": "var(--sg-widget-shadow,0 8px 32px var(--glass-shadow), inset 0 1px 0 var(--glass-highlight))"
       });
       el.querySelectorAll(".stati-value, .stati-subtitle, i, svg").forEach(function (child) {
+        syncWidgetValue(child);
         setWidgetStyles(child, { color: "inherit" });
         if (child.style.getPropertyValue("fill")) child.style.removeProperty("fill");
       });
     });
     document.querySelectorAll(".Reactable").forEach(function (el) {
       setWidgetStyles(el, {
-        "background-color": "var(--glass-bg)",
+        "background-color": "var(--sg-widget-bg,var(--glass-bg))",
         color: "inherit"
       });
     });

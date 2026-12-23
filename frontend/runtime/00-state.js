@@ -8,6 +8,7 @@
   var imageSamples = new WeakMap();
   var widgetFrame = null;
   var widgetStyles = new WeakMap();
+  var widgetValues = new WeakMap();
   var domObserver = null;
 
   function rootEl() {

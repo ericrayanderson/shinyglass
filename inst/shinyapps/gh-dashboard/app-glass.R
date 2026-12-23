@@ -1,16 +1,7 @@
+# The original ui.R and server.R stay unchanged.
 library(shiny)
-library(shinyglass)
+source("global.R", local = TRUE)
+ui <- source("ui.R", local = TRUE)$value
+server <- source("server.R", local = TRUE)$value
 
-glass_preset <- match.arg(Sys.getenv("SHINYGLASS_PRESET", "light"), c("light", "dark"))
-
-source("global.R")
-server <- eval(parse("server.R")[[1L]])
-
-ui_call <- parse("ui.R")[[1L]]
-ui_call$theme <- substitute(
-  glass_theme(preset = glass_preset),
-  list(glass_preset = glass_preset)
-)
-ui <- eval(ui_call, envir = environment())
-
-shinyApp(ui, server)
+shinyglass::glass_app(ui, server)

@@ -240,11 +240,11 @@ body .product-info {
   min-width: 0;
 }
 
-.row:has(.stati) {
+.row:has(> [class*="col-"] > .stati) {
   align-items: stretch;
 }
 
-.row:has(.stati) > [class*="col-"] {
+.row:has(> [class*="col-"] > .stati) > [class*="col-"] {
   display: flex;
   flex-direction: column;
   min-width: 0;

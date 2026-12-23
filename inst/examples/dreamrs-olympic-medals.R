@@ -2,7 +2,7 @@
 # Source: https://github.com/dreamRs/shinyapps/tree/main/olympic-medals
 #
 # Run:
-#   shiny::runApp(system.file("examples", "dreamrs-olympic-medals.R", package = "shinyglass"))
+#   Rscript inst/examples/dreamrs-olympic-medals.R
 #
 # Requires: shinyWidgets, reactable, ggplot2, dplyr, data.table, tidyr, ggtext, ggthemes
 

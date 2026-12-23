@@ -7,7 +7,13 @@ const errors = new WeakMap();
 test.beforeEach(async ({page})=>{
   const problems = [];
   errors.set(page,problems);
-  page.on('pageerror',e=>problems.push(e.message));
+  page.on('pageerror',e=>problems.push(e.stack||e.message));
+  page.on('response',r=>{
+    if(r.request().resourceType()==='script' && r.status()>=400) problems.push(r.status()+' '+r.url());
+  });
+  page.on('requestfailed',r=>{
+    if(r.resourceType()==='script') problems.push(r.url()+' '+r.failure()?.errorText);
+  });
 });
 test.afterEach(async ({page})=>{
   expect(errors.get(page)).toEqual([]);
@@ -136,4 +142,55 @@ test('short navigation stays directly accessible on a tablet in portrait',async(
   await expect(tab).toBeVisible();
   await expect(page.locator('.sg-phone-nav')).toHaveCount(0);
   await expect(page.locator('#all')).toBeVisible();
+});
+
+test('a vertical navlist and rolling shinyWidgets counts survive live updates',async({page},info)=>{
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.setViewportSize({width:1160,height:830});
+  await page.goto(adoptionUrl('widgets'));
+  const number=page.locator('#observed');
+  const digit=number.locator('svg text').first();
+  const nav=page.locator('#sections');
+  await expect(number).toHaveAccessibleName('127',{timeout:20000});
+  await expect(digit).toBeAttached();
+  const stats=page.locator('.stati').first();
+  await expect(stats).toHaveCSS('box-shadow','none');
+  await expect(stats).toHaveCSS('background-color','rgb(28, 28, 30)');
+  expect(await digit.evaluate(n=>getComputedStyle(n).fill)).toBe(await stats.evaluate(n=>getComputedStyle(n).color));
+  const bounds=await nav.boundingBox();
+  const card=await stats.boundingBox();
+  expect(card.x).toBeGreaterThan(bounds.x+bounds.width);
+  expect(card.y).toBeLessThan(bounds.y+bounds.height);
+  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});
+  await page.locator('#change_total').click();
+  await expect(number).toHaveAccessibleName('192');
+  await expect(number.locator(':scope > svg')).toBeHidden();
+  await expect.poll(()=>number.evaluate(n=>getComputedStyle(n,'::before').content)).toContain('192');
+  const select=page.locator('#site .vscomp-toggle-button');
+  await expect(select).not.toHaveCSS('background-color','rgb(255, 255, 255)');
+  await select.click();
+  await page.locator('.vscomp-option:visible').filter({hasText:'Lagoon'}).first().click();
+  await expect(page.locator('#selected_site')).toHaveText('Lagoon');
+  await page.setViewportSize({width:390,height:844});
+  const links=nav.locator('li > a');
+  await expect.poll(async()=>Math.abs((await links.first().boundingBox()).y-(await links.last().boundingBox()).y)).toBeLessThan(3);
+  await links.last().click();
+  await expect(page.getByText('Data view')).toBeVisible();
+  await expect(links.last()).toHaveClass(/active/);
+  await links.first().click();
+  await expect(page.locator('#selected_site')).toHaveText('Lagoon');
+  await page.screenshot({path:info.outputPath('navlist.png')});
+});
+
+test('a long Bootstrap 3 brand reserves room for a wrapped title on phones',async({page})=>{
+  await page.setViewportSize({width:320,height:730});
+  await page.goto(adoptionUrl('bs3')+'&wrap=1');
+  await expect(page.locator('.sg-phone-nav')).toBeVisible({timeout:20000});
+  const brand=page.locator('.navbar-brand');
+  await expect(brand).toHaveText('Le Métro parisien en 2017');
+  const box=await brand.boundingBox();
+  expect(await brand.evaluate(n=>n.scrollHeight-n.clientHeight)).toBeLessThanOrEqual(1);
+  expect((await page.locator('#route').boundingBox()).y).toBeGreaterThanOrEqual(box.y+box.height-1);
+  await page.locator('.sg-phone-nav button').last().click();
+  await expect(page.getByText('More information')).toBeVisible();
 });

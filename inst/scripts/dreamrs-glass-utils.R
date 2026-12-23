@@ -18,7 +18,7 @@ dreamrs_app_dir <- function(app_name, pkg_root = NULL) {
   if (!dir.exists(app_dir)) {
     stop(
       "dreamRs app '", app_name, "' not found at ", app_dir, ".\n",
-      "Clone with: git clone https://github.com/dreamRs/shinyapps.git inst/shinyapps",
+      "Run this script from a full checkout of ericrayanderson/shinyglass.",
       call. = FALSE
     )
   }
@@ -26,7 +26,7 @@ dreamrs_app_dir <- function(app_name, pkg_root = NULL) {
 }
 
 dreamrs_glass_preset <- function() {
-  match.arg(Sys.getenv("SHINYGLASS_PRESET", "light"), c("light", "dark"))
+  match.arg(Sys.getenv("SHINYGLASS_PRESET", "auto"), c("auto", "light", "dark"))
 }
 
 run_dreamrs_glass_app <- function(app_name) {
@@ -43,10 +43,14 @@ run_dreamrs_glass_app <- function(app_name) {
     stop("Glass entry point not found: ", entry, call. = FALSE)
   }
 
+  settings <- options(shinyglass.defaults = list(preset = dreamrs_glass_preset()))
+  on.exit(options(settings), add = TRUE)
+  port <- Sys.getenv("SHINYGLASS_PORT")
+  port <- if (nzchar(port)) as.integer(port) else NULL
   shiny::runApp(
     appDir = entry,
     host = Sys.getenv("SHINYGLASS_HOST", "127.0.0.1"),
-    port = as.integer(Sys.getenv("SHINYGLASS_PORT", "0")),
+    port = port,
     launch.browser = FALSE
   )
 }
