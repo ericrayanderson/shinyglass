@@ -299,6 +299,18 @@ changes</td>
 <td align="left">Existing UI</td>
 <td align="left">Canvas host</td>
 </tr>
+<tr class="odd">
+<td align="left">quarto</td>
+<td align="left">1.5.1</td>
+<td align="left">Format extension</td>
+<td align="left">Render an HTML report and dashboard</td>
+</tr>
+<tr class="even">
+<td align="left">shinylive</td>
+<td align="left">0.6.0</td>
+<td align="left">Local CSS</td>
+<td align="left">WebR execution and reactive tree selection</td>
+</tr>
 </tbody>
 </table>
 <p>A chart’s own drawing surface and exported files are under the chart
@@ -308,6 +320,54 @@ chart colors in the widget. Check custom SweetAlert2 dialogs, extra
 AdminLTE plugins, private CSS, and closed shadow roots in your own app.
 If a Linux distribution omits a DT Bootstrap 5 stylesheet, install a
 complete DT build and check the Network panel for missing files.</p>
+</div>
+<div class="section level3">
+<h3 id="restricted-hosts-and-static-pages">Restricted hosts and static pages<a class="anchor" aria-label="anchor" href="#restricted-hosts-and-static-pages"></a>
+</h3>
+<p>The default launcher adds glass behavior without server observers. If
+your host cannot compile a second theme or run an additional script, use
+the external CSS path in R or Python.</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, strategy <span class="op">=</span> <span class="st">"static"</span><span class="op">)</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>app <span class="op">=</span> shinyglass.glass_app(ui, server, strategy<span class="op">=</span><span class="st">"static"</span>)</span></code></pre></div>
+<p>The stylesheet follows the system appearance. Pin <code>preset</code>
+to <code>"light"</code> or <code>"dark"</code> if needed. Native
+controls, materials, focus, increased contrast and print styles are
+included. Shiny, the host theme, bslib and widgets still have their own
+scripts and styling requirements. This choice does not make all of Shiny
+compatible with a strict Content Security Policy. Keep the default
+launcher for server theme messages, automatic phone navigation, glass
+refraction and live preferences.</p>
+<div class="section level4">
+<h4 id="quarto">Quarto<a class="anchor" aria-label="anchor" href="#quarto"></a>
+</h4>
+<p>Run <code>quarto add ericrayanderson/shinyglass</code> in a Quarto
+project. Set <code>format: shinyglass-html</code> for a report or
+<code>format: shinyglass-dashboard</code> for a dashboard. Both use an
+external stylesheet. The examples in <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/examples/quarto" class="external-link">the
+Quarto folder</a> also use a local brand file. The extension was tested
+with Quarto 1.11.10. You can also link <code>web/glass.css</code> after
+the host CSS in a plain HTML document.</p>
+</div>
+<div class="section level4">
+<h4 id="shinylive-and-webr">Shinylive and WebR<a class="anchor" aria-label="anchor" href="#shinylive-and-webr"></a>
+</h4>
+<p>The orchard example uses a local stylesheet and Shiny. It needs no
+shinyglass installation in the browser. The example was exercised with
+shinylive 0.6.0 and web assets 0.11.2.</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"shinylive-glass"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span></span>
+<span><span class="fu">shinylive</span><span class="fu">::</span><span class="fu">export</span><span class="op">(</span><span class="va">app</span>, <span class="st">"orchard-site"</span><span class="op">)</span></span>
+<span><span class="fu">httpuv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/httpuv/reference/runStaticServer.html" class="external-link">runStaticServer</a></span><span class="op">(</span><span class="st">"orchard-site"</span><span class="op">)</span></span></code></pre></div>
+<p>Open the local address in the browser. Append
+<code>?_shinylive-mode=editor-viewer</code> to try editing the example
+side by side with its output. Shinylive needs a service worker, so serve
+the export over HTTPS or localhost. For your own project copy
+<code>www/glass.css</code> into the app and include this page
+element.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">tags</span><span class="op">$</span><span class="fu">head</span><span class="op">(</span><span class="va">tags</span><span class="op">$</span><span class="fu">link</span><span class="op">(</span>rel <span class="op">=</span> <span class="st">"stylesheet"</span>, href <span class="op">=</span> <span class="st">"glass.css"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+</div>
 </div>
 <div class="section level3">
 <h3 id="serving-different-dashboard-stacks">Serving different dashboard stacks<a class="anchor" aria-label="anchor" href="#serving-different-dashboard-stacks"></a>
@@ -343,7 +403,7 @@ overlay only.</li>
 <p>Install the optional packages for your host, then run a starter from
 the installed shinyglass package. No checkout or working directory
 change is required. Copy the directory or file before editing it.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">example</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="va">name</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
@@ -356,7 +416,7 @@ change is required. Copy the directory or file before editing it.</p>
 <code>SHINYGLASS_QUERYCHAT_MODEL</code> to an ellmer provider and model
 and configure that provider’s credentials. Enabling a remote provider
 may send data to it.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># overlays: datepicker, notifications, showModal, accordion, navbar menu</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"chrome-kitchen-sink.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -372,7 +432,7 @@ may send data to it.</p>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/shinyreact-glass"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>From a checkout, run the dual-theme contrast audit for installed
 applications.</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">Rscript</span> inst/scripts/audit-glass-contrast.R <span class="at">--apps</span><span class="op">=</span>demo,dashboard,inputs,plotly_gt,chrome,chat</span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" tabindex="-1"></a><span class="ex">Rscript</span> inst/scripts/audit-glass-contrast.R <span class="at">--apps</span><span class="op">=</span>demo,dashboard,inputs,plotly_gt,chrome,chat</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="tips">Tips<a class="anchor" aria-label="anchor" href="#tips"></a>

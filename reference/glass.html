@@ -76,7 +76,7 @@ To adopt an existing application in place, change the function name
 <span>  <span class="va">x</span>,</span>
 <span>  <span class="va">...</span>,</span>
 <span>  config <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"shinyglass.defaults"</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"theme"</span>, <span class="st">"overlay"</span><span class="op">)</span></span>
+<span>  strategy <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"theme"</span>, <span class="st">"overlay"</span>, <span class="st">"static"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">glass_inspect</span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span></code></pre></div>
@@ -103,7 +103,10 @@ at application startup or supply a list inside a per-session UI function.</p></d
 <dt id="arg-strategy">strategy<a class="anchor" aria-label="anchor" href="#arg-strategy"></a></dt>
 <dd><p><code>auto</code> preserves explicit older Bootstrap themes and
 AdminLTE pages via a CSS overlay. <code>theme</code> installs a Bootstrap 5 theme.
-<code>overlay</code> keeps the host framework and its layout in place.</p></dd>
+<code>overlay</code> keeps the host framework and its layout in place.
+<code>static</code> adds an external stylesheet only, with no shinyglass script,
+inline style or Sass compilation. This path accepts a page and <code>preset</code>
+("auto", "light" or "dark"). The host app still has its own dependencies.</p></dd>
 
 </dl></div>
     <div class="section level2">

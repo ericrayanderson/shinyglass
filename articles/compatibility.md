@@ -52,6 +52,8 @@ browser reports include the installed package versions.
 | plotly | 4.10.4 | Existing UI | Chart and toolbar |
 | leaflet | 2.2.3 | Existing UI | Map controls |
 | echarts4r | 0.6.0 | Existing UI | Canvas host |
+| quarto | 1.5.1 | Format extension | Render an HTML report and dashboard |
+| shinylive | 0.6.0 | Local CSS | WebR execution and reactive tree selection |
 
 A chart’s own drawing surface and exported files are under the chart
 library’s control. See the analytics article for R helpers. For
@@ -60,6 +62,64 @@ chart colors in the widget. Check custom SweetAlert2 dialogs, extra
 AdminLTE plugins, private CSS, and closed shadow roots in your own app.
 If a Linux distribution omits a DT Bootstrap 5 stylesheet, install a
 complete DT build and check the Network panel for missing files.
+
+### Restricted hosts and static pages
+
+The default launcher adds glass behavior without server observers. If
+your host cannot compile a second theme or run an additional script, use
+the external CSS path in R or Python.
+
+``` r
+
+shinyglass::glass_app(ui, server, strategy = "static")
+```
+
+``` python
+app = shinyglass.glass_app(ui, server, strategy="static")
+```
+
+The stylesheet follows the system appearance. Pin `preset` to `"light"`
+or `"dark"` if needed. Native controls, materials, focus, increased
+contrast and print styles are included. Shiny, the host theme, bslib and
+widgets still have their own scripts and styling requirements. This
+choice does not make all of Shiny compatible with a strict Content
+Security Policy. Keep the default launcher for server theme messages,
+automatic phone navigation, glass refraction and live preferences.
+
+#### Quarto
+
+Run `quarto add ericrayanderson/shinyglass` in a Quarto project. Set
+`format: shinyglass-html` for a report or `format: shinyglass-dashboard`
+for a dashboard. Both use an external stylesheet. The examples in [the
+Quarto
+folder](https://github.com/ericrayanderson/shinyglass/tree/main/inst/examples/quarto)
+also use a local brand file. The extension was tested with Quarto
+1.11.10. You can also link `web/glass.css` after the host CSS in a plain
+HTML document.
+
+#### Shinylive and WebR
+
+The orchard example uses a local stylesheet and Shiny. It needs no
+shinyglass installation in the browser. The example was exercised with
+shinylive 0.6.0 and web assets 0.11.2.
+
+``` r
+
+app <- system.file("examples", "shinylive-glass", package = "shinyglass")
+shinylive::export(app, "orchard-site")
+httpuv::runStaticServer("orchard-site")
+```
+
+Open the local address in the browser. Append
+`?_shinylive-mode=editor-viewer` to try editing the example side by side
+with its output. Shinylive needs a service worker, so serve the export
+over HTTPS or localhost. For your own project copy `www/glass.css` into
+the app and include this page element.
+
+``` r
+
+tags$head(tags$link(rel = "stylesheet", href = "glass.css"))
+```
 
 ### Serving different dashboard stacks
 
