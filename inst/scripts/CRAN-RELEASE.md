@@ -14,6 +14,9 @@ plot files and the hosted demo projects.
 2. Review the R package checks, bslib matrix, Python wheels, visual tests
    and the published documentation. Check the previous CRAN version and
    reverse dependencies on [the package page](https://cran.r-project.org/package=shinyglass).
+   For the publication date in `cran-comments.md`, use the page's **Published**
+   field or `Date/Publication` in the published source package. The date in
+   `CRAN-SUBMISSION` records the earlier upload.
 3. Reproduce the local checks below with the package dependencies, devtools,
    spelling, urlchecker, a working LaTeX installation and qpdf. Run from the
    repository root. The tarball goes in the parent directory.
