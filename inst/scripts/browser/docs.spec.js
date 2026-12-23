@@ -15,9 +15,10 @@ async function audit(page,info,label){
 }
 
 async function download(page,link,expected){
-  const pending=page.waitForEvent('download');
-  await page.locator(link).click();
-  const file=await pending;
+  const [file]=await Promise.all([
+    page.waitForEvent('download'),
+    page.locator(link).click()
+  ]);
   expect(file.suggestedFilename()).toBe(expected);
   return fs.readFileSync(await file.path(),'utf8');
 }
@@ -218,6 +219,8 @@ test('designer respects portable profile boundaries and local logo colors',async
   await page.locator('#reset').click();
   await upload(JSON.stringify(saved));
   await expect(page.locator('#hex')).toHaveValue('#8E450F');
+  const profileLink=page.locator('#download');
+  const validURL=await profileLink.getAttribute('href');
   for (const bad of [
     '{"version":1,"settings":{"density":"compact","density":"auto"}}',
     '{"version":1,"settings":{"scene":"dusk","__proto__":{"motion":true}}}',
@@ -228,10 +231,13 @@ test('designer respects portable profile boundaries and local logo colors',async
   ]){
     await upload(bad);
     await expect(page.locator('#error')).toBeVisible();
-    expect(JSON.parse(await download(page,'#download','shinyglass.json'))).toEqual(saved);
+    await expect(profileLink).toHaveAttribute('href',validURL);
+    expect(await profileLink.evaluate(async a=>(await fetch(a.href)).json())).toEqual(saved);
     await upload(JSON.stringify(saved));
     await expect(page.locator('#error')).toBeHidden();
+    await expect(profileLink).toHaveAttribute('href',validURL);
   }
+  expect(JSON.parse(await download(page,'#download','shinyglass.json'))).toEqual(saved);
   expect(external).toEqual([]);
 });
 
