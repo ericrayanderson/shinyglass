@@ -1,173 +1,117 @@
-# Migrating to 0.5.0
+# Upgrading an existing app
 
-0.5.0 keeps the same page functions and the same click targets. The
-default paint and a few arguments changed. This note is what you will
-see, what to call, and how to sit closer to the 0.4.0 look.
+## Change the launch call
 
-## What changed visually
+Use your existing UI and server. In `app.R`, change the name of the
+function that launches your app. Keep all its arguments, including
+bookmarking and launch options.
 
-Existing apps pick up the new defaults the next time they load
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-or
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md).
-You do not need a new page function.
+``` diff
+- shinyApp(ui, server)
++ shinyglass::glass_app(ui, server)
+```
 
-| Piece | 0.5.0 default |
-|----|----|
-| Intensity | `0.5` (was `0.45`). Slightly more tint, a stronger rim, and a narrower blur range. |
-| Edges | Darker outer edge, more even diffusion. Fill alphas are the same. |
-| Specular | Static top and bottom bands. The highlight does not follow the pointer, and the ambient drift is gone. |
-| Lens | Chromium refracts the backdrop through a convex squircle (index about 1.5). Safari and Firefox keep blur and tint. |
-| Selection | Nav pills, tabs, button groups, and the theme toggle spring an indicator between the active item. Menus and popovers scale out of their trigger. |
-| Press | Buttons and nav links scale and rotate slightly while pressed, then spring back. |
-| Tab bars | Shrink while scrolling down, expand on scroll up or interaction. |
-| Icons | Nav bars, tab bars, and non-primary buttons use monochrome clear-glass ink. Light mode is `#1d1d1f`. Dark mode is near-white. |
-| Sidebar | Still docked. The detached iPadOS 26 card is opt-in. |
+Run it as usual. The launcher accepts a UI function, so a bookmarked app
+can keep creating the page per request. Leave modules, IDs, render
+functions and update calls alone. There is no required observer, theme
+chooser or IDE.
 
-Reduced motion skips the press spring and the tab shrink. Reduced
-transparency, increased contrast, forced colors, and flatten mode turn
-the lens off. Those OS settings now override the inline `--glass-*`
-values the intensity script writes, including before the page finishes
-booting.
+## When the framework owns the launch
 
-shinychat
-[`page_chat()`](https://posit-dev.github.io/shinychat/r/reference/page_chat.html)
-/
-[`chat_ui()`](https://posit-dev.github.io/shinychat/r/reference/chat_ui.html)
-and bslib
-[`offcanvas()`](https://rstudio.github.io/bslib/reference/offcanvas.html)
-use the same material: glass header and history, tinted user bubbles, a
-floating composer, and an offcanvas panel that scales in from its
-trigger. Bootstrap still owns the offcanvas slide.
-
-## What changed in the API
-
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md),
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
-and
-[`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
-take these arguments. Defaults match the table above.
-
-| Argument | Default | Turn it down |
-|----|----|----|
-| `intensity` | `0.5` | Any value from `0` (Ultra Clear) to `1` (Tinted) |
-| `refraction` | `TRUE` | `FALSE` removes the Chromium lens |
-| `morph` | `TRUE` | `FALSE` removes the springing indicator and menu scale |
-| `press` | `TRUE` | `FALSE` removes the press spring |
-| `minimize_tabs` | `TRUE` | `FALSE` keeps tab bars full size |
-| `icon_style` | `"clear"` | `"color"` leaves author icon colors. `"all"` also restyles icons inside cards |
-| `scroll_edge` | `TRUE` | `FALSE` removes the toolbar fade. 0.4.0 already painted this edge; the argument is new |
-| `floating_sidebar` | `FALSE` | `TRUE` detaches the sidebar into a rounded card |
-
-`nav_morph` is unchanged: the navbar still compacts on scroll down.
-
-New public tokens (see \[glass_css_tokens()\]): `--glass-ior`,
-`--glass-refraction-scale`, `--glass-dispersion`, `--glass-diffusion`,
-`--glass-specular-top`, `--glass-specular-bottom`, `--glass-edge`,
-`--glass-press-scale`, `--glass-scroll-edge-fade`,
-`--glass-minimize-scale`, `--glass-icon-clear`.
-
-shinyreact `useGlassTheme()` reports the same knobs, plus
-`reducedTransparency`, `increasedContrast`, and `forcedColors`.
-`GlassIntensitySlider` defaults to `0.5`. `GlassSidebar` floats when
-`floating` is set or the theme opts in.
-[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md)
-still passes the theme as `theme` so the compiled CSS is not dropped.
-
-## Approximating the 0.4.0 look
-
-This turns off the motion and the lens, restores the old intensity
-midpoint, and leaves icon colors alone. Static specular bands stay.
-Pointer tracking does not come back. The darker edge is part of the
-0.5.0 material; soften it with `tokens` if the rim is too strong.
+In a split app, return the decorated page at the end of `ui.R`. For an
+application package, make this the last line of the UI factory. Apply
+the wrapper once at the page boundary, outside the modules.
 
 ``` r
 
-library(shinyglass)
-
-legacy <- glass_theme(
-  intensity = 0.45,
-  refraction = FALSE,
-  morph = FALSE,
-  press = FALSE,
-  minimize_tabs = FALSE,
-  icon_style = "color",
-  tokens = list(
-    diffusion = "1",
-    edge = "rgba(0, 0, 0, 0.22)"
-  )
-)
+shinyglass::glass(ui)
 ```
 
-`scroll_edge` stays at its default (`TRUE`) because 0.4.0 already drew
-that toolbar. Pass `scroll_edge = FALSE` only when you want the fade
-gone. `floating_sidebar` stays `FALSE`.
+For a custom component fragment with no Bootstrap page, apply glass at
+the containing page. Use an explicit `strategy = "overlay"` on a custom
+HTML shell if you want the host to supply its own stylesheets.
 
-The `edge` value above is an example override, not a pixel copy of
-0.4.0.
-[`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md)
-lists the names `tokens` accepts.
+## Keep your bslib theme
 
-[`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
-takes the same switches after the app is open:
+The launch call picks up an existing Bootstrap 5 theme. To control the
+theme directly, keep the page and launcher and wrap the theme instead.
 
 ``` r
 
-update_glass_theme(
-  session,
-  intensity = 0.45,
-  refraction = FALSE,
-  morph = FALSE,
-  press = FALSE,
-  minimize_tabs = FALSE,
-  icon_style = "color"
-)
+brand <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia")
+theme <- shinyglass::glass(brand)
+ui <- bslib::page_fluid(theme = theme, bslib::card("Quarterly results"))
 ```
 
-## `material = "clear"`
+For a server that replaces a whole theme, use
+`session$setCurrentTheme(shinyglass::glass(new_theme))` for each
+replacement. Keep the original theme as the basis for new
+configurations. An additional wrapper on a decorated object leaves it
+unchanged.
 
-`material = "clear"` is deprecated and will leave in a later release.
-When you omit `intensity`, that call still maps to `0.12` and warns, so
-older apps stay clearer than the midpoint. Prefer `intensity`:
+## Retain a legacy dashboard
+
+Start with the same launch call for shinydashboard, shinydashboardPlus
+or bs4Dash. Glass detects AdminLTE and keeps its Bootstrap and
+navigation. Explicit Bootstrap 3 and 4 themes also keep their original
+framework. An ordinary
+[`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) without a
+theme moves to Bootstrap 5. If a legacy plugin or stylesheet depends on
+Bootstrap 3, pin the original layout with
 
 ``` r
 
-# 0.4.0
-glass_theme(material = "clear")
-
-# 0.5.0, same paint, no warning
-glass_theme(intensity = 0.12)
+shinyglass::glass_app(ui, server, strategy = "overlay")
 ```
 
-`update_glass_theme(material = "clear")` and shinyreact
-`setMaterial("clear")` use the same mapping and the same warning. If you
-also pass `intensity`, that value wins and the warning still fires.
+Check your sidebar toggle, menus, skin colors and fixed panels on a
+phone and in both appearances. An overlay can only adapt controls that
+the host exposes to the page stylesheet.
 
-## Chat and offcanvas
-
-No extra theme object is required. Pass the glass theme through as
-before:
+## Optional checks for larger apps
 
 ``` r
 
-library(shinychat)
-
-page_chat(
-  "Notes",
-  id = "chat",
-  theme = glass_theme(scene = "dusk"),
-  placeholder = "Message"
-)
+shinyglass::glass_inspect(ui)                      # detected strategy
+shinyglass::glass_audit("path/to/app")             # lines to review
+shinyglass::glass_migrate("app.R")                 # preview only
+shinyglass::glass_migrate("app.R", "preview.R")    # new file
 ```
 
-Harbor notes is the flagship demo:
-<https://ericrayanderson.shinyapps.io/glass-chat/>. The source is
-`inst/examples/shinychat-glass`.
+The helpers read UTF-8 syntax without executing a script. A directory
+audit checks `app.R`, `ui.R`, `server.R` and `global.R` if present. It
+cannot infer computed IDs, module namespaces, run-time bindings or
+custom CSS behavior. Treat duplicate literal IDs and missing labels as
+hints. The migration helper targets one direct top-level launcher,
+including an assignment. It preserves comments and line endings.
+Existing files are never overwritten. Compare the preview in version
+control and run the copy before adopting it. For a rollback, restore the
+original launcher.
 
-``` r
+## Moving from an earlier shinyglass version
 
-shiny::runApp(system.file("examples/shinychat-glass", package = "shinyglass"))
+Keep an existing theme or page helper if the app already uses one. For
+the familiar frosted-card treatment, set `design = "classic"` and
+`preset = "light"` explicitly. For content-led pages, use
+`design = "adaptive"` and `preset = "auto"`. Choose `mobile = FALSE` if
+you already supply phone navigation. Replace the deprecated
+`material = "clear"` argument with `intensity = 0.12`. Read the
+[interface
+guide](https://ericrayanderson.github.io/shinyglass/articles/interface.md)
+for the material hierarchy and the [accessibility
+guide](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md)
+for verification.
+
+## Shiny for Python
+
+For a Core app, keep the same server, UI and app options.
+
+``` python
+from shinyglass import glass_app
+
+app = glass_app(app_ui, server)
 ```
 
-With no API key the local app uses a script. The hosted app answers with
-Gemini Flash and falls back to that script if the API errors.
+Use `glass_audit("app.py")` or `glass_migrate("app.py")` from
+`shinyglass` to preview a direct Core launcher. For an Express app,
+choose a theme through the page options instead.

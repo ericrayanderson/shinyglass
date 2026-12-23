@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
-<title>Migrating to 0.5.0 • shinyglass</title>
+<title>Upgrading an existing app • shinyglass</title>
 <script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Migrating to 0.5.0">
+<script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="Upgrading an existing app">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -36,7 +36,7 @@
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
     <li><a class="dropdown-item" href="../articles/analytics.html">Data displays and brand colors</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming and light/dark</a></li>
-    <li><a class="dropdown-item" href="../articles/migrating.html">Migrating to 0.5.0</a></li>
+    <li><a class="dropdown-item" href="../articles/migrating.html">Upgrading an existing app</a></li>
     <li><a class="dropdown-item" href="../articles/compatibility.html">Ecosystem compatibility</a></li>
     <li><a class="dropdown-item" href="../articles/shinyreact.html">shinyreact</a></li>
     <li><a class="dropdown-item" href="../articles/shinychat.html">shinychat</a></li>
@@ -65,7 +65,7 @@
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
 
-      <h1>Migrating to 0.5.0</h1>
+      <h1>Upgrading an existing app</h1>
             
       
       <small class="dont-index">Source: <a href="https://github.com/ericrayanderson/shinyglass/blob/main/vignettes/migrating.Rmd" class="external-link"><code>vignettes/migrating.Rmd</code></a></small>
@@ -74,256 +74,108 @@
 
     
     
-<p>0.5.0 keeps the same page functions and the same click targets. The
-default paint and a few arguments changed. This note is what you will
-see, what to call, and how to sit closer to the 0.4.0 look.</p>
 <div class="section level2">
-<h2 id="what-changed-visually">What changed visually<a class="anchor" aria-label="anchor" href="#what-changed-visually"></a>
+<h2 id="change-the-launch-call">Change the launch call<a class="anchor" aria-label="anchor" href="#change-the-launch-call"></a>
 </h2>
-<p>Existing apps pick up the new defaults the next time they load
-<code><a href="../reference/glass_theme.html">glass_theme()</a></code> or <code><a href="../reference/glass_page.html">glass_page()</a></code>. You do not need
-a new page function.</p>
-<table class="table">
-<colgroup>
-<col width="30%">
-<col width="69%">
-</colgroup>
-<thead><tr class="header">
-<th>Piece</th>
-<th>0.5.0 default</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td>Intensity</td>
-<td>
-<code>0.5</code> (was <code>0.45</code>). Slightly more tint, a
-stronger rim, and a narrower blur range.</td>
-</tr>
-<tr class="even">
-<td>Edges</td>
-<td>Darker outer edge, more even diffusion. Fill alphas are the
-same.</td>
-</tr>
-<tr class="odd">
-<td>Specular</td>
-<td>Static top and bottom bands. The highlight does not follow the
-pointer, and the ambient drift is gone.</td>
-</tr>
-<tr class="even">
-<td>Lens</td>
-<td>Chromium refracts the backdrop through a convex squircle (index
-about 1.5). Safari and Firefox keep blur and tint.</td>
-</tr>
-<tr class="odd">
-<td>Selection</td>
-<td>Nav pills, tabs, button groups, and the theme toggle spring an
-indicator between the active item. Menus and popovers scale out of their
-trigger.</td>
-</tr>
-<tr class="even">
-<td>Press</td>
-<td>Buttons and nav links scale and rotate slightly while pressed, then
-spring back.</td>
-</tr>
-<tr class="odd">
-<td>Tab bars</td>
-<td>Shrink while scrolling down, expand on scroll up or
-interaction.</td>
-</tr>
-<tr class="even">
-<td>Icons</td>
-<td>Nav bars, tab bars, and non-primary buttons use monochrome
-clear-glass ink. Light mode is <code>#1d1d1f</code>. Dark mode is
-near-white.</td>
-</tr>
-<tr class="odd">
-<td>Sidebar</td>
-<td>Still docked. The detached iPadOS 26 card is opt-in.</td>
-</tr>
-</tbody>
-</table>
-<p>Reduced motion skips the press spring and the tab shrink. Reduced
-transparency, increased contrast, forced colors, and flatten mode turn
-the lens off. Those OS settings now override the inline
-<code>--glass-*</code> values the intensity script writes, including
-before the page finishes booting.</p>
-<p>shinychat <code><a href="https://posit-dev.github.io/shinychat/r/reference/page_chat.html" class="external-link">page_chat()</a></code> / <code><a href="https://posit-dev.github.io/shinychat/r/reference/chat_ui.html" class="external-link">chat_ui()</a></code> and bslib
-<code><a href="https://rstudio.github.io/bslib/reference/offcanvas.html" class="external-link">offcanvas()</a></code> use the same material: glass header and
-history, tinted user bubbles, a floating composer, and an offcanvas
-panel that scales in from its trigger. Bootstrap still owns the
-offcanvas slide.</p>
+<p>Use your existing UI and server. In <code>app.R</code>, change the
+name of the function that launches your app. Keep all its arguments,
+including bookmarking and launch options.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="st">- shinyApp(ui, server)</span></span>
+<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a><span class="va">+ shinyglass::glass_app(ui, server)</span></span></code></pre></div>
+<p>Run it as usual. The launcher accepts a UI function, so a bookmarked
+app can keep creating the page per request. Leave modules, IDs, render
+functions and update calls alone. There is no required observer, theme
+chooser or IDE.</p>
 </div>
 <div class="section level2">
-<h2 id="what-changed-in-the-api">What changed in the API<a class="anchor" aria-label="anchor" href="#what-changed-in-the-api"></a>
+<h2 id="when-the-framework-owns-the-launch">When the framework owns the launch<a class="anchor" aria-label="anchor" href="#when-the-framework-owns-the-launch"></a>
 </h2>
-<p><code><a href="../reference/glass_theme.html">glass_theme()</a></code>, <code><a href="../reference/glass_page.html">glass_page()</a></code>, and
-<code><a href="../reference/update_glass_theme.html">update_glass_theme()</a></code> take these arguments. Defaults match
-the table above.</p>
-<table class="table">
-<colgroup>
-<col width="28%">
-<col width="25%">
-<col width="45%">
-</colgroup>
-<thead><tr class="header">
-<th>Argument</th>
-<th>Default</th>
-<th>Turn it down</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><code>intensity</code></td>
-<td><code>0.5</code></td>
-<td>Any value from <code>0</code> (Ultra Clear) to <code>1</code>
-(Tinted)</td>
-</tr>
-<tr class="even">
-<td><code>refraction</code></td>
-<td><code>TRUE</code></td>
-<td>
-<code>FALSE</code> removes the Chromium lens</td>
-</tr>
-<tr class="odd">
-<td><code>morph</code></td>
-<td><code>TRUE</code></td>
-<td>
-<code>FALSE</code> removes the springing indicator and menu
-scale</td>
-</tr>
-<tr class="even">
-<td><code>press</code></td>
-<td><code>TRUE</code></td>
-<td>
-<code>FALSE</code> removes the press spring</td>
-</tr>
-<tr class="odd">
-<td><code>minimize_tabs</code></td>
-<td><code>TRUE</code></td>
-<td>
-<code>FALSE</code> keeps tab bars full size</td>
-</tr>
-<tr class="even">
-<td><code>icon_style</code></td>
-<td><code>"clear"</code></td>
-<td>
-<code>"color"</code> leaves author icon colors. <code>"all"</code>
-also restyles icons inside cards</td>
-</tr>
-<tr class="odd">
-<td><code>scroll_edge</code></td>
-<td><code>TRUE</code></td>
-<td>
-<code>FALSE</code> removes the toolbar fade. 0.4.0 already painted
-this edge; the argument is new</td>
-</tr>
-<tr class="even">
-<td><code>floating_sidebar</code></td>
-<td><code>FALSE</code></td>
-<td>
-<code>TRUE</code> detaches the sidebar into a rounded card</td>
-</tr>
-</tbody>
-</table>
-<p><code>nav_morph</code> is unchanged: the navbar still compacts on
-scroll down.</p>
-<p>New public tokens (see [glass_css_tokens()]):
-<code>--glass-ior</code>, <code>--glass-refraction-scale</code>,
-<code>--glass-dispersion</code>, <code>--glass-diffusion</code>,
-<code>--glass-specular-top</code>, <code>--glass-specular-bottom</code>,
-<code>--glass-edge</code>, <code>--glass-press-scale</code>,
-<code>--glass-scroll-edge-fade</code>,
-<code>--glass-minimize-scale</code>,
-<code>--glass-icon-clear</code>.</p>
-<p>shinyreact <code>useGlassTheme()</code> reports the same knobs, plus
-<code>reducedTransparency</code>, <code>increasedContrast</code>, and
-<code>forcedColors</code>. <code>GlassIntensitySlider</code> defaults to
-<code>0.5</code>. <code>GlassSidebar</code> floats when
-<code>floating</code> is set or the theme opts in.
-<code><a href="../reference/glass_page_react.html">glass_page_react()</a></code> still passes the theme as
-<code>theme</code> so the compiled CSS is not dropped.</p>
-</div>
-<div class="section level2">
-<h2 id="approximating-the-0-4-0-look">Approximating the 0.4.0 look<a class="anchor" aria-label="anchor" href="#approximating-the-0-4-0-look"></a>
-</h2>
-<p>This turns off the motion and the lens, restores the old intensity
-midpoint, and leaves icon colors alone. Static specular bands stay.
-Pointer tracking does not come back. The darker edge is part of the
-0.5.0 material; soften it with <code>tokens</code> if the rim is too
-strong.</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">legacy</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span></span>
-<span>  intensity <span class="op">=</span> <span class="fl">0.45</span>,</span>
-<span>  refraction <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  morph <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  press <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  minimize_tabs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  icon_style <span class="op">=</span> <span class="st">"color"</span>,</span>
-<span>  tokens <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
-<span>    diffusion <span class="op">=</span> <span class="st">"1"</span>,</span>
-<span>    edge <span class="op">=</span> <span class="st">"rgba(0, 0, 0, 0.22)"</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code>scroll_edge</code> stays at its default (<code>TRUE</code>)
-because 0.4.0 already drew that toolbar. Pass
-<code>scroll_edge = FALSE</code> only when you want the fade gone.
-<code>floating_sidebar</code> stays <code>FALSE</code>.</p>
-<p>The <code>edge</code> value above is an example override, not a pixel
-copy of 0.4.0. <code><a href="../reference/glass_css_tokens.html">glass_css_tokens()</a></code> lists the names
-<code>tokens</code> accepts.</p>
-<p><code><a href="../reference/update_glass_theme.html">update_glass_theme()</a></code> takes the same switches after the
-app is open:</p>
+<p>In a split app, return the decorated page at the end of
+<code>ui.R</code>. For an application package, make this the last line
+of the UI factory. Apply the wrapper once at the page boundary, outside
+the modules.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/update_glass_theme.html">update_glass_theme</a></span><span class="op">(</span></span>
-<span>  <span class="va">session</span>,</span>
-<span>  intensity <span class="op">=</span> <span class="fl">0.45</span>,</span>
-<span>  refraction <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  morph <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  press <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  minimize_tabs <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  icon_style <span class="op">=</span> <span class="st">"color"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span></span></code></pre></div>
+<p>For a custom component fragment with no Bootstrap page, apply glass
+at the containing page. Use an explicit
+<code>strategy = "overlay"</code> on a custom HTML shell if you want the
+host to supply its own stylesheets.</p>
 </div>
 <div class="section level2">
-<h2 id="material-clear">
-<code>material = "clear"</code><a class="anchor" aria-label="anchor" href="#material-clear"></a>
+<h2 id="keep-your-bslib-theme">Keep your bslib theme<a class="anchor" aria-label="anchor" href="#keep-your-bslib-theme"></a>
 </h2>
-<p><code>material = "clear"</code> is deprecated and will leave in a
-later release. When you omit <code>intensity</code>, that call still
-maps to <code>0.12</code> and warns, so older apps stay clearer than the
-midpoint. Prefer <code>intensity</code>:</p>
+<p>The launch call picks up an existing Bootstrap 5 theme. To control
+the theme directly, keep the page and launcher and wrap the theme
+instead.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># 0.4.0</span></span>
-<span><span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>material <span class="op">=</span> <span class="st">"clear"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># 0.5.0, same paint, no warning</span></span>
-<span><span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>intensity <span class="op">=</span> <span class="fl">0.12</span><span class="op">)</span></span></code></pre></div>
-<p><code>update_glass_theme(material = "clear")</code> and shinyreact
-<code>setMaterial("clear")</code> use the same mapping and the same
-warning. If you also pass <code>intensity</code>, that value wins and
-the warning still fires.</p>
+<code class="sourceCode R"><span><span class="va">brand</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#006747"</span>, base_font <span class="op">=</span> <span class="st">"Georgia"</span><span class="op">)</span></span>
+<span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="va">brand</span><span class="op">)</span></span>
+<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="va">theme</span>, <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">card</a></span><span class="op">(</span><span class="st">"Quarterly results"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
+<p>For a server that replaces a whole theme, use
+<code>session$setCurrentTheme(shinyglass::glass(new_theme))</code> for
+each replacement. Keep the original theme as the basis for new
+configurations. An additional wrapper on a decorated object leaves it
+unchanged.</p>
 </div>
 <div class="section level2">
-<h2 id="chat-and-offcanvas">Chat and offcanvas<a class="anchor" aria-label="anchor" href="#chat-and-offcanvas"></a>
+<h2 id="retain-a-legacy-dashboard">Retain a legacy dashboard<a class="anchor" aria-label="anchor" href="#retain-a-legacy-dashboard"></a>
 </h2>
-<p>No extra theme object is required. Pass the glass theme through as
-before:</p>
+<p>Start with the same launch call for shinydashboard,
+shinydashboardPlus or bs4Dash. Glass detects AdminLTE and keeps its
+Bootstrap and navigation. Explicit Bootstrap 3 and 4 themes also keep
+their original framework. An ordinary <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> without a
+theme moves to Bootstrap 5. If a legacy plugin or stylesheet depends on
+Bootstrap 3, pin the original layout with</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://posit-dev.github.io/shinychat/r/" class="external-link">shinychat</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu"><a href="https://posit-dev.github.io/shinychat/r/reference/page_chat.html" class="external-link">page_chat</a></span><span class="op">(</span></span>
-<span>  <span class="st">"Notes"</span>,</span>
-<span>  id <span class="op">=</span> <span class="st">"chat"</span>,</span>
-<span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>scene <span class="op">=</span> <span class="st">"dusk"</span><span class="op">)</span>,</span>
-<span>  placeholder <span class="op">=</span> <span class="st">"Message"</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p>Harbor notes is the flagship demo: <a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">https://ericrayanderson.shinyapps.io/glass-chat/</a>.
-The source is <code>inst/examples/shinychat-glass</code>.</p>
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, strategy <span class="op">=</span> <span class="st">"overlay"</span><span class="op">)</span></span></code></pre></div>
+<p>Check your sidebar toggle, menus, skin colors and fixed panels on a
+phone and in both appearances. An overlay can only adapt controls that
+the host exposes to the page stylesheet.</p>
+</div>
+<div class="section level2">
+<h2 id="optional-checks-for-larger-apps">Optional checks for larger apps<a class="anchor" aria-label="anchor" href="#optional-checks-for-larger-apps"></a>
+</h2>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/shinychat-glass"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>With no API key the local app uses a script. The hosted app answers
-with Gemini Flash and falls back to that script if the API errors.</p>
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass_inspect</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>                      <span class="co"># detected strategy</span></span>
+<span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_audit</a></span><span class="op">(</span><span class="st">"path/to/app"</span><span class="op">)</span>             <span class="co"># lines to review</span></span>
+<span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_migrate</a></span><span class="op">(</span><span class="st">"app.R"</span><span class="op">)</span>                 <span class="co"># preview only</span></span>
+<span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_migrate</a></span><span class="op">(</span><span class="st">"app.R"</span>, <span class="st">"preview.R"</span><span class="op">)</span>    <span class="co"># new file</span></span></code></pre></div>
+<p>The helpers read UTF-8 syntax without executing a script. A directory
+audit checks <code>app.R</code>, <code>ui.R</code>,
+<code>server.R</code> and <code>global.R</code> if present. It cannot
+infer computed IDs, module namespaces, run-time bindings or custom CSS
+behavior. Treat duplicate literal IDs and missing labels as hints. The
+migration helper targets one direct top-level launcher, including an
+assignment. It preserves comments and line endings. Existing files are
+never overwritten. Compare the preview in version control and run the
+copy before adopting it. For a rollback, restore the original
+launcher.</p>
+</div>
+<div class="section level2">
+<h2 id="moving-from-an-earlier-shinyglass-version">Moving from an earlier shinyglass version<a class="anchor" aria-label="anchor" href="#moving-from-an-earlier-shinyglass-version"></a>
+</h2>
+<p>Keep an existing theme or page helper if the app already uses one.
+For the familiar frosted-card treatment, set
+<code>design = "classic"</code> and <code>preset = "light"</code>
+explicitly. For content-led pages, use <code>design = "adaptive"</code>
+and <code>preset = "auto"</code>. Choose <code>mobile = FALSE</code> if
+you already supply phone navigation. Replace the deprecated
+<code>material = "clear"</code> argument with
+<code>intensity = 0.12</code>. Read the <a href="interface.html">interface guide</a> for the material hierarchy and
+the <a href="accessibility.html">accessibility guide</a> for
+verification.</p>
+</div>
+<div class="section level2">
+<h2 id="shiny-for-python">Shiny for Python<a class="anchor" aria-label="anchor" href="#shiny-for-python"></a>
+</h2>
+<p>For a Core app, keep the same server, UI and app options.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
+<p>Use <code>glass_audit("app.py")</code> or
+<code>glass_migrate("app.py")</code> from <code>shinyglass</code> to
+preview a direct Core launcher. For an Express app, choose a theme
+through the page options instead.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

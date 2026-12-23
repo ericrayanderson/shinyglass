@@ -1,0 +1,69 @@
+# Preview an existing app's adoption of glass
+
+Change `shinyApp` to
+[`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md)
+to get started. The optional helpers here can help you check a larger
+project. Neither runs the app, sources files, compiles a theme, or
+evaluates a supplied UI function.
+
+## Usage
+
+``` r
+glass_audit(x)
+
+glass_migrate(path, output = NULL)
+```
+
+## Arguments
+
+- x:
+
+  A Shiny page, UI function, bslib theme, UTF-8 R file, or app directory
+  containing `app.R`, `ui.R`, `server.R` or `global.R`.
+
+- path:
+
+  A UTF-8 R script, or a directory containing `app.R`.
+
+- output:
+
+  Optional path to a new R file. An existing file is never overwritten.
+  The default only previews the proposed change.
+
+## Value
+
+A data frame with review notes or proposed source lines.
+
+## Details
+
+`glass_audit()` accepts the same objects as
+[`glass_inspect()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+or a path. For source files the report uses a syntax tree. It flags
+common migration risks such as fixed overlays, custom CSS, unlabeled
+inputs and repeated literal IDs. Conditional branches and module
+namespaces can account for legitimate repetitions. Review the report in
+the context of the running app.
+
+`glass_migrate()` previews a single top-level `shinyApp(...)` or
+`shiny::shinyApp(...)` call, optionally assigned to a name. It only
+changes the function name. For a framework or a split app with no direct
+launcher, wrap the completed UI in
+[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+instead. An existing glass launcher needs no migration.
+
+## Examples
+
+``` r
+ui <- shiny::fluidPage(shiny::textInput("name", "Name"))
+glass_audit(ui)
+#>   source line severity check
+#> 1     UI   NA     info theme
+#>                                                    detail
+#> 1 Apply glass() once. Check any Bootstrap 3-specific CSS.
+path <- tempfile(fileext = ".R")
+writeLines("shiny::shinyApp(ui, server)", path)
+glass_migrate(path)
+#>   line                      before                             after
+#> 1    1 shiny::shinyApp(ui, server) shinyglass::glass_app(ui, server)
+unlink(path)
+```

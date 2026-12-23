@@ -10,8 +10,8 @@
   interface](https://ericrayanderson.github.io/shinyglass/articles/interface.md):
 - [Accessibility and
   verification](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md):
-- [Migrating to
-  0.5.0](https://ericrayanderson.github.io/shinyglass/articles/migrating.md):
+- [Upgrading an existing
+  app](https://ericrayanderson.github.io/shinyglass/articles/migrating.md):
 - [Ecosystem
   compatibility](https://ericrayanderson.github.io/shinyglass/articles/compatibility.md):
 - [Using shinyglass with

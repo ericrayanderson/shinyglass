@@ -61,9 +61,13 @@ theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia"
 ```
 
 For a new page, the same launcher works. For the original design, use
-`theme = shinyglass::glass_theme(preset = "auto")` at page creation. Use
-`glass_inspect(ui)` to preview migration. Classic pages without a theme
-move to Bootstrap 5. Check older CSS and plugins, or use
+`theme = shinyglass::glass_theme(preset = "auto")` at page creation. The
+[migration
+guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.html)
+covers dashboards, split apps and optional checks. Use
+`shinyglass::glass_migrate("app.R")` to preview the change without
+running or editing the app. Classic pages without a theme move to
+Bootstrap 5. Check older CSS and plugins, or use
 `glass(ui, strategy = "overlay")` for a lighter visual treatment that
 keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this
 overlay automatically. A second call leaves an already decorated page
@@ -315,6 +319,10 @@ Create and update a Liquid Glass theme for your Shiny app.
 - [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
   : Liquid Glass theme for 'shiny'
 
+- [`glass_audit()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md)
+  [`glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md)
+  : Preview an existing app's adoption of glass
+
 - [`glass_config()`](https://ericrayanderson.github.io/shinyglass/reference/glass_config.md)
   [`glass_surface()`](https://ericrayanderson.github.io/shinyglass/reference/glass_config.md)
   : Organize theme settings and choose local materials
@@ -531,8 +539,8 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
   interface](https://ericrayanderson.github.io/shinyglass/articles/interface.md):
 - [Accessibility and
   verification](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md):
-- [Migrating to
-  0.5.0](https://ericrayanderson.github.io/shinyglass/articles/migrating.md):
+- [Upgrading an existing
+  app](https://ericrayanderson.github.io/shinyglass/articles/migrating.md):
 - [Ecosystem
   compatibility](https://ericrayanderson.github.io/shinyglass/articles/compatibility.md):
 - [Using shinyglass with

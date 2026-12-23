@@ -40,7 +40,7 @@
     <li><a class="dropdown-item" href="articles/accessibility.html">Accessibility and verification</a></li>
     <li><a class="dropdown-item" href="articles/analytics.html">Data displays and brand colors</a></li>
     <li><a class="dropdown-item" href="articles/theming.html">Theming and light/dark</a></li>
-    <li><a class="dropdown-item" href="articles/migrating.html">Migrating to 0.5.0</a></li>
+    <li><a class="dropdown-item" href="articles/migrating.html">Upgrading an existing app</a></li>
     <li><a class="dropdown-item" href="articles/compatibility.html">Ecosystem compatibility</a></li>
     <li><a class="dropdown-item" href="articles/shinyreact.html">shinyreact</a></li>
     <li><a class="dropdown-item" href="articles/shinychat.html">shinychat</a></li>
@@ -96,7 +96,7 @@
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#006747"</span>, base_font <span class="op">=</span> <span class="st">"Georgia"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>For a new page, the same launcher works. For the original design, use <code>theme = shinyglass::glass_theme(preset = "auto")</code> at page creation. Use <code>glass_inspect(ui)</code> to preview migration. Classic pages without a theme move to Bootstrap 5. Check older CSS and plugins, or use <code>glass(ui, strategy = "overlay")</code> for a lighter visual treatment that keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay automatically. A second call leaves an already decorated page unchanged.</p>
+<p>For a new page, the same launcher works. For the original design, use <code>theme = shinyglass::glass_theme(preset = "auto")</code> at page creation. The <a href="https://ericrayanderson.github.io/shinyglass/articles/migrating.html">migration guide</a> covers dashboards, split apps and optional checks. Use <code>shinyglass::glass_migrate("app.R")</code> to preview the change without running or editing the app. Classic pages without a theme move to Bootstrap 5. Check older CSS and plugins, or use <code>glass(ui, strategy = "overlay")</code> for a lighter visual treatment that keeps the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay automatically. A second call leaves an already decorated page unchanged.</p>
 </div>
 <div class="section level2">
 <h2 id="mobile-support">Mobile support<a class="anchor" aria-label="anchor" href="#mobile-support"></a>

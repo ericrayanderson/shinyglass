@@ -36,7 +36,7 @@
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
     <li><a class="dropdown-item" href="../articles/analytics.html">Data displays and brand colors</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming and light/dark</a></li>
-    <li><a class="dropdown-item" href="../articles/migrating.html">Migrating to 0.5.0</a></li>
+    <li><a class="dropdown-item" href="../articles/migrating.html">Upgrading an existing app</a></li>
     <li><a class="dropdown-item" href="../articles/compatibility.html">Ecosystem compatibility</a></li>
     <li><a class="dropdown-item" href="../articles/shinyreact.html">shinyreact</a></li>
     <li><a class="dropdown-item" href="../articles/shinychat.html">shinychat</a></li>
@@ -264,27 +264,11 @@ value. Under Auto, color plots with
 <code>"auto"</code>.</p>
 </div>
 <div class="section level2">
-<h2 id="migrating-to-0-5-0">Migrating to 0.5.0<a class="anchor" aria-label="anchor" href="#migrating-to-0-5-0"></a>
+<h2 id="upgrading-an-existing-app">Upgrading an existing app<a class="anchor" aria-label="anchor" href="#upgrading-an-existing-app"></a>
 </h2>
-<p><code><a href="../articles/migrating.html">vignette("migrating")</a></code> is the full note. The short
-version:</p>
-<ul>
-<li>Default intensity moved from <code>0.45</code> to
-<code>0.5</code>.</li>
-<li>Delete <code>material = "clear"</code>. Pass <code>intensity</code>
-instead. If you omit <code>intensity</code>, clear still maps to
-<code>0.12</code> and warns. Write <code>intensity = 0.12</code> to keep
-that clearer look.</li>
-<li>Specular highlights are static top and bottom bands.
-<code>specular = FALSE</code> hides them. They do not follow the
-pointer.</li>
-<li>
-<code>refraction</code>, <code>morph</code>, <code>press</code>,
-<code>scroll_edge</code>, <code>minimize_tabs</code>, and clear icon ink
-are on. <code>floating_sidebar</code> stays off until you set it to
-<code>TRUE</code>.</li>
-<li>Existing page functions and click targets keep working.</li>
-</ul>
+<p>See <a href="migrating.html">the migration guide</a> for single-file
+apps, framework launchers, existing themes and dashboards. Start with
+<code>shinyglass::glass_app(ui, server)</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="plots-chat-and-react">Plots, chat, and React<a class="anchor" aria-label="anchor" href="#plots-chat-and-react"></a>
