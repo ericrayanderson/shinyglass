@@ -212,3 +212,9 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 
 - [`glass_mobile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_mobile.md)
   : Adapt a page to touch and small screens
+
+## Icons
+
+- [`glass_icon()`](https://ericrayanderson.github.io/shinyglass/reference/glass_icon.md)
+  [`glass_icon_names()`](https://ericrayanderson.github.io/shinyglass/reference/glass_icon.md)
+  : Small line icons for controls and navigation

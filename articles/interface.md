@@ -1,0 +1,115 @@
+# Designing a glass interface
+
+Build a page in layers. Start with a neutral background. Place charts,
+tables and long passages on stable surfaces. Float the small number of
+controls that a person needs while reading. Changing the data should
+leave the controls in place.
+
+## A page people can scan
+
+``` r
+
+library(shiny)
+library(bslib)
+library(shinyglass)
+
+ui <- page_navbar(
+  title = "Routes",
+  header = glass_mobile(),
+  nav_panel("Today", icon = glass_icon("chart"),
+    layout_sidebar(
+      sidebar = sidebar(selectInput("trail", "Trail", c("River", "Marsh"))),
+      card(card_header("Visits by hour"), plotOutput("hourly"))
+    )),
+  nav_panel("Log", icon = glass_icon("list"), tableOutput("observations"))
+)
+
+ui <- glass(ui, controls = TRUE)
+```
+
+The runnable example in `inst/examples/touch-dashboard.R` includes real
+input bindings and simulated trail counts. Resize the page to try the
+sidebar sheet, three destinations and a compact heading. By default a
+short, simple navbar becomes a bottom bar on phones. Prefer two to five
+frequent destinations with clear labels. Put actions inside the
+appropriate page. Keep menus or complex custom navigation inline.
+
+## Materials
+
+| Purpose | Suggested element | Detail |
+|:---|:---|:---|
+| Background | `glass_surface(material = "canvas")` | Neutral, quiet and square to the viewport |
+| Data and text | bslib card or `"content"` | Opaque background, shared ink, generous padding |
+| Group within a card | `"subtle"` | A small tonal step without another blur |
+| Navigation or filters | [`glass_toolbar()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md) or `"regular"` | Diffusion and a restrained edge |
+| Media controls | `"clear"` | Use over rich imagery only with enough contrast |
+| Temporary choices | [`glass_sheet()`](https://ericrayanderson.github.io/shinyglass/reference/glass_sheet.md) or `"elevated"` | More separation and a clear exit |
+| Primary action | `"prominent"` | A single strong accent with contrasting ink |
+| Isolated widget | `"plain"` | Suppresses local glass effects |
+
+Prefer the regular material for text. To group several controls in one
+refracting surface, use a single
+[`glass_lens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_lens.md).
+Its image renderer is experimental. A blocked image, reduced
+transparency or a device without WebGL must still leave every action
+identifiable.
+
+## Typography, rhythm and color
+
+Use one large page title, a short heading per group and one dominant
+number per metric. Keep units smaller than values. A metric needs both a
+label and a unit. Include a time window when it changes the meaning.
+
+| Reference | Default | Guidance |
+|:---|:---|:---|
+| `--sg-step` | 0.5 rem | Space related controls by one step |
+| `--sg-pad` | Two steps | Inset content by at least the surrounding gap |
+| `--sg-radius` | Up to 1.625 rem | Outer corners of an adaptive surface |
+| `--sg-inner` | Outer radius minus padding | Align nested corners |
+| Body | 1 rem | Inherit the host font, use 1.5 line height |
+| Labels | 0.875 rem | Use readable muted ink |
+| Metrics | 1.6 to 2.6 rem | Use tabular figures and scale with width |
+| Touch targets | 44 CSS pixels or more | Keep adjacent actions separate |
+
+The icon library uses original 24-unit paths in a single stroke style.
+Use
+[`glass_icon_names()`](https://ericrayanderson.github.io/shinyglass/reference/glass_icon.md)
+for the current list. The default icon is decorative. Pair it with a
+visible label. Give a standalone image an accessible name. Use a text
+alternative, weight, shape or position to reinforce any meaning conveyed
+by color. Add explicit units and exact values next to small charts.
+
+## Motion and scroll edges
+
+The adaptive design follows the [iOS 27.3 SwiftUI release
+note](https://developer.apple.com/documentation/ios-ipados-release-notes/ios-ipados-27_3-release-notes)
+about the [soft scroll
+edge](https://developer.apple.com/documentation/swiftui/scrolledgeeffectstyle/soft).
+A graduated blur separates pinned controls from a scrolling page. It
+recedes at the end of the content. The selection pill moves under fixed
+labels while a running transition can be interrupted by another tap.
+These are browser implementations. System graphics, font metrics and
+vibration support vary by device.
+
+Set `scroll_edge = FALSE` to omit the boundary. Reduced motion
+suppresses movement independently of contrast. Use
+`performance = "light"` for a lower rendering cost, or
+`design = "minimal"` for solid surfaces. Existing apps calling
+[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
+without a design keep the classic look.
+
+## Further reading
+
+- Apple’s
+  [materials](https://developer.apple.com/design/human-interface-guidelines/materials),
+  [tab
+  bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars)
+  and
+  [toolbars](https://developer.apple.com/design/human-interface-guidelines/toolbars)
+  describe the design goals.
+- [Adopting Liquid
+  Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
+  covers grouping, concentricity and scrolling.
+- [Device
+  checks](https://github.com/ericrayanderson/shinyglass/blob/main/frontend/DEVICE-TESTS.md)
+  describe the browser and hardware test procedures.
