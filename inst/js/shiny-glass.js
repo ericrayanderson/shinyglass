@@ -681,7 +681,8 @@
 
   // A selected tab uses tinted ink on a pale or dark pill. Retain the
   // hue while moving toward the nearest endpoint that clears 5.5:1.
-  function accentInk(parsed, dark) {
+  function accentInk(parsed, dark, target) {
+    target = target || 5.5;
     function channel(v) {
       v /= 255;
       return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
@@ -692,7 +693,7 @@
         return blend(x,dark ? 255 : 0,step / 40);
       });
       var l = .2126*channel(rgb[0]) + .7152*channel(rgb[1]) + .0722*channel(rgb[2]);
-      if (dark ? (l+.05)/.079 >= 5.5 : 1.05/(l+.05) >= 5.5) break;
+      if (dark ? (l+.05)/.079 >= target : 1.05/(l+.05) >= target) break;
     }
     return "rgb(" + rgb.join(",") + ")";
   }
@@ -704,6 +705,12 @@
     root.dataset.glassPrimary = parsed.hex;
     root.style.setProperty("--sg-accent-light",accentInk(parsed,false));
     root.style.setProperty("--sg-accent-dark",accentInk(parsed,true));
+    // Keep a white label on medium blues and purples. On pale brand
+    // colors use the original hue and dark ink rather than darkening a
+    // yellow or mint action until it no longer resembles the brand.
+    var lightLabel = parsed.b >= parsed.r && parsed.g <= 153;
+    root.style.setProperty("--sg-action-fill",lightLabel ? accentInk(parsed,false,4.65) : parsed.hex);
+    root.style.setProperty("--sg-action-label",lightLabel ? "#fff" : "var(--sg-on-accent)");
     // Pick the higher contrast of pure black and white for opaque accents.
     var linear = [parsed.r, parsed.g, parsed.b].map(function (value) {
       var c = value / 255;

@@ -1,0 +1,465 @@
+
+// Keep the real Shiny inputs, hit boxes, labels, events, and tab order.
+// Apply the optical layer to moveable parts only during manipulation.
+@mixin sg-thumb {
+  content: "";
+  display: block;
+  border-radius: 2rem;
+  pointer-events: none;
+  box-sizing: border-box;
+  background-color: #fff;
+  border: .5px solid rgba(32,32,48,.095);
+  box-shadow: inset 0 1px rgba(255,255,255,.85), 0 1px 4px rgba(0,0,0,.18);
+  transition: transform .32s var(--sg-spring), scale .24s var(--sg-spring),
+    box-shadow .18s ease, background-color .18s ease, border-color .18s ease;
+}
+@mixin sg-touch-thumb {
+  scale: 1.12 1.16;
+  background-color: var(--sg-thumb-active,#fff);
+  border-color: rgba(255,255,255,.95);
+  box-shadow: inset 0 1px .5px #fff, inset 0 -1px 2px rgba(255,255,255,.65),
+    inset 0 0 5px rgba(0,0,0,.16), 0 2px 6px rgba(15,20,42,.18);
+  -webkit-backdrop-filter: var(--sg-thumb-filter,none);
+  backdrop-filter: var(--sg-thumb-filter,none);
+}
+
+:root[data-glass-design="adaptive"] {
+  --sg-switch-track: #898990;
+  --sg-switch-on: #169442;
+  --sg-control-fill: var(--sg-subtle);
+  &[data-glass-preset="dark"] {
+    --sg-switch-track: #74747c;
+    --sg-switch-on: #28b954;
+  }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    &:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]):not([data-glass-forced-colors]) {
+      --sg-thumb-filter: saturate(1.3) blur(1.8px);
+      --sg-thumb-active: rgba(255,255,255,.46);
+    }
+  }
+
+  // Group captions are secondary, while the user's chosen value is primary.
+  .shiny-input-container {
+    .control-label {
+      margin-bottom: .34rem;
+      line-height: 1.32;
+      font-size: var(--sg-label);
+      font-weight: 560;
+      letter-spacing: -.008em;
+      color: var(--sg-muted);
+    }
+    > .help-block { color: var(--sg-muted); }
+    .form-control:not(.selectized):not(.shiny-input-checkbox):not(.irs-hidden-input),
+    .form-select, select.shiny-input-select:not(.selectized),
+    .selectize-control:is(.multi,.single) .selectize-input {
+      color: var(--sg-ink) !important;
+      background-color: var(--sg-control-fill) !important;
+      font: inherit;
+      line-height: 1.35;
+      padding: .55rem .8rem;
+      border: 1px solid transparent !important;
+      border-radius: .85rem !important;
+      box-shadow: none;
+      min-height: var(--sg-touch);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      &::placeholder { color: var(--sg-muted); opacity: 1; }
+      &:focus-visible, &.focus {
+        border-color: var(--sg-tint-ink) !important;
+        box-shadow: 0 0 0 2px color-mix(in srgb,var(--sg-tint-ink) 24%,transparent);
+      }
+      &:disabled, &.disabled { cursor: not-allowed; opacity: .65; }
+    }
+    .input-group .form-control:not(:last-child) {
+      border-start-end-radius: 0 !important;
+      border-end-end-radius: 0 !important;
+    }
+    .input-group .form-control:not(:first-child) {
+      border-start-start-radius: 0 !important;
+      border-end-start-radius: 0 !important;
+    }
+    .selectize-control.single .selectize-input {
+      padding-inline-end: 2rem;
+      &::after {
+        inset-inline-start: auto;
+        inset-inline-end: 1rem;
+        width: .48rem;
+        height: .48rem;
+        margin-top: -.32rem;
+        border: solid var(--sg-muted);
+        border-width: 0 1.6px 1.6px 0;
+        transform: rotate(45deg);
+      }
+      &.dropdown-active::after { transform: rotate(-135deg); margin-top: -.1rem; }
+      > .item {
+        background: transparent !important;
+        color: inherit !important;
+        border: 0 !important;
+        box-shadow: none !important;
+        padding: 0;
+        margin: 0;
+      }
+    }
+    .selectize-control.multi .selectize-input > .item {
+      border-radius: .6rem !important;
+      background: var(--sg-paper) !important;
+      color: var(--sg-ink) !important;
+      border: 0 !important;
+      margin-block: .1rem;
+      font-size: .9rem;
+    }
+    .selectize-control .selectize-input > input { font-size: inherit !important; }
+  }
+
+  &[data-glass-preset="dark"] {
+    .shiny-input-radiogroup.shiny-input-container-inline .shiny-options-group > label input:checked + span {
+      background-color: #57575d;
+      border-color: rgba(255,255,255,.16);
+    }
+    .shiny-input-container .form-control:enabled:focus { color: var(--sg-ink); }
+  }
+
+  // Standalone settings rows in a group get switches. Checkbox groups and
+  // radio lists retain discrete selection indicators.
+  :is(.sidebar,form.well,.card-body,.modal-body,.sg-inspector,.sg-filters)
+    .shiny-input-container:not(.shiny-input-checkboxgroup) > .checkbox:not(.sg-switch *) {
+    margin: 0;
+    > label:has(> input.shiny-input-checkbox + span) {
+      display: flex;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      min-height: var(--sg-touch);
+      align-items: center;
+      gap: var(--sg-step);
+      justify-content: space-between;
+      cursor: pointer;
+      > span { order: -1; }
+      > input.shiny-input-checkbox[type="checkbox"] {
+        -webkit-appearance: none;
+        appearance: none;
+        position: static;
+        float: none;
+        cursor: inherit;
+        flex: 0 0 auto;
+        margin: 0;
+        padding: 0;
+        width: 3.625rem;
+        height: 1.625rem;
+        border: 0 !important;
+        border-radius: 2rem;
+        background: var(--sg-switch-track) !important;
+        box-shadow: inset 0 0 0 .5px var(--sg-rim);
+        transition: background-color .2s ease;
+        &::before {
+          @include sg-thumb;
+          width: 1.975rem;
+          height: 1.375rem;
+          margin: .125rem;
+        }
+        &:checked { background: var(--sg-switch-on) !important; }
+        &:checked::before { transform: translateX(1.4rem); }
+        &:dir(rtl):checked::before { transform: translateX(-1.4rem); }
+        &:active:not(:disabled)::before { @include sg-touch-thumb; }
+        &:disabled { cursor: not-allowed; }
+      }
+    }
+  }
+  // Give a short mutually exclusive group a single track. Keep each native
+  // radio as the full-size hit target, including its keyboard focus ring.
+  .shiny-input-radiogroup.shiny-input-container-inline:not(.sg-choices *)
+    > .shiny-options-group:has(> label.radio-inline:nth-child(2)):not(:has(> :nth-child(5), > :not(label.radio-inline))) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .12rem;
+    padding: .175rem;
+    border-radius: 1.6rem;
+    background: var(--sg-track);
+    > label.radio-inline {
+      position: relative;
+      display: flex;
+      flex: 1 0 auto;
+      align-items: stretch;
+      margin: 0;
+      padding: 0;
+      max-width: 100%;
+      cursor: pointer;
+      > input[type=radio] {
+        position: absolute !important;
+        inset: 0;
+        width: 100% !important;
+        height: 100% !important;
+        margin: 0 !important;
+        opacity: 0;
+        cursor: pointer;
+      }
+      > span {
+        display: flex;
+        flex: 1;
+        align-items: center;
+        justify-content: center;
+        padding: .3rem .55rem;
+        border: 1px solid transparent;
+        border-radius: 1.5rem;
+        font-size: var(--sg-label);
+        font-weight: 500;
+        line-height: 1.25;
+        text-align: center;
+        color: var(--sg-ink);
+        min-height: calc(var(--sg-touch) - .32rem);
+        overflow-wrap: anywhere;
+        transition: background-color .2s ease, box-shadow .2s ease;
+      }
+      > input:checked + span {
+        box-shadow: var(--sg-selection);
+        font-weight: 650;
+        background-color: var(--sg-plate);
+        border-color: var(--sg-rim);
+      }
+      > input:disabled + span { color: var(--sg-muted); }
+      > input:focus-visible + span { outline: 3px solid var(--sg-tint-ink); outline-offset: -2px; }
+    }
+  }
+  .shiny-input-container .shiny-options-group {
+    :is(.checkbox,.radio,.checkbox-inline,.radio-inline) input:not(:checked) {
+      border-color: var(--sg-key);
+      box-shadow: none;
+    }
+    :is(.checkbox,.checkbox-inline) input { border-radius: .4rem; }
+  }
+  // The slider library owns left, top and width for every drag. The
+  // optical thumb overhangs the existing handle without changing its math.
+  .irs.irs--shiny {
+    font-variant-numeric: tabular-nums;
+    .irs-line, .irs-bar, .irs-bar-edge {
+      height: .44rem;
+      border: none;
+      box-shadow: none;
+      border-radius: 2rem;
+    }
+    .irs-line { background: var(--sg-track); }
+    .irs-handle {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none;
+      > i { display: none; }
+      &::after {
+        @include sg-thumb;
+        position: absolute;
+        inset: .5px -5px;
+      }
+      &:is(:active,.state_hover)::after { @include sg-touch-thumb; }
+    }
+    &:has(.irs-line:focus-visible) .irs-handle::after {
+      outline: 2px solid var(--sg-tint-ink);
+      outline-offset: 2px;
+    }
+    :is(.irs-from,.irs-to,.irs-single,.irs-min,.irs-max) {
+      background: none !important;
+      border: 0 !important;
+      box-shadow: none;
+      padding-block: 0;
+      font-size: var(--sg-small);
+      color: var(--sg-tint-ink) !important;
+    }
+    :is(.irs-min,.irs-max,.irs-grid-text) {
+      font-weight: 450;
+      color: var(--sg-muted) !important;
+      opacity: 1;
+    }
+  }
+}
+
+:root[data-glass-design="adaptive"] {
+  .btn:not(.btn-group *,.input-group *), .sg-open, .sg-close {
+    border-radius: 3rem !important;
+    min-height: var(--sg-touch);
+    line-height: 1.3;
+    letter-spacing: -.012em;
+  }
+  .btn.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-file,.shiny-download-link,.btn-secondary)),
+  .btn.btn-light, .btn.btn-secondary, .sg-open:not(.sg-prominent) {
+    background: var(--sg-track) !important;
+    color: var(--sg-ink) !important;
+    border: 1px solid transparent !important;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    &:hover:not(:disabled) { background: color-mix(in srgb, var(--sg-ink) 19%, transparent) !important; }
+    &:active:not(:disabled) { background: color-mix(in srgb, var(--sg-ink) 24%, transparent) !important; }
+  }
+  .btn.btn-primary, .action-button.btn-primary, .sg-drawer > .sg-drawer-close,
+  .btn.sg-prominent, .sg-dialog-host > .sg-prominent {
+    background: var(--sg-action-fill,var(--glass-accent)) !important;
+    color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;
+    border: 1px solid transparent !important;
+    box-shadow: inset 0 .75px 1px rgba(255,255,255,.26);
+    &:hover:not(:disabled) { filter: brightness(.94); }
+  }
+  .btn-group:not(.btn-group-vertical), .btn-toolbar {
+    align-items: center;
+    border-radius: 2rem;
+    gap: .25rem;
+    > .btn, > .dropdown > .btn { border-radius: 2rem; }
+  }
+  // One glass backing for an entire toolbar, with quiet controls inside.
+  .btn-toolbar {
+    @include sg-floating;
+    padding: .24rem;
+    width: fit-content;
+    max-width: 100%;
+  }
+  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.shiny-download-link)):not(:hover) {
+    background: transparent !important;
+    box-shadow: none;
+  }
+  .btn-group .btn.btn-default:is(.active,[aria-pressed="true"]) {
+    background: var(--sg-plate) !important;
+    box-shadow: var(--sg-selection);
+    font-weight: 670;
+    color: var(--sg-tint-ink) !important;
+  }
+  :is(.btn,.sg-open):has(> :only-child:is(i,svg)):not(.shiny-download-link) {
+    min-width: var(--sg-touch);
+  }
+  .modal-backdrop.show {
+    background: rgba(0,0,14,.25) !important;
+    backdrop-filter: var(--sg-dim-filter,none) !important;
+    -webkit-backdrop-filter: var(--sg-dim-filter,none) !important;
+  }
+  .modal-dialog:not(.modal-dialog-scrollable) {
+    display: flex;
+    align-items: center;
+    min-height: calc(100% - var(--bs-modal-margin,1.75rem) * 2);
+    pointer-events: none;
+  }
+  .modal .modal-dialog .modal-content, .sg-dialog {
+    @include sg-floating;
+    --sg-chrome: color-mix(in srgb, var(--sg-paper) 84%, var(--sg-modal-glass, var(--sg-paper)));
+    --sg-modal-inset: clamp(1rem, 5vw, 1.5rem);
+    border-radius: clamp(1.5rem, 5vw, 2rem) !important;
+    box-shadow: var(--sg-lip), 0 14px 64px rgba(0,0,0,.15) !important;
+    pointer-events: auto;
+    .modal-header, .modal-body, .modal-footer {
+      border: 0;
+      padding: var(--sg-modal-inset);
+      color: var(--sg-ink);
+      background: transparent;
+    }
+    .modal-title {
+      line-height: 1.28;
+      font-weight: 665;
+      text-wrap: balance;
+      letter-spacing: -.025em;
+      font-size: 1.35rem;
+    }
+    .modal-header { padding-bottom: 0; }
+    .modal-body > .form-group.shiny-input-container:not([style]) { width: 100%; }
+    .modal-body > .form-group:last-child { margin-bottom: 0; }
+    .modal-footer {
+      gap: .65rem;
+      padding-top: 0;
+      .btn { margin: 0; min-width: 5.5rem; }
+    }
+  }
+  :is(.popover,.dropdown-menu:not(.datepicker),.selectize-dropdown,.sg-menu-body) {
+    @include sg-floating;
+    --sg-chrome: color-mix(in srgb, var(--sg-paper) 94%, var(--sg-modal-glass, var(--sg-paper)));
+    border-radius: 1.35rem !important;
+    box-shadow: var(--sg-lip), 0 5px 24px rgba(20,22,40,.16) !important;
+    color: var(--sg-ink) !important;
+    :is(.popover-header,.popover-body) { color: inherit; background: transparent; }
+    .popover-header { border-color: var(--sg-line); padding-top: .85rem; }
+    .popover-body { padding: 1rem; }
+  }
+  div.selectize-dropdown, .dropdown-menu:not(.datepicker) {
+    padding: .32rem;
+    :is(.option,.create,.dropdown-item) {
+      font-size: inherit;
+      color: var(--sg-ink) !important;
+      border-radius: 1.05rem;
+      padding: .55rem .85rem;
+      font-weight: 460;
+      &.active, &:hover, &:focus-visible {
+        background: var(--sg-track) !important;
+        color: var(--sg-ink) !important;
+      }
+      &.selected {
+        color: var(--sg-tint-ink) !important;
+        font-weight: 620;
+        &::after { content: "✓"; float: inline-end; padding-inline-start: .5rem; }
+      }
+    }
+  }
+  &:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]):not([data-glass-forced-colors]) {
+    @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+      --sg-modal-glass: var(--glass-bg);
+      --sg-dim-filter: saturate(.93) blur(6px);
+    }
+  }
+  .shiny-notification {
+    @include sg-floating;
+    --sg-chrome: color-mix(in srgb, var(--sg-paper) 80%, var(--sg-modal-glass, var(--sg-paper)));
+    border-radius: 1.3rem;
+    padding: .85rem 1rem;
+    opacity: 1;
+    color: var(--sg-ink) !important;
+    &.shiny-notification-error { border-inline-start: .3rem solid #ec4540 !important; }
+    &.shiny-notification-warning { border-inline-start: .3rem solid #da8200 !important; }
+    .shiny-notification-close { color: var(--sg-tint-ink) !important; opacity: 1; }
+  }
+  .shiny-text-output:not(pre,.value-box-value) {
+    background: transparent !important;
+    color: inherit !important;
+    border: 0 !important;
+    border-radius: 0;
+    font: inherit;
+    padding: 0;
+    margin: 0;
+    box-shadow: none;
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root[data-glass-design="adaptive"] {
+    .modal .modal-dialog .modal-content .modal-footer > .btn { flex: 1; }
+    .shiny-input-container .form-control, .selectize-control .selectize-input {
+      font-size: Max(1rem,16px);
+    }
+    div.selectize-dropdown, .dropdown-menu:not(.datepicker) {
+      :is(.option,.dropdown-item) { min-height: 44px; }
+    }
+    &.sg-bottom-nav #shiny-notification-panel {
+      bottom: calc(var(--sg-nav-height) + env(safe-area-inset-bottom,0px));
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-glass-design="adaptive"] .irs-handle::after, :root[data-glass-design="adaptive"] .checkbox input::before { transition: none !important; }
+}
+@media (forced-colors: active) {
+  :root[data-glass-design="adaptive"] {
+    .shiny-input-radiogroup input:checked + span { outline: 2px solid Highlight; }
+    .shiny-input-container .checkbox input.shiny-input-checkbox[type=checkbox] {
+      appearance: auto !important;
+      &::before { content: none !important; }
+    }
+    .irs.irs--shiny .irs-handle::after { border: 2px solid ButtonText; }
+  }
+}
+
+
+:root[data-glass-design="adaptive"]:is([data-glass-motion="false"],[data-sg-motion-limited="true"]) {
+  .irs-handle::after, .checkbox input::before { transition: none !important; }
+}
+:root[data-glass-design="adaptive"]:is([data-glass-contrast="more"],[data-glass-forced-colors]) {
+  .shiny-input-container :is(.selectize-control .selectize-input,.form-control,.form-select),
+  :is(.btn.btn-default,.btn.btn-primary) {
+    outline: 1px solid currentColor;
+    outline-offset: -1px;
+  }
+  .irs .irs-handle::after { border-color: var(--sg-ink); }
+  .irs.irs--shiny .irs-line { border: 1px solid var(--sg-ink); }
+  .radio-inline input:checked + span { text-decoration: underline; }
+}

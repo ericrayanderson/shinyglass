@@ -68,7 +68,7 @@ test('a standard sidebar opens and closes from the title row',async ({page},info
 test('fluidPage keeps its Shiny and Bootstrap controls',async ({page},info)=>{
   await open(page,'shiny',1150);
   await expect(page.locator('#rows tbody tr')).toHaveCount(5);
-  await page.getByText('First half',{exact:true}).click();
+  await page.getByRole('radio',{name:'First half'}).check();
   await expect(page.locator('#rows tbody tr').last().locator('td').first()).toHaveText('15');
   await page.locator('#detail').click();
   await expect(page.locator('#alias')).toBeVisible();
@@ -77,3 +77,43 @@ test('fluidPage keeps its Shiny and Bootstrap controls',async ({page},info)=>{
   await expect(page.locator('#heading')).toContainText('Brooklyn');
   await page.screenshot({path:info.outputPath('native-shiny.png')});
 });
+
+for (const scheme of ['light','dark']) {
+  test('native controls retain bindings, gestures and focus in '+scheme,async({page},info)=>{
+    await page.emulateMedia({colorScheme:scheme});
+    await open(page,'bslib',1194);
+    const sw=page.getByRole('checkbox',{name:'Show average'});
+    await expect(sw).toBeChecked();
+    await sw.focus();
+    await page.keyboard.press('Space');
+    await expect(sw).not.toBeChecked();
+    await page.getByText('Show average',{exact:true}).click();
+    await expect(sw).toBeChecked();
+    expect((await sw.boundingBox()).width).toBeGreaterThan(40);
+    const first=page.getByRole('radio',{name:'Full month'});
+    await first.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(page.getByRole('radio',{name:'First half'})).toBeChecked();
+    await expect(page.locator('#total')).toHaveText('15');
+    await page.locator('.selectize-input').first().click();
+    const option=page.locator('.selectize-dropdown .option[data-value="Wind"]');
+    await expect(option).toBeVisible();
+    await page.screenshot({path:info.outputPath('menu-'+scheme+'.png')});
+    await option.click();
+    await expect(page.locator('#mean')).toContainText('mph');
+    const knob=page.locator('.irs-handle').first();
+    const pos=await knob.boundingBox();
+    await page.mouse.move(pos.x+pos.width/2,pos.y+pos.height/2);
+    await page.mouse.down();
+    await page.mouse.move(pos.x+75,pos.y+pos.height/2,{steps:12});
+    await page.mouse.up();
+    await expect(page.locator('#heading')).not.toContainText('July');
+    await page.locator('#detail').click();
+    await expect(page.locator('#alias')).toBeVisible();
+    await page.screenshot({path:info.outputPath('dialog-'+scheme+'.png')});
+    await page.locator('#save').click();
+    await expect(page.locator('#alias')).toHaveCount(0);
+    await page.locator('#refresh').click();
+    await expect(page.locator('.shiny-notification')).toContainText('Readings updated');
+  });
+}
