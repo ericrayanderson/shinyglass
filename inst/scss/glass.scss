@@ -6244,6 +6244,36 @@ html[data-glass-intensity="0"] :is(
     display: none !important;
   }
 }
+// The moving selection is out of flow on every Bootstrap version. Keep
+// tab text above it without changing absolute dropdown menu positioning.
+.glass-morph-group > :is(.nav-item,.nav-link,li,.btn,button,[role="tab"]) {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-morph-indicator {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, var(--glass-specular-top, rgba(255, 255, 255, 0.75)) 0%, transparent 46%),
+    color-mix(in srgb, var(--glass-bg-hover,var(--sg-plate)) 88%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-lip),
+    0 0 0 0.5px var(--glass-border);
+  transition:
+    transform 0.42s cubic-bezier(0.22, 1.18, 0.32, 1),
+    width 0.42s cubic-bezier(0.22, 1.18, 0.32, 1),
+    height 0.42s cubic-bezier(0.22, 1.18, 0.32, 1);
+}
+
+.glass-morph-indicator:not([data-ready="1"]) {
+  opacity: 0;
+}
 
 // ---------------------------------------------------------------------------
 // iOS 27 refraction, morph, press, tab minimize, clear icons, floating sidebar
@@ -6264,38 +6294,6 @@ html[data-glass-intensity="0"] :is(
     brightness(var(--glass-refract-brightness, 1.04))
     contrast(var(--glass-refract-contrast, 1.04))
     var(--glass-refract-filter);
-}
-
-.glass-morph-group > .nav-item,
-.glass-morph-group > .nav-link,
-.glass-morph-group > .btn,
-.glass-morph-group > li {
-  position: relative;
-  z-index: 1;
-}
-
-.glass-morph-indicator {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, var(--glass-specular-top, rgba(255, 255, 255, 0.75)) 0%, transparent 46%),
-    color-mix(in srgb, var(--glass-bg-hover) 88%, transparent);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 -1px 0 var(--glass-lip),
-    0 0 0 0.5px var(--glass-border);
-  transition:
-    transform 0.52s cubic-bezier(0.22, 1.24, 0.3, 1),
-    width 0.52s cubic-bezier(0.22, 1.24, 0.3, 1),
-    height 0.52s cubic-bezier(0.22, 1.24, 0.3, 1);
-}
-
-.glass-morph-indicator:not([data-ready="1"]) {
-  opacity: 0;
 }
 
 .nav-pills,
@@ -7432,20 +7430,6 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 
 :root[data-glass-specular="false"] .glass-pointer-lit {
   --glass-pointer-sheen: none;
-}
-
-// Morph indicator: stretch while it travels (set by glass-ios27.js).
-.glass-morph-indicator {
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1.18, 0.32, 1),
-    width 0.42s cubic-bezier(0.22, 1.18, 0.32, 1),
-    height 0.42s cubic-bezier(0.22, 1.18, 0.32, 1);
-}
-
-// Navbar nav links join the morph groups; keep link ink above the indicator.
-.glass-morph-group > :not(.glass-morph-indicator) {
-  position: relative;
-  z-index: 1;
 }
 
 // Compact pill top bar on desktop dashboards. Width animates on the bar
@@ -8875,96 +8859,6 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   }
 }
 
-@media (min-width: 768px) {
-  :root[data-glass-design="adaptive"] body > nav.navbar:not(.fixed-bottom) {
-    margin: 0;
-    padding: .85rem var(--sg-inset) !important;
-    position: sticky;
-    top: 0;
-    background: transparent !important;
-    border: 0 !important;
-    box-shadow: none !important;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    &::before, &::after { content: none; }
-    > :is(.container,.container-fluid) {
-      gap: var(--sg-inset);
-      padding-inline: var(--sg-step);
-    }
-    .navbar-brand, .bslib-page-title {
-      font-weight: 700;
-      font-size: var(--sg-title);
-      letter-spacing: -.034em;
-      line-height: 1.25;
-      padding-block: .25rem;
-      margin: 0;
-      color: var(--sg-ink) !important;
-    }
-    .navbar-collapse { gap: .5rem; }
-    .navbar-nav {
-      @include sg-floating;
-      border-radius: 2rem;
-      margin-block: 0;
-      padding: .215rem;
-      flex: 0 1 auto;
-      column-gap: 0;
-      width: fit-content;
-      max-width: 100%;
-      flex-wrap: wrap;
-      align-items: center;
-      row-gap: .125rem;
-      > li > a, > .nav-item > .nav-link {
-        padding: .59rem .95rem;
-        border: 0 !important;
-        border-radius: 2rem !important;
-        font-size: .935rem;
-        font-weight: 535;
-        text-decoration: none;
-        line-height: 1.35;
-        opacity: 1;
-        color: var(--sg-ink) !important;
-        background: transparent;
-        box-shadow: none;
-        &::before, &::after { box-shadow: none; }
-        &:not(.dropdown-toggle)::after { display: none; }
-        &:hover { background: var(--sg-subtle); }
-      }
-      > li.active > a, > li > a.active, > .nav-item > .nav-link.active {
-        color: var(--sg-tint-ink) !important;
-        font-weight: 660;
-        background: var(--sg-plate);
-        box-shadow: var(--sg-selection);
-      }
-      &.glass-morph-group:has(> .glass-morph-indicator[data-ready="1"]) {
-        > li.active > a, > li > a.active {
-          box-shadow: none;
-          background: transparent;
-        }
-      }
-      .glass-morph-indicator {
-        background: var(--sg-plate);
-        box-shadow: var(--sg-selection);
-        border-radius: 2rem;
-      }
-    }
-  }
-}
-
-// Preserve direct access to simple navigation in portrait on tablets.
-// Dropdown menus, controls in the bar and complex lists stay in Bootstrap.
-@media (min-width: 768px) and (max-width: 991.98px) {
-  :root[data-glass-design="adaptive"] body > nav.navbar.sg-tab-host {
-    > :is(.container,.container-fluid) { flex-wrap: wrap; justify-content: flex-start; }
-    .navbar-header { width: auto; max-width: 100%; }
-    :is(.navbar-toggle,.navbar-toggler) { display: none; }
-    .navbar-brand { white-space: normal; overflow-wrap: anywhere; }
-    .navbar-collapse { display: flex; flex: 0 1 auto; min-width: 0; max-width: 100%; }
-    .navbar-nav { flex-direction: row; }
-    .navbar-nav > li { min-width: 0; max-width: 100%; }
-    .navbar-nav > li > a { white-space: normal; overflow-wrap: anywhere; }
-  }
-}
-
 @media (max-width: 767.98px) {
   :root[data-glass-design="adaptive"] {
     --sg-inset: 1rem;
@@ -9057,6 +8951,97 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .shiny-html-output > table.table.shiny-table > :is(thead,tbody) > tr > :is(th,td) {
       padding-inline: .6rem;
     }
+  }
+}
+// navbarPage() and page_navbar() share the same desktop material.
+// Their different grid and collapse behavior stays with each host.
+@media (min-width: 768px) {
+  :root[data-glass-design="adaptive"] body > nav.navbar:not(.fixed-bottom,.navbar-fixed-bottom,.navbar-fixed-top) {
+    margin: 0;
+    padding: .85rem var(--sg-inset) !important;
+    position: sticky;
+    top: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    &::before, &::after { content: none; }
+    > :is(.container,.container-fluid) {
+      gap: var(--sg-inset);
+      padding-inline: var(--sg-step);
+    }
+    .navbar-brand, .bslib-page-title {
+      font-weight: 700;
+      font-size: var(--sg-title);
+      letter-spacing: -.034em;
+      line-height: 1.25;
+      padding-block: .25rem;
+      margin: 0;
+      color: var(--sg-ink) !important;
+    }
+    .navbar-collapse { gap: .5rem; }
+    .navbar-nav {
+      @include sg-floating;
+      border-radius: 2rem;
+      margin-block: 0;
+      padding: .215rem;
+      flex: 0 1 auto;
+      column-gap: 0;
+      width: fit-content;
+      max-width: 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: .125rem;
+      > li > a, > .nav-item > .nav-link {
+        padding: .59rem .95rem;
+        border: 0 !important;
+        border-radius: 2rem !important;
+        font-size: .935rem;
+        font-weight: 535;
+        text-decoration: none;
+        line-height: 1.35;
+        opacity: 1;
+        color: var(--sg-ink) !important;
+        background: transparent;
+        box-shadow: none;
+        &::before, &::after { box-shadow: none; }
+        &:not(.dropdown-toggle)::after { display: none; }
+        &:hover { background: var(--sg-subtle); }
+      }
+      > li.active > a, > li > a.active, > .nav-item > .nav-link.active {
+        color: var(--sg-tint-ink) !important;
+        font-weight: 660;
+        background: var(--sg-plate);
+        box-shadow: var(--sg-selection);
+      }
+      &.glass-morph-group:has(> .glass-morph-indicator[data-ready="1"]) {
+        > li.active > a, > li > a.active {
+          box-shadow: none;
+          background: transparent;
+        }
+      }
+      .glass-morph-indicator {
+        background: var(--sg-plate);
+        box-shadow: var(--sg-selection);
+        border-radius: 2rem;
+      }
+    }
+  }
+}
+
+// Preserve direct access to simple navigation in portrait on tablets.
+// Dropdown menus, controls in the bar and complex lists stay in Bootstrap.
+@media (min-width: 768px) and (max-width: 991.98px) {
+  :root[data-glass-design="adaptive"] body > nav.navbar.sg-tab-host {
+    > :is(.container,.container-fluid) { flex-wrap: wrap; justify-content: flex-start; }
+    .navbar-header { width: auto; max-width: 100%; }
+    :is(.navbar-toggle,.navbar-toggler) { display: none; }
+    .navbar-brand { white-space: normal; overflow-wrap: anywhere; }
+    .navbar-collapse { display: flex; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+    .navbar-nav { flex-direction: row; }
+    .navbar-nav > li { min-width: 0; max-width: 100%; }
+    .navbar-nav > li > a { white-space: normal; overflow-wrap: anywhere; }
   }
 }
 

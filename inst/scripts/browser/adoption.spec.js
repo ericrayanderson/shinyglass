@@ -194,3 +194,32 @@ test('a long Bootstrap 3 brand reserves room for a wrapped title on phones',asyn
   await page.locator('.sg-phone-nav button').last().click();
   await expect(page.getByText('More information')).toBeVisible();
 });
+
+test('Bootstrap 3 keeps its tab binding in the floating desktop navbar',async({page},info)=>{
+  await page.setViewportSize({width:1200,height:800});
+  await page.goto(adoptionUrl('bs3')+'&wrap=1');
+  await expect(page.locator('#trip_tabs.shiny-bound-input')).toBeVisible({timeout:20000});
+  const nav=page.locator('body > nav.navbar');
+  const links=nav.locator('.navbar-nav > li > a');
+  for (const width of [1200,768]) {
+    await page.setViewportSize({width,height:800});
+    await expect(nav).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+    await expect(nav.locator('.navbar-nav')).toHaveCSS('border-radius','32px');
+    await expect(links.last()).toHaveCSS('text-decoration-line','none');
+    const brand=await nav.locator('.navbar-brand').boundingBox();
+    const list=await nav.locator('.navbar-nav').boundingBox();
+    expect(list.x>=brand.x+brand.width-1 || list.y>=brand.y+brand.height-1).toBeTruthy();
+    await links.last().click();
+    await expect(page.getByText('More information')).toBeVisible();
+    const indicator=nav.locator('.glass-morph-indicator');
+    await expect(indicator).toHaveCSS('position','absolute');
+    await expect.poll(async()=>{
+      const mark=await indicator.boundingBox();
+      const selected=await links.last().boundingBox();
+      return Math.max(...['x','y','width','height'].map(k=>Math.abs(mark[k]-selected[k])));
+    }).toBeLessThan(1);
+    await page.screenshot({path:info.outputPath('legacy-tabs-'+width+'.png')});
+    await links.first().click();
+    await expect(page.locator('#route')).toBeVisible();
+  }
+});

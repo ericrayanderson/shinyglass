@@ -20,38 +20,6 @@
     var(--glass-refract-filter);
 }
 
-.glass-morph-group > .nav-item,
-.glass-morph-group > .nav-link,
-.glass-morph-group > .btn,
-.glass-morph-group > li {
-  position: relative;
-  z-index: 1;
-}
-
-.glass-morph-indicator {
-  position: absolute;
-  z-index: 0;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-  border-radius: 999px;
-  background:
-    linear-gradient(180deg, var(--glass-specular-top, rgba(255, 255, 255, 0.75)) 0%, transparent 46%),
-    color-mix(in srgb, var(--glass-bg-hover) 88%, transparent);
-  box-shadow:
-    inset 0 1px 0 var(--glass-highlight),
-    inset 0 -1px 0 var(--glass-lip),
-    0 0 0 0.5px var(--glass-border);
-  transition:
-    transform 0.52s cubic-bezier(0.22, 1.24, 0.3, 1),
-    width 0.52s cubic-bezier(0.22, 1.24, 0.3, 1),
-    height 0.52s cubic-bezier(0.22, 1.24, 0.3, 1);
-}
-
-.glass-morph-indicator:not([data-ready="1"]) {
-  opacity: 0;
-}
-
 .nav-pills,
 .glass-tabbar,
 nav.fixed-bottom,

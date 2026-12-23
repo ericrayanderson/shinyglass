@@ -114,9 +114,3 @@
       }
     });
   }
-
-  function activeInGroup(group) {
-    return group.querySelector(
-      ":scope > .active, :scope > .nav-item.active, :scope > li.active, :scope > .btn.active, :scope > .btn-primary, :scope > [aria-selected='true'], :scope > [aria-pressed='true'], :scope > .nav-link.active"
-    ) || group.querySelector(".active, [aria-selected='true'], [aria-pressed='true'].btn");
-  }

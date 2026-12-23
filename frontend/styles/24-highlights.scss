@@ -18,20 +18,6 @@
   --glass-pointer-sheen: none;
 }
 
-// Morph indicator: stretch while it travels (set by glass-ios27.js).
-.glass-morph-indicator {
-  transition:
-    transform 0.42s cubic-bezier(0.22, 1.18, 0.32, 1),
-    width 0.42s cubic-bezier(0.22, 1.18, 0.32, 1),
-    height 0.42s cubic-bezier(0.22, 1.18, 0.32, 1);
-}
-
-// Navbar nav links join the morph groups; keep link ink above the indicator.
-.glass-morph-group > :not(.glass-morph-indicator) {
-  position: relative;
-  z-index: 1;
-}
-
 // Compact pill top bar on desktop dashboards. Width animates on the bar
 // only, so content below does not reflow sideways.
 @media (min-width: 992px) {
