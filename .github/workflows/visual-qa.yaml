@@ -29,11 +29,12 @@ jobs:
         working-directory: inst/scripts/browser
       - run: npx playwright install --with-deps chromium
         working-directory: inst/scripts/browser
-      - run: npx playwright test shiny.spec.js benchmark.spec.js
+      - run: npx playwright test shiny.spec.js benchmark.spec.js gallery.spec.js
         working-directory: inst/scripts/browser
         env:
           RUN_SHINY_TESTS: '1'
           RUN_BENCHMARK: '1'
+          RUN_GALLERY: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

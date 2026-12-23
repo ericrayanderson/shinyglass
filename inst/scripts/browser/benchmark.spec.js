@@ -7,7 +7,7 @@ test.skip(!process.env.RUN_BENCHMARK, 'Enable RUN_BENCHMARK=1 and RUN_SHINY_TEST
 test('representative Shiny responsiveness comparison', async ({ browser }) => {
   test.setTimeout(240000);
   const rows = [];
-  const variants = ['plain', 'glass', 'static'];
+  const variants = process.env.BENCHMARK_DESIGN ? ['plain', 'adaptive', 'light'] : ['plain', 'glass', 'static'];
   for (let round = 0; round < 3; round++) {
     // Rotate order to reduce warm-cache/order bias; each variant gets a fresh session.
     for (let position = 0; position < variants.length; position++) {
