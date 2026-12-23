@@ -5,15 +5,33 @@ package under [`inst/`](https://github.com/ericrayanderson/shinyglass/tree/main/
 
 ## Start with your existing app
 
-In the development version, change only the launcher. Keep your page, server and static assets.
+For a Shiny Core app, change the import for `App`. Keep your existing
+`App(app_ui, server)` call, page and static assets.
 
-```python
-from shinyglass import glass_app
-
-app = glass_app(app_ui, server)
+```diff
+- from shiny import App
++ from shinyglass import glass_app as App
 ```
 
-Use `glass(app_ui)` when a framework launches your app. A custom Bootstrap stylesheet stays in place. `glass_inspect(app_ui)` reports which strategy will be used.
+If the original import also includes `ui` or `render`, keep those names
+in `from shiny import ui, render`. You can also import `glass_app` by its
+own name and call `app = glass_app(app_ui, server)`. For a framework,
+wrap the completed UI once in `glass(app_ui)`.
+
+### Try it without editing your app
+
+Use shinyglass 1.0 or the development build. From a trusted app's folder, run
+
+```bash
+python -m shinyglass
+```
+
+This runs an `app.py` with a direct `app = App(...)` call and applies the
+launcher change in memory. Pass a directory or file and optional
+`--port 8080` or `--launch-browser`. Stop with Ctrl+C. Run it again to
+pick up edits. The app and its imports execute as usual and can have side
+effects. To see the edit without executing any code from the app, run
+`shinyglass.glass_migrate("app.py")` in Python.
 
 ## Install
 
@@ -215,11 +233,12 @@ cd python
 shiny run examples/app_sidebar.py
 ```
 
-## Layout (Option 2)
+## Shared assets
 
 | Path | Role |
 | --- | --- |
-| `../inst/scss/glass.scss` | Shared source of truth |
+| `../frontend/` | Shared styles, scripts and design tokens |
+| `../inst/scss/glass.scss` | Generated theme for R and Python |
 | `../inst/js/shiny-glass.js` | Shared JS |
 | `src/shinyglass/static/` | **Vendored** copy + precompiled `theme-*.css` (ships in wheel) |
 | `scripts/vendor_assets.py` | Build step: copy + compile |
@@ -277,13 +296,11 @@ from the repo root and commit the updated files under
 `src/shinyglass/static/`. The `theme-*.css` bundles are not compared because
 they include Bootstrap from whichever shiny version is installed.
 
-## Not yet
+The [gallery](https://ericrayanderson.github.io/shinyglass/gallery/index.html)
+contains the same 20 apps in R and Python. Choose Python to compare or
+download the original and themed scripts.
 
-- Full R demo gallery parity
-- `glass_page()`
-- Plot and table helpers tied to R packages (`theme_glass()`, `plotly_glass()`,
-  `gt_theme_glass()`, `dt_options_glass()`)
-- React components
+## External CSS
 
 For external CSS only, keep the same launcher and pass
 `strategy="static"`. The host's Bootstrap and Shiny bindings stay in

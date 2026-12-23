@@ -14,11 +14,14 @@
 #' `shiny::shinyApp(...)` call, optionally assigned to a name. It only
 #' changes the function name. For a framework or a split app with no direct
 #' launcher, wrap the completed UI in [glass()] instead. An existing glass
-#' launcher needs no migration.
+#' launcher needs no migration. To run a trusted single-file app with the
+#' proposed change in memory, use [glass_preview()].
 #'
 #' @param x A Shiny page, UI function, bslib theme, UTF-8 R file, or app
-#'   directory containing `app.R`, `ui.R`, `server.R` or `global.R`.
-#' @param path A UTF-8 R script, or a directory containing `app.R`.
+#'   directory containing `app.R`, `ui.R`, `server.R` or `global.R`. Defaults
+#'   to the current directory.
+#' @param path A UTF-8 R script, or a directory containing `app.R`. Defaults
+#'   to the current directory.
 #' @param output Optional path to a new R file. An existing file is never
 #'   overwritten. The default only previews the proposed change.
 #' @return A data frame with review notes or proposed source lines.
@@ -30,7 +33,7 @@
 #' glass_migrate(path)
 #' unlink(path)
 #' @export
-glass_audit <- function(x) {
+glass_audit <- function(x = ".") {
   if (!is.character(x)) {
     report <- glass_inspect(x)
     advice <- .sg_note("UI", NA_integer_, report$strategy, report$advice,
@@ -40,8 +43,7 @@ glass_audit <- function(x) {
   .sg_source_path(x)
   files <- x
   if (dir.exists(x)) {
-    files <- file.path(x, c("app.R", "ui.R", "server.R", "global.R"))
-    files <- files[file.exists(files)]
+    files <- .sg_app_sources(x)
     if (!length(files)) stop("No Shiny app source files found.", call. = FALSE)
   }
   out <- do.call(rbind, lapply(files, .sg_source_notes))
@@ -77,10 +79,22 @@ glass_audit <- function(x) {
   }
 }
 
+.sg_app_sources <- function(folder) {
+  paths <- list.files(folder, "^(app|ui|server|global)[.]r$", full.names = TRUE, ignore.case = TRUE)
+  paths[!dir.exists(paths)]
+}
+
 .sg_read_script <- function(path) {
   .sg_source_path(path)
-  if (dir.exists(path)) path <- file.path(path, "app.R")
-  .sg_source_path(path)
+  if (dir.exists(path)) {
+    files <- .sg_app_sources(path)
+    path <- files[tolower(basename(files)) == "app.r"]
+    if (!length(path)) {
+      stop("Choose a folder containing app.R. In a split app, use shinyglass::glass() in ui.R.",
+           call. = FALSE)
+    }
+    if (length(path) > 1L) stop("Multiple app.R files. Supply the intended script.", call. = FALSE)
+  }
   if (!grepl("[.][rR]$", path) || !utils::file_test("-f", path)) {
     stop("Supply an R source file.", call. = FALSE)
   }
@@ -196,14 +210,11 @@ glass_audit <- function(x) {
   do.call(rbind, notes)
 }
 
-#' @rdname glass_audit
-#' @export
-glass_migrate <- function(path, output = NULL) {
+.sg_migration <- function(path) {
   source <- .sg_read_script(path)
   matches <- .sg_launchers(source$tokens)
   if (!length(matches)) {
-    if (!is.null(output)) stop("No direct Shiny launcher to migrate. Use glass(ui).", call. = FALSE)
-    return(data.frame(line = integer(), before = character(), after = character()))
+    return(NULL)
   }
   if (length(matches) > 1L) stop("Multiple launchers found. Change the intended call directly.", call. = FALSE)
   hit <- matches[[1L]]
@@ -216,8 +227,24 @@ glass_migrate <- function(path, output = NULL) {
   after <- paste0(substr(before, 1L, hit$col1 - 1L), "shinyglass::glass_app",
                   substring(before, hit$col2 + 1L))
   source$lines[line] <- after
-  parse(text = sub("\r$", "", source$lines), keep.source = FALSE, encoding = "UTF-8")
+  lines <- sub("\r$", "", source$lines)
+  parsed <- parse(text = lines, keep.source = FALSE, encoding = "UTF-8",
+                  srcfile = srcfilecopy(source$path, lines, isFile = TRUE))
+  change <- data.frame(line = line, before = sub("\r$", "", before), after = sub("\r$", "", after),
+                       stringsAsFactors = FALSE)
+  list(source = source, parsed = parsed, change = change)
+}
+
+#' @rdname glass_audit
+#' @export
+glass_migrate <- function(path = ".", output = NULL) {
+  edit <- .sg_migration(path)
+  if (is.null(edit)) {
+    if (!is.null(output)) stop("No direct Shiny launcher to migrate. Use glass(ui).", call. = FALSE)
+    return(data.frame(line = integer(), before = character(), after = character()))
+  }
   if (!is.null(output)) {
+    source <- edit$source
     if (!is.character(output) || length(output) != 1L || is.na(output) ||
         !grepl("[.][rR]$", output) || file.exists(output)) {
       stop("Choose a new .R file. No existing file will be overwritten.", call. = FALSE)
@@ -227,6 +254,5 @@ glass_migrate <- function(path, output = NULL) {
     bytes <- paste0(if (source$bom) "\ufeff" else "", paste(source$lines, collapse = "\n"))
     writeBin(charToRaw(enc2utf8(bytes)), con)
   }
-  data.frame(line = line, before = sub("\r$", "", before), after = sub("\r$", "", after),
-             stringsAsFactors = FALSE)
+  edit$change
 }

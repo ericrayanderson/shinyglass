@@ -97,6 +97,7 @@ reference:
   contents:
   - shinyglass-package
   - glass_app
+  - glass_preview
   - glass
   - glass_theme
   - glass_inspect

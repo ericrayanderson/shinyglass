@@ -65,18 +65,32 @@ def _launchers(tree: ast.Module) -> tuple[list[ast.expr], bool]:
     return result, imported
 
 
-def glass_migrate(path: str | Path, output: str | Path | None = None) -> list[dict]:
+def glass_migrate(path: str | Path = ".", output: str | Path | None = None) -> list[dict]:
     """Preview a Shiny Core launcher edit. Optionally write a new UTF-8 file.
 
     Recognizes imported App and shiny.App calls. The source never runs.
     No existing file is replaced. Review the preview for project-specific imports.
     """
-    bom, lines, tree = _source(path)
-    launches, imported = _launchers(tree)
-    if not launches:
+    change = _migration(path)
+    if change is None:
         if output is not None:
             raise ValueError("No direct Shiny launcher to migrate. Use glass(ui).")
         return []
+    updated, row = change
+    if output is not None:
+        dest = Path(output)
+        if dest.suffix != ".py":
+            raise ValueError("Choose a new .py file.")
+        with dest.open("xb") as handle:
+            handle.write(updated)
+    return [row]
+
+
+def _migration(path: str | Path) -> tuple[bytes, dict] | None:
+    bom, lines, tree = _source(path)
+    launches, imported = _launchers(tree)
+    if not launches:
+        return None
     if len(launches) != 1:
         raise ValueError("Multiple launchers found. Change the intended call directly.")
     fn = launches[0]
@@ -89,17 +103,14 @@ def glass_migrate(path: str | Path, output: str | Path | None = None) -> list[di
     lines[i] = new
     updated = b"\n".join(lines)
     ast.parse(updated.decode("utf-8"))
-    if output is not None:
-        dest = Path(output)
-        if dest.suffix != ".py":
-            raise ValueError("Choose a new .py file.")
-        with dest.open("xb") as handle:
-            handle.write(bom + updated)
-    return [{"line": fn.lineno, "before": line.decode().rstrip("\r"),
-             "after": new.decode().rstrip("\r")}]
+    return bom + updated, {
+        "line": fn.lineno,
+        "before": line.decode().rstrip("\r"),
+        "after": new.decode().rstrip("\r"),
+    }
 
 
-def glass_audit(x: Any) -> list[dict]:
+def glass_audit(x: Any = ".") -> list[dict]:
     """Inspect a Shiny page, theme, UI factory or Python source without running it."""
     notes: list[dict] = []
     seen: set[str] = set()
