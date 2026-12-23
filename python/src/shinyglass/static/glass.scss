@@ -8028,7 +8028,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   :root.sg-mobile {
     &[data-glass-density="auto"] { --sg-step: .425rem; --sg-touch: Max(44px, 2.75rem); }
     scroll-padding-block: calc(var(--sg-header-height,4.25rem) + env(safe-area-inset-top,0px))
-      calc(var(--sg-nav-height) + var(--sg-keyboard-inset) + env(safe-area-inset-bottom,0px));
+      calc(var(--sg-bottom-clearance,env(safe-area-inset-bottom,0px)) + var(--sg-keyboard-inset));
     :is(.btn,.nav-link,.sg-open,.sg-close,button.collapse-toggle,.sg-menu > summary) {
       min-height: 44px;
       min-width: 44px;
@@ -8045,7 +8045,16 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     }
     .sg-nav-host :is(.navbar-toggler,.navbar-toggle,.navbar-collapse), .sg-nav-source { display: none !important; }
     &.sg-bottom-nav {
-      --sg-bottom-clearance: calc(var(--sg-nav-height) + env(safe-area-inset-bottom,0px));
+      // The safe area already reserves space for the home indicator.
+      // Keep the same clearance for scrolling, alerts and floating controls.
+      --sg-tab-gutter: .6rem;
+      --sg-tab-lift: calc(.5rem + env(safe-area-inset-bottom,0px));
+      --sg-bottom-clearance: calc(var(--sg-nav-height) + var(--sg-tab-lift) + .75rem);
+      &[data-glass-design="adaptive"] {
+        --sg-tab-gutter: clamp(18px, 6.6667vw, 27px);
+        --sg-tab-lift: max(var(--sg-tab-gutter),env(safe-area-inset-bottom,0px));
+        @media (max-height: 28rem) { --sg-tab-lift: max(.5rem, env(safe-area-inset-bottom,0px)); }
+      }
       body { padding-bottom: var(--sg-bottom-clearance) !important; }
       .sg-appearance { bottom: calc(var(--sg-bottom-clearance) + .5rem); }
       .sg-dock { bottom: var(--sg-bottom-clearance); }
@@ -8055,9 +8064,9 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       gap: .25rem;
       position: fixed;
       z-index: 1033;
-      bottom: calc(.5rem + env(safe-area-inset-bottom,0px));
-      left: calc(.6rem + env(safe-area-inset-left,0px));
-      right: calc(.6rem + env(safe-area-inset-right,0px));
+      bottom: var(--sg-tab-lift);
+      left: Max(var(--sg-tab-gutter), calc(.5rem + env(safe-area-inset-left,0px)));
+      right: Max(var(--sg-tab-gutter), calc(.5rem + env(safe-area-inset-right,0px)));
       overflow-x: auto;
       padding: .32rem;
       background: var(--sg-paper);
@@ -8511,6 +8520,13 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       border-radius: 2.5rem;
       border-color: var(--sg-rim);
       scrollbar-width: none;
+      // Give four and five destinations room on narrow screens. Long
+      // translations can still scroll without shrinking the touch targets.
+      &:has(> button:nth-child(4)) > button {
+        padding-inline: .3rem;
+        flex-basis: 44px;
+        min-width: max-content;
+      }
       .sg-phone-selection {
         position: absolute;
         left: 0;
@@ -9730,7 +9746,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       :is(.option,.dropdown-item) { min-height: 44px; }
     }
     &.sg-bottom-nav #shiny-notification-panel {
-      bottom: calc(var(--sg-nav-height) + env(safe-area-inset-bottom,0px));
+      bottom: var(--sg-bottom-clearance);
     }
   }
 }
