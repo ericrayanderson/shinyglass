@@ -288,7 +288,7 @@
     &:hover:not(:disabled) { background: color-mix(in srgb, var(--sg-ink) 19%, transparent) !important; }
     &:active:not(:disabled) { background: color-mix(in srgb, var(--sg-ink) 24%, transparent) !important; }
   }
-  .btn.btn-primary, .action-button.btn-primary, .sg-drawer > .sg-drawer-close,
+  .btn.btn-primary, .action-button.btn-primary,
   .btn.sg-prominent, .sg-dialog-host > .sg-prominent {
     background: var(--sg-action-fill,var(--glass-accent)) !important;
     color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;

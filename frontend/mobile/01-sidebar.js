@@ -2,21 +2,23 @@
   // The sidebar stays a child of bslib's layout, including during rotation.
   function release(restore) {
     if (!drawer) return;
-    const {aside, toggle, button, original} = drawer;
+    const {aside, toggle, header, original, form} = drawer;
     drawer = null;
     if (aside.matches(":popover-open")) aside.hidePopover();
-    button.remove();
+    header.remove();
+    if (form) toggle.setAttribute("aria-expanded","false");
     for (const [name,value] of Object.entries(original)) {
       if (value == null) aside.removeAttribute(name);
       else aside.setAttribute(name,value);
     }
-    aside.classList.remove("sg-drawer");
+    aside.classList.remove("sg-drawer","sg-half");
+    aside.style.removeProperty("--sg-pull");
     if (restore && toggle.isConnected) toggle.focus({preventScroll:true});
   }
   function close(restore = true) {
     if (!drawer) return;
     const {aside,toggle} = drawer;
-    if (!aside.parentElement.classList.contains("sidebar-collapsed")) toggle.click();
+    if (!drawer.form && aside.parentElement && !aside.parentElement.classList.contains("sidebar-collapsed")) toggle.click();
     release(restore);
   }
   function sheet(aside) {
@@ -25,24 +27,42 @@
         !aside.parentElement.matches('.bslib-sidebar-layout[data-collapsible-mobile="true"]:not(.sidebar-collapsed)')) return;
     const toggle = aside.parentElement.querySelector(":scope > .collapse-toggle");
     if (!toggle || !toggle.getClientRects().length) return;
+    present(aside,toggle,false);
+  }
+  function present(aside,toggle,form) {
     if (drawer) close();
     const original = {};
     for (const name of ["popover","role","aria-label"]) original[name] = aside.getAttribute(name);
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "sg-drawer-close";
-    button.textContent = "Done";
+    // The server sees each edit as it happens. Closing has no separate
+    // save or confirmation semantics.
+    button.setAttribute("aria-label",copy("close"));
+    const header = doc.createElement("div");
+    header.className = "sg-drawer-header";
+    header.append(button);
     button.addEventListener("click",() => close());
     const label = aside.querySelector(".sidebar-title");
+    const title = doc.createElement("span");
+    title.textContent = original["aria-label"] || (label ? "" : copy("controls"));
+    header.append(title);
     aside.setAttribute("popover","manual");
     // Treat the sheet as non-modal. Tab can move to the controls outside
     // it, in which case the sheet closes without changing the new focus.
     aside.setAttribute("role","dialog");
-    if (!original["aria-label"]) aside.setAttribute("aria-label",label ? label.textContent : "Sidebar");
+    if (!original["aria-label"]) aside.setAttribute("aria-label",label ? label.textContent : copy(form ? "controls" : "sidebar"));
     aside.classList.add("sg-drawer");
-    aside.prepend(button);
-    drawer = {aside,toggle,button,original};
-    try { aside.showPopover(); } catch (_) { release(false); return; }
+    aside.prepend(header);
+    drawer = {aside,toggle,header,original,form};
+    try { aside.showPopover(); }
+    catch (_) {
+      release(false);
+      if (form) undoPanel();
+      return;
+    }
+    if (form) toggle.setAttribute("aria-expanded","true");
+    sizeControl(aside,header);
     button.focus({preventScroll:true});
     if (api()._transition) api()._transition(aside,[{translate:"0 16%"},{translate:"0 0"}],310);
   }

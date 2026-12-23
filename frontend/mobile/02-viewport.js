@@ -30,6 +30,8 @@
     pending = 0;
     if (drawer && (!phone.matches || !drawer.aside.isConnected || drawer.aside.hidden ||
         !drawer.aside.parentElement.closest("body") || drawer.aside.closest(".tab-pane:not(.active)"))) release(false);
+    if (drawer && doc.querySelector(".modal.show,.modal.in,dialog[open]")) close(false);
+    adaptForm();
     heading = doc.querySelector(".sg-heading");
     if (options.sticky === "true") {
       const first = doc.querySelector(".sg-toolbar");
@@ -66,31 +68,26 @@
     doc.addEventListener("touchcancel",() => {swipe=null;},{passive:true});
     doc.addEventListener("shown.bs.tab",sync);
     doc.addEventListener("bslib.sidebar",sidebarEvent);
+    window.addEventListener("shinyglass:preferences",schedule);
+    doc.addEventListener("invalid",e => {
+      if (panel && panel.form.contains(e.target) && !drawer) panel.toggle.click();
+    }, true);
     doc.addEventListener("keydown",dismiss);
     doc.addEventListener("pointerdown",dismiss);
     doc.addEventListener("focusin",dismiss);
-    let dragStart;
-    doc.addEventListener("touchstart",e => {
-      dragStart = drawer && e.target.closest(".sg-drawer :is(.sidebar-title,.sg-drawer-close)") &&
-        e.touches.length === 1 ? e.touches[0].clientY : null;
-    },{passive:true});
-    doc.addEventListener("touchend",e => {
-      if (dragStart != null && e.changedTouches.length && e.changedTouches[0].clientY - dragStart > 80) close();
-      dragStart = null;
-    },{passive:true});
     if (options.haptics === "true" && navigator.vibrate) {
       doc.addEventListener("pointerup",e => {
         if (e.pointerType === "touch" && e.isTrusted && e.target.closest("button:enabled,.nav-link,[role=switch]") &&
             !(api()._reducedMotion && api()._reducedMotion())) navigator.vibrate(8);
       });
     }
-    const relevant = selector + ",.sg-toolbar,.sg-heading,.sg-drawer";
+    const relevant = selector + ",.sg-toolbar,.sg-heading,.sg-drawer,.modal,dialog," + formSelector;
     function changed(node) {
       return node.nodeType === 1 && (node.matches(relevant) || node.querySelector(relevant));
     }
     new MutationObserver(entries => {
       if (entries.some(e => e.target.closest(selector) || (e.type === "attributes" ?
-          e.target.matches(".tab-pane,.sg-drawer") :
+          e.target.matches(".tab-pane,.sg-drawer,.modal,dialog") :
           [...e.addedNodes,...e.removedNodes].some(changed)))) schedule();
     }).observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class"]});
   }

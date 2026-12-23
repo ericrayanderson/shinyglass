@@ -54,7 +54,7 @@ report = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 a{{color:#035b9a}}img{{width:23%;vertical-align:top;margin:1%}}section{{overflow:auto}}
 table{{border-collapse:collapse;width:100%;background:white}}td,th{{text-align:left;padding:.6rem;border-bottom:1px solid #ccd5dc}}
 </style><main><h1>Glass gallery quality report</h1>
-<p>Collected {len(rows)} of 18 browser audits, {len(ratios)} of 3 basic contrast reports,
+<p>Collected {len(rows)} of 57 browser audits, {len(ratios)} of 3 basic contrast reports,
 {len(brands)} of 18 live accent reports,
 {len(photos)} of 4 screenshots and {len(stress)} of 1 Chromium stress reports.
 Missing results require investigation. Inspect incomplete items manually.</p>

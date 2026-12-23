@@ -98,7 +98,7 @@
     links = tabs;
     bar = doc.createElement("nav");
     bar.className = "sg-phone-nav";
-    bar.setAttribute("aria-label",list.getAttribute("aria-label") || "Pages");
+    bar.setAttribute("aria-label",list.getAttribute("aria-label") || copy("pages"));
     tabs.forEach((tab,i) => {
       const button = doc.createElement("button");
       button.type = "button";
@@ -151,25 +151,167 @@
     const i = links.findIndex(current);
     if (i >= 0) activate(i - Math.sign(dx)*direction);
   }
+
+  function copy(key) {
+    const locale = (root.lang || navigator.language || "").split("-")[0].toLowerCase();
+    const terms = {
+      en:["Controls","Close","Sheet size","Sidebar","Pages"],
+      ar:["عناصر التحكم","إغلاق","حجم اللوحة","الشريط الجانبي","الصفحات"],
+      de:["Steuerung","Schließen","Größe","Seitenleiste","Seiten"],
+      es:["Controles","Cerrar","Tamaño","Barra lateral","Páginas"],
+      fr:["Réglages","Fermer","Taille","Barre latérale","Pages"],
+      it:["Controlli","Chiudi","Dimensioni","Barra laterale","Pagine"],
+      ja:["設定","閉じる","サイズ","サイドバー","ページ"],
+      ko:["설정","닫기","크기","사이드바","페이지"],
+      nl:["Bediening","Sluit","Grootte","Navigatiekolom","Pagina’s"],
+      pt:["Controles","Fechar","Tamanho","Barra lateral","Páginas"],
+      zh:["控制","关闭","大小","侧边栏","页面"]
+    };
+    return (terms[locale] || terms.en)[["controls","close","resize","sidebar","pages"].indexOf(key)];
+  }
+
+  // Shiny's sidebarLayout() predates bslib and has no collapse control.
+  // Enhance the exact pair of top-level landmarks only. Leave nested
+  // layouts, hand-built columns and permanently inline forms untouched.
+  const formSelector = "form.well:is([role=complementary],.sg-panel)";
+  let panel, serial = 0;
+  function sidebarForm() {
+    if (!phone.matches || options.sidebar !== "sheet" || !HTMLElement.prototype.showPopover ||
+        root.dataset.glassDesign !== "adaptive") return;
+    const forms = doc.querySelectorAll("body > :is(.container,.container-fluid) > .row > [class*='col-'] > " + formSelector);
+    if (forms.length !== 1) return;
+    const form = forms[0], column = form.parentElement, row = column.parentElement;
+    if (form.closest("[data-glass-no-mobile],[data-sg-material=plain],[hidden]") ||
+        !form.querySelector(".shiny-input-container") ||
+        row.children.length !== 2 || column.children.length !== 1 ||
+        !row.querySelector(":scope > [role=main]") ||
+        (form.hasAttribute("popover") && (!drawer || drawer.aside !== form))) return;
+    return form;
+  }
+  function undoPanel() {
+    if (!panel) return;
+    const {form,column,toggle,heading,assigned} = panel;
+    if (drawer && drawer.aside === form) release(false);
+    toggle.remove();
+    if (heading) heading.classList.remove("sg-panel-heading");
+    if (assigned && form.id === assigned) form.removeAttribute("id");
+    column.classList.remove("sg-panel-column");
+    form.classList.remove("sg-panel");
+    panel = null;
+  }
+  function adaptForm() {
+    const form = sidebarForm();
+    if (panel && (form !== panel.form || !panel.toggle.isConnected)) undoPanel();
+    if (!form || panel || !form.getClientRects().length) return;
+    const column = form.parentElement, row = column.parentElement;
+    const before = row.previousElementSibling;
+    const heading = before && before.matches("h1:not([id]),h2:not([id])") ? before : null;
+    const toggle = doc.createElement("button");
+    toggle.type = "button";
+    toggle.className = "sg-panel-toggle";
+    toggle.textContent = form.getAttribute("aria-label") || copy("controls");
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-haspopup","dialog");
+    let assigned;
+    if (!form.id) {
+      do { assigned = "sg-panel-" + (++serial); } while (doc.getElementById(assigned));
+      form.id = assigned;
+    }
+    toggle.setAttribute("aria-controls",form.id);
+    if (heading) {
+      heading.classList.add("sg-panel-heading");
+      heading.append(toggle);
+    } else row.before(toggle);
+    panel = {form,column,toggle,heading,assigned};
+    const focused = form.contains(doc.activeElement) && doc.activeElement;
+    column.classList.add("sg-panel-column");
+    form.classList.add("sg-panel");
+    toggle.addEventListener("click",() => {
+      if (drawer && drawer.aside === form) close();
+      else present(form,toggle,true);
+    });
+    if (focused) {
+      present(form,toggle,true);
+      focused.focus({preventScroll:true});
+    }
+  }
+
+  // A real grabber cycles between medium and fitted heights. Keyboard and
+  // assistive technology users can perform the same action as a drag.
+  function sizeControl(aside,header) {
+    const grip = doc.createElement("button");
+    grip.type = "button";
+    grip.className = "sg-grip";
+    grip.setAttribute("aria-label",copy("resize"));
+    grip.setAttribute("aria-expanded","true");
+    grip.hidden = aside.offsetHeight < innerHeight * .55;
+    header.append(grip);
+    let start, last = 0, moved = false;
+    function resize(half) {
+      const y = aside.getBoundingClientRect().top;
+      aside.style.removeProperty("--sg-pull");
+      aside.classList.toggle("sg-half",half);
+      grip.setAttribute("aria-expanded",String(!half));
+      const delta = y - aside.getBoundingClientRect().top;
+      if (delta && api()._transition) api()._transition(aside,[{translate:"0 "+delta+"px"},{translate:"0 0"}],305);
+    }
+    grip.addEventListener("click",e => {
+      if (!moved || !e.detail) resize(!aside.classList.contains("sg-half"));
+      moved = false;
+    });
+    header.addEventListener("pointerdown",e => {
+      if (!e.isPrimary || e.button || e.target.closest(".sg-drawer-close")) return;
+      // Avoid native image dragging through a moving top-layer sheet.
+      // Otherwise the browser can issue pointercancel on the very first move.
+      if (e.pointerType === "mouse" && e.cancelable) e.preventDefault();
+      if (e.target === grip) grip.focus({preventScroll:true});
+      start = e.clientY;
+      last = 0;
+      moved = false;
+      e.target.setPointerCapture(e.pointerId);
+    });
+    header.addEventListener("pointermove",e => {
+      if (start == null || !e.isPrimary) return;
+      last = e.clientY - start;
+      if (Math.abs(last) < 5 && !moved) return;
+      moved = true;
+      if (!api()._reducedMotion || !api()._reducedMotion()) {
+        aside.style.setProperty("--sg-pull",Math.max(0,last)+"px");
+      }
+    });
+    function finish(e) {
+      if (start == null || !e.isPrimary) return;
+      start = null;
+      if (!moved) return;
+      const half = aside.classList.contains("sg-half");
+      if (e.type === "pointercancel") resize(half);
+      else if (last > 80 && (half || grip.hidden || last > innerHeight*.38)) close();
+      else resize(last < -44 ? false : last > 44 && !grip.hidden || half);
+    }
+    header.addEventListener("pointerup",finish);
+    header.addEventListener("pointercancel",finish);
+  }
   // Use the top layer to escape transformed and clipped layout containers.
   // The sidebar stays a child of bslib's layout, including during rotation.
   function release(restore) {
     if (!drawer) return;
-    const {aside, toggle, button, original} = drawer;
+    const {aside, toggle, header, original, form} = drawer;
     drawer = null;
     if (aside.matches(":popover-open")) aside.hidePopover();
-    button.remove();
+    header.remove();
+    if (form) toggle.setAttribute("aria-expanded","false");
     for (const [name,value] of Object.entries(original)) {
       if (value == null) aside.removeAttribute(name);
       else aside.setAttribute(name,value);
     }
-    aside.classList.remove("sg-drawer");
+    aside.classList.remove("sg-drawer","sg-half");
+    aside.style.removeProperty("--sg-pull");
     if (restore && toggle.isConnected) toggle.focus({preventScroll:true});
   }
   function close(restore = true) {
     if (!drawer) return;
     const {aside,toggle} = drawer;
-    if (!aside.parentElement.classList.contains("sidebar-collapsed")) toggle.click();
+    if (!drawer.form && aside.parentElement && !aside.parentElement.classList.contains("sidebar-collapsed")) toggle.click();
     release(restore);
   }
   function sheet(aside) {
@@ -178,24 +320,42 @@
         !aside.parentElement.matches('.bslib-sidebar-layout[data-collapsible-mobile="true"]:not(.sidebar-collapsed)')) return;
     const toggle = aside.parentElement.querySelector(":scope > .collapse-toggle");
     if (!toggle || !toggle.getClientRects().length) return;
+    present(aside,toggle,false);
+  }
+  function present(aside,toggle,form) {
     if (drawer) close();
     const original = {};
     for (const name of ["popover","role","aria-label"]) original[name] = aside.getAttribute(name);
     const button = doc.createElement("button");
     button.type = "button";
     button.className = "sg-drawer-close";
-    button.textContent = "Done";
+    // The server sees each edit as it happens. Closing has no separate
+    // save or confirmation semantics.
+    button.setAttribute("aria-label",copy("close"));
+    const header = doc.createElement("div");
+    header.className = "sg-drawer-header";
+    header.append(button);
     button.addEventListener("click",() => close());
     const label = aside.querySelector(".sidebar-title");
+    const title = doc.createElement("span");
+    title.textContent = original["aria-label"] || (label ? "" : copy("controls"));
+    header.append(title);
     aside.setAttribute("popover","manual");
     // Treat the sheet as non-modal. Tab can move to the controls outside
     // it, in which case the sheet closes without changing the new focus.
     aside.setAttribute("role","dialog");
-    if (!original["aria-label"]) aside.setAttribute("aria-label",label ? label.textContent : "Sidebar");
+    if (!original["aria-label"]) aside.setAttribute("aria-label",label ? label.textContent : copy(form ? "controls" : "sidebar"));
     aside.classList.add("sg-drawer");
-    aside.prepend(button);
-    drawer = {aside,toggle,button,original};
-    try { aside.showPopover(); } catch (_) { release(false); return; }
+    aside.prepend(header);
+    drawer = {aside,toggle,header,original,form};
+    try { aside.showPopover(); }
+    catch (_) {
+      release(false);
+      if (form) undoPanel();
+      return;
+    }
+    if (form) toggle.setAttribute("aria-expanded","true");
+    sizeControl(aside,header);
     button.focus({preventScroll:true});
     if (api()._transition) api()._transition(aside,[{translate:"0 16%"},{translate:"0 0"}],310);
   }
@@ -273,6 +433,8 @@
     pending = 0;
     if (drawer && (!phone.matches || !drawer.aside.isConnected || drawer.aside.hidden ||
         !drawer.aside.parentElement.closest("body") || drawer.aside.closest(".tab-pane:not(.active)"))) release(false);
+    if (drawer && doc.querySelector(".modal.show,.modal.in,dialog[open]")) close(false);
+    adaptForm();
     heading = doc.querySelector(".sg-heading");
     if (options.sticky === "true") {
       const first = doc.querySelector(".sg-toolbar");
@@ -309,31 +471,26 @@
     doc.addEventListener("touchcancel",() => {swipe=null;},{passive:true});
     doc.addEventListener("shown.bs.tab",sync);
     doc.addEventListener("bslib.sidebar",sidebarEvent);
+    window.addEventListener("shinyglass:preferences",schedule);
+    doc.addEventListener("invalid",e => {
+      if (panel && panel.form.contains(e.target) && !drawer) panel.toggle.click();
+    }, true);
     doc.addEventListener("keydown",dismiss);
     doc.addEventListener("pointerdown",dismiss);
     doc.addEventListener("focusin",dismiss);
-    let dragStart;
-    doc.addEventListener("touchstart",e => {
-      dragStart = drawer && e.target.closest(".sg-drawer :is(.sidebar-title,.sg-drawer-close)") &&
-        e.touches.length === 1 ? e.touches[0].clientY : null;
-    },{passive:true});
-    doc.addEventListener("touchend",e => {
-      if (dragStart != null && e.changedTouches.length && e.changedTouches[0].clientY - dragStart > 80) close();
-      dragStart = null;
-    },{passive:true});
     if (options.haptics === "true" && navigator.vibrate) {
       doc.addEventListener("pointerup",e => {
         if (e.pointerType === "touch" && e.isTrusted && e.target.closest("button:enabled,.nav-link,[role=switch]") &&
             !(api()._reducedMotion && api()._reducedMotion())) navigator.vibrate(8);
       });
     }
-    const relevant = selector + ",.sg-toolbar,.sg-heading,.sg-drawer";
+    const relevant = selector + ",.sg-toolbar,.sg-heading,.sg-drawer,.modal,dialog," + formSelector;
     function changed(node) {
       return node.nodeType === 1 && (node.matches(relevant) || node.querySelector(relevant));
     }
     new MutationObserver(entries => {
       if (entries.some(e => e.target.closest(selector) || (e.type === "attributes" ?
-          e.target.matches(".tab-pane,.sg-drawer") :
+          e.target.matches(".tab-pane,.sg-drawer,.modal,dialog") :
           [...e.addedNodes,...e.removedNodes].some(changed)))) schedule();
     }).observe(doc.body,{subtree:true,childList:true,attributes:true,attributeFilter:["hidden","class"]});
   }

@@ -39,7 +39,7 @@ jobs:
         working-directory: inst/scripts/browser
       - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: inst/scripts/browser
-      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js lens.spec.js mobile.spec.js bslib.spec.js adoption.spec.js accessibility.spec.js legacy.spec.js rendered-contrast.spec.js delivery.spec.js --workers=2
+      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js lens.spec.js mobile.spec.js bslib.spec.js adoption.spec.js accessibility.spec.js legacy.spec.js rendered-contrast.spec.js delivery.spec.js panels.spec.js --workers=2
         working-directory: inst/scripts/browser
         env:
           RUN_GALLERY: '1'

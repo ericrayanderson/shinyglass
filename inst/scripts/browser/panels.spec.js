@@ -1,0 +1,103 @@
+const {test,expect} = require('@playwright/test');
+test.skip(!process.env.RUN_ADOPTION,'Set RUN_ADOPTION=1 for native sidebar tests');
+test.use({hasTouch:true,viewport:{width:390,height:844}});
+const url='http://127.0.0.1:3955/?host=';
+async function open(page,host) {
+  await page.goto(url+host);
+  await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
+}
+for (const host of ['shiny','bs3','bs4']) {
+  test(host+' sidebar form stays bound through resizing, nested modals and rotation',async({page},info)=>{
+    test.setTimeout(70000);
+    const errors=[];
+    page.on('pageerror',e=>errors.push(e.message));
+    await open(page,host);
+    const toggle=page.locator('.sg-panel-toggle');
+    const input=page.locator('#station');
+    const sheet=page.locator('form.sg-drawer');
+    const grip=sheet.getByRole('button',{name:'Sheet size'});
+    const close=sheet.getByRole('button',{name:'Close'});
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await expect(input).toBeHidden();
+    await expect(page.locator('#trend')).toBeInViewport({ratio:.95});
+    const el=await input.elementHandle();
+    await toggle.tap();
+    await expect(close).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded','true');
+    await input.fill('York');
+    await expect(page.locator('#heading')).toContainText('York');
+    await grip.focus();
+    await page.keyboard.press('Enter');
+    await expect(grip).toHaveAttribute('aria-expanded','false');
+    await expect.poll(async()=>Math.round((await sheet.boundingBox()).height)).toBe(422);
+    await grip.tap();
+    await expect(grip).toHaveAttribute('aria-expanded','true');
+    await expect.poll(async()=>(await sheet.boundingBox()).height).toBeGreaterThan(460);
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    await expect(input).toHaveValue('York');
+    await page.locator('#detail').click();
+    await expect(sheet).toHaveCount(0);
+    await page.locator('#alias').fill('Junction');
+    await page.locator('#save').click();
+    await expect(page.locator('#heading')).toContainText('Junction');
+    await expect(page.locator('.modal')).toHaveCount(0);
+    await toggle.click();
+    await expect(close).toBeVisible();
+    await page.screenshot({path:info.outputPath(host+'-panel.png')});
+    await page.setViewportSize({width:970,height:500});
+    await expect(toggle).toHaveCount(0);
+    await expect(sheet).toHaveCount(0);
+    await expect(page.locator('form.well')).toHaveAttribute('role','complementary');
+    await expect(page.locator('form.well')).not.toHaveAttribute('id',/.+/);
+    await expect(input).toBeVisible();
+    await expect(input).toHaveValue('Junction');
+    expect(await input.evaluate((input,orig)=>input===orig,el)).toBe(true);
+    await page.setViewportSize({width:390,height:844});
+    await expect(toggle).toHaveCount(1);
+    await toggle.tap();
+    await close.tap();
+    await expect(toggle).toBeFocused();
+    expect(errors).toEqual([]);
+  });
+}
+test('drag or keyboard can resize or dismiss the settings sheet',async({page})=>{
+  await open(page,'bslib');
+  const toggle=page.locator('.collapse-toggle').first();
+  await toggle.click();
+  const grip=page.locator('.sg-grip');
+  await expect(grip).toBeVisible();
+  // Pointer coordinates must be measured at rest on a moving sheet.
+  await grip.click({trial:true});
+  for (const delta of [115,-85,125,160]) {
+    // Move a real primary pointer through both resting heights.
+    const rect=await grip.boundingBox();
+    const x=rect.x+rect.width/2, y=rect.y+rect.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x,y+delta,{steps:6});
+    await page.mouse.up();
+    if (delta===160) break;
+    await expect(grip,'drag '+delta+'px').toHaveAttribute('aria-expanded',delta<0 ? 'true':'false');
+    await page.locator('.sg-drawer').evaluate(el=>Promise.allSettled(el.getAnimations().map(a=>a.finished)));
+  }
+  await expect(grip).toHaveCount(0);
+  await expect(toggle).toBeFocused();
+});
+test('the page language supplies default names and explicit inline layouts stay intact',async({page})=>{
+  test.setTimeout(90000);
+  for (const host of ['custom','nested','inline']) {
+    await open(page,host);
+    await expect(page.locator('.sg-panel-toggle')).toHaveCount(0);
+    await expect(page.locator('#station')).toBeVisible();
+  }
+  await open(page,'fr');
+  await page.getByRole('button',{name:'Réglages'}).tap();
+  await expect(page.getByRole('button',{name:'Fermer'})).toBeFocused();
+  await page.evaluate(()=>window.shinyglass.configure({design:'classic'}));
+  await expect(page.locator('.sg-panel-toggle')).toHaveCount(0);
+  await expect(page.locator('#station')).toBeVisible();
+  await page.evaluate(()=>window.shinyglass.configure({design:'adaptive'}));
+  await expect(page.locator('.sg-panel-toggle')).toHaveCount(1);
+});
