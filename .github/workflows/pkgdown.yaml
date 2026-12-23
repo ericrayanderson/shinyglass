@@ -51,6 +51,11 @@ jobs:
           python tools/studio.py --site docs
           python tools/site_search.py
 
+      - name: Check published links and fragment targets
+        run: |
+          python -m unittest tools.tests.test_site_links
+          python tools/site_links.py
+
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request'
         uses: JamesIves/github-pages-deploy-action@v4
