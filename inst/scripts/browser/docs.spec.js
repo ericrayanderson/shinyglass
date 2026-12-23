@@ -242,3 +242,19 @@ for(const scheme of ['light','dark']){
     await audit(page,info,'controls-'+scheme);
   });
 }
+
+test('designer inspector shows effective values and restores focus across the frame',async({page})=>{
+  const preview=await designer(page,'?profile=forest');
+  const inspect=page.locator('#inspect');
+  await inspect.click();
+  const dialog=preview.getByRole('dialog',{name:'App diagnostics'});
+  await expect(dialog).toContainText('60%');
+  await dialog.getByRole('tab',{name:'Tokens'}).click();
+  await dialog.getByRole('searchbox').fill('radius');
+  await expect(dialog.getByText('--glass-radius',{exact:true})).toBeVisible();
+  // Chromium and Firefox reserve the first Escape in a nonempty search field.
+  await dialog.getByRole('searchbox').fill('');
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(inspect).toBeFocused();
+});

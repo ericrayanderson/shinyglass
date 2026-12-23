@@ -521,11 +521,12 @@ jobs:
           SG_USE_INSTALLED: 'true'
           RUN_STARTERS: '1'
           RUN_STARTER_OLLAMA: '1'
-      - run: npx playwright test projects.spec.js --workers=2 --output=project-results
+      - run: npx playwright test projects.spec.js diagnostics.spec.js --workers=2 --output=project-results
         working-directory: inst/scripts/browser
         env:
           SG_USE_INSTALLED: 'true'
           RUN_PROJECTS: '1'
+          RUN_DIAGNOSTICS: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
