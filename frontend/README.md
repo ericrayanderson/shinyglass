@@ -157,3 +157,32 @@ For Firefox install Selenium 4 and geckodriver, or allow Selenium Manager
 to locate the driver. Firefox under Playwright can repeatedly reload the
 service worker registration page. The WebR test launches the same Firefox
 binary with WebDriver for that interaction only.
+
+## Public quality report
+
+The current browser workflow stores a detailed report with its test artifacts.
+The [public report](https://ericrayanderson.github.io/shinyglass/quality/)
+contains aggregate measurements and four fixed screenshots from the gallery.
+It includes the commit and workflow link for the measurements. On main, a
+successful report check updates the `quality/` directory on the Pages branch.
+The site build preserves that directory. Publishing uses only the dedicated
+report artifact. Never serve the raw traces, bookmark URLs or session logs.
+
+To reproduce the report, extract the artifacts named
+`gallery-screenshots-audits-and-sizes` into `reports/` and
+`shiny-integration-and-benchmark` into `sessions/`. Supply the commit used
+by the run. The output folder must be empty.
+
+```sh
+python tools/quality_dashboard.py frontend/dist/quality \
+  --results reports/inst/scripts/browser/test-results \
+  --sizes reports/frontend/dist/sizes.json --sessions sessions \
+  --revision "$(git rev-parse HEAD)"
+cd inst/scripts/browser
+RUN_REPORT=1 GLASS_BROWSERS=chromium,firefox,webkit npx playwright test report.spec.js
+```
+
+A missing audit, engine, PDF sample or gallery screenshot interrupts the
+build. The dashboard separates unresolved axe rules from measured contrast
+samples. Those samples cover specific labels and controls, and are only one
+part of a manual review.

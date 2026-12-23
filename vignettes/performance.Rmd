@@ -76,6 +76,6 @@ Use Shiny's built-in UI operations for dynamic inputs. For a custom
 JavaScript container, call `Shiny.unbindAll(container)` before removing
 its children and `await Shiny.bindAll(container)` after inserting new ones.
 The browser runtime releases the document and window listeners of discarded
-Shiny Selectize and range slider inputs. Connected or rebound controls and
-controls held with jQuery's `detach()` keep their state. Destroy any plugins
-you create yourself when your module closes.
+Shiny Selectize and range slider inputs. Controls that remain connected, are
+rebound or are held with `$(element).detach()` keep their state. Destroy
+any plugins you create yourself when your module closes.

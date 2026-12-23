@@ -415,3 +415,71 @@ jobs:
       - name: browser smoke test
         run: |
           Rscript inst/scripts/shinyreact-smoke.R
+
+  report:
+    name: Build and check public quality report
+    needs: [cross-browser, shiny-integration]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: gallery-screenshots-audits-and-sizes
+          path: reports
+      - uses: actions/download-artifact@v4
+        with:
+          name: shiny-integration-and-benchmark
+          path: sessions
+      - run: |
+          python tools/quality_dashboard.py frontend/dist/quality \
+            --results reports/inst/scripts/browser/test-results \
+            --sizes reports/frontend/dist/sizes.json --sessions sessions
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: inst/scripts/browser
+      - run: npx playwright test report.spec.js
+        working-directory: inst/scripts/browser
+        env:
+          RUN_REPORT: '1'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-quality-report
+          path: frontend/dist/quality/
+          if-no-files-found: error
+
+  publish-report:
+    name: Publish the latest verified browser results
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: report
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency: shinyglass-quality-pages
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: public-quality-report
+          path: public-report
+      - name: Avoid replacing a newer result on a rerun
+        id: current
+        run: |
+          git fetch origin gh-pages --depth=1
+          previous=0
+          if git cat-file -e FETCH_HEAD:quality/evidence.json 2>/dev/null; then
+            previous=$(git show FETCH_HEAD:quality/evidence.json | jq -r '.run | tonumber')
+          fi
+          if (( GITHUB_RUN_ID >= previous )); then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: JamesIves/github-pages-deploy-action@v4
+        if: steps.current.outputs.publish == 'true'
+        with:
+          branch: gh-pages
+          folder: public-report
+          target-folder: quality
+          clean: true
