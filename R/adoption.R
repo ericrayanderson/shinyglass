@@ -1,0 +1,152 @@
+#' Apply glass to an existing Shiny page or bslib theme
+#'
+#' Wrap a complete page once, after its layout is constructed. Input IDs,
+#' output bindings and server code stay in place. `glass()` also accepts a
+#' Bootstrap 5 theme (including custom rules and fonts), or a UI factory.
+#' Existing glass objects are returned unchanged. For a fresh configuration,
+#' start from the original page. Use `glass_inspect()` before migration.
+#'
+#' @param x A page, UI function or bslib theme.
+#' @param ... Named arguments to [glass_theme()]. Explicit settings take
+#'   precedence over application defaults and the original primary color.
+#' @param config Named defaults. Set `options(shinyglass.defaults = list(...))`
+#'   at application startup or supply a list inside a per-session UI function.
+#' @param strategy `auto` preserves explicit older Bootstrap themes and
+#'   AdminLTE pages via a CSS overlay. `theme` installs a Bootstrap 5 theme.
+#'   `overlay` keeps the host framework and its layout in place.
+#' @return The decorated object. `glass_inspect()` returns a migration report.
+#' @examples
+#' ui <- shiny::fluidPage(shiny::textInput("name", "Name"))
+#' glass_inspect(ui)
+#' themed <- glass(ui)
+#' brand <- glass(bslib::bs_theme(version = 5, primary = "#006747"))
+#' @export
+glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
+                  strategy = c("auto", "theme", "overlay")) {
+  if (isTRUE(attr(x, "shinyglass"))) return(x)
+  strategy <- match.arg(strategy)
+  args <- .glass_merge(config, list(...))
+  if (is.function(x)) {
+    force(x); force(args); force(strategy)
+    wrapped <- if (length(formals(x))) {
+      function(...) glass(x(...), config = args, strategy = strategy)
+    } else {
+      function() glass(x(), config = args, strategy = strategy)
+    }
+    attr(wrapped, "shinyglass") <- TRUE
+    return(wrapped)
+  }
+  info <- glass_inspect(x)
+  if (info$decorated) return(x)
+  if (strategy == "auto") strategy <- info$strategy
+  if (strategy == "unsupported") {
+    stop("Expected a Shiny page or bslib theme. For a custom page use strategy = 'overlay'.",
+         call. = FALSE)
+  }
+  if (is.null(args$preset)) args$preset <- "auto"
+  if (bslib::is_bs_theme(x)) {
+    if (info$bootstrap != "5" || strategy == "overlay") {
+      stop("Wrap the complete page for a legacy overlay. Theme composition needs Bootstrap 5.",
+           call. = FALSE)
+    }
+    return(do.call(glass_theme, c(args, list(.base = x))))
+  }
+  if (!inherits(x, c("shiny.tag", "shiny.tag.list"))) stop("Expected an HTML page.")
+  if (strategy == "overlay") {
+    x <- htmltools::attachDependencies(x, .glass_overlay(args), append = TRUE)
+  } else {
+    loc <- .glass_bootstrap(x)
+    if (is.null(loc)) stop("No replaceable Bootstrap dependency. Use strategy = 'overlay'.")
+    if (!is.null(loc$theme) && info$bootstrap != "5") {
+      stop("Explicit legacy Bootstrap theme. Use strategy = 'overlay'.")
+    }
+    theme <- do.call(glass_theme, c(args, list(.base = loc$theme)))
+    if (loc$attached) {
+      # Shiny resolves a themed bootstrapLib before sibling components.
+      deps <- htmltools::htmlDependencies(x)
+      htmltools::htmlDependencies(x) <- deps[-loc$i]
+      x <- htmltools::tagList(shiny::bootstrapLib(theme), x)
+    } else {
+      x[[loc$i]] <- shiny::bootstrapLib(theme)
+    }
+    if (inherits(x, "bslib_page")) attr(x, "bs_theme") <- theme
+  }
+  attr(x, "shinyglass") <- TRUE
+  x
+}
+
+.glass_merge <- function(defaults, overrides) {
+  for (args in list(defaults, overrides)) {
+    if (!is.list(args) || (length(args) &&
+        (is.null(names(args)) || any(!nzchar(names(args))) ||
+         anyDuplicated(names(args)) || ".base" %in% names(args)))) {
+      stop("Use a list of uniquely named theme arguments.", call. = FALSE)
+    }
+  }
+  defaults[names(overrides)] <- overrides
+  defaults
+}
+
+# Do not evaluate arbitrary tag functions. Only replace the factory from
+# the installed Shiny version, leaving the captured original theme untouched.
+.glass_bootstrap <- function(x) {
+  ref <- shiny::bootstrapLib()
+  for (attached in c(FALSE, TRUE)) {
+    items <- if (attached) htmltools::htmlDependencies(x) else unclass(x)
+    for (i in seq_along(items)) {
+      f <- items[[i]]
+      if (inherits(f, "shiny.tag.function") && is.function(f) &&
+          identical(body(f), body(ref)) &&
+          identical(parent.env(environment(f)), parent.env(environment(ref))) &&
+          exists("theme", environment(f), inherits = FALSE)) {
+        return(list(i = i, attached = attached, theme = environment(f)$theme))
+      }
+    }
+  }
+  NULL
+}
+
+#' @rdname glass
+#' @export
+glass_inspect <- function(x) {
+  theme <- NULL
+  version <- NA_character_
+  strategy <- "unsupported"
+  if (bslib::is_bs_theme(x)) {
+    theme <- x
+    strategy <- "theme"
+  } else if (is.function(x)) {
+    strategy <- "deferred"
+  } else if (inherits(x, c("shiny.tag.list", "shiny.tag"))) {
+    loc <- .glass_bootstrap(x)
+    if (!is.null(loc)) {
+      theme <- loc$theme
+      version <- "3"
+      strategy <- "theme"
+    }
+    if (inherits(x, "shiny.tag") && x$name %in% c("html", "body")) strategy <- "overlay"
+  }
+  if (bslib::is_bs_theme(theme)) {
+    version <- as.character(bslib::theme_version(theme))
+    if (version != "5") strategy <- "overlay"
+  }
+  list(bootstrap = version, strategy = strategy,
+       decorated = isTRUE(attr(x, "shinyglass")) || isTRUE(attr(theme, "shinyglass")),
+       advice = switch(strategy,
+         theme = "Apply glass() once. Check any Bootstrap 3-specific CSS.",
+         overlay = "Keep host layout and Bootstrap. Check color and contrast.",
+         deferred = "Inspect the page returned by the UI function.",
+         "Use theme = glass_theme() at page creation or explicitly choose an overlay."))
+}
+
+.glass_overlay <- function(args) {
+  # Keep the host Bootstrap and load only the appearance dependencies.
+  theme <- do.call(glass_theme, args)
+  deps <- bslib::bs_theme_dependencies(theme)
+  deps <- Filter(function(d) startsWith(d$name, "shinyglass"), deps)
+  deps[[length(deps) + 1L]] <- htmltools::htmlDependency(
+    name = "shinyglass-overlay", version = as.character(utils::packageVersion("shinyglass")),
+    src = system.file("css-overlay", package = "shinyglass"),
+    stylesheet = "overlay.css", all_files = FALSE)
+  deps
+}

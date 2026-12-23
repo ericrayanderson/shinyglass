@@ -70,6 +70,8 @@ reference:
   contents:
   - shinyglass-package
   - glass_theme
+  - glass
+  - glass_inspect
   - update_glass_theme
   - glass_theme_toggle
   - observe_glass_theme_toggle
