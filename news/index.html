@@ -81,6 +81,7 @@
 <h3 id="navigation-and-materials-1-0-0">Navigation and materials<a class="anchor" aria-label="anchor" href="#navigation-and-materials-1-0-0"></a></h3>
 <ul><li>Adaptive pages give navigation and actions the glass treatment while keeping charts, tables and reading surfaces steady. <code><a href="../reference/glass_config.html">glass_surface()</a></code> controls individual regions. <code>design = "minimal"</code> reduces decoration.</li>
 <li>Simple top-level tabs become floating bottom navigation on phones. Each tab remembers its scroll position. Tap the selected tab to return to the top. Large titles compact on scroll and leave room for controls. Supported collapsible sidebars open as sheets. Set <code>mobile = FALSE</code> to retain a custom phone layout.</li>
+<li>Standard Shiny sliders reposition their labels when a card changes width. Narrowing the layout keeps the focused thumb and its value.</li>
 <li>Surface highlights, refraction, scroll edges and transitions adapt to geometry, device capabilities and accessibility preferences. Safari and Firefox use blur, tint and highlights where displacement filters are unavailable. <code><a href="../reference/glass_lens.html">glass_lens()</a></code> offers optional image-based optics.</li>
 <li>A new collection of controls, shortcuts, status displays and outline icons works alongside native Shiny and bslib components. Dashboard layouts support pointer and keyboard rearrangement.</li>
 </ul></div>

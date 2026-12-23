@@ -61,6 +61,8 @@
   to the top. Large titles compact on scroll and leave room for
   controls. Supported collapsible sidebars open as sheets. Set
   `mobile = FALSE` to retain a custom phone layout.
+- Standard Shiny sliders reposition their labels when a card changes
+  width. Narrowing the layout keeps the focused thumb and its value.
 - Surface highlights, refraction, scroll edges and transitions adapt to
   geometry, device capabilities and accessibility preferences. Safari
   and Firefox use blur, tint and highlights where displacement filters
