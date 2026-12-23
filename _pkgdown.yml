@@ -265,6 +265,6 @@ authors:
   Eric Anderson:
     href: https://github.com/ericrayanderson
 
-# Publish at the package root (not /dev/). 0.5.0 is a CRAN release version.
+# Keep links stable at the package root across releases.
 development:
   mode: release

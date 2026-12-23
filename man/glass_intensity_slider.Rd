@@ -2,7 +2,7 @@
 % Please edit documentation in R/glass-intensity.R
 \name{glass_intensity_slider}
 \alias{glass_intensity_slider}
-\title{Liquid Glass intensity slider (iOS 27-style)}
+\title{Liquid Glass intensity slider}
 \usage{
 glass_intensity_slider(
   inputId = "glass_intensity",
@@ -43,11 +43,9 @@ the full Ultra Clear -> Tinted spectrum. Bounds must be finite, within
 A Shiny UI tag hierarchy.
 }
 \description{
-UI control matching iOS 27 \strong{Settings -> Appearance -> Liquid Glass}: a
-continuous slider from \strong{Ultra Clear} (\code{0}) to \strong{Tinted} (\code{1}) that
-live-updates the glass material without a page reload. Browsers cannot read
-the OS Appearance slider, so this in-app control is the supported way to
-match that look.
+Change the app's glass material from \strong{Ultra Clear} (\code{0}) to
+\strong{Tinted} (\code{1}) without reloading the page. This value is local to the
+app. The browser cannot read a device's Liquid Glass intensity setting.
 }
 \details{
 The client applies changes immediately via \code{window.shinyglass.setIntensity()}.
@@ -81,21 +79,5 @@ if (interactive()) {
 }
 \seealso{
 \code{\link[=observe_glass_intensity]{observe_glass_intensity()}}, \code{\link[=glass_theme]{glass_theme()}}, \code{\link[=update_glass_theme]{update_glass_theme()}}
-
-Other glass controls:
-\code{\link[=glass_accent_input]{glass_accent_input()}},
-\code{\link[=glass_plot_surface_input]{glass_plot_surface_input()}},
-\code{\link[=glass_preset_input]{glass_preset_input()}},
-\code{\link[=glass_resolved_preset]{glass_resolved_preset()}},
-\code{\link[=glass_scene_input]{glass_scene_input()}},
-\code{\link[=glass_system_colors]{glass_system_colors()}},
-\code{\link[=glass_theme_toggle]{glass_theme_toggle()}},
-\code{\link[=observe_glass]{observe_glass()}},
-\code{\link[=observe_glass_accent]{observe_glass_accent()}},
-\code{\link[=observe_glass_intensity]{observe_glass_intensity()}},
-\code{\link[=observe_glass_plot_surface]{observe_glass_plot_surface()}},
-\code{\link[=observe_glass_preset_input]{observe_glass_preset_input()}},
-\code{\link[=observe_glass_scene]{observe_glass_scene()}},
-\code{\link[=observe_glass_theme_toggle]{observe_glass_theme_toggle()}}
 }
 \concept{glass controls}

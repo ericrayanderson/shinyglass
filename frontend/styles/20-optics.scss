@@ -70,7 +70,7 @@ html[data-glass-icon-style="all"] :is(.shiny-download-link,.btn[class*="btn-outl
   filter: none;
 }
 
-// Opt-in iPadOS 26 card. Default glass sidebars stay on the existing
+// Optional floating sidebar. Default glass sidebars stay on the existing
 // absolute overlay. These rules come last and use !important so they beat
 // the docked-float layout above. Main keeps its reserve, so the card does
 // not cover the column.

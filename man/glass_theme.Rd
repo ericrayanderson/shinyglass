@@ -50,8 +50,7 @@ glass_theme(
 \item{primary}{Accent color for buttons, links, and focus rings.
 Defaults to system blue (\verb{#007AFF}).}
 
-\item{blur}{Backdrop blur radius in pixels. Default \code{36} matches the
-iOS 27 diffusion-first material.}
+\item{blur}{CSS backdrop blur radius in pixels. Defaults to \code{36}.}
 
 \item{saturation}{Backdrop saturation percentage. Default \code{200}.}
 
@@ -69,9 +68,8 @@ nav and controls on Liquid Glass. Also available as the CSS class
 \code{.glass-plot-surface-opaque} on a host or ancestor.}
 
 \item{intensity}{Liquid Glass intensity from \code{0} (Ultra Clear) to \code{1}
-(Tinted), matching iOS 27 Settings -> Appearance -> Liquid Glass.
-Default \code{0.5} (Apple's midpoint). The web cannot read the OS slider; use
-\code{\link[=glass_intensity_slider]{glass_intensity_slider()}} for the in-app control. Reduce Transparency
+(Tinted). The default \code{0.5} is the midpoint of the app's scale.
+Use \code{\link[=glass_intensity_slider]{glass_intensity_slider()}} for a live preview. Reduce Transparency
 and Increase Contrast override the painted glass.}
 
 \item{tint}{Logical. Content-aware ambient tint from plots and images.
@@ -101,8 +99,8 @@ text on each photo in both appearances.}
 \item{flatten}{\code{TRUE} starts in print/export flatten mode (no backdrop
 blur). See \code{\link[=glass_flatten]{glass_flatten()}}.}
 
-\item{tokens}{Named list of public CSS token overrides (see
-\code{\link[=glass_css_tokens]{glass_css_tokens()}} / \code{\link[=glass_add_tokens]{glass_add_tokens()}}).}
+\item{tokens}{A named list of CSS overrides. For names and examples,
+see \code{\link[=glass_css_tokens]{glass_css_tokens()}} and \code{\link[=glass_add_tokens]{glass_add_tokens()}}.}
 
 \item{refraction}{\code{TRUE} (default) bends the backdrop through a convex
 squircle lens in Chromium (\code{backdrop-filter: url()} plus an SVG
@@ -132,8 +130,8 @@ mode. \code{"color"} leaves author colors. \code{"all"} also restyles icons
 inside cards, still skipping solid accent buttons.}
 
 \item{floating_sidebar}{\code{FALSE} (default). \code{TRUE} detaches bslib and
-\code{.glass-sidebar} panels into a rounded glass card with margin (iPadOS 26
-style). Off by default so existing layouts keep their docked sidebar.}
+\code{.glass-sidebar} panels into a rounded glass card with a margin.
+Existing layouts keep their docked sidebar by default.}
 
 \item{pointer_specular}{\code{TRUE} (default) moves the specular highlight to
 follow the mouse while it hovers a glass surface (cards, value boxes,
@@ -145,10 +143,10 @@ hover, and reduced motion keep the static highlight.}
 glass pill on wide screens while scrolling down (needs \code{nav_morph}). It
 returns to full width on scroll up.}
 
-\item{style}{\code{"default"}, \code{"clear"}, or \code{"tinted"}. Sets the starting
-\code{intensity} when \code{intensity} is not given (\code{"clear"} is \code{0.12},
-\code{"tinted"} is \code{1}) and marks the page with \code{data-glass-style}.
-\code{"tinted"} is the most readable option and passes the contrast audit.}
+\item{style}{One of \code{"default"}, \code{"clear"} and \code{"tinted"}. The page
+records this choice in \code{data-glass-style}. If you omit \code{intensity},
+clear starts at \code{0.12} and tinted at \code{1}. Check contrast on the
+actual backdrop in both appearances.}
 
 \item{motion}{\code{TRUE} (default). \code{FALSE} is one switch that turns off all
 motion effects: \code{ambient_motion}, \code{morph}, \code{press}, \code{nav_morph},
@@ -182,20 +180,20 @@ retain the original layout or use \code{\link[=glass_mobile]{glass_mobile()}} to
 A \code{\link[bslib:bs_theme]{bslib::bs_theme()}} object suitable for 'shiny' page functions.
 }
 \description{
-Create a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} styled with a Liquid Glass look: translucent
-surfaces, backdrop blur, soft depth, and system typography. Pass the result
-to \verb{theme =} on \code{fluidPage()}, \code{navbarPage()}, \code{bslib::page_sidebar()}, or
-any other page function that accepts a bslib theme. For a
-\href{https://posit-dev.github.io/shinyreact/r/}{shinyreact} client, use
-\code{\link[=glass_page_react]{glass_page_react()}} so the theme is passed as \code{theme} (an unnamed theme
-is not enough: shinyreact would suppress Bootstrap and drop this CSS).
+Build a \code{\link[bslib:bs_theme]{bslib::bs_theme()}} with translucent navigation, system
+typography and adaptive controls. For an existing app, use \code{\link[=glass_app]{glass_app()}}
+to keep the original page and compose with its theme. For a new page,
+pass this theme to \code{fluidPage()}, \code{navbarPage()}, \code{bslib::page_sidebar()}
+or another page function that accepts a bslib theme.
 }
 \details{
-Light and dark surface tokens are compiled into dual CSS custom-property
-packs. Switching \code{preset} at runtime (via \code{\link[=update_glass_theme]{update_glass_theme()}} or
-\code{preset = "auto"}) updates \code{document.documentElement.dataset.glassPreset}
-without recompiling Sass or reloading the page. Accent color can also be
-updated live with \code{\link[=update_glass_theme]{update_glass_theme()}} \verb{primary=} (CSS variables).
+Use \code{\link[=glass_page_react]{glass_page_react()}} for a \href{https://posit-dev.github.io/shinyreact/r/}{shinyreact}
+client. It passes the named theme argument that enables Bootstrap.
+
+The stylesheet includes both light and dark colors. When the appearance
+changes, the runtime sets \code{data-glass-preset} on the root HTML element.
+Use \code{\link[=update_glass_theme]{update_glass_theme()}} to switch the preset or accent without
+recompiling Sass or reloading the page.
 }
 \examples{
 theme <- glass_theme()
@@ -232,8 +230,6 @@ if (interactive()) {
 Other glass themes:
 \code{\link[=glass_flatten]{glass_flatten()}},
 \code{\link[=glass_page]{glass_page()}},
-\code{\link[=glass_page_react]{glass_page_react()}},
-\code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}},
 \code{\link[=update_glass_theme]{update_glass_theme()}}
 }
 \concept{glass themes}

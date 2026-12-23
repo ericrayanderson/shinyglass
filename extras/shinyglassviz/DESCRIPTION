@@ -16,7 +16,7 @@ Imports:
     graphics,
     grDevices,
     shiny (>= 1.8.0),
-    shinyglass (>= 0.6.0.9000),
+    shinyglass (>= 1.0.0),
     tools
 Suggests:
     ggplot2 (>= 3.4.0),

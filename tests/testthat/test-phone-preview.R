@@ -25,6 +25,8 @@ test_that("phone preview attaches assets and suppresses the frame", {
   }
 
   outer_dep <- dep_of(outer)
+  expect_identical(outer_dep$version, as.character(utils::packageVersion("shinyglass")))
+  expect_match(as.character(outer), paste0("shinyglass-phone-preview-", outer_dep$version), fixed = TRUE)
   frame_dep <- dep_of(framed)
   expect_identical(outer_dep$meta[["shinyglass-phone-app"]], "demo")
   expect_null(outer_dep$meta[["shinyglass-phone-frame"]])

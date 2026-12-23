@@ -40,9 +40,11 @@ Wallpaper, type, and \verb{--glass-*} tokens apply to the document. Those
 component classes are what pick up Liquid Glass. Do not set panel or text
 colors in the client's own CSS.
 
-Shadow roots do not see document class rules. \verb{--glass-*} custom properties
-inherit. Call \code{window.shinyglass.adoptShadow(shadowRoot)} from the
-component that created the root to inject a \code{.glass-surface} rule.
+Shadow roots inherit the \verb{--glass-*} values. To add the surface class
+inside a shadow tree, call this from the component that created it.
+
+\if{html}{\out{<div class="sourceCode js">}}\preformatted{window.shinyglass.adoptShadow(shadowRoot)
+}\if{html}{\out{</div>}}
 
 For \code{\link[shinyreact:page_react_html]{shinyreact::page_react_html()}}, pass
 \code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}} as \code{extra_deps}. That helper does not need
@@ -59,13 +61,6 @@ if (interactive() && requireNamespace("shinyreact", quietly = TRUE)) {
 \seealso{
 \code{\link[=glass_theme]{glass_theme()}}, \code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}},
 \code{\link[=glass_react_dependency]{glass_react_dependency()}}
-
-Other glass themes:
-\code{\link[=glass_flatten]{glass_flatten()}},
-\code{\link[=glass_page]{glass_page()}},
-\code{\link[=glass_theme]{glass_theme()}},
-\code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}},
-\code{\link[=update_glass_theme]{update_glass_theme()}}
 
 Other shinyreact glass:
 \code{\link[=glass_react_dependency]{glass_react_dependency()}},

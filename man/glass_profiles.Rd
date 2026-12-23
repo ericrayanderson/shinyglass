@@ -27,9 +27,11 @@ glass_import_profile(text = NULL, file = NULL)
 \item{text}{Profile JSON to read instead of a file (up to 16,384 bytes).}
 }
 \value{
-\code{glass_profiles()} returns descriptions indexed by name.
-\code{glass_profile()} and \code{glass_import_profile()} return named lists.
-\code{glass_export_profile()} returns a JSON string.
+\itemize{
+\item \code{glass_profiles()} returns descriptions indexed by name.
+\item \code{glass_profile()} and \code{glass_import_profile()} return named lists.
+\item \code{glass_export_profile()} returns a JSON string.
+}
 }
 \description{
 Pass a profile to the \code{config} argument of \code{\link[=glass_app]{glass_app()}} or \code{\link[=glass]{glass()}}.

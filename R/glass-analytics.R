@@ -71,8 +71,9 @@ scale_fill_glass <- function(..., type = "accessible", preset = NULL, input = NU
 #' Coordinate interactive charts, tables and maps
 #'
 #' Call inside a render expression with `input = input` for automatic mode
-#' updates. For maps, supply the returned list to `do.call()` with
-#' `mapgl::popup_style`, `mapgl::tooltip_style` or `leaflet::popupOptions`.
+#' updates. For Leaflet maps, use `do.call()` to pass the list to
+#' `leaflet::popupOptions`. For `mapgl`, use `mapgl::popup_style` or
+#' `mapgl::tooltip_style`.
 #' Pass the table theme to `reactable::reactable(theme = ...)`.
 #'
 #' @param widget A widget produced by `highcharter`, `echarts4r` or `ggiraph`.

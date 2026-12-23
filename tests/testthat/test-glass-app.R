@@ -43,6 +43,25 @@ test_that("Shiny routing and idempotence survive wrapping", {
 })
 
 test_that("existing dashboard shells keep Bootstrap and AdminLTE", {
+  # Exercise the host structure even when the optional dashboard packages
+  # are absent from the library used to check the source tarball.
+  for (version in c("3", "4")) {
+    shell <- htmltools::tags$body(
+      class = if (version == "3") "hold-transition skin-blue sidebar-mini" else "sidebar-mini",
+      htmltools::tags$main(id = "panel", "Results")
+    )
+    bootstrap <- htmltools::htmlDependency(
+      "bootstrap", paste0(version, ".0.0"), src = c(href = "legacy"), stylesheet = "host.css"
+    )
+    host <- htmltools::attachDependencies(htmltools::tagList(htmltools::tagList(shell)), bootstrap)
+    expect_identical(glass_inspect(host)$bootstrap, version)
+    expect_identical(glass_inspect(host)$strategy, "overlay")
+    out <- htmltools::renderTags(glass(host))
+    retained <- Filter(function(d) identical(d$name, "bootstrap"), out$dependencies)
+    expect_length(retained, 1L)
+    expect_identical(retained[[1L]]$stylesheet, "host.css")
+    expect_match(as.character(out$html), 'id="panel"', fixed = TRUE)
+  }
   for (pkg in c("shinydashboard", "shinydashboardPlus", "bs4Dash")) {
     if (!requireNamespace(pkg, quietly = TRUE)) next
     build <- function(name, ...) {

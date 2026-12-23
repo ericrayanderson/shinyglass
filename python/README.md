@@ -16,11 +16,12 @@ For a Shiny Core app, change the import for `App`. Keep your existing
 If the original import also includes `ui` or `render`, keep those names
 in `from shiny import ui, render`. You can also import `glass_app` by its
 own name and call `app = glass_app(app_ui, server)`. For a framework,
-wrap the completed UI once in `glass(app_ui)`.
+wrap the completed UI once in `glass(app_ui)`. If an HTML tag or tag list
+is the whole UI, the launcher can style it without adding Bootstrap.
 
 ### Try it without editing your app
 
-Use shinyglass 1.0 or the development build. From a trusted app's folder, run
+With shinyglass 1.0.0 or later installed, run this in a trusted app's folder.
 
 ```bash
 python -m shinyglass
@@ -39,11 +40,15 @@ Use Python 3.9 or later with Shiny 1.2.0 or later and htmltools 0.6.0 or
 later. Shiny 1.2 introduced support for all the dependencies that a custom
 theme can return. Check these versions if your app pins dependencies.
 
-### From PyPI
+### Install 1.0
+
+While PyPI carries an earlier version, install from GitHub.
 
 ```bash
-pip install shinyglass
+python -m pip install "git+https://github.com/ericrayanderson/shinyglass.git#subdirectory=python"
 ```
+
+Once 1.0.0 is available on PyPI, use `python -m pip install "shinyglass>=1.0.0"`.
 
 ### From a git checkout (developers)
 
@@ -110,7 +115,7 @@ app = App(app_ui, None)
 | `blur` | `36` | Backdrop blur px |
 | `saturation` | `200` | Backdrop saturate % |
 | `radius` | `"1.5rem"` | Corner radius |
-| `intensity` | `0.5` | Ultra Clear (`0`) to Tinted (`1`); iOS 27 midpoint. The web cannot read the OS slider. |
+| `intensity` | `0.5` | Ultra Clear (`0`) to Tinted (`1`) on the app's own scale. |
 | `plot_surface` | `"opaque"` | Adaptive mode protects plot and table contrast |
 | `scene` | `"default"` | Named, local daylight, seasonal or procedural scenes from `glass_scenes()` |
 | `flatten` | `False` | Print / screenshot mode (or `?glass_flatten=1`) |

@@ -1,3 +1,5 @@
-# bs4Dash version
-This version uses [bs4Dash](https://github.com/RinteRface/bs4Dash) from github,
-that is v0.6.0.9000 (whereas CRAN is 0.5.0).
+# Paris Metro traffic
+
+This archived source targeted the development build of bs4Dash
+0.6.0.9000. For the example adapted to current Shiny and shinyglass,
+see [the RATP example](../../examples/dreamrs-ratp-traffic.R).

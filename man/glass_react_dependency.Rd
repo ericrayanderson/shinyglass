@@ -10,35 +10,47 @@ glass_react_dependency()
 An \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}}.
 }
 \description{
-\code{\link[shinyreact:page_react]{shinyreact::page_react()}} serves \code{www/ui.js} as an ES module and exposes
-one React on \code{window.shinyreact}. \code{\link[=glass_react_dependency]{glass_react_dependency()}} is the matching
-module, \code{inst/js/shinyglass-react.js}. It registers \code{useGlassTheme},
-\code{GlassPage}, \code{GlassMain}, \code{GlassSidebar}, \code{GlassSurface}, \code{GlassCard},
-\code{GlassStack}, \code{GlassButton}, \code{GlassTitle}, \code{GlassMuted}, \code{GlassRange},
-and \code{GlassIntensitySlider} on \code{window.shinyglass} and as named exports.
-\code{useGlassTheme()} also reports \code{reducedTransparency}, \code{increasedContrast},
-\code{forcedColors}, \code{reducedMotion}, \code{refraction}, \code{morph}, \code{press},
-\code{scrollEdge}, \code{minimizeTabs}, \code{iconStyle}, and \code{floatingSidebar}.
+\code{\link[shinyreact:page_react]{shinyreact::page_react()}} serves \code{www/ui.js} as an ES module. The
+matching shinyglass module is \code{inst/js/shinyglass-react.js}.
 }
 \details{
-The module does not import React and does not bundle a second copy.
-Components call \code{window.shinyreact.React} when they render. Styling is
-class names (\code{.glass-page}, \code{.glass-sidebar}, \code{.glass-surface},
-\code{.glass-button-primary}, and so on). Colors, blur, and radius come from
-the \verb{--glass-*} custom properties already defined by \code{\link[=glass_theme]{glass_theme()}}, so
-the React pieces stay in sync with the R and Python themes.
+Each named export is also available on \code{window.shinyglass}.
+\itemize{
+\item Use \code{GlassPage}, \code{GlassMain} and \code{GlassSidebar} for page layout.
+\item Group content with \code{GlassSurface}, \code{GlassCard} and \code{GlassStack}.
+\item Set type with \code{GlassTitle} and \code{GlassMuted}.
+\item Add actions with \code{GlassButton}, \code{GlassRange} and \code{GlassIntensitySlider}.
+\item Read the active theme with the \code{useGlassTheme} hook.
+}
 
-\code{\link[=glass_page_react]{glass_page_react()}} bundles this dependency into the theme, which
-\code{\link[shiny:bootstrapPage]{shiny::bootstrapPage()}} emits before the app module. \code{www/ui.js} can read
-\code{window.shinyglass} at top level. \code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}} appends the
-same dependency for \code{\link[shinyreact:page_react_html]{shinyreact::page_react_html()}}. A plain
-\code{\link[=glass_theme]{glass_theme()}} does not load the module, so classic Shiny pages are
-unchanged.
+The hook exposes the accessibility preferences for motion, contrast,
+transparency and forced colors. It also reports the current settings
+for materials, motion, navigation and icons. For example, check
+\code{reducedMotion} before animating a custom control.
+In a function component, read just the fields you need.
 
-An npm package is intentionally not the distribution. shinyreact's default
-app has no build step, and htmltools serves this file at a versioned URL,
-so a hardcoded \code{import} in \code{www/ui.js} would break on every package
-version. The global matches how shinyreact itself is consumed.
+\if{html}{\out{<div class="sourceCode js">}}\preformatted{const \{
+  mode, preset, scene, material, intensity,
+  reducedTransparency, increasedContrast, forcedColors, reducedMotion,
+  refraction, refractionSupport, morph, press,
+  scrollEdge, minimizeTabs, iconStyle, floatingSidebar
+\} = window.shinyglass.useGlassTheme()
+}\if{html}{\out{</div>}}
+
+Components share the React instance at \code{window.shinyreact.React}.
+Their classes, such as \code{.glass-page} and \code{.glass-surface}, use
+the color, blur and radius values defined by \code{\link[=glass_theme]{glass_theme()}}.
+
+With \code{\link[=glass_page_react]{glass_page_react()}}, the theme loads before the app module.
+The app can read \code{window.shinyglass} at the top of \code{www/ui.js}.
+
+Use \code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}} to include the same module on
+a \code{\link[shinyreact:page_react_html]{shinyreact::page_react_html()}} page. Classic Shiny pages using
+\code{\link[=glass_theme]{glass_theme()}} skip the React module.
+
+The R package serves this module at a versioned URL. Use the global
+variable in \code{www/ui.js} to keep the same code across package versions. The
+standalone npm package distributes the CSS for static sites.
 }
 \examples{
 dep <- glass_react_dependency()

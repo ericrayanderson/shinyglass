@@ -499,8 +499,8 @@ def glass_theme(
     radius
         Default border radius for glass surfaces (CSS length).
     intensity
-        Ultra Clear (``0``) to Tinted (``1``). Default ``0.5`` (the iOS 27
-        midpoint).
+        Ultra Clear (``0``) to Tinted (``1``). Defaults to ``0.5``, the midpoint
+        of the app's scale.
     plot_surface
         ``"opaque"`` (default) for calm plot and table panels or
         ``"clear"`` (classic design) for wallpaper show-through.
@@ -954,8 +954,7 @@ def glass_intensity_slider(
         ),
         chips,
         tags.span(
-            "Matches Settings -> Appearance -> Liquid Glass "
-            "(Ultra Clear through Tinted).",
+            "Adjust the tint of glass controls in this app.",
             cls="glass-intensity-hint",
         ),
         cls="form-group shiny-input-container glass-intensity-slider",

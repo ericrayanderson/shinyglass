@@ -361,7 +361,7 @@
   }
 
   // iOS 27 Liquid Glass intensity: 0 = Ultra Clear, 1 = Tinted.
-  // 0.5 is Apple's midpoint. material "clear" maps to the low value.
+  // 0.5 is the package midpoint. The legacy material "clear" maps to the low value.
   var DEFAULT_INTENSITY = 0.5;
   var CLEAR_MATERIAL_INTENSITY = 0.12;
   var intensityState = DEFAULT_INTENSITY;
@@ -386,7 +386,7 @@
   }
 
   // Endpoint packs for Ultra Clear (0) vs Tinted (1), per preset.
-  // Midpoint (0.5) is the iOS 27 default: slightly stronger rim, lip, and
+  // Midpoint (0.5) is the package default: slightly stronger rim, lip, and
   // edge than the previous 0.45 blend, with a narrow blur-scale range so
   // refraction stays even from clear to tinted. Fill alphas stay a film;
   // Reduce Transparency is the opaque path. Numbers match

@@ -1,10 +1,8 @@
-#' Liquid Glass intensity slider (iOS 27-style)
+#' Liquid Glass intensity slider
 #'
-#' UI control matching iOS 27 **Settings -> Appearance -> Liquid Glass**: a
-#' continuous slider from **Ultra Clear** (`0`) to **Tinted** (`1`) that
-#' live-updates the glass material without a page reload. Browsers cannot read
-#' the OS Appearance slider, so this in-app control is the supported way to
-#' match that look.
+#' Change the app's glass material from **Ultra Clear** (`0`) to
+#' **Tinted** (`1`) without reloading the page. This value is local to the
+#' app. The browser cannot read a device's Liquid Glass intensity setting.
 #'
 #' The client applies changes immediately via `window.shinyglass.setIntensity()`.
 #' The value is also a normal Shiny input (`input[[inputId]]`) so the server can
@@ -52,7 +50,7 @@
 #' }
 #'
 #' @seealso [observe_glass_intensity()], [glass_theme()], [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @export
 glass_intensity_slider <- function(
     inputId = "glass_intensity",
@@ -152,7 +150,7 @@ glass_intensity_slider <- function(
     chips,
     htmltools::tags$span(
       class = "glass-intensity-hint",
-      "Matches Settings -> Appearance -> Liquid Glass (Ultra Clear through Tinted)."
+      "Adjust the tint of glass controls in this app."
     )
   )
 }
@@ -169,7 +167,7 @@ glass_intensity_slider <- function(
 #'
 #' @return An [shiny::observeEvent()] observer (invisibly).
 #' @seealso [glass_intensity_slider()], [update_glass_theme()], [observe_glass()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)

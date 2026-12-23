@@ -5,7 +5,7 @@
 #'
 #' @return A named character vector of `#RRGGBB` colors.
 #' @seealso [glass_accent_input()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' glass_system_colors()
 #' glass_system_colors()[["blue"]]
@@ -36,7 +36,7 @@ glass_system_colors <- function() {
 #'
 #' @return A Shiny UI tag hierarchy.
 #' @seealso [observe_glass_accent()], [glass_system_colors()], [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' wells <- glass_accent_input()
 #' wells
@@ -100,8 +100,8 @@ glass_accent_input <- function(
 
 #' Keep session accent in sync with [glass_accent_input()]
 #'
-#' The wells already update glass live on the client. This observer echoes the
-#' hex through [update_glass_theme()] so plots and other sessions can follow.
+#' The browser applies the color immediately. This observer passes the
+#' hex value to [update_glass_theme()] for the current session.
 #'
 #' @param input The server `input` object.
 #' @param session A Shiny session object.
@@ -109,7 +109,7 @@ glass_accent_input <- function(
 #'
 #' @return An [shiny::observeEvent()] observer (invisibly).
 #' @seealso [glass_accent_input()], [update_glass_theme()], [observe_glass()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)

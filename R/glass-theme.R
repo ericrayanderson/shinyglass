@@ -1,25 +1,24 @@
 #' Liquid Glass theme for 'shiny'
 #'
-#' Create a [bslib::bs_theme()] styled with a Liquid Glass look: translucent
-#' surfaces, backdrop blur, soft depth, and system typography. Pass the result
-#' to `theme =` on `fluidPage()`, `navbarPage()`, `bslib::page_sidebar()`, or
-#' any other page function that accepts a bslib theme. For a
-#' [shinyreact](https://posit-dev.github.io/shinyreact/r/) client, use
-#' [glass_page_react()] so the theme is passed as `theme` (an unnamed theme
-#' is not enough: shinyreact would suppress Bootstrap and drop this CSS).
+#' Build a [bslib::bs_theme()] with translucent navigation, system
+#' typography and adaptive controls. For an existing app, use [glass_app()]
+#' to keep the original page and compose with its theme. For a new page,
+#' pass this theme to `fluidPage()`, `navbarPage()`, `bslib::page_sidebar()`
+#' or another page function that accepts a bslib theme.
 #'
-#' Light and dark surface tokens are compiled into dual CSS custom-property
-#' packs. Switching `preset` at runtime (via [update_glass_theme()] or
-#' `preset = "auto"`) updates `document.documentElement.dataset.glassPreset`
-#' without recompiling Sass or reloading the page. Accent color can also be
-#' updated live with [update_glass_theme()] `primary=` (CSS variables).
+#' Use [glass_page_react()] for a [shinyreact](https://posit-dev.github.io/shinyreact/r/)
+#' client. It passes the named theme argument that enables Bootstrap.
+#'
+#' The stylesheet includes both light and dark colors. When the appearance
+#' changes, the runtime sets `data-glass-preset` on the root HTML element.
+#' Use [update_glass_theme()] to switch the preset or accent without
+#' recompiling Sass or reloading the page.
 #'
 #' @param preset `"light"`, `"dark"`, or `"auto"`. The default `"auto"` follows
 #'   `prefers-color-scheme` and updates when the OS theme changes.
 #' @param primary Accent color for buttons, links, and focus rings.
 #'   Defaults to system blue (`#007AFF`).
-#' @param blur Backdrop blur radius in pixels. Default `36` matches the
-#'   iOS 27 diffusion-first material.
+#' @param blur CSS backdrop blur radius in pixels. Defaults to `36`.
 #' @param saturation Backdrop saturation percentage. Default `200`.
 #' @param radius Default border radius for glass surfaces (CSS length).
 #'   Prefer larger concentric radii (default `1.5rem`).
@@ -32,9 +31,8 @@
 #'   nav and controls on Liquid Glass. Also available as the CSS class
 #'   `.glass-plot-surface-opaque` on a host or ancestor.
 #' @param intensity Liquid Glass intensity from `0` (Ultra Clear) to `1`
-#'   (Tinted), matching iOS 27 Settings -> Appearance -> Liquid Glass.
-#'   Default `0.5` (Apple's midpoint). The web cannot read the OS slider; use
-#'   [glass_intensity_slider()] for the in-app control. Reduce Transparency
+#'   (Tinted). The default `0.5` is the midpoint of the app's scale.
+#'   Use [glass_intensity_slider()] for a live preview. Reduce Transparency
 #'   and Increase Contrast override the painted glass.
 #' @param tint Logical. Content-aware ambient tint from plots and images.
 #'   Default `TRUE`.
@@ -55,8 +53,8 @@
 #'   text on each photo in both appearances.
 #' @param flatten `TRUE` starts in print/export flatten mode (no backdrop
 #'   blur). See [glass_flatten()].
-#' @param tokens Named list of public CSS token overrides (see
-#'   [glass_css_tokens()] / [glass_add_tokens()]).
+#' @param tokens A named list of CSS overrides. For names and examples,
+#'   see [glass_css_tokens()] and [glass_add_tokens()].
 #' @param refraction `TRUE` (default) bends the backdrop through a convex
 #'   squircle lens in Chromium (`backdrop-filter: url()` plus an SVG
 #'   displacement map, index of refraction about 1.5). Safari and Firefox
@@ -79,8 +77,8 @@
 #'   mode. `"color"` leaves author colors. `"all"` also restyles icons
 #'   inside cards, still skipping solid accent buttons.
 #' @param floating_sidebar `FALSE` (default). `TRUE` detaches bslib and
-#'   `.glass-sidebar` panels into a rounded glass card with margin (iPadOS 26
-#'   style). Off by default so existing layouts keep their docked sidebar.
+#'   `.glass-sidebar` panels into a rounded glass card with a margin.
+#'   Existing layouts keep their docked sidebar by default.
 #' @param pointer_specular `TRUE` (default) moves the specular highlight to
 #'   follow the mouse while it hovers a glass surface (cards, value boxes,
 #'   the navbar, menus, buttons). Updates are throttled to about 30 frames a
@@ -89,10 +87,10 @@
 #' @param nav_pill `TRUE` (default) turns the compact navbar into a rounded
 #'   glass pill on wide screens while scrolling down (needs `nav_morph`). It
 #'   returns to full width on scroll up.
-#' @param style `"default"`, `"clear"`, or `"tinted"`. Sets the starting
-#'   `intensity` when `intensity` is not given (`"clear"` is `0.12`,
-#'   `"tinted"` is `1`) and marks the page with `data-glass-style`.
-#'   `"tinted"` is the most readable option and passes the contrast audit.
+#' @param style One of `"default"`, `"clear"` and `"tinted"`. The page
+#'   records this choice in `data-glass-style`. If you omit `intensity`,
+#'   clear starts at `0.12` and tinted at `1`. Check contrast on the
+#'   actual backdrop in both appearances.
 #' @param motion `TRUE` (default). `FALSE` is one switch that turns off all
 #'   motion effects: `ambient_motion`, `morph`, `press`, `nav_morph`,
 #'   `minimize_tabs`, `pointer_specular`, and `nav_pill`.
@@ -659,10 +657,9 @@ update_glass_theme <- function(
 
 #' Light / dark / auto theme toggle buttons
 #'
-#' Drop-in button group for switching the glass preset. Each button sets the
-#' preset on the client immediately (`window.shinyglass.setPreset`) and also
-#' has a 'shiny' input id so [observe_glass_theme_toggle()] can keep the server
-#' in sync (important on hosts that rewrite custom messages).
+#' Switch the preset with a group of buttons. The browser applies the
+#' choice immediately. Use [observe_glass_theme_toggle()] to keep the
+#' server in sync.
 #'
 #' @param inputId Base id. Buttons are `{inputId}_light`, `{inputId}_dark`,
 #'   and `{inputId}_auto`.
@@ -676,7 +673,7 @@ update_glass_theme <- function(
 #'
 #' @seealso [observe_glass_theme_toggle()], [update_glass_theme()],
 #'   [glass_preset_input()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' glass_theme_toggle(selected = "dark")
 #' @export
@@ -729,7 +726,7 @@ glass_theme_toggle <- function(
 #'
 #' @return `NULL`, invisibly. Called for side effects (registers observers).
 #' @seealso [glass_theme_toggle()], [update_glass_theme()], [observe_glass()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)
@@ -786,7 +783,7 @@ observe_glass_theme_toggle <- function(input, session, inputId = "glass_toggle")
 #'
 #' @seealso [observe_glass_preset_input()], [glass_theme_toggle()],
 #'   [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' glass_preset_input(selected = "light")
 #' @export
@@ -853,7 +850,7 @@ glass_preset_input <- function(
 #'
 #' @return An [shiny::observeEvent()] observer (invisibly).
 #' @seealso [glass_preset_input()], [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)
@@ -899,7 +896,7 @@ observe_glass_preset_input <- function(input, session, inputId = "glass_preset")
 #'
 #' @return `"light"` or `"dark"`.
 #' @seealso [glass_plot_colors()], [glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' glass_resolved_preset(default = "dark")
 #' @export

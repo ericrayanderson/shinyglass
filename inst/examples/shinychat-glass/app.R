@@ -245,7 +245,8 @@ scripted_reply <- function(text) {
     thinking = "Looking through the shinyglass theme API.",
     body = paste(
       "glass_theme() builds a Liquid Glass bslib theme.",
-      "Choose a preset, a scene, and an intensity, and inputs, cards, and chat use the same material."
+      "To try it on an existing app, replace shinyApp(ui, server) with",
+      "shinyglass::glass_app(ui, server). Keep your UI and server code."
     ),
     citations = cites,
     tool = theme_block()
@@ -610,7 +611,7 @@ theme_block <- function() {
       title = "Read glass_theme",
       label = "shinyglass",
       value_preview = "preset, scene, intensity",
-      value = "glass_theme(preset, scene, intensity) builds the Liquid Glass theme.",
+      value = "glass_theme(preset = \"auto\", scene = \"default\", intensity = 0.5)",
       show_request = FALSE,
       expanded = TRUE,
       open_style = "framed"
@@ -712,16 +713,17 @@ gemini_model <- function() {
 
 harbor_system_prompt <- function() {
   paste(
-    "You answer questions about shinyglass, Shiny, and R, and ordinary conversation.",
-    "shinyglass is Liquid Glass themes for Shiny, matching Apple iOS 27.",
-    "glass_theme() and glass_page() build the theme.",
-    "Intensity is 0 to 1, default 0.5, via glass_intensity_slider().",
-    "It has refraction, morphing, and press physics, plus fallbacks for reduced transparency, increased contrast, and forced colors.",
-    "shinychat page_chat() and bslib offcanvas() are supported, and so are the React components.",
-    "Answer in 2 to 4 short paragraphs, or one short code snippet.",
-    "Stay specific to these APIs.",
-    "Name the project or the document you rely on.",
-    "Decline only a clearly unrelated or abusive request, in one short sentence, without role-play."
+    "Help with shinyglass, Shiny, R and ordinary conversation.",
+    "shinyglass adapts Liquid Glass from iOS 27.3 to Shiny.",
+    "Replace shinyApp(ui, server) with shinyglass::glass_app(ui, server).",
+    "In ui.R return shinyglass::glass(ui). No extra observer is needed.",
+    "glass_theme() builds a bslib theme. glass_page() builds a page.",
+    "glass_intensity_slider() runs from 0 to 1, default 0.5.",
+    "Motion and transparency respect accessibility preferences.",
+    "shinychat page_chat(), bslib offcanvas() and React are supported.",
+    "Answer in 2 to 4 short paragraphs or one short code snippet.",
+    "Use these APIs and name the project or document you rely on.",
+    "Decline unrelated or abusive requests in one short sentence."
   )
 }
 

@@ -7,6 +7,11 @@ test_that("a split migration only surrounds the returned page", {
   writeLines("stop('the server must not run')", server)
   for (pair in list(
     c("fluidPage()", "shinyglass::glass(fluidPage())"),
+    c("tagList(h1('A'))", "shinyglass::glass(tagList(h1('A')))"),
+    c("htmltools::tagList()", "shinyglass::glass(htmltools::tagList())"),
+    c("shiny::div('A')", "shinyglass::glass(shiny::div('A'))"),
+    c("htmlTemplate('ui.html')", "shinyglass::glass(htmlTemplate('ui.html'))"),
+    c("uiOutput('root')", "shinyglass::glass(uiOutput('root'))"),
     c("ui <- bslib::page_navbar()", "ui <- shinyglass::glass(bslib::page_navbar())"),
     c("ui = function(req) { page_fluid() }", "ui = shinyglass::glass(function(req) { page_fluid() })"),
     c("ui", "shinyglass::glass(ui)"),
@@ -49,6 +54,7 @@ test_that("split migration declines uncertain pages and registrations before exe
     "shinyUI(ui = )", "shiny::shinyUI(NULL)", "shinyUI(nonsense = ui)",
     "shinyUI(ui); shinyUI(ui)", "shinyUI(ui); 1", "shinyUI <- identity; shinyUI(ui)",
     "fluidPage <- function() 1; fluidPage()", "quote(fluidPage())",
+    "other::tagList()", "htmltools::fluidPage()", "div <- identity; div(ui)",
     "if (flag) fluidPage()", "shinyglass::glass(ui)", "fluidPage(theme = glass_theme())",
     "ui <- function() glass(fluidPage()); ui", "foo$ui <- fluidPage()"
   )) {
@@ -59,6 +65,28 @@ test_that("split migration declines uncertain pages and registrations before exe
   writeLines("shinyApp(ui, server)", file.path(folder, "app.R"))
   expect_error(glass_migrate(folder), "Both")
   expect_equal(glass_migrate(file.path(folder, "app.R"))$after, "shinyglass::glass_app(ui, server)")
+})
+
+test_that("a preview of a split template applies one overlay to the original UI", {
+  folder <- tempfile()
+  dir.create(folder)
+  on.exit(unlink(folder, recursive = TRUE))
+  writeLines("<main>{{ field }}</main>", file.path(folder, "page.html"))
+  ui <- "htmltools::htmlTemplate('page.html', field = shiny::textInput('name', 'Station'))"
+  writeLines(ui, file.path(folder, "ui.R"))
+  writeLines("function(input, output) {}", file.path(folder, "server.R"))
+  edit <- .sg_migration(folder)
+  # glass_preview() runs the app from its own folder so that page.html
+  # and other relative paths resolve as they would under shiny::runApp().
+  previous <- setwd(folder)
+  on.exit(setwd(previous), add = TRUE, after = FALSE)
+  app <- .sg_preview_app(edit$parsed, folder, split = TRUE)
+  request <- list(REQUEST_METHOD = "GET", PATH_INFO = "/", QUERY_STRING = "")
+  html <- app$httpHandler(request)$content
+  expect_match(html, 'id="name"', fixed = TRUE)
+  expect_match(html, "shinyglass-overlay")
+  expect_false(grepl("bootstrap-", html, fixed = TRUE))
+  expect_identical(readLines(file.path(folder, "ui.R")), ui)
 })
 
 test_that("split previews share helpers and keep user environments and files intact", {

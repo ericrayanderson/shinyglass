@@ -1,7 +1,10 @@
 # Testing the touch dashboard
 
-`glass_mobile()` is opt-in. Start with `inst/examples/touch-dashboard.R`.
-For a navbar use `header = glass_mobile()`. In a scrolling page put the
+First test a standard app with `shinyglass::glass_app(ui, server)`. This
+enables phone tabs and sheets for supported pages by default. Use
+`inst/examples/touch-dashboard.R` for additional gestures and tablet layouts.
+To customize the behavior of a navbar use `header = glass_mobile()`.
+In a scrolling page put the
 helper just before `glass_navigation_stack()`. Add `swipe = TRUE` or
 `haptics = TRUE` separately. The requested vibration lasts 8 ms on supported
 devices. System motion preferences take priority. App authors can retain

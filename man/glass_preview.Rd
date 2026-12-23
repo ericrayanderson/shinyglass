@@ -34,7 +34,8 @@ edit without running code.
 
 A single file must return one direct \code{shinyApp(...)} or
 \code{shiny::shinyApp(...)} call, optionally assigned to a name. Split
-apps must return a standard page in \code{ui.R} and a function in \code{server.R}.
+apps must return a recognized page, tag tree, template or UI function
+in \code{ui.R} and a function in \code{server.R}.
 The preview shares \code{global.R} and \verb{R/} helpers between the two scripts,
 using a local environment for \code{global.R}. It also serves \verb{www/} assets.
 This preview is for local development.
