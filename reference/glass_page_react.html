@@ -17,7 +17,7 @@ CSS lives, and the page keeps the JS without the look."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -119,9 +119,9 @@ the other mutators, including <code>setRefraction()</code> and <code>setIconStyl
 Wallpaper, type, and <code>--glass-*</code> tokens apply to the document. Those
 component classes are what pick up Liquid Glass. Do not set panel or text
 colors in the client's own CSS.</p>
-<p>Shadow roots do not see document class rules. <code>--glass-*</code> custom properties
-inherit. Call <code>window.shinyglass.adoptShadow(shadowRoot)</code> from the
-component that created the root to inject a <code>.glass-surface</code> rule.</p>
+<p>Shadow roots inherit the <code>--glass-*</code> values. To add the surface class
+inside a shadow tree, call this from the component that created it.</p>
+<p></p><div class="sourceCode js"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a><span class="bu">window</span><span class="op">.</span><span class="at">shinyglass</span><span class="op">.</span><span class="fu">adoptShadow</span>(shadowRoot)</span></code></pre><p></p></div>
 <p>For <code><a href="https://posit-dev.github.io/shinyreact/r/reference/page_react_html.html" class="external-link">shinyreact::page_react_html()</a></code>, pass
 <code><a href="glass_theme_dependencies.html">glass_theme_dependencies()</a></code> as <code>extra_deps</code>. That helper does not need
 shinyreact. It includes the React module.</p>
@@ -130,12 +130,6 @@ shinyreact. It includes the React module.</p>
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="glass_theme.html">glass_theme()</a></code>, <code><a href="glass_theme_dependencies.html">glass_theme_dependencies()</a></code>,
 <code><a href="glass_react_dependency.html">glass_react_dependency()</a></code></p>
-<p>Other glass themes:
-<code><a href="glass_flatten.html">glass_flatten()</a></code>,
-<code><a href="glass_page.html">glass_page()</a></code>,
-<code><a href="glass_theme.html">glass_theme()</a></code>,
-<code><a href="glass_theme_dependencies.html">glass_theme_dependencies()</a></code>,
-<code><a href="update_glass_theme.html">update_glass_theme()</a></code></p>
 <p>Other shinyreact glass:
 <code><a href="glass_react_dependency.html">glass_react_dependency()</a></code>,
 <code><a href="glass_theme_dependencies.html">glass_theme_dependencies()</a></code></p></div>

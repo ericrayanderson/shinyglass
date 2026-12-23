@@ -1,17 +1,16 @@
 # Liquid Glass theme for 'shiny'
 
-Create a
+Build a
 [`bslib::bs_theme()`](https://rstudio.github.io/bslib/reference/bs_theme.html)
-styled with a Liquid Glass look: translucent surfaces, backdrop blur,
-soft depth, and system typography. Pass the result to `theme =` on
+with translucent navigation, system typography and adaptive controls.
+For an existing app, use
+[`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md)
+to keep the original page and compose with its theme. For a new page,
+pass this theme to
 [`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html),
 [`navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html),
-[`bslib::page_sidebar()`](https://rstudio.github.io/bslib/reference/page_sidebar.html),
-or any other page function that accepts a bslib theme. For a
-[shinyreact](https://posit-dev.github.io/shinyreact/r/) client, use
-[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md)
-so the theme is passed as `theme` (an unnamed theme is not enough:
-shinyreact would suppress Bootstrap and drop this CSS).
+[`bslib::page_sidebar()`](https://rstudio.github.io/bslib/reference/page_sidebar.html)
+or another page function that accepts a bslib theme.
 
 ## Usage
 
@@ -70,8 +69,7 @@ glass_theme(
 
 - blur:
 
-  Backdrop blur radius in pixels. Default `36` matches the iOS 27
-  diffusion-first material.
+  CSS backdrop blur radius in pixels. Defaults to `36`.
 
 - saturation:
 
@@ -99,12 +97,11 @@ glass_theme(
 
 - intensity:
 
-  Liquid Glass intensity from `0` (Ultra Clear) to `1` (Tinted),
-  matching iOS 27 Settings -\> Appearance -\> Liquid Glass. Default
-  `0.5` (Apple's midpoint). The web cannot read the OS slider; use
+  Liquid Glass intensity from `0` (Ultra Clear) to `1` (Tinted). The
+  default `0.5` is the midpoint of the app's scale. Use
   [`glass_intensity_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_intensity_slider.md)
-  for the in-app control. Reduce Transparency and Increase Contrast
-  override the painted glass.
+  for a live preview. Reduce Transparency and Increase Contrast override
+  the painted glass.
 
 - tint:
 
@@ -153,10 +150,10 @@ glass_theme(
 
 - tokens:
 
-  Named list of public CSS token overrides (see
+  A named list of CSS overrides. For names and examples, see
   [`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md)
-  /
-  [`glass_add_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_add_tokens.md)).
+  and
+  [`glass_add_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_add_tokens.md).
 
 - refraction:
 
@@ -200,8 +197,8 @@ glass_theme(
 - floating_sidebar:
 
   `FALSE` (default). `TRUE` detaches bslib and `.glass-sidebar` panels
-  into a rounded glass card with margin (iPadOS 26 style). Off by
-  default so existing layouts keep their docked sidebar.
+  into a rounded glass card with a margin. Existing layouts keep their
+  docked sidebar by default.
 
 - pointer_specular:
 
@@ -219,10 +216,10 @@ glass_theme(
 
 - style:
 
-  `"default"`, `"clear"`, or `"tinted"`. Sets the starting `intensity`
-  when `intensity` is not given (`"clear"` is `0.12`, `"tinted"` is `1`)
-  and marks the page with `data-glass-style`. `"tinted"` is the most
-  readable option and passes the contrast audit.
+  One of `"default"`, `"clear"` and `"tinted"`. The page records this
+  choice in `data-glass-style`. If you omit `intensity`, clear starts at
+  `0.12` and tinted at `1`. Check contrast on the actual backdrop in
+  both appearances.
 
 - motion:
 
@@ -284,14 +281,17 @@ object suitable for 'shiny' page functions.
 
 ## Details
 
-Light and dark surface tokens are compiled into dual CSS custom-property
-packs. Switching `preset` at runtime (via
+Use
+[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md)
+for a [shinyreact](https://posit-dev.github.io/shinyreact/r/) client. It
+passes the named theme argument that enables Bootstrap.
+
+The stylesheet includes both light and dark colors. When the appearance
+changes, the runtime sets `data-glass-preset` on the root HTML element.
+Use
 [`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
-or `preset = "auto"`) updates
-`document.documentElement.dataset.glassPreset` without recompiling Sass
-or reloading the page. Accent color can also be updated live with
-[`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
-`primary=` (CSS variables).
+to switch the preset or accent without recompiling Sass or reloading the
+page.
 
 ## See also
 
@@ -304,8 +304,6 @@ or reloading the page. Accent color can also be updated live with
 Other glass themes:
 [`glass_flatten()`](https://ericrayanderson.github.io/shinyglass/reference/glass_flatten.md),
 [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
-[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md),
-[`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md),
 [`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
 
 ## Examples

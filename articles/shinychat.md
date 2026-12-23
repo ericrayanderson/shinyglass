@@ -1,8 +1,8 @@
 # shinychat
 
-shinychat 0.5 and bslib 0.12 offcanvas pick up the same iOS 27 defaults
-as the rest of a glass app: refraction, morph, press, and the scroll
-edge. Pass `theme = glass_theme()` to
+shinychat 0.5 and bslib 0.12 offcanvas use the same motion, materials
+and soft scroll edges as the rest of the app. Pass
+`theme = glass_theme()` to
 [`page_chat()`](https://posit-dev.github.io/shinychat/r/reference/page_chat.html).
 An embedded
 [`chat_ui()`](https://posit-dev.github.io/shinychat/r/reference/chat_ui.html)
@@ -28,11 +28,11 @@ ui <- page_chat(
 ```
 
 The header, history sidebar, and drawer are glass chrome. User bubbles
-are tinted pills. The composer is a floating pill, like the iOS 27
-Messages bar, and grows a fade when the transcript sits underneath it.
-Thinking rows, tool cards, citation chips (`<shiny-aside>`), attachment
-and text previews, toolbars, and the slash-command menu use the menu
-surface so they stay readable on the wallpaper.
+are tinted pills. The composer floats above the transcript. A soft edge
+keeps the text readable when messages scroll underneath it. Thinking
+rows, tool cards, citation chips (`<shiny-aside>`), attachment and text
+previews, toolbars, and the slash-command menu use the menu surface so
+they stay readable on the wallpaper.
 
 [`offcanvas()`](https://rstudio.github.io/bslib/reference/offcanvas.html)
 panels use the same material. They still slide with Bootstrap’s

@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -91,11 +91,11 @@
 
     
     
-<p>shinychat 0.5 and bslib 0.12 offcanvas pick up the same iOS 27
-defaults as the rest of a glass app: refraction, morph, press, and the
-scroll edge. Pass <code>theme = glass_theme()</code> to
-<code><a href="https://posit-dev.github.io/shinychat/r/reference/page_chat.html" class="external-link">page_chat()</a></code>. An embedded <code><a href="https://posit-dev.github.io/shinychat/r/reference/chat_ui.html" class="external-link">chat_ui()</a></code> inside any
-glass page uses the same CSS.</p>
+<p>shinychat 0.5 and bslib 0.12 offcanvas use the same motion, materials
+and soft scroll edges as the rest of the app. Pass
+<code>theme = glass_theme()</code> to <code><a href="https://posit-dev.github.io/shinychat/r/reference/page_chat.html" class="external-link">page_chat()</a></code>. An
+embedded <code><a href="https://posit-dev.github.io/shinychat/r/reference/chat_ui.html" class="external-link">chat_ui()</a></code> inside any glass page uses the same
+CSS.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a></span><span class="op">)</span></span>
@@ -113,9 +113,9 @@ glass page uses the same CSS.</p>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <p>The header, history sidebar, and drawer are glass chrome. User
-bubbles are tinted pills. The composer is a floating pill, like the iOS
-27 Messages bar, and grows a fade when the transcript sits underneath
-it. Thinking rows, tool cards, citation chips
+bubbles are tinted pills. The composer floats above the transcript. A
+soft edge keeps the text readable when messages scroll underneath it.
+Thinking rows, tool cards, citation chips
 (<code>&lt;shiny-aside&gt;</code>), attachment and text previews,
 toolbars, and the slash-command menu use the menu surface so they stay
 readable on the wallpaper.</p>

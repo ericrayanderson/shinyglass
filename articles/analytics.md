@@ -59,6 +59,25 @@ output$chart <- shiny::renderPlot({
 })
 ```
 
+## Let plots follow the session
+
+The optional [shinyglassviz
+package](https://github.com/ericrayanderson/shinyglass/tree/main/extras/shinyglassviz)
+works with shinyglass 1.0.0 or later. It keeps
+[`plotOutput()`](https://rdrr.io/pkg/shiny/man/plotOutput.html),
+including its click bindings, and follows each session’s light or dark
+appearance. The main package works independently. For a base plot, the
+server change can be as small as replacing
+[`renderPlot()`](https://rdrr.io/pkg/shiny/man/renderPlot.html).
+
+``` diff
+- output$distance <- renderPlot(plot(cars, pch = 19))
++ output$distance <- shinyglassviz::render_glass_plot(plot(cars, pch = 19))
+```
+
+The same renderer accepts a ggplot object. Use `save_glass_plot()` in a
+download handler to produce a PNG, PDF or SVG with an opaque background.
+
 ## Save a plot
 
 A browser background is separate from the plot file. Pass

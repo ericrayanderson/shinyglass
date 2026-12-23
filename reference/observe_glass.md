@@ -1,12 +1,8 @@
-# Observe every built-in glass control
+# Observe the appearance controls on a glass page
 
-Registers
-[`observe_glass_theme_toggle()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_theme_toggle.md),
-[`observe_glass_intensity()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_intensity.md),
-and
-[`observe_glass_accent()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_accent.md)
-with the default input ids used by
+Register the three observers for the optional control row in
 [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md).
+Each ID defaults to the one used by the page.
 
 ## Usage
 
@@ -26,37 +22,37 @@ observe_glass(
 
   Shiny server `input` and `session` objects.
 
-- toggle_id, intensity_id, accent_id:
+- toggle_id:
 
-  Character input ids matching the UI controls. Defaults
-  `"glass_toggle"`, `"glass_intensity"`, `"glass_accent"`.
+  Input ID of the appearance toggle.
+
+- intensity_id:
+
+  Input ID of the intensity slider.
+
+- accent_id:
+
+  Input ID of the accent selector.
 
 ## Value
 
 `NULL`, invisibly.
 
+## Details
+
+- [`observe_glass_theme_toggle()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_theme_toggle.md)
+  follows the appearance toggle.
+
+- [`observe_glass_intensity()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_intensity.md)
+  follows the intensity slider.
+
+- [`observe_glass_accent()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_accent.md)
+  follows the selected color.
+
 ## See also
 
 [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
-[`observe_glass_theme_toggle()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_theme_toggle.md),
-[`observe_glass_intensity()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_intensity.md),
-[`observe_glass_accent()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_accent.md)
-
-Other glass controls:
-[`glass_accent_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_accent_input.md),
-[`glass_intensity_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_intensity_slider.md),
-[`glass_plot_surface_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.md),
-[`glass_preset_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preset_input.md),
-[`glass_resolved_preset()`](https://ericrayanderson.github.io/shinyglass/reference/glass_resolved_preset.md),
-[`glass_scene_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_scene_input.md),
-[`glass_system_colors()`](https://ericrayanderson.github.io/shinyglass/reference/glass_system_colors.md),
-[`glass_theme_toggle()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_toggle.md),
-[`observe_glass_accent()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_accent.md),
-[`observe_glass_intensity()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_intensity.md),
-[`observe_glass_plot_surface()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_plot_surface.md),
-[`observe_glass_preset_input()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_preset_input.md),
-[`observe_glass_scene()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_scene.md),
-[`observe_glass_theme_toggle()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_theme_toggle.md)
+[`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
 
 ## Examples
 

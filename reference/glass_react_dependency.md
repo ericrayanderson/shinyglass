@@ -1,16 +1,8 @@
 # HTML dependency for the shinyreact components
 
 [`shinyreact::page_react()`](https://posit-dev.github.io/shinyreact/r/reference/page_react.html)
-serves `www/ui.js` as an ES module and exposes one React on
-`window.shinyreact`. `glass_react_dependency()` is the matching module,
-`inst/js/shinyglass-react.js`. It registers `useGlassTheme`,
-`GlassPage`, `GlassMain`, `GlassSidebar`, `GlassSurface`, `GlassCard`,
-`GlassStack`, `GlassButton`, `GlassTitle`, `GlassMuted`, `GlassRange`,
-and `GlassIntensitySlider` on `window.shinyglass` and as named exports.
-`useGlassTheme()` also reports `reducedTransparency`,
-`increasedContrast`, `forcedColors`, `reducedMotion`, `refraction`,
-`morph`, `press`, `scrollEdge`, `minimizeTabs`, `iconStyle`, and
-`floatingSidebar`.
+serves `www/ui.js` as an ES module. The matching shinyglass module is
+`inst/js/shinyglass-react.js`.
 
 ## Usage
 
@@ -25,31 +17,53 @@ An
 
 ## Details
 
-The module does not import React and does not bundle a second copy.
-Components call `window.shinyreact.React` when they render. Styling is
-class names (`.glass-page`, `.glass-sidebar`, `.glass-surface`,
-`.glass-button-primary`, and so on). Colors, blur, and radius come from
-the `--glass-*` custom properties already defined by
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md),
-so the React pieces stay in sync with the R and Python themes.
+Each named export is also available on `window.shinyglass`.
 
-[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md)
-bundles this dependency into the theme, which
-[`shiny::bootstrapPage()`](https://rdrr.io/pkg/shiny/man/bootstrapPage.html)
-emits before the app module. `www/ui.js` can read `window.shinyglass` at
-top level.
+- Use `GlassPage`, `GlassMain` and `GlassSidebar` for page layout.
+
+- Group content with `GlassSurface`, `GlassCard` and `GlassStack`.
+
+- Set type with `GlassTitle` and `GlassMuted`.
+
+- Add actions with `GlassButton`, `GlassRange` and
+  `GlassIntensitySlider`.
+
+- Read the active theme with the `useGlassTheme` hook.
+
+The hook exposes the accessibility preferences for motion, contrast,
+transparency and forced colors. It also reports the current settings for
+materials, motion, navigation and icons. For example, check
+`reducedMotion` before animating a custom control. In a function
+component, read just the fields you need.
+
+    const {
+      mode, preset, scene, material, intensity,
+      reducedTransparency, increasedContrast, forcedColors, reducedMotion,
+      refraction, refractionSupport, morph, press,
+      scrollEdge, minimizeTabs, iconStyle, floatingSidebar
+    } = window.shinyglass.useGlassTheme()
+
+Components share the React instance at `window.shinyreact.React`. Their
+classes, such as `.glass-page` and `.glass-surface`, use the color, blur
+and radius values defined by
+[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
+
+With
+[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md),
+the theme loads before the app module. The app can read
+`window.shinyglass` at the top of `www/ui.js`.
+
+Use
 [`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md)
-appends the same dependency for
-[`shinyreact::page_react_html()`](https://posit-dev.github.io/shinyreact/r/reference/page_react_html.html).
-A plain
+to include the same module on a
+[`shinyreact::page_react_html()`](https://posit-dev.github.io/shinyreact/r/reference/page_react_html.html)
+page. Classic Shiny pages using
 [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-does not load the module, so classic Shiny pages are unchanged.
+skip the React module.
 
-An npm package is intentionally not the distribution. shinyreact's
-default app has no build step, and htmltools serves this file at a
-versioned URL, so a hardcoded `import` in `www/ui.js` would break on
-every package version. The global matches how shinyreact itself is
-consumed.
+The R package serves this module at a versioned URL. Use the global
+variable in `www/ui.js` to keep the same code across package versions.
+The standalone npm package distributes the CSS for static sites.
 
 ## See also
 

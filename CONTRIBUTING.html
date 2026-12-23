@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -101,7 +101,7 @@
 <div class="section level2">
 <h2 id="community-examples">Community examples<a class="anchor" aria-label="anchor" href="#community-examples"></a></h2>
 <p>To suggest an example, open an issue with a public source link, the license, a short description of the app and the smallest change that applies the theme. To share just a profile, export it in the designer and paste the JSON in a code block. Use sample data you can publish. Leave private links, credentials and personal information out of all examples. Credit the authors and identify any changes to their work.</p>
-<p>The first examples are adaptations of the GPL-3 apps in <a href="../inst/shinyapps">inst/shinyapps</a>. To update them, install the R dependencies listed in the corresponding <code>inst/examples/dreamrs-*.R</code> files. The capture script runs three apps with their actual data and checks the outputs, controls and screenshots. Run from the repository root.</p>
+<p>The first examples are adaptations of the GPL-3 apps in <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/shinyapps" class="external-link">inst/shinyapps</a>. To update them, install the R dependencies listed in the corresponding <code>inst/examples/dreamrs-*.R</code> files. The capture script runs three apps with their actual data and checks the outputs, controls and screenshots. Run from the repository root.</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" tabindex="-1"></a><span class="ex">npm</span> ci <span class="at">--prefix</span> inst/scripts/browser</span>
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> inst/scripts/browser <span class="kw">&amp;&amp;</span> <span class="ex">npx</span> playwright install chromium<span class="kw">)</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="ex">Rscript</span> inst/scripts/capture-dreamrs-screenshots.R</span></code></pre></div>

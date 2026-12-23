@@ -122,7 +122,7 @@ second React.
 |----|----|
 | Cards or text ignore the glass colors | Remove app CSS that sets those colors. Use [`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md) or `glass_theme(tokens = list(blur = "28px"))`. |
 | The plot is a solid rectangle, or the series disappears on the wallpaper | `renderPlot(..., bg = "transparent")` and [`glass_plot_colors()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_colors.md). Or `plot_surface = "opaque"`. |
-| R cannot find `glass_app` or `glass_preview` | Check `packageVersion("shinyglass")`. Both functions require 1.0 or the development build. Restart R after updating. |
+| R cannot find `glass_app` or `glass_preview` | Check `packageVersion("shinyglass")`. Both functions require 1.0.0 or later. Restart R after updating. |
 | The Appearance button is missing | Set `controls = TRUE` in [`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md) or [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md). The menu works in the browser without a server observer. |
 | A separately added theme toggle, intensity slider or accent picker does nothing | Call `observe_glass(input, session)` for the standard IDs. Custom IDs need the matching `observe_glass_*()` helper. |
 | My phone still has a menu | A top-level dropdown or a custom navigation link keeps the original bar. Check `mobile` too. |

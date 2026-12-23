@@ -6,6 +6,14 @@ a framework launches the app, return `shinyglass::glass(ui)` from the
 page factory. Both routes preserve Bootstrap 5 themes and use the system
 appearance by default.
 
+## Details
+
+To preview a trusted local app, run
+[`glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md)
+in its folder. For a read-only look at the proposed edit, run
+[`glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md).
+Both accept a standard `app.R` or a split `ui.R` and `server.R` project.
+
 ## A small example
 
     library(shiny)
@@ -54,24 +62,31 @@ own navigation. The controls use the original inputs and Shiny bindings.
 |----|----|----|
 | Argument | Default | Allowed |
 | `preset` | `"auto"` | `"light"`, `"dark"`, `"auto"` |
-| `intensity` | `0.5` | number from `0` (Ultra Clear) to `1` (Tinted) |
-| `primary` | `"#007AFF"` | hex, [`rgb()`](https://rdrr.io/r/grDevices/rgb.html), or a name from [`glass_system_colors()`](https://ericrayanderson.github.io/shinyglass/reference/glass_system_colors.md) |
-| `material` | `"regular"` | `"regular"`. `"clear"` is deprecated |
+| `design` | `"adaptive"` | `"adaptive"`, `"classic"`, `"minimal"` |
+| `intensity` | `0.5` | From `0` (Ultra Clear) to `1` (Tinted) |
+| `primary` | `"#007AFF"` | Hex, RGB or a system color name |
+| `material` | `"regular"` | `"regular"` |
 | `plot_surface` | `"opaque"` | `"clear"`, `"opaque"` |
 | `scene` | `"default"` | `names(glass_scenes())` |
 | `persist` | `FALSE` | `TRUE` or `FALSE` |
-| `refraction`, `morph`, `press`, `scroll_edge`, `minimize_tabs` | `TRUE` | `TRUE` or `FALSE` |
+| `refraction`, `morph`, `press` | `TRUE` | `TRUE` or `FALSE` |
+| `scroll_edge`, `minimize_tabs` | `TRUE` | `TRUE` or `FALSE` |
 | `icon_style` | `"clear"` | `"clear"`, `"color"`, `"all"` |
 | `floating_sidebar` | `FALSE` | `TRUE` or `FALSE` |
 | `specular` | `TRUE` | `TRUE` or `FALSE` |
-| `pointer_specular`, `nav_pill`, `motion` | `TRUE` | `TRUE` or `FALSE` |
+| `pointer_specular`, `nav_pill` | `TRUE` | `TRUE` or `FALSE` |
+| `motion` | `TRUE` | `TRUE` or `FALSE` |
 | `style` | `"default"` | `"default"`, `"clear"`, `"tinted"` |
 | `font` | `"matched"` | `"matched"`, `"system"` |
 
+Use
+[`glass_system_colors()`](https://ericrayanderson.github.io/shinyglass/reference/glass_system_colors.md)
+to look up color names. Choose the design when building the page. To
+adjust a running app, see
 [`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
-changes these in a running app. `NULL` leaves that setting alone. When
-the user picks Auto, `input$glass_preset` stays `"auto"`. Plot ink must
-use
+for the settings that can change live. An argument of `NULL` leaves a
+setting alone. When the user picks Auto, `input$glass_preset` stays
+`"auto"`. Plot ink must use
 [`glass_resolved_preset()`](https://ericrayanderson.github.io/shinyglass/reference/glass_resolved_preset.md),
 which is `"light"` or `"dark"`.
 
@@ -89,10 +104,9 @@ To keep the earlier design use `design = "classic"` and
 
 ## Pitfalls
 
-- App CSS that sets panel or text colors fights the theme. Use
-  `--glass-*` tokens from
-  [`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md),
-  or `glass_theme(tokens = list(blur = "28px"))`.
+- Fixed text colors can become hard to read in dark mode. See
+  [`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md)
+  or try `glass_theme(tokens = list(blur = "28px"))`.
 
 - For transparent plots, pass `bg = "transparent"` to
   [`renderPlot()`](https://rdrr.io/pkg/shiny/man/renderPlot.html), or

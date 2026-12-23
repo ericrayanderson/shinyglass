@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,41 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="shinyglass-development-version">shinyglass (development version)<a class="anchor" aria-label="anchor" href="#shinyglass-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="1.0.0" id="shinyglass-100">shinyglass 1.0.0<a class="anchor" aria-label="anchor" href="#shinyglass-100"></a></h2>
+<div class="section level3">
+<h3 id="use-an-existing-app-1-0-0">Use an existing app<a class="anchor" aria-label="anchor" href="#use-an-existing-app-1-0-0"></a></h3>
+<ul><li>Replace <code>shinyApp(ui, server)</code> with <code>shinyglass::glass_app(ui, server)</code>. The launcher accepts the same six arguments, including launch options, the UI path and bookmarking. Existing IDs, modules and server code stay in place. No extra observer is required.</li>
+<li>Run <code><a href="../reference/glass_preview.html">glass_preview()</a></code> in a trusted app folder to try the change in memory. Use <code><a href="../reference/glass_audit.html">glass_migrate()</a></code> to inspect an edit without running the app or <code><a href="../reference/glass_audit.html">glass_audit()</a></code> to look for migration issues. These tools handle both <code>app.R</code> and split <code>ui.R</code> and <code>server.R</code> projects.</li>
+<li>Use <code>glass(ui)</code> when a framework launches the page, or apply <code><a href="../reference/glass.html">glass()</a></code> to an existing Bootstrap 5 theme. The wrapper keeps custom colors, fonts and rules and recognizes an already decorated page.</li>
+<li>A standard Shiny Bootstrap page without a theme moves to Bootstrap 5. Custom pages built with tags or templates can keep their own layout without adding Bootstrap. Explicit Bootstrap 3 and 4 themes and supported AdminLTE dashboards keep their original framework and receive an overlay. Use <code>strategy = "overlay"</code> for plugins that require the original Bootstrap version.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="changes-for-existing-users-1-0-0">Changes for existing users<a class="anchor" aria-label="anchor" href="#changes-for-existing-users-1-0-0"></a></h3>
+<ul><li>All public R functions from 0.6.0 keep their parameter order. <code><a href="../reference/glass_theme.html">glass_theme()</a></code> now defaults to <code>design = "adaptive"</code> and <code>preset = "auto"</code>. It follows the system appearance. For the earlier frosted treatment, set <code>design = "classic", preset = "light"</code>.</li>
+<li>
+<code><a href="../reference/glass_page.html">glass_page()</a></code> starts with a neutral background, no control row and persistence off. To restore the earlier page settings, use <code>design = "classic", scene = "tahoe", controls = TRUE, persist = TRUE</code>. Keep the existing observer for this row. On the new launcher, <code>controls = TRUE</code> adds a client-side appearance menu.</li>
+<li>Plot panels are opaque by default in adaptive and minimal designs. <code><a href="../reference/glass_plot_surface_input.html">glass_plot_surface_input()</a></code> starts on opaque. Choose <code>plot_surface = "clear"</code> on the theme and <code>selected = "clear"</code> on the input for transparent panels. Plot files still have their own background settings.</li>
+<li>Version 1.0.0 requires Shiny 1.8.0, bslib 0.6.2, htmltools 0.5.7 and sass 0.4.9 or later. These versions support Bootstrap 5.3, color modes and the responsive components used by the package.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="navigation-and-materials-1-0-0">Navigation and materials<a class="anchor" aria-label="anchor" href="#navigation-and-materials-1-0-0"></a></h3>
+<ul><li>Adaptive pages give navigation and actions the glass treatment while keeping charts, tables and reading surfaces steady. <code><a href="../reference/glass_config.html">glass_surface()</a></code> controls individual regions. <code>design = "minimal"</code> reduces decoration.</li>
+<li>Simple top-level tabs become floating bottom navigation on phones. Each tab remembers its scroll position. Tap the selected tab to return to the top. Large titles compact on scroll and leave room for controls. Supported collapsible sidebars open as sheets. Set <code>mobile = FALSE</code> to retain a custom phone layout.</li>
+<li>Surface highlights, refraction, scroll edges and transitions adapt to geometry, device capabilities and accessibility preferences. Safari and Firefox use blur, tint and highlights where displacement filters are unavailable. <code><a href="../reference/glass_lens.html">glass_lens()</a></code> offers optional image-based optics.</li>
+<li>A new collection of controls, shortcuts, status displays and outline icons works alongside native Shiny and bslib components. Dashboard layouts support pointer and keyboard rearrangement.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="appearance-data-and-accessibility-1-0-0">Appearance, data and accessibility<a class="anchor" aria-label="anchor" href="#appearance-data-and-accessibility-1-0-0"></a></h3>
+<ul><li>Share settings with <code><a href="../reference/glass_config.html">glass_config()</a></code>, named profiles and JSON files. Persistence, appearance controls and local diagnostics are opt-in. The browser designer previews settings, derives colors from a local logo, and generates R and Python calls.</li>
+<li>New palettes, widget helpers and plot export options coordinate data colors. The separate, optional <code>shinyglassviz</code> package renders plots for the current session and saves them on a solid background.</li>
+<li>Support includes reduced motion and transparency, increased contrast, forced colors, keyboard use, right-to-left layouts, large text and print. <code>strategy = "static"</code> adds an external stylesheet without shinyglass scripts or Sass compilation.</li>
+</ul></div>
+<div class="section level3">
+<h3 id="examples-and-companion-tools-1-0-0">Examples and companion tools<a class="anchor" aria-label="anchor" href="#examples-and-companion-tools-1-0-0"></a></h3>
+<ul><li>Browse 20 apps with <code><a href="../reference/glass_demo.html">glass_demo()</a></code>. Each includes a plain version that differs only at launch. <code><a href="../reference/glass_project.html">glass_project()</a></code> creates starter, desktop and installable mobile projects.</li>
+<li>Shiny for Python gets <code><a href="../reference/glass_app.html">glass_app()</a></code>, an in-memory preview with <code>python -m shinyglass</code>, matching profiles and the same starter apps. Use Python 3.9, Shiny 1.2.0 and htmltools 0.6.0 or later.</li>
+<li>The documentation includes an interactive gallery, a captioned walkthrough, an editor that runs R in the browser, an icon library, design tokens and browser test reports. A Quarto extension, standalone CSS and a local Figma plugin live in the repository.</li>
+</ul></div>
 </div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.6.0" id="shinyglass-060">shinyglass 0.6.0<a class="anchor" aria-label="anchor" href="#shinyglass-060"></a></h2><p class="text-muted">CRAN release: 2026-11-01</p>

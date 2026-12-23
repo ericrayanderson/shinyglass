@@ -85,9 +85,7 @@ A Shiny UI tag list suitable as `shinyApp(ui = ...)`.
 
 Other glass themes:
 [`glass_flatten()`](https://ericrayanderson.github.io/shinyglass/reference/glass_flatten.md),
-[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md),
 [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md),
-[`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md),
 [`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
 
 ## Examples

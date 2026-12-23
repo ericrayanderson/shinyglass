@@ -112,9 +112,16 @@ yourself. A preview can read an older `shinyServer(function(...) {...})`
 at the end of `server.R`. Projects that explicitly look for bindings in
 `.GlobalEnv` should use their normal launcher to verify the final edit.
 
-For a custom component fragment with no Bootstrap page, apply glass at
-the containing page. Use an explicit `strategy = "overlay"` on a custom
-HTML shell if you want the host to supply its own stylesheets.
+If the whole UI is a
+[`tagList()`](https://rstudio.github.io/htmltools/reference/tagList.html),
+[`div()`](https://rstudio.github.io/htmltools/reference/builder.html),
+[`uiOutput()`](https://rdrr.io/pkg/shiny/man/htmlOutput.html),
+[`htmlOutput()`](https://rdrr.io/pkg/shiny/man/htmlOutput.html) or
+[`htmlTemplate()`](https://rstudio.github.io/htmltools/reference/htmlTemplate.html),
+the same migration works. Without a Shiny Bootstrap dependency, the
+wrapper adds the overlay automatically. The original framework stays in
+place. Put the wrapper on the containing page when these tags are
+fragments inside a larger app.
 
 ## Keep your bslib theme
 
@@ -175,19 +182,53 @@ the
 [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
 wrapper.
 
-## Moving from an earlier shinyglass version
+## Moving from shinyglass 0.6
 
-Keep an existing theme or page helper if the app already uses one. For
-the familiar frosted-card treatment, set `design = "classic"` and
-`preset = "light"` explicitly. For content-led pages, use
-`design = "adaptive"` and `preset = "auto"`. Choose `mobile = FALSE` if
-you already supply phone navigation. Replace the deprecated
-`material = "clear"` argument with `intensity = 0.12`. Read the
+Version 1.0 keeps the existing R functions and their argument order. If
+the app already uses
+[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
+or
+[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
+keep that entry point. A second wrapper is unnecessary. Check the
+following defaults after updating.
+
+| Call | In 0.6 | In 1.0 |
+|:---|:---|:---|
+| [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md) | Light appearance, frosted cards and clear plot panels | System appearance, adaptive materials and opaque plot panels |
+| [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md) | Tahoe wallpaper, visible theme controls and saved choices | Neutral background, controls and persistence off, opaque plot panels |
+| [`glass_plot_surface_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.md) | Selects clear | Selects opaque |
+| Simple top-level tabs and collapsible sidebars | Host layout | Phone tabs and sidebar sheets on supported pages |
+
+To keep the earlier theme, use
+`glass_theme(design = "classic", preset = "light")`. To approximate the
+previous page defaults, pass these settings to the existing page helper.
+Keep any
+[`observe_glass()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass.md)
+call for the control row.
+
+``` r
+
+ui <- shinyglass::glass_page(
+  shiny::plotOutput("trend"),
+  design = "classic", scene = "tahoe", preset = "auto",
+  controls = TRUE, persist = TRUE, plot_surface = "clear"
+)
+```
+
+If the app includes a surface selector, give it the same
+`selected = "clear"` setting. The browser panel and a plot’s own
+background are independent. For the new appearance with your app’s
+existing phone navigation, set `mobile = FALSE` on the launcher or
+theme. Replace the deprecated `material = "clear"` with
+`intensity = 0.12`.
+
+For pinned projects, use Shiny 1.8.0, bslib 0.6.2, htmltools 0.5.7 and
+sass 0.4.9 or later. See the [compatibility
+table](https://ericrayanderson.github.io/shinyglass/articles/compatibility.md),
 [interface
 guide](https://ericrayanderson.github.io/shinyglass/articles/interface.md)
-for the material hierarchy and the [accessibility
-guide](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md)
-for verification.
+and [accessibility
+checks](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md).
 
 ## Shiny for Python
 

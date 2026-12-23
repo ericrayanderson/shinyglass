@@ -20,7 +20,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -185,10 +185,12 @@ its result yourself. A preview can read an older
 <code>server.R</code>. Projects that explicitly look for bindings in
 <code>.GlobalEnv</code> should use their normal launcher to verify the
 final edit.</p>
-<p>For a custom component fragment with no Bootstrap page, apply glass
-at the containing page. Use an explicit
-<code>strategy = "overlay"</code> on a custom HTML shell if you want the
-host to supply its own stylesheets.</p>
+<p>If the whole UI is a <code><a href="https://rstudio.github.io/htmltools/reference/tagList.html" class="external-link">tagList()</a></code>, <code><a href="https://rstudio.github.io/htmltools/reference/builder.html" class="external-link">div()</a></code>,
+<code><a href="https://rdrr.io/pkg/shiny/man/htmlOutput.html" class="external-link">uiOutput()</a></code>, <code><a href="https://rdrr.io/pkg/shiny/man/htmlOutput.html" class="external-link">htmlOutput()</a></code> or
+<code><a href="https://rstudio.github.io/htmltools/reference/htmlTemplate.html" class="external-link">htmlTemplate()</a></code>, the same migration works. Without a Shiny
+Bootstrap dependency, the wrapper adds the overlay automatically. The
+original framework stays in place. Put the wrapper on the containing
+page when these tags are fragments inside a larger app.</p>
 </div>
 <div class="section level2">
 <h2 id="keep-your-bslib-theme">Keep your bslib theme<a class="anchor" aria-label="anchor" href="#keep-your-bslib-theme"></a>
@@ -241,26 +243,77 @@ the proposed edit in version control. To roll back, restore the original
 line or remove the <code><a href="../reference/glass.html">glass()</a></code> wrapper.</p>
 </div>
 <div class="section level2">
-<h2 id="moving-from-an-earlier-shinyglass-version">Moving from an earlier shinyglass version<a class="anchor" aria-label="anchor" href="#moving-from-an-earlier-shinyglass-version"></a>
+<h2 id="moving-from-shinyglass-0-6">Moving from shinyglass 0.6<a class="anchor" aria-label="anchor" href="#moving-from-shinyglass-0-6"></a>
 </h2>
-<p>Keep an existing theme or page helper if the app already uses one.
-For the familiar frosted-card treatment, set
-<code>design = "classic"</code> and <code>preset = "light"</code>
-explicitly. For content-led pages, use <code>design = "adaptive"</code>
-and <code>preset = "auto"</code>. Choose <code>mobile = FALSE</code> if
-you already supply phone navigation. Replace the deprecated
-<code>material = "clear"</code> argument with
-<code>intensity = 0.12</code>. Read the <a href="interface.html">interface guide</a> for the material hierarchy and
-the <a href="accessibility.html">accessibility guide</a> for
-verification.</p>
+<p>Version 1.0 keeps the existing R functions and their argument order.
+If the app already uses <code><a href="../reference/glass_theme.html">glass_theme()</a></code> or
+<code><a href="../reference/glass_page.html">glass_page()</a></code>, keep that entry point. A second wrapper is
+unnecessary. Check the following defaults after updating.</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Call</th>
+<th align="left">In 0.6</th>
+<th align="left">In 1.0</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code><a href="../reference/glass_theme.html">glass_theme()</a></code></td>
+<td align="left">Light appearance, frosted cards and clear plot
+panels</td>
+<td align="left">System appearance, adaptive materials and opaque plot
+panels</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="../reference/glass_page.html">glass_page()</a></code></td>
+<td align="left">Tahoe wallpaper, visible theme controls and saved
+choices</td>
+<td align="left">Neutral background, controls and persistence off,
+opaque plot panels</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="../reference/glass_plot_surface_input.html">glass_plot_surface_input()</a></code></td>
+<td align="left">Selects clear</td>
+<td align="left">Selects opaque</td>
+</tr>
+<tr class="even">
+<td align="left">Simple top-level tabs and collapsible sidebars</td>
+<td align="left">Host layout</td>
+<td align="left">Phone tabs and sidebar sheets on supported pages</td>
+</tr>
+</tbody>
+</table>
+<p>To keep the earlier theme, use
+<code>glass_theme(design = "classic", preset = "light")</code>. To
+approximate the previous page defaults, pass these settings to the
+existing page helper. Keep any <code><a href="../reference/observe_glass.html">observe_glass()</a></code> call for the
+control row.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_page.html">glass_page</a></span><span class="op">(</span></span>
+<span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"trend"</span><span class="op">)</span>,</span>
+<span>  design <span class="op">=</span> <span class="st">"classic"</span>, scene <span class="op">=</span> <span class="st">"tahoe"</span>, preset <span class="op">=</span> <span class="st">"auto"</span>,</span>
+<span>  controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span>, plot_surface <span class="op">=</span> <span class="st">"clear"</span></span>
+<span><span class="op">)</span></span></code></pre></div>
+<p>If the app includes a surface selector, give it the same
+<code>selected = "clear"</code> setting. The browser panel and a plot’s
+own background are independent. For the new appearance with your app’s
+existing phone navigation, set <code>mobile = FALSE</code> on the
+launcher or theme. Replace the deprecated
+<code>material = "clear"</code> with <code>intensity = 0.12</code>.</p>
+<p>For pinned projects, use Shiny 1.8.0, bslib 0.6.2, htmltools 0.5.7
+and sass 0.4.9 or later. See the <a href="compatibility.html">compatibility table</a>, <a href="interface.html">interface guide</a> and <a href="accessibility.html">accessibility checks</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="shiny-for-python">Shiny for Python<a class="anchor" aria-label="anchor" href="#shiny-for-python"></a>
 </h2>
 <p>For a Core app, keep the same server, UI and app options.</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
-<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
+<span id="cb10-2"><a href="#cb10-2" tabindex="-1"></a></span>
+<span id="cb10-3"><a href="#cb10-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
 <p>Use <code>glass_audit("app.py")</code> or
 <code>glass_migrate("app.py")</code> from <code>shinyglass</code> to
 preview a direct Core launcher. For an Express app, choose a theme

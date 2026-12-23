@@ -57,10 +57,10 @@ deprecated and maps to intensity `0.12`. Wallpaper, type, and
 what pick up Liquid Glass. Do not set panel or text colors in the
 client's own CSS.
 
-Shadow roots do not see document class rules. `--glass-*` custom
-properties inherit. Call `window.shinyglass.adoptShadow(shadowRoot)`
-from the component that created the root to inject a `.glass-surface`
-rule.
+Shadow roots inherit the `--glass-*` values. To add the surface class
+inside a shadow tree, call this from the component that created it.
+
+    window.shinyglass.adoptShadow(shadowRoot)
 
 For
 [`shinyreact::page_react_html()`](https://posit-dev.github.io/shinyreact/r/reference/page_react_html.html),
@@ -74,13 +74,6 @@ React module.
 [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md),
 [`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md),
 [`glass_react_dependency()`](https://ericrayanderson.github.io/shinyglass/reference/glass_react_dependency.md)
-
-Other glass themes:
-[`glass_flatten()`](https://ericrayanderson.github.io/shinyglass/reference/glass_flatten.md),
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md),
-[`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md),
-[`update_glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/update_glass_theme.md)
 
 Other shinyreact glass:
 [`glass_react_dependency()`](https://ericrayanderson.github.io/shinyglass/reference/glass_react_dependency.md),

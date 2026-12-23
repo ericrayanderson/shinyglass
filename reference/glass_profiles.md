@@ -44,9 +44,11 @@ glass_import_profile(text = NULL, file = NULL)
 
 ## Value
 
-`glass_profiles()` returns descriptions indexed by name.
-`glass_profile()` and `glass_import_profile()` return named lists.
-`glass_export_profile()` returns a JSON string.
+- `glass_profiles()` returns descriptions indexed by name.
+
+- `glass_profile()` and `glass_import_profile()` return named lists.
+
+- `glass_export_profile()` returns a JSON string.
 
 ## Details
 

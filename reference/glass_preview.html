@@ -17,7 +17,7 @@ or glass() at the end of ui.R."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -113,7 +113,8 @@ or make other changes of its own. Use <code><a href="glass_audit.html">glass_mig
 edit without running code.</p>
 <p>A single file must return one direct <code>shinyApp(...)</code> or
 <code>shiny::shinyApp(...)</code> call, optionally assigned to a name. Split
-apps must return a standard page in <code>ui.R</code> and a function in <code>server.R</code>.
+apps must return a recognized page, tag tree, template or UI function
+in <code>ui.R</code> and a function in <code>server.R</code>.
 The preview shares <code>global.R</code> and <code>R/</code> helpers between the two scripts,
 using a local environment for <code>global.R</code>. It also serves <code>www/</code> assets.
 This preview is for local development.</p>

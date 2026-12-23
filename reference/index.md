@@ -43,7 +43,7 @@ Create and update a Liquid Glass theme for your Shiny app.
   buttons on the server
 
 - [`glass_intensity_slider()`](https://ericrayanderson.github.io/shinyglass/reference/glass_intensity_slider.md)
-  : Liquid Glass intensity slider (iOS 27-style)
+  : Liquid Glass intensity slider
 
 - [`observe_glass_intensity()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass_intensity.md)
   :
@@ -89,7 +89,7 @@ Create and update a Liquid Glass theme for your Shiny app.
   : HTML dependency for the shinyreact components
 
 - [`observe_glass()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass.md)
-  : Observe every built-in glass control
+  : Observe the appearance controls on a glass page
 
 - [`glass_scenes()`](https://ericrayanderson.github.io/shinyglass/reference/glass_scenes.md)
   : Named wallpaper scenes

@@ -1,10 +1,11 @@
 # Coordinate interactive charts, tables and maps
 
 Call inside a render expression with `input = input` for automatic mode
-updates. For maps, supply the returned list to
-[`do.call()`](https://rdrr.io/r/base/do.call.html) with
-`mapgl::popup_style`, `mapgl::tooltip_style` or `leaflet::popupOptions`.
-Pass the table theme to `reactable::reactable(theme = ...)`.
+updates. For Leaflet maps, use
+[`do.call()`](https://rdrr.io/r/base/do.call.html) to pass the list to
+`leaflet::popupOptions`. For `mapgl`, use `mapgl::popup_style` or
+`mapgl::tooltip_style`. Pass the table theme to
+`reactable::reactable(theme = ...)`.
 
 ## Usage
 

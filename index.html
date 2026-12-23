@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="index.html">shinyglass</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">0.6.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Released version">1.0.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -94,7 +94,7 @@
 <div class="section level2">
 <h2 id="install">Install<a class="anchor" aria-label="anchor" href="#install"></a>
 </h2>
-<p>The one-line launcher is in the 1.0 development build. The current CRAN release (0.6.0) uses the earlier theme API.</p>
+<p>The launcher and preview require <strong>shinyglass 1.0.0 or later</strong>. Install from GitHub while CRAN carries an earlier version. If your project pins dependencies, use Shiny 1.8.0 and bslib 0.6.2 or later.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ericrayanderson/shinyglass"</span><span class="op">)</span></span></code></pre></div>
@@ -140,7 +140,7 @@
 </tbody>
 </table>
 <p>Choose one route. To see the proposed edit without running any app code, try <code>shinyglass::glass_migrate("app.R")</code>. Use <code>shinyglass::glass_audit(".")</code> to check a larger project for common migration issues.</p>
-<p>A Bootstrap 5 theme keeps its colors and fonts. Classic Shiny pages without an explicit theme upgrade to Bootstrap 5. For older plugins that need the original Bootstrap, use <code>strategy = "overlay"</code>. Explicit Bootstrap 3 and 4 themes and supported AdminLTE dashboards use this overlay automatically. <a href="https://ericrayanderson.github.io/shinyglass/articles/migrating.html">Read the migration guide</a>.</p>
+<p>A Bootstrap 5 theme keeps its colors and fonts. Classic Shiny pages without an explicit theme upgrade to Bootstrap 5. For older plugins that need the original Bootstrap, use <code>strategy = "overlay"</code>. Explicit Bootstrap 3 and 4 themes and supported AdminLTE dashboards use this overlay automatically. A page built from HTML tags or a template can keep its own styles without adding Bootstrap. <a href="https://ericrayanderson.github.io/shinyglass/articles/migrating.html">Read the migration guide</a>.</p>
 </div>
 <div class="section level2">
 <h2 id="what-changes">What changes<a class="anchor" aria-label="anchor" href="#what-changes"></a>
@@ -152,11 +152,18 @@
 <p>The design follows Apple’s <a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass" class="external-link">Liquid Glass guidance</a> within browser capabilities. Supported Chromium browsers can refract the backdrop. Safari and Firefox use blur, highlights and tint. System settings for reduced motion, reduced transparency and contrast take priority where the browser exposes them.</p>
 </div>
 <div class="section level2">
+<h2 id="plots-that-follow-the-app">Plots that follow the app<a class="anchor" aria-label="anchor" href="#plots-that-follow-the-app"></a>
+</h2>
+<p>The launcher keeps existing plots intact. For a plot that redraws when the visitor changes appearance, the optional <a href="https://github.com/ericrayanderson/shinyglass/tree/main/extras/shinyglassviz" class="external-link">shinyglassviz package</a> provides a replacement for <code>renderPlot()</code>. It also saves PNG, PDF and SVG files with a solid background.</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="st">- output$distance &lt;- renderPlot(plot(cars, pch = 19))</span></span>
+<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a><span class="va">+ output$distance &lt;- shinyglassviz::render_glass_plot(plot(cars, pch = 19))</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="explore">Explore<a class="anchor" aria-label="anchor" href="#explore"></a>
 </h2>
 <ul>
 <li>
-<a href="https://ericrayanderson.github.io/shinyglass/designer/index.html">Theme designer</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/interface.html">interface design</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/theming.html">theming</a>
+<a href="https://ericrayanderson.github.io/shinyglass/designer/index.html">Theme designer</a>, <a href="https://ericrayanderson.github.io/shinyglass/articles/interface.html">interface design</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/theming.html">theming</a>
 </li>
 <li>
 <a href="https://ericrayanderson.github.io/shinyglass/articles/starters.html">Starter projects</a> and <a href="https://ericrayanderson.github.io/shinyglass/articles/analytics.html">data displays</a>
@@ -169,7 +176,7 @@
 </li>
 </ul>
 <p>To try the 40 optional component helpers with a live Shiny session, run</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/component-gallery.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Hosted examples include <a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">Harbor notes</a>, <a href="https://ericrayanderson.shinyapps.io/glass-demo/" class="external-link">Basics</a>, <a href="https://ericrayanderson.shinyapps.io/glass-dashboard/" class="external-link">Dashboard</a>, <a href="https://ericrayanderson.shinyapps.io/glass-inputs/" class="external-link">Inputs</a> and <a href="https://ericrayanderson.shinyapps.io/glass-olympics/" class="external-link">Olympic medals</a>. Deployed examples can use an earlier version.</p>
 </div>

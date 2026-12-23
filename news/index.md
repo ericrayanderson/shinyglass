@@ -1,6 +1,107 @@
 # Changelog
 
-## shinyglass (development version)
+## shinyglass 1.0.0
+
+### Use an existing app
+
+- Replace `shinyApp(ui, server)` with
+  `shinyglass::glass_app(ui, server)`. The launcher accepts the same six
+  arguments, including launch options, the UI path and bookmarking.
+  Existing IDs, modules and server code stay in place. No extra observer
+  is required.
+- Run
+  [`glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md)
+  in a trusted app folder to try the change in memory. Use
+  [`glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md)
+  to inspect an edit without running the app or
+  [`glass_audit()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md)
+  to look for migration issues. These tools handle both `app.R` and
+  split `ui.R` and `server.R` projects.
+- Use `glass(ui)` when a framework launches the page, or apply
+  [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+  to an existing Bootstrap 5 theme. The wrapper keeps custom colors,
+  fonts and rules and recognizes an already decorated page.
+- A standard Shiny Bootstrap page without a theme moves to Bootstrap 5.
+  Custom pages built with tags or templates can keep their own layout
+  without adding Bootstrap. Explicit Bootstrap 3 and 4 themes and
+  supported AdminLTE dashboards keep their original framework and
+  receive an overlay. Use `strategy = "overlay"` for plugins that
+  require the original Bootstrap version.
+
+### Changes for existing users
+
+- All public R functions from 0.6.0 keep their parameter order.
+  [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
+  now defaults to `design = "adaptive"` and `preset = "auto"`. It
+  follows the system appearance. For the earlier frosted treatment, set
+  `design = "classic", preset = "light"`.
+- [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)
+  starts with a neutral background, no control row and persistence off.
+  To restore the earlier page settings, use
+  `design = "classic", scene = "tahoe", controls = TRUE, persist = TRUE`.
+  Keep the existing observer for this row. On the new launcher,
+  `controls = TRUE` adds a client-side appearance menu.
+- Plot panels are opaque by default in adaptive and minimal designs.
+  [`glass_plot_surface_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.md)
+  starts on opaque. Choose `plot_surface = "clear"` on the theme and
+  `selected = "clear"` on the input for transparent panels. Plot files
+  still have their own background settings.
+- Version 1.0.0 requires Shiny 1.8.0, bslib 0.6.2, htmltools 0.5.7 and
+  sass 0.4.9 or later. These versions support Bootstrap 5.3, color modes
+  and the responsive components used by the package.
+
+### Navigation and materials
+
+- Adaptive pages give navigation and actions the glass treatment while
+  keeping charts, tables and reading surfaces steady.
+  [`glass_surface()`](https://ericrayanderson.github.io/shinyglass/reference/glass_config.md)
+  controls individual regions. `design = "minimal"` reduces decoration.
+- Simple top-level tabs become floating bottom navigation on phones.
+  Each tab remembers its scroll position. Tap the selected tab to return
+  to the top. Large titles compact on scroll and leave room for
+  controls. Supported collapsible sidebars open as sheets. Set
+  `mobile = FALSE` to retain a custom phone layout.
+- Surface highlights, refraction, scroll edges and transitions adapt to
+  geometry, device capabilities and accessibility preferences. Safari
+  and Firefox use blur, tint and highlights where displacement filters
+  are unavailable.
+  [`glass_lens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_lens.md)
+  offers optional image-based optics.
+- A new collection of controls, shortcuts, status displays and outline
+  icons works alongside native Shiny and bslib components. Dashboard
+  layouts support pointer and keyboard rearrangement.
+
+### Appearance, data and accessibility
+
+- Share settings with
+  [`glass_config()`](https://ericrayanderson.github.io/shinyglass/reference/glass_config.md),
+  named profiles and JSON files. Persistence, appearance controls and
+  local diagnostics are opt-in. The browser designer previews settings,
+  derives colors from a local logo, and generates R and Python calls.
+- New palettes, widget helpers and plot export options coordinate data
+  colors. The separate, optional `shinyglassviz` package renders plots
+  for the current session and saves them on a solid background.
+- Support includes reduced motion and transparency, increased contrast,
+  forced colors, keyboard use, right-to-left layouts, large text and
+  print. `strategy = "static"` adds an external stylesheet without
+  shinyglass scripts or Sass compilation.
+
+### Examples and companion tools
+
+- Browse 20 apps with
+  [`glass_demo()`](https://ericrayanderson.github.io/shinyglass/reference/glass_demo.md).
+  Each includes a plain version that differs only at launch.
+  [`glass_project()`](https://ericrayanderson.github.io/shinyglass/reference/glass_project.md)
+  creates starter, desktop and installable mobile projects.
+- Shiny for Python gets
+  [`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md),
+  an in-memory preview with `python -m shinyglass`, matching profiles
+  and the same starter apps. Use Python 3.9, Shiny 1.2.0 and htmltools
+  0.6.0 or later.
+- The documentation includes an interactive gallery, a captioned
+  walkthrough, an editor that runs R in the browser, an icon library,
+  design tokens and browser test reports. A Quarto extension, standalone
+  CSS and a local Figma plugin live in the repository.
 
 ## shinyglass 0.6.0
 

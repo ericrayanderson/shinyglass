@@ -159,7 +159,7 @@ glass_theme(
   radius = "1.5rem",
   material = "regular", # "clear" is deprecated; use a low intensity
   plot_surface = "opaque", # or "clear" for a transparent host
-  intensity = 0.5,      # 0 Ultra Clear to 1 Tinted (iOS 27 midpoint)
+  intensity = 0.5,      # 0 Ultra Clear to 1 Tinted
   tint = TRUE,      # sample plot/image colors into glass surfaces
   specular = TRUE,  # static top and bottom highlights (no pointer tilt)
   nav_morph = TRUE, # compact navbar while scrolling down
@@ -177,8 +177,9 @@ glass_theme(
 `material = "clear"` is deprecated. Use a low `intensity` (Ultra Clear
 is `0`) when chrome sits over rich media and labels stay bold. Omitting
 `intensity` with `material = "clear"` still maps to `0.12` and warns.
-What changed in 0.5.0, and how to sit closer to the previous look, is
-[`vignette("migrating")`](https://ericrayanderson.github.io/shinyglass/articles/migrating.md).
+See the [migration
+guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.md)
+for the changes in 1.0.0 and options for keeping an earlier appearance.
 
 Reduce Transparency (the OS setting) paints opaque fills and turns
 backdrop blur off, including before JavaScript runs. Increase Contrast
@@ -192,8 +193,8 @@ active pill, without the spring, when motion is reduced.
 about 1.5). Safari and Firefox ignore the displacement map and keep blur
 plus tint. `icon_style = "clear"` is the default for bar and button
 icons. Light mode uses near-black ink, not pure white, so the glyph
-stays above the contrast floor. `floating_sidebar = TRUE` is the opt-in
-iPadOS 26 detached sidebar.
+stays above the contrast floor. `floating_sidebar = TRUE` detaches the
+sidebar from the page edge.
 
 The default `plot_surface = "opaque"` keeps charts and tables on a
 steady background. The classic design uses `"clear"`, which allows
@@ -257,10 +258,10 @@ default values for a pack. Live updates:
 `update_glass_theme(session, tokens = list(blur = "40px"))` or
 `window.shinyglass.setTokens({ "--glass-blur": "40px" })`.
 
-Use \[glass_intensity_slider()\] for a live Ultra Clear → Tinted
-control. It mirrors iOS 27 **Settings → Appearance → Liquid Glass**. The
-web cannot read that OS slider, so the in-app control is intentional. It
-is the supported way to match the system look from a Shiny app:
+Use \[glass_intensity_slider()\] for a live Ultra Clear to Tinted
+control. The app uses its own scale. A browser can follow light and dark
+appearance, but it cannot read the device’s Liquid Glass intensity
+setting.
 
 ``` r
 

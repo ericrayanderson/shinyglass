@@ -161,9 +161,7 @@ spectrum (see
 Other glass themes:
 [`glass_flatten()`](https://ericrayanderson.github.io/shinyglass/reference/glass_flatten.md),
 [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
-[`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md),
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md),
-[`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md)
+[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
 
 ## Examples
 
