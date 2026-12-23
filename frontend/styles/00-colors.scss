@@ -1,0 +1,30 @@
+// WCAG relative luminance without rounding at the black/white crossover.
+// tools/frontend.py emits a linear sRGB table, including standalone builds.
+// At the crossing of the two contrast curves either ink exceeds 4.5:1.
+$sg-srgb: (
+  /* SG_SRGB_TABLE */
+);
+@function glass-luminance($fill) {
+  @return .2126 * nth($sg-srgb, red($fill) + 1) +
+      .7152 * nth($sg-srgb, green($fill) + 1) +
+      .0722 * nth($sg-srgb, blue($fill) + 1);
+}
+
+@function glass-on($fill, $light: #fff, $dark: #000) {
+  @if type-of($fill) != color { @return $light; }
+  @if glass-luminance($fill) > .1791287847 { @return $dark; }
+  @return $light;
+}
+
+// Keep a semantic hue recognizable on paper. Allow headroom for the
+// outline button's light hover treatment and the dark reading surface.
+@function glass-tone($fill, $dark) {
+  @if type-of($fill) != color { @return var(--sg-ink); }
+  $end: if($dark, #fff, #000);
+  @for $i from 0 through 20 {
+    $tone: mix($end, rgba($fill, 1), $i * 5%);
+    $l: glass-luminance($tone);
+    @if ($dark and $l >= .33) or (not $dark and $l <= .13) { @return $tone; }
+  }
+  @return $end;
+}

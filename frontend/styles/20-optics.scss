@@ -47,7 +47,7 @@ html[data-glass-icon-style="clear"] {
   .navbar :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
   .nav-link :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
   .glass-tabbar :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
-  .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info) :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .btn:not(.shiny-download-link):not([class*="btn-outline-"]):not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info) :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
   .glass-button:not(.glass-button-primary) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
     color: var(--glass-icon-clear, var(--glass-body-color));
     filter: drop-shadow(0 0.5px 0 var(--glass-highlight));
@@ -65,7 +65,7 @@ html[data-glass-icon-style="all"] :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
   filter: drop-shadow(0 0.5px 0 var(--glass-highlight));
 }
 
-html[data-glass-icon-style="all"] :is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .bg-primary, .bg-success, .bg-danger) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
+html[data-glass-icon-style="all"] :is(.shiny-download-link,.btn[class*="btn-outline-"],.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .bg-primary, .bg-success, .bg-danger) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
   color: inherit;
   filter: none;
 }

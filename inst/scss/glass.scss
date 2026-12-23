@@ -1,4 +1,3 @@
-
 // WCAG relative luminance without rounding at the black/white crossover.
 // tools/frontend.py emits a linear sRGB table, including standalone builds.
 // At the crossing of the two contrast curves either ink exceeds 4.5:1.
@@ -36,13 +35,29 @@ $sg-srgb: (
   0.8713671192, 0.8796223969, 0.8879231179, 0.8962693534, 0.9046611744, 0.9130986518, 0.9215818563, 0.9301108584,
   0.9386857285, 0.9473065367, 0.9559733532, 0.9646862479, 0.9734452904, 0.9822505503, 0.9911020971, 1.0000000000
 );
-@function glass-on($fill, $light: #fff, $dark: #000) {
-  @if type-of($fill) != color { @return $light; }
-  $l: .2126 * nth($sg-srgb, red($fill) + 1) +
+@function glass-luminance($fill) {
+  @return .2126 * nth($sg-srgb, red($fill) + 1) +
       .7152 * nth($sg-srgb, green($fill) + 1) +
       .0722 * nth($sg-srgb, blue($fill) + 1);
-  @if $l > .1791287847 { @return $dark; }
+}
+
+@function glass-on($fill, $light: #fff, $dark: #000) {
+  @if type-of($fill) != color { @return $light; }
+  @if glass-luminance($fill) > .1791287847 { @return $dark; }
   @return $light;
+}
+
+// Keep a semantic hue recognizable on paper. Allow headroom for the
+// outline button's light hover treatment and the dark reading surface.
+@function glass-tone($fill, $dark) {
+  @if type-of($fill) != color { @return var(--sg-ink); }
+  $end: if($dark, #fff, #000);
+  @for $i from 0 through 20 {
+    $tone: mix($end, rgba($fill, 1), $i * 5%);
+    $l: glass-luminance($tone);
+    @if ($dark and $l >= .33) or (not $dark and $l <= .13) { @return $tone; }
+  }
+  @return $end;
 }
 
 // Solid value chip (slider bubbles / range tooltips only — not general .bg-*)
@@ -1235,55 +1250,6 @@ body.glass-nav-expanded {
   -moz-osx-font-smoothing: grayscale;
 }
 
-@mixin glass-button-tinted($color) {
-  @include glass-button-type();
-  $ink: glass-on($color);
-  color: $ink !important;
-  background:
-    linear-gradient(
-      180deg,
-      color-mix(in srgb, #ffffff 28%, transparent) 0%,
-      transparent 45%
-    ),
-    color-mix(in srgb, #{$color} 78%, transparent) !important;
-  border: 0.5px solid color-mix(in srgb, #{$color} 38%, rgba(255, 255, 255, 0.5)) !important;
-  backdrop-filter: blur(16px) saturate(190%);
-  -webkit-backdrop-filter: blur(16px) saturate(190%);
-  box-shadow:
-    0 2px 10px color-mix(in srgb, #{$color} 22%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.62),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.14),
-    inset 1px 0 0 rgba(0, 0, 0, 0.12),
-    inset -1px 0 0 rgba(0, 0, 0, 0.12);
-
-  &:hover,
-  &:focus {
-    color: $ink !important;
-    background:
-      linear-gradient(
-        180deg,
-        color-mix(in srgb, #ffffff 34%, transparent) 0%,
-        transparent 48%
-      ),
-      color-mix(in srgb, #{$color} 88%, transparent) !important;
-    border-color: color-mix(in srgb, #{$color} 46%, rgba(255, 255, 255, 0.55)) !important;
-    box-shadow:
-      0 4px 16px color-mix(in srgb, #{$color} 28%, transparent),
-      inset 0 1px 0 rgba(255, 255, 255, 0.72),
-      inset 0 -1px 0 rgba(0, 0, 0, 0.16),
-      inset 1px 0 0 rgba(0, 0, 0, 0.12),
-      inset -1px 0 0 rgba(0, 0, 0, 0.12);
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow:
-      0 0 0 0.22rem color-mix(in srgb, #{$color} 24%, transparent),
-      0 3px 14px color-mix(in srgb, #{$color} 28%, transparent),
-      inset 0 0.5px 0 rgba(255, 255, 255, 0.48);
-  }
-}
-
 @mixin glass-button-ghost($label-color: var(--glass-body-color)) {
   @include glass-button-type();
   @include glass-input();
@@ -1382,8 +1348,8 @@ body.glass-nav-expanded {
 // default actionButton: body ink, not locked Sass $primary.
 // $primary here was the root cause of Light/Dark/Auto (and every other
 // default actionButton) staying Apple-blue in dark mode.
-.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-secondary,.btn-file,.shiny-download-link)),
-.action-button.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-secondary)) {
+.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-secondary,.btn-file,.btn-link,[class*="btn-outline-"])),
+.action-button.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-secondary,.btn-link,[class*="btn-outline-"])) {
   @include glass-button-ghost();
 }
 
@@ -1393,60 +1359,9 @@ body.glass-nav-expanded {
   @include glass-button-ghost(var(--glass-body-color));
 }
 
-.btn-primary,
-.action-button.btn-primary {
-  @include glass-button-tinted($primary);
-}
-
-.btn-success,
-.action-button.btn-success {
-  @include glass-button-tinted($success);
-}
-
-.btn-danger,
-.action-button.btn-danger {
-  @include glass-button-tinted($danger);
-}
-
-.btn-warning,
-.action-button.btn-warning {
-  @include glass-button-tinted($warning);
-  color: #1d1d1f !important;
-
-  &:hover,
-  &:focus {
-    color: #1d1d1f !important;
-  }
-}
-
-.btn-info,
-.action-button.btn-info {
-  @include glass-button-tinted($info);
-}
-
-.btn-outline-primary {
-  @include glass-button-ghost(var(--sg-tint-ink,var(--glass-accent, #{$primary})));
-}
-
 .btn-outline-secondary,
 .btn-outline-light {
   @include glass-button-ghost(var(--glass-body-color));
-}
-
-.btn-outline-success {
-  @include glass-button-ghost($success);
-}
-
-.btn-outline-danger {
-  @include glass-button-ghost($danger);
-}
-
-.btn-outline-warning {
-  @include glass-button-ghost($warning);
-}
-
-.btn-outline-info {
-  @include glass-button-ghost($info);
 }
 
 .btn-link {
@@ -1457,7 +1372,7 @@ body.glass-nav-expanded {
 
   &:hover,
   &:focus {
-    color: color-mix(in srgb, var(--glass-accent, #{$primary}) 82%, #ffffff 18%) !important;
+    color: var(--sg-tint-ink,var(--glass-accent, #{$primary})) !important;
     text-decoration: none;
   }
 }
@@ -1467,7 +1382,6 @@ a.shiny-download-link {
   text-decoration: none !important;
 
   &.btn {
-    @include glass-button-tinted($primary);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -1488,23 +1402,6 @@ a.shiny-download-link {
       pointer-events: none;
       transform: none;
     }
-
-    &.btn-primary {
-      @include glass-button-tinted($primary);
-    }
-
-    &.btn-secondary,
-    &.btn-light {
-      @include glass-button-ghost(var(--glass-body-color));
-    }
-
-    &.btn-success {
-      @include glass-button-tinted($success);
-    }
-
-    &.btn-danger {
-      @include glass-button-tinted($danger);
-    }
   }
 
   &:not(.btn) {
@@ -1519,7 +1416,7 @@ a.shiny-download-link {
 
     &:hover,
     &:focus {
-      color: color-mix(in srgb, var(--glass-accent, #{$primary}) 82%, #ffffff 18%) !important;
+      color: var(--sg-tint-ink,var(--glass-accent, #{$primary})) !important;
       text-decoration: none !important;
     }
 
@@ -1680,16 +1577,14 @@ html[data-glass-preset] .material-switch > input[type="checkbox"]:checked + labe
   accent-color: #{$glass-accent};
 }
 
-// Solid primary keeps its paired ink. Outline segments (shinyWidgets
-// radioGroupButtons) sit on light glass, so white ink disappears.
+// Keep the selected label visible. Explicit outline and semantic roles
+// get their own paired ink and fill in 33-native-actions.
 .btn-check:checked + .btn-primary,
 .btn-check:active + .btn-primary {
   color: var(--sg-action-label,var(--glass-on-primary)) !important;
 }
 
-.btn-check:checked + .btn-outline-primary,
-.btn-check:active + .btn-outline-primary,
-.radio-group-buttons .btn-check:checked + .btn {
+.radio-group-buttons .btn-check:checked + .btn:where(:not(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,[class*="btn-outline-"])) {
   color: var(--glass-body-color) !important;
   background: color-mix(in srgb, var(--glass-accent, #{$primary}) 22%, var(--glass-bg)) !important;
   border-color: color-mix(in srgb, var(--glass-accent, #{$primary}) 55%, var(--glass-border)) !important;
@@ -6322,7 +6217,7 @@ html[data-glass-icon-style="clear"] {
   .navbar :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
   .nav-link :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
   .glass-tabbar :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
-  .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info) :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .btn:not(.shiny-download-link):not([class*="btn-outline-"]):not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info) :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
   .glass-button:not(.glass-button-primary) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
     color: var(--glass-icon-clear, var(--glass-body-color));
     filter: drop-shadow(0 0.5px 0 var(--glass-highlight));
@@ -6340,7 +6235,7 @@ html[data-glass-icon-style="all"] :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
   filter: drop-shadow(0 0.5px 0 var(--glass-highlight));
 }
 
-html[data-glass-icon-style="all"] :is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .bg-primary, .bg-success, .bg-danger) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
+html[data-glass-icon-style="all"] :is(.shiny-download-link,.btn[class*="btn-outline-"],.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .bg-primary, .bg-success, .bg-danger) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
   color: inherit;
   filter: none;
 }
@@ -9109,6 +9004,60 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     background: var(--sg-canvas) !important;
   }
 }
+// Bootstrap 5 supplies these hues through bslib. Use explicit colors for
+// Bootstrap 3 and 4 overlays that compile without a host Sass palette.
+$success: #198754 !default;
+$danger: #dc3545 !default;
+$warning: #ffc107 !default;
+$info: #0dcaf0 !default;
+
+// A visible highlight stays at the edge. A wash through the middle of a
+// tinted button would change the measured foreground/background contrast.
+:root[data-glass-preset] {
+  @each $name, $fill in (success: $success, danger: $danger, warning: $warning, info: $info) {
+    .btn-#{$name}, .btn-outline-#{$name} {
+      --sg-role-fill: #{$fill};
+      --sg-role-ink: #{glass-on($fill)};
+    }
+    .btn-outline-#{$name} { --sg-outline-ink: #{glass-tone($fill, false)}; }
+    &[data-glass-preset="dark"] .btn-outline-#{$name} {
+      --sg-outline-ink: #{glass-tone($fill, true)};
+    }
+  }
+  .btn:is(.btn-success,.btn-danger,.btn-warning,.btn-info) {
+    color: var(--sg-role-ink) !important;
+    background: var(--sg-role-fill) !important;
+    border-color: transparent !important;
+    box-shadow: inset 0 .75px 1px rgba(255,255,255,.3);
+    &:hover { box-shadow: inset 0 1px 1px rgba(255,255,255,.4), var(--sg-rise); }
+  }
+  $outline: ".btn:is(.btn-outline-primary,.btn-outline-success,.btn-outline-danger,.btn-outline-warning,.btn-outline-info)";
+  #{$outline} {
+    color: var(--sg-outline-ink,var(--sg-tint-ink)) !important;
+    background: var(--sg-paper) !important;
+    border: 1px solid currentColor;
+    &:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  }
+  // Cover both Bootstrap 5 input/label pairs and the older toggle APIs.
+  .btn-check:checked + #{$outline},
+  #{$outline}:is(.active,[aria-pressed="true"]) {
+    color: var(--sg-role-ink,var(--sg-action-label,var(--sg-on-accent,#fff))) !important;
+    background: var(--sg-role-fill,var(--sg-action-fill,var(--glass-accent))) !important;
+    border-color: transparent !important;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    font-weight: 670;
+  }
+  .btn:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,[class*="btn-outline-"]) {
+    // A live brand swap changes ink and fill in the same frame.
+    transition: box-shadow .22s ease, transform .18s ease;
+    text-shadow: none;
+  }
+  a.shiny-download-link:not(.btn) {
+    color: var(--sg-tint-ink) !important;
+    &:hover { text-decoration: underline !important; }
+  }
+}
 
 // Keep the real Shiny inputs, hit boxes, labels, events, and tab order.
 // Apply the optical layer to moveable parts only during manipulation.
@@ -9588,7 +9537,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     line-height: 1.3;
     letter-spacing: -.012em;
   }
-  .btn.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-file,.shiny-download-link,.btn-secondary)),
+  .btn.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-file,.btn-link,[class*="btn-outline-"],.btn-secondary)),
   .btn.btn-light, .btn.btn-secondary, .sg-open:not(.sg-prominent) {
     background: var(--sg-track) !important;
     color: var(--sg-ink) !important;
@@ -9605,7 +9554,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;
     border: 1px solid transparent !important;
     box-shadow: inset 0 .75px 1px rgba(255,255,255,.26);
-    &:hover:not(:disabled) { filter: brightness(.94); }
+    &:hover:not(:disabled) { box-shadow: inset 0 1px 1px rgba(255,255,255,.4), var(--sg-rise); }
   }
   .btn-group:not(.btn-group-vertical), .btn-toolbar {
     align-items: center;
@@ -9620,7 +9569,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     width: fit-content;
     max-width: 100%;
   }
-  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.shiny-download-link)) {
+  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.btn-link,[class*="btn-outline-"])) {
     background: transparent !important;
     box-shadow: none;
     // Mix from the reading surface. A white highlight over a light image
@@ -9634,7 +9583,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       background: color-mix(in srgb, var(--sg-tool) 80%, transparent) !important;
     }
   }
-  .btn-group .btn.btn-default:is(.active,[aria-pressed="true"]) {
+  .btn-group .btn.btn-default:is(.active,[aria-pressed="true"]):not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,[class*="btn-outline-"])) {
     background: var(--sg-plate) !important;
     box-shadow: var(--sg-selection);
     font-weight: 670;

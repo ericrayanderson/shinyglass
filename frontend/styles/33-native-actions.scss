@@ -1,0 +1,54 @@
+// Bootstrap 5 supplies these hues through bslib. Use explicit colors for
+// Bootstrap 3 and 4 overlays that compile without a host Sass palette.
+$success: #198754 !default;
+$danger: #dc3545 !default;
+$warning: #ffc107 !default;
+$info: #0dcaf0 !default;
+
+// A visible highlight stays at the edge. A wash through the middle of a
+// tinted button would change the measured foreground/background contrast.
+:root[data-glass-preset] {
+  @each $name, $fill in (success: $success, danger: $danger, warning: $warning, info: $info) {
+    .btn-#{$name}, .btn-outline-#{$name} {
+      --sg-role-fill: #{$fill};
+      --sg-role-ink: #{glass-on($fill)};
+    }
+    .btn-outline-#{$name} { --sg-outline-ink: #{glass-tone($fill, false)}; }
+    &[data-glass-preset="dark"] .btn-outline-#{$name} {
+      --sg-outline-ink: #{glass-tone($fill, true)};
+    }
+  }
+  .btn:is(.btn-success,.btn-danger,.btn-warning,.btn-info) {
+    color: var(--sg-role-ink) !important;
+    background: var(--sg-role-fill) !important;
+    border-color: transparent !important;
+    box-shadow: inset 0 .75px 1px rgba(255,255,255,.3);
+    &:hover { box-shadow: inset 0 1px 1px rgba(255,255,255,.4), var(--sg-rise); }
+  }
+  $outline: ".btn:is(.btn-outline-primary,.btn-outline-success,.btn-outline-danger,.btn-outline-warning,.btn-outline-info)";
+  #{$outline} {
+    color: var(--sg-outline-ink,var(--sg-tint-ink)) !important;
+    background: var(--sg-paper) !important;
+    border: 1px solid currentColor;
+    &:hover { box-shadow: inset 0 0 0 1px currentColor; }
+  }
+  // Cover both Bootstrap 5 input/label pairs and the older toggle APIs.
+  .btn-check:checked + #{$outline},
+  #{$outline}:is(.active,[aria-pressed="true"]) {
+    color: var(--sg-role-ink,var(--sg-action-label,var(--sg-on-accent,#fff))) !important;
+    background: var(--sg-role-fill,var(--sg-action-fill,var(--glass-accent))) !important;
+    border-color: transparent !important;
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    font-weight: 670;
+  }
+  .btn:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,[class*="btn-outline-"]) {
+    // A live brand swap changes ink and fill in the same frame.
+    transition: box-shadow .22s ease, transform .18s ease;
+    text-shadow: none;
+  }
+  a.shiny-download-link:not(.btn) {
+    color: var(--sg-tint-ink) !important;
+    &:hover { text-decoration: underline !important; }
+  }
+}

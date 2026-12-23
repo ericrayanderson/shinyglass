@@ -22,7 +22,7 @@ for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dar
       host.id='accent-samples';
       host.innerHTML=`
         <button class="btn btn-primary" data-kind="action">Update</button>
-        <button class="btn btn-outline-primary" data-kind="outline">Rename</button>
+        <button class="btn btn-default action-button btn-outline-primary" data-kind="outline">Rename</button>
         <div class="nav nav-pills"><a class="nav-link active" data-kind="pill">Explore</a></div>
         <div class="pagination"><span class="page-item active"><a class="page-link" data-kind="page">2</a></span></div>
         <div class="sg-surface" data-sg-material="prominent" data-kind="surface">Invite</div>
@@ -30,6 +30,17 @@ for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dar
         <div class="dropdown-menu show"><a class="dropdown-item active" data-kind="menu">Selected</a></div>
         <a href="#heading" data-kind="link">Details</a>
         <button class="glass-button glass-button-primary" data-kind="react">Export</button>
+        <a href="#" class="btn btn-default shiny-download-link" data-kind="download"><i class="fa fa-download"></i>Save PNG</a>
+        <a href="#" class="shiny-download-link" data-kind="download-link">CSV</a>
+        <a href="#" class="btn btn-primary shiny-download-link" data-kind="download-primary">Save</a>
+        ${['success','danger','warning','info'].map(type=>`
+          <button class="btn btn-default action-button btn-${type}" data-kind="${type}">Confirm</button>
+          <button class="btn btn-default action-button btn-outline-${type}" data-kind="outline-${type}">Preview</button>
+          <a href="#" class="btn btn-default shiny-download-link btn-${type}" data-kind="download-${type}">Save</a>
+        `).join('')}
+        <div class="radio-group-buttons"><input class="btn-check" type="radio" hidden checked id="pick"><label class="btn btn-outline-primary" data-kind="checked" for="pick">Today</label></div>
+        <div class="btn-group"><button class="btn btn-default btn-outline-danger active" data-kind="active">Remove</button></div>
+        <button class="btn btn-default btn-outline-warning" aria-pressed="true" data-kind="pressed">Review</button>
       `;
       document.body.append(host);
     });
@@ -41,6 +52,9 @@ for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dar
       #accent-samples [data-kind]{box-sizing:border-box;display:block;width:100%;margin:0;
         text-align:center;min-height:48px;padding:12px;}
     `});
+    for (const kind of ['pressed','active','checked']) {
+      await expect(page.locator('[data-kind="'+kind+'"]')).toHaveCSS('text-decoration-line','underline');
+    }
     const results=[];
     for (const color of colors) {
       const layout=await page.evaluate(async color=>{
@@ -54,7 +68,14 @@ for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dar
           c.clearRect(0,0,1,1);
           c.fillStyle=getComputedStyle(el).color;
           c.fillRect(0,0,1,1);
-          return {kind:el.dataset.kind,ink:[...c.getImageData(0,0,1,1).data],
+          const ink=[...c.getImageData(0,0,1,1).data];
+          const icon=el.querySelector('i');
+          if(icon) {
+            c.clearRect(0,0,1,1);
+            c.fillStyle=getComputedStyle(icon).color;
+            c.fillRect(0,0,1,1);
+          }
+          return {kind:el.dataset.kind,ink,icon:icon?[...c.getImageData(0,0,1,1).data]:null,
             y:Math.round(rect.y-root.y+rect.height/2),
             left:Math.round(rect.left-root.left+rect.width*.17),
             right:Math.round(rect.right-root.left-rect.width*.17)};
@@ -63,12 +84,13 @@ for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dar
       const screenshot=await page.locator('#accent-samples').screenshot({animations:'disabled',scale:'css',
         path:info.outputPath(scheme+'-'+color.slice(1)+'.png')});
       const image=PNG.sync.read(screenshot);
-      for(const {ink,kind,y,left,right} of layout) {
+      for(const {ink,icon,kind,y,left,right} of layout) {
         const sides=[left,right].map(x=>{
           const i=4*(image.width*y+x);
           return Array.from(image.data.subarray(i,i+3));
         });
         results.push({scheme,color,kind,ink,sides,ratio:Math.min(...sides.map(side=>contrast(ink,side)))});
+        if(icon) results.push({scheme,color,kind:kind+'-icon',ink:icon,sides,ratio:Math.min(...sides.map(side=>contrast(icon,side)))});
       }
     }
     const path=info.outputPath('contrast-'+scheme+'.json');
