@@ -52,36 +52,22 @@
     0 0 0 0.5px var(--glass-border) !important;
 }
 
-// Runtime accent: primary buttons follow --glass-accent.
-// Must use the `background` shorthand with !important to beat
-// glass-button-tinted($primary)'s earlier `background: color-mix(...) !important`.
-.btn-primary,
-.action-button.btn-primary {
-  --bs-btn-color: #fff;
-  --bs-btn-bg: #{$glass-accent};
-  --bs-btn-border-color: #{$glass-accent};
-  --bs-btn-hover-color: #fff;
-  --bs-btn-hover-bg: color-mix(in srgb, #{$glass-accent} 88%, #000 12%);
-  --bs-btn-hover-border-color: color-mix(in srgb, #{$glass-accent} 88%, #000 12%);
-  --bs-btn-active-color: #fff;
-  --bs-btn-active-bg: color-mix(in srgb, #{$glass-accent} 80%, #000 20%);
-  --bs-btn-active-border-color: color-mix(in srgb, #{$glass-accent} 80%, #000 20%);
-  color: #fff !important;
-  background: #{$glass-accent} !important;
-  border-color: #{$glass-accent} !important;
-
-  &:hover,
-  &:focus {
-    color: #fff !important;
-    background: color-mix(in srgb, #{$glass-accent} 88%, #000 12%) !important;
-    border-color: color-mix(in srgb, #{$glass-accent} 88%, #000 12%) !important;
-  }
-
-  &:active,
-  &.active {
-    color: #fff !important;
-    background: color-mix(in srgb, #{$glass-accent} 80%, #000 20%) !important;
-    border-color: color-mix(in srgb, #{$glass-accent} 80%, #000 20%) !important;
+// Keep the same ink and fill in each state. The optical highlight and
+// compression can change while retaining the tested contrast ratio.
+.btn-primary, .action-button.btn-primary {
+  --bs-btn-color: var(--sg-action-label,var(--glass-on-primary));
+  --bs-btn-bg: var(--sg-action-fill,#{$glass-accent});
+  --bs-btn-border-color: var(--bs-btn-bg);
+  --bs-btn-hover-color: var(--bs-btn-color);
+  --bs-btn-hover-bg: var(--bs-btn-bg);
+  --bs-btn-hover-border-color: var(--bs-btn-bg);
+  --bs-btn-active-color: var(--bs-btn-color);
+  --bs-btn-active-bg: var(--bs-btn-bg);
+  --bs-btn-active-border-color: var(--bs-btn-bg);
+  &, &:hover, &:focus, &:active, &.active {
+    color: var(--bs-btn-color) !important;
+    background: var(--bs-btn-bg) !important;
+    border-color: var(--bs-btn-bg) !important;
   }
 }
 

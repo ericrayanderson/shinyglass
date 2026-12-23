@@ -330,3 +330,26 @@
   background: var(--sg-track) !important;
   border-color: transparent;
 }
+
+// Bootstrap 3 and 4 predate live link and action colors.
+:root[data-sg-bootstrap][data-glass-preset] {
+  a[href]:not([class]), .btn-link { color: var(--sg-tint-ink); text-decoration: underline; }
+  .btn-outline-primary {
+    background: var(--sg-paper);
+    color: var(--sg-tint-ink);
+    border: 1px solid var(--sg-rim);
+    border-radius: 2rem;
+  }
+  .nav-pills > .active > a, .nav-pills .nav-link.active,
+  .pagination > .active > a, .page-item.active .page-link,
+  .list-group-item.active, .btn-primary, .glass-button-primary {
+    background: var(--sg-action-fill,var(--glass-accent)) !important;
+    border-color: transparent !important;
+    color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;
+    text-shadow: none;
+  }
+  .bg-primary {
+    background-color: var(--glass-accent) !important;
+    color: var(--sg-on-accent,#fff) !important;
+  }
+}

@@ -30,12 +30,9 @@
   cursor: pointer;
   border-radius: var(--glass-radius-control);
   padding: 0.45rem 0.9rem;
-  transition:
-    background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s ease,
-    transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-    color 0.2s ease;
+  // The ink and fill switch as a pair, including when setPrimary()
+  // changes a pale accent to a deep one while the action is visible.
+  transition: box-shadow .22s ease, transform .18s ease;
 
   &:active:not(:disabled) {
     transform: scale(0.96);
@@ -54,18 +51,16 @@
 }
 
 .glass-button-primary {
-  color: var(--glass-on-primary, #fff) !important;
-  background: #{$glass-accent} !important;
-  border: 0.5px solid #{$glass-accent} !important;
+  color: var(--sg-action-label,var(--glass-on-primary,#fff)) !important;
+  background: var(--sg-action-fill,#{$glass-accent}) !important;
+  border: .5px solid transparent !important;
   box-shadow:
     0 2px 10px color-mix(in srgb, #{$glass-accent} 22%, transparent),
     inset 0 1px 0 var(--glass-highlight);
 
-  &:hover,
-  &:focus {
-    color: var(--glass-on-primary, #fff) !important;
-    background: color-mix(in srgb, #{$glass-accent} 88%, #000 12%) !important;
-    border-color: color-mix(in srgb, #{$glass-accent} 88%, #000 12%) !important;
+  &:hover, &:focus-visible {
+    box-shadow: 0 3px 14px color-mix(in srgb, #{$glass-accent} 30%, transparent),
+      inset 0 1px 0 var(--glass-highlight);
   }
 }
 
@@ -145,7 +140,7 @@
 }
 
 .btn-outline-primary {
-  @include glass-button-ghost(var(--glass-accent, #{$primary}));
+  @include glass-button-ghost(var(--sg-tint-ink,var(--glass-accent, #{$primary})));
 }
 
 .btn-outline-secondary,
@@ -171,7 +166,7 @@
 
 .btn-link {
   @include glass-button-type();
-  color: var(--glass-accent, #{$primary}) !important;
+  color: var(--sg-tint-ink,var(--glass-accent, #{$primary})) !important;
   text-decoration: none;
   font-weight: 600;
 
@@ -232,7 +227,7 @@ a.shiny-download-link {
     display: inline-flex;
     align-items: center;
     gap: 0.3em;
-    color: var(--glass-accent, #{$primary}) !important;
+    color: var(--sg-tint-ink,var(--glass-accent, #{$primary})) !important;
     padding: 0.15rem 0.1rem;
     border-radius: 0.5rem;
     transition: color 0.2s ease, opacity 0.2s ease;

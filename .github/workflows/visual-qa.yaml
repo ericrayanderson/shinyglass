@@ -39,7 +39,7 @@ jobs:
         working-directory: inst/scripts/browser
       - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: inst/scripts/browser
-      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js lens.spec.js mobile.spec.js bslib.spec.js adoption.spec.js accessibility.spec.js legacy.spec.js --workers=2
+      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js lens.spec.js mobile.spec.js bslib.spec.js adoption.spec.js accessibility.spec.js legacy.spec.js rendered-contrast.spec.js --workers=2
         working-directory: inst/scripts/browser
         env:
           RUN_GALLERY: '1'
@@ -289,7 +289,7 @@ jobs:
         run: |
           Rscript inst/scripts/audit-glass-contrast.R \
             --apps=demo,dashboard,inputs,plotly_gt,chrome,chat \
-            --presets=light,dark \
+            --presets=light,dark --text-aa \
             --json=audit-ci-report.json
 
       - name: Upload audit report

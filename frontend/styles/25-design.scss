@@ -67,7 +67,10 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
-  :is(.btn-primary,.sg-prominent) { color: var(--sg-on-accent,#fff) !important; }
+  :is(.btn-primary,.sg-prominent) {
+    color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;
+    background-color: var(--sg-action-fill,var(--glass-accent)) !important;
+  }
   :is(a,button,input,select,textarea,[tabindex]):focus-visible {
     outline: 3px solid var(--sg-ink) !important;
     outline-offset: 3px;

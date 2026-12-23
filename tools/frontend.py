@@ -11,12 +11,25 @@ BUNDLES = {"styles": "inst/scss/glass.scss", "runtime": "inst/js/shiny-glass.js"
            "lens": "inst/js/glass-lens.js", "mobile": "inst/js/glass-mobile.js"}
 
 
+def srgb_table():
+    """Linear sRGB values for LibSass, including builds without Bootstrap."""
+    def linear(i):
+        c = i / 255
+        return c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+
+    values = [f"{linear(i):.10f}" for i in range(256)]
+    return ",\n  ".join(", ".join(values[i:i + 8]) for i in range(0, 256, 8))
+
+
 def generate():
     for folder, target in BUNDLES.items():
         files = sorted((SRC / folder).glob("*" + Path(target).suffix))
         if not files:
             raise ValueError(f"Missing {folder} sources")
-        yield ROOT / target, "".join(p.read_text() for p in files)
+        content = "".join(p.read_text() for p in files)
+        if folder == "styles":
+            content = content.replace("/* SG_SRGB_TABLE */", srgb_table())
+        yield ROOT / target, content
     catalog = json.loads((SRC / "catalog.json").read_text())
     rows, scenes = catalog["_TOKEN_ROWS"], catalog["_SCENES"]
     if len({r[0] for r in rows}) != len(rows) or any(

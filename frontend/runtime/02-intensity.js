@@ -38,12 +38,18 @@
     return null;
   }
 
-  // Match glass-on() in glass.scss: light labels on saturated fills.
-  function onColorForFill(r, g, b) {
-    var y = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return y >= 0.55 ? "#1d1d1f" : "#ffffff";
+  function relativeLuminance(r,g,b) {
+    function channel(value) {
+      value /= 255;
+      return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
+    }
+    return .2126 * channel(r) + .7152 * channel(g) + .0722 * channel(b);
   }
 
+  function onColorForFill(r,g,b) {
+    var y = relativeLuminance(r,g,b);
+    return (y + .05) / .05 > 1.05 / (y + .05) ? "#000000" : "#ffffff";
+  }
 
   // iOS 27 Liquid Glass intensity: 0 = Ultra Clear, 1 = Tinted.
   // 0.5 is Apple's midpoint. material "clear" maps to the low value.

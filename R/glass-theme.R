@@ -1059,15 +1059,15 @@ glass_resolved_preset <- function(input, default = c("light", "dark")) {
   wallpaper
 }
 
-# Luminance-based ink for solid theme fills (matches glass-on() in SCSS).
-# Light labels on saturated brand colors; dark on pastels.
-.glass_on_color <- function(color, light = "#ffffff", dark = "#1d1d1f") {
+# For a solid accent, use the higher of the two black/white contrast
+# ratios. The same decision is made in Sass and after live changes.
+.glass_on_color <- function(color, light = "#ffffff", dark = "#000000") {
   rgb <- .glass_hex_to_rgb(color)
-  if (is.null(rgb)) {
-    return(light)
-  }
-  y <- (0.2126 * rgb$r + 0.7152 * rgb$g + 0.0722 * rgb$b) / 255
-  if (y >= 0.55) dark else light
+  if (is.null(rgb)) return(light)
+  x <- c(rgb$r, rgb$g, rgb$b) / 255
+  linear <- ifelse(x <= .04045, x / 12.92, ((x + .055) / 1.055)^2.4)
+  y <- sum(c(.2126, .7152, .0722) * linear)
+  if ((y + .05) / .05 > 1.05 / (y + .05)) dark else light
 }
 
 .glass_tokens <- function(preset, blur, saturation, radius) {
