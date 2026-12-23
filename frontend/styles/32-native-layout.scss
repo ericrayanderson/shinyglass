@@ -278,7 +278,11 @@
       body:has(> nav.sg-nav-host) > :is(.container-fluid,.container) > .tab-content >
         .tab-pane > .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"],
       body.bslib-page-sidebar:has(> div.navbar .bslib-page-title) > .bslib-sidebar-layout[data-collapsible-mobile="true"] {
-        grid-template-rows: 0 1fr;
+        // bslib creates a dedicated toggle row only below Bootstrap sm.
+        @media (max-width:575.98px) { grid-template-rows: 0 1fr; }
+        @media (min-width:576px) {
+          > .main { padding-inline: var(--sg-step) !important; }
+        }
         > .collapse-toggle {
           position: fixed;
           top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;

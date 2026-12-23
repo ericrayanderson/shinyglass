@@ -1,0 +1,22 @@
+
+:root[data-glass-design] .irs--shiny .irs-handle[role=slider]:focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+  &::after { outline: 3px solid var(--sg-tint-ink); outline-offset: 2px; }
+}
+:root:not([data-glass-design="adaptive"]) .irs--shiny .irs-handle[role=slider]:focus-visible {
+  outline: 3px solid var(--sg-tint-ink) !important;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :root[data-glass-design="adaptive"] .shiny-input-container input.shiny-input-checkbox {
+    inline-size: 1.25rem !important;
+    block-size: 1.25rem !important;
+    flex: none;
+  }
+  :root[data-glass-design] .sg-phone-nav { border: 1px solid ButtonText !important; }
+}
+:root[data-glass-design="adaptive"] .sidebar-content {
+  scroll-padding-block: 3.5rem 1rem;
+}

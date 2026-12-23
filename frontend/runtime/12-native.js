@@ -1,0 +1,143 @@
+
+  // Shiny, bslib and ion.rangeSlider create some controls after the page
+  // has mounted. Preserve accessible names and state supplied by the host.
+  var nativeSelector = "input.js-range-slider,.irs--shiny,.bslib-sidebar-resize-handle," +
+    "i[role=presentation][aria-label],.sg-phone-nav i[aria-label]";
+  var pendingNative = new Set();
+  var nativeFrame = 0;
+  var rangeTargets = new WeakMap();
+
+  function nativeRange(input) {
+    var range = $(input).data("ionRangeSlider");
+    var host = input.previousElementSibling;
+    if (!range || !range.result || !range.options || !host ||
+        !host.classList.contains("irs--shiny")) return;
+    var options = range.options;
+    var result = range.result;
+    var line = host.querySelector(".irs-line");
+    var label = document.getElementById(input.id + "-label") ||
+      input.closest(".shiny-input-container")?.querySelector("label");
+    var name = input.getAttribute("aria-label") || (label && label.textContent.trim());
+    if (!line || !name || !options.keyboard || options.values && options.values.length) return;
+    var both = options.type === "double";
+    var disabled = options.disable || options.block || input.disabled;
+    if (both) line.tabIndex = -1;
+    (both ? ["from","to"] : ["from"]).forEach(function (end, index) {
+      var handle = both ? host.querySelector(".irs-handle." + end) : line;
+      if (!handle || (handle.hasAttribute("role") && !rangeTargets.has(handle))) return;
+      var values = host.querySelector(both ? ".irs-" + end : ".irs-single");
+      var min = options.min;
+      var max = options.max;
+      var interval = Number(options.min_interval || 0);
+      var limit = Number(options.max_interval || 0);
+      if (both && !index) {
+        max = result.to - interval;
+        if (limit) min = Math.max(min, result.to - limit);
+      } else if (both) {
+        min = result.from + interval;
+        if (limit) max = Math.min(max, result.from + limit);
+      }
+      if (Number.isFinite(options[end + "_min"])) min = Math.max(min,options[end + "_min"]);
+      if (Number.isFinite(options[end + "_max"])) max = Math.min(max,options[end + "_max"]);
+      var now = result[end];
+      var locked = !!(disabled || options[end + "_fixed"]);
+      var lang = (document.documentElement.lang || "en").toLowerCase().split("-")[0];
+      var suffix = { en:["minimum","maximum"], fr:["minimum","maximum"],
+        de:["Minimum","Maximum"], es:["mínimo","máximo"], pt:["mínimo","máximo"],
+        it:["minimo","massimo"], ja:["最小","最大"], zh:["最小值","最大值"]
+      }[lang] || ["1","2"];
+      handle.setAttribute("role","slider");
+      handle.tabIndex = locked ? -1 : 0;
+      handle.setAttribute("aria-label",name + (both ? ", " + suffix[index] : ""));
+      handle.setAttribute("aria-disabled",String(locked));
+      handle.setAttribute("aria-valuemin",String(min));
+      handle.setAttribute("aria-valuemax",String(max));
+      handle.setAttribute("aria-valuenow",String(now));
+      handle.setAttribute("aria-valuetext",values && values.textContent || String(now));
+      rangeTargets.set(handle,{input:input,end:end,both:both,min:min,max:max,locked:locked});
+    });
+  }
+
+  function paintNative() {
+    nativeFrame = 0;
+    var items = Array.from(pendingNative);
+    pendingNative.clear();
+    items.forEach(function (el) {
+      if (!el.isConnected) return;
+      if (el.matches("input.js-range-slider")) return nativeRange(el);
+      if (el.matches(".irs--shiny")) {
+        var input = el.nextElementSibling;
+        if (input && input.matches("input.js-range-slider")) nativeRange(input);
+        return;
+      }
+      if (el.matches(".bslib-sidebar-resize-handle[role=separator]")) {
+        var aside = el.parentElement.querySelector(":scope > .sidebar");
+        if (!aside) return;
+        if (aside.id && !el.hasAttribute("aria-controls")) el.setAttribute("aria-controls",aside.id);
+        if (el.hasAttribute("aria-valuenow")) return;
+        // APG separators default to 0–100. Once the user resizes the
+        // sidebar bslib supplies all three ARIA values in pixels itself.
+        var width = el.parentElement.clientWidth;
+        if (width) el.setAttribute("aria-valuenow",String(Math.min(100,Math.round(100 * aside.offsetWidth / width))));
+        return;
+      }
+      if (el.matches("i[role=presentation][aria-label],.sg-phone-nav i[aria-label]")) {
+        if (el.getAttribute("aria-hidden") === "true" || el.parentElement.textContent.trim()) {
+          el.removeAttribute("aria-label");
+          el.setAttribute("aria-hidden","true");
+        } else {
+          el.setAttribute("role","img");
+        }
+      }
+    });
+  }
+
+  function queueNative(el) {
+    if (el.nodeType !== 1 && el.nodeType !== 9) return;
+    if (el.matches && el.matches(nativeSelector)) pendingNative.add(el);
+    if (el.childElementCount) el.querySelectorAll(nativeSelector).forEach(function (node) {
+      pendingNative.add(node);
+    });
+    if (pendingNative.size && !nativeFrame) nativeFrame = requestAnimationFrame(paintNative);
+  }
+
+  // Ion binds the line to a single keyboard position, even on ranges.
+  // Update the public slider object, then restore focus to its rebuilt
+  // handle. The original input sends its normal change event to Shiny.
+  function rangeKey(e) {
+    var target = rangeTargets.get(e.target);
+    if (!target || target.locked || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
+    var key = e.key;
+    if (!target.both && key.startsWith("Arrow")) return;
+    var range = $(target.input).data("ionRangeSlider");
+    if (!range || !range.options || !Number.isFinite(range.result[target.end])) return;
+    var step = Number(range.options.step);
+    var now = range.result[target.end];
+    var next = now;
+    switch (key) {
+      case "Home": next = target.min; break;
+      case "End": next = target.max; break;
+      case "PageUp": next += step * 10; break;
+      case "PageDown": next -= step * 10; break;
+      case "ArrowRight": case "ArrowUp": next += step; break;
+      case "ArrowLeft": case "ArrowDown": next -= step; break;
+      default: return;
+    }
+    e.preventDefault();
+    e.stopPropagation();
+    next = Math.max(target.min, Math.min(target.max, Number(next.toPrecision(15))));
+    if (now === next) return;
+    range.update({[target.end]:next});
+    $(target.input).trigger("change");
+    nativeRange(target.input);
+    var host = target.input.previousElementSibling;
+    var handle = host && host.querySelector(target.both ? ".irs-handle." + target.end : ".irs-line");
+    if (handle) handle.focus({preventScroll:true});
+  }
+
+  function bindNativeControls() {
+    queueNative(document);
+    document.addEventListener("keydown",rangeKey,true);
+    $(document).on("change.sgRange shiny:bound.sgRange shiny:updateinput.sgRange",
+      "input.js-range-slider",function () { queueNative(this); });
+  }

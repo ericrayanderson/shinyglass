@@ -39,6 +39,10 @@ navbar:
     articles:
       text: Articles
       menu:
+        - text: Designing a glass interface
+          href: articles/interface.html
+        - text: Accessibility and verification
+          href: articles/accessibility.html
         - text: Data displays and brand colors
           href: articles/analytics.html
         - text: Theming and light/dark
@@ -190,6 +194,7 @@ articles:
   - theming
   - analytics
   - interface
+  - accessibility
   - migrating
   - compatibility
   - shinyreact
