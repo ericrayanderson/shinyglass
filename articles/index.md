@@ -8,6 +8,8 @@
   colors](https://ericrayanderson.github.io/shinyglass/articles/analytics.md):
 - [Designing a glass
   interface](https://ericrayanderson.github.io/shinyglass/articles/interface.md):
+- [Accessibility and
+  verification](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md):
 - [Migrating to
   0.5.0](https://ericrayanderson.github.io/shinyglass/articles/migrating.md):
 - [Ecosystem
