@@ -21,6 +21,7 @@ HERE = Path(__file__).resolve().parent
 BROWSERS = ("chromium", "firefox", "webkit")
 NAMES = dict(zip(BROWSERS, ("Chromium", "Firefox", "WebKit")))
 SURFACES = {
+    "choices": "Radio and checkbox groups",
     "bslib-desktop": "bslib desktop", "bslib-phone": "bslib phone",
     "feedback": "Feedback", "form-panel": "Form panel", "inputs": "Controls",
     "overview": "Gallery", "ranges": "Slider keyboard controls", "settings": "Settings",

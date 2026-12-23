@@ -38,6 +38,34 @@ ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
   host <- if (host_app == "native") query$host else host_app
   if (is.null(host)) host <- "bslib"
+  if (host == "choices") {
+    return(fluidPage(
+      lang = "en", titlePanel("Trip preferences"),
+      fluidRow(
+        column(4, wellPanel(
+          checkboxGroupInput("transit", "Transport",
+                             c("Bus", "Tram", "Bike", "Train"), selected = "Tram", inline = TRUE),
+          radioButtons("ticket", "Ticket", c("Daily", "Weekly", "Monthly"), inline = TRUE),
+          checkboxInput("remind", "Travel reminders", TRUE)
+        )),
+        column(4, wellPanel(
+          radioButtons("station_choice", "Departure",
+            c("Market Street", "Hilltop", "Airport bus and regional rail interchange")),
+          checkboxGroupInput("activities", "Activities",
+                             c("Walking", "Swimming", "Night market"), "Night market"),
+          actionButton("change", "Update destinations")
+        )),
+        column(4, wellPanel(
+          radioButtons("regions", "Destination", inline = TRUE, selected = character(0), choices =
+            c("East", "North", "West", "South", "Central", "Airport")),
+          div(dir = "rtl", lang = "ar",
+            checkboxGroupInput("ar", "\u0627\u0644\u0645\u062f\u0646",
+                                 c("\u0641\u0627\u0633", "\u0637\u0646\u062c\u0629"), inline = TRUE))
+        ))
+      ),
+      textOutput("journey")
+    ))
+  }
   if (host == "delivery") {
     return(fluidPage(lang = "en", titlePanel("Expedition"),
       filters(), textOutput("heading"),
@@ -125,6 +153,11 @@ ui <- function(request) {
 }
 
 server <- function(input, output, session) {
+  output$journey <- renderText(paste(c(input$transit, input$ticket, input$station_choice,
+                                        input$activities, input$regions), collapse = ", "))
+  observeEvent(input$change, {
+    updateRadioButtons(session, "regions", choices = c("Harbor", "Lake"), inline = TRUE)
+  })
   output$selection <- renderText(paste(input$days, collapse = " to "))
   observeEvent(input$reset, updateSliderInput(session, "days", value = c(2, 24)))
   output$inserted <- renderUI({
