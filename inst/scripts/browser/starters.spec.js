@@ -289,6 +289,16 @@ async function capture(page,info,prefix,width,colorScheme) {
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   });
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  // The plain app's slider can still be using the preceding desktop
+  // width after two frames. Capture the actual layout for each viewport.
+  await expect.poll(()=>page.locator('input.js-range-slider').evaluateAll(inputs=>
+    inputs.every(input=>{
+      const host=input.previousElementSibling;
+      if(!host?.matches('.irs--shiny')||!host.offsetWidth)return true;
+      const range=window.jQuery(input).data('ionRangeSlider');
+      return Math.abs(range?.coords?.w_rs_old-host.offsetWidth)<1;
+    })
+  )).toBe(true);
   await page.screenshot({path:info.outputPath(prefix+'-'+width+'-'+colorScheme+'.png'),animations:'disabled'});
 }
 

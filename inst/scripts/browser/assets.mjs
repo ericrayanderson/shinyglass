@@ -28,6 +28,8 @@ const editor='https://shinylive.io/r/editor/#code='+
   LZString.compressToEncodedURIComponent(JSON.stringify(orchard));
 const playground='../../../pkgdown/assets/playground';
 if (!check) fs.mkdirSync(playground, {recursive:true});
+// pkgdown moves the first h1 into its Markdown version. Mark just the
+// heading as the page header so it is moved once on standalone pages too.
 serve(playground+'/index.html',[
   '<!doctype html>',
   '<html lang="en">',
@@ -40,7 +42,7 @@ serve(playground+'/index.html',[
   '</head>',
   '<body>',
   '  <main>',
-  '    <h1>Orchard survey</h1>',
+  '    <div class="page-header"><h1>Orchard survey</h1></div>',
   '    <p><a href="'+editor+'">Open the Shiny for R example in the Shinylive editor</a></p>',
   '    <p><a href="../articles/playground.html">Read the instructions</a></p>',
   '  </main>',
