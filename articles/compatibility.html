@@ -74,11 +74,14 @@
 
     
     
-<p>shinyglass is a <strong>theme layer</strong>, not a universal skin.
-It targets Bootstrap 5 / bslib surfaces first, then overlays denser
-dashboard stacks where practical.</p>
+<p>Start with <code>shinyglass::glass_app(ui, server)</code>. For
+Bootstrap 5 pages, the theme uses bslib variables and dependencies. For
+explicit Bootstrap 3 and 4 themes or an AdminLTE dashboard, the launcher
+adds the shared control styles and an overlay. The host still owns the
+grid, navigation, menus and sidebar. These packages are optional. Run
+<code>glass_inspect(ui)</code> to see which path will be used.</p>
 <div class="section level2">
-<h2 id="support-matrix-as-of-0-6-0">Support matrix (as of 0.6.0)<a class="anchor" aria-label="anchor" href="#support-matrix-as-of-0-6-0"></a>
+<h2 id="support-matrix">Support matrix<a class="anchor" aria-label="anchor" href="#support-matrix"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -97,9 +100,7 @@ dashboard stacks where practical.</p>
 <code>fluidPage</code> / <code>navbarPage</code>
 </td>
 <td>Supported</td>
-<td>Drop-in <code>theme = glass_theme()</code> or
-<code><a href="../reference/glass_page.html">glass_page()</a></code>
-</td>
+<td>Keep either page and change the launch call</td>
 </tr>
 <tr class="even">
 <td>bslib <code>page_navbar</code> / <code>nav_menu</code>
@@ -155,8 +156,8 @@ R for best dark</td>
 <strong>shinydashboardPlus</strong>
 </td>
 <td>Overlay</td>
-<td>Glass header/sidebar/boxes/controlbar/dropdowns; layout stays
-AdminLTE</td>
+<td>Retains AdminLTE. Test custom skins, navigation and content
+plugins</td>
 </tr>
 <tr class="even">
 <td>teal</td>
@@ -243,7 +244,9 @@ overlay only.</li>
 <span><span class="co"># plotly + gt (+ waiter if installed)</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"plotly-gt-demo.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># denser AdminLTE (requires shinydashboardPlus)</span></span>
+<span><span class="co"># Optional AdminLTE examples</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"shinydashboard-glass-demo.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"bs4dash-glass-demo.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"shinydashboardPlus-glass-demo.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># React client (requires shinyreact). www/ui.js is the UI.</span></span>

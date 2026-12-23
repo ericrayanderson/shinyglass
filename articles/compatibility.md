@@ -1,14 +1,17 @@
 # Ecosystem compatibility
 
-shinyglass is a **theme layer**, not a universal skin. It targets
-Bootstrap 5 / bslib surfaces first, then overlays denser dashboard
-stacks where practical.
+Start with `shinyglass::glass_app(ui, server)`. For Bootstrap 5 pages,
+the theme uses bslib variables and dependencies. For explicit Bootstrap
+3 and 4 themes or an AdminLTE dashboard, the launcher adds the shared
+control styles and an overlay. The host still owns the grid, navigation,
+menus and sidebar. These packages are optional. Run `glass_inspect(ui)`
+to see which path will be used.
 
-## Support matrix (as of 0.6.0)
+## Support matrix
 
 | Stack | Status | Notes |
 |----|----|----|
-| `fluidPage` / `navbarPage` | Supported | Drop-in `theme = glass_theme()` or [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md) |
+| `fluidPage` / `navbarPage` | Supported | Keep either page and change the launch call |
 | bslib `page_navbar` / `nav_menu` | Supported | See `chrome-kitchen-sink.R` |
 | bslib `page_sidebar` / `layout_sidebar` | Supported | Floating glass sidebar; nested layouts stay in-flow (0.1.1+) |
 | bslib cards, value boxes, navsets, accordion | Supported | Tooltip / popover / toast use the glass menu surface |
@@ -18,7 +21,7 @@ stacks where practical.
 | leaflet | Supported | Map container transparency |
 | **plotly** | Good | Glass frame + modebar; set `paper_bgcolor` transparent in R for best dark |
 | shinyWidgets (common inputs) | Good | Slider tooltips / noUiSlider chips |
-| shinydashboard / **bs4Dash** / **shinydashboardPlus** | Overlay | Glass header/sidebar/boxes/controlbar/dropdowns; layout stays AdminLTE |
+| shinydashboard / **bs4Dash** / **shinydashboardPlus** | Overlay | Retains AdminLTE. Test custom skins, navigation and content plugins |
 | teal | Good | Use `options(teal.bs_theme = glass_theme())` |
 | **waiter** / shinybusy / loaders | Good | Blurred overlays, not solid white scrims |
 | **shinyalert** / SweetAlert2 | Good | Popup uses glass menu surface |
@@ -49,7 +52,9 @@ shiny::runApp(system.file("examples", "chrome-kitchen-sink.R", package = "shinyg
 # plotly + gt (+ waiter if installed)
 shiny::runApp(system.file("examples", "plotly-gt-demo.R", package = "shinyglass"))
 
-# denser AdminLTE (requires shinydashboardPlus)
+# Optional AdminLTE examples
+shiny::runApp(system.file("examples", "shinydashboard-glass-demo.R", package = "shinyglass"))
+shiny::runApp(system.file("examples", "bs4dash-glass-demo.R", package = "shinyglass"))
 shiny::runApp(system.file("examples", "shinydashboardPlus-glass-demo.R", package = "shinyglass"))
 
 # React client (requires shinyreact). www/ui.js is the UI.
