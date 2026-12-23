@@ -1,4 +1,4 @@
-const {adoptionUrl} = require('./adoption-hosts');
+const {adoptionUrl,watchAlias,openStationDialog} = require('./adoption-hosts');
 const { test, expect } = require('@playwright/test');
 
 test.skip(!process.env.RUN_ADOPTION, 'Set RUN_ADOPTION=1');
@@ -118,14 +118,20 @@ test('a custom template keeps its bindings without introducing Bootstrap',async 
 });
 
 test('fluidPage keeps its Shiny and Bootstrap controls',async ({page},info)=>{
+  const sentAlias=watchAlias(page);
   await open(page,'shiny',1150);
   await expect(page.locator('#rows tbody tr')).toHaveCount(5);
   await page.getByRole('radio',{name:'First half'}).check();
   await expect(page.locator('#rows tbody tr').last().locator('td').first()).toHaveText('15');
-  await page.locator('#detail').click();
-  await expect(page.locator('#alias')).toBeVisible();
-  await page.locator('#alias').fill('Brooklyn');
-  await page.locator('#save').click();
+  const alias=await openStationDialog(page);
+  await expect(alias).toBeVisible();
+  await expect(alias).toHaveValue('LaGuardia');
+  await alias.fill('Brooklyn');
+  await expect(alias).toHaveValue('Brooklyn');
+  await expect.poll(sentAlias).toBe('Brooklyn');
+  await page.locator('#save.shiny-bound-input').click();
+  await expect(alias).toHaveCount(0);
+  await expect(page.locator('#station')).toHaveValue('Brooklyn');
   await expect(page.locator('#heading')).toContainText('Brooklyn');
   await page.screenshot({path:info.outputPath('native-shiny.png')});
 });
@@ -160,8 +166,8 @@ for (const scheme of ['light','dark']) {
     await page.mouse.move(pos.x+75,pos.y+pos.height/2,{steps:12});
     await page.mouse.up();
     await expect(page.locator('#heading')).not.toContainText('July');
-    await page.locator('#detail').click();
-    await expect(page.locator('#alias')).toBeVisible();
+    const alias=await openStationDialog(page);
+    await expect(alias).toBeVisible();
     await page.screenshot({path:info.outputPath('dialog-'+scheme+'.png')});
     await page.locator('#save').click();
     await expect(page.locator('#alias')).toHaveCount(0);

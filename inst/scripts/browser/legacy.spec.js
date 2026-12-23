@@ -1,4 +1,4 @@
-const {adoptionUrl} = require('./adoption-hosts');
+const {adoptionUrl,watchAlias,openStationDialog} = require('./adoption-hosts');
 const { test, expect } = require('@playwright/test');
 test.skip(!process.env.RUN_LEGACY,'Install the three dashboard packages and set RUN_LEGACY=1');
 const hosts = ['bs3','bs4','shinydashboard','shinydashboardPlus','bs4Dash'];
@@ -26,14 +26,7 @@ for (const host of hosts) {
     test.setTimeout(65000);
     const errors=[];
     page.on('pageerror',e=>errors.push(e.message));
-    // Shiny can debounce text. Check what actually left the browser before
-    // submitting the modal, even on a loaded runner with many live apps.
-    const aliases=[];
-    page.on('websocket',socket=>socket.on('framesent',({payload})=>{
-      if(typeof payload!=='string'||!payload.includes('"alias"'))return;
-      const message=JSON.parse(payload);
-      if(message.method==='update'&&message.data.alias)aliases.push(message.data.alias);
-    }));
+    const sentAlias=watchAlias(page);
     await visit(page,host,'light',1194);
     const stamp=scheme=>page.screenshot({path:info.outputPath(host+'-'+scheme+'.png')});
     await stamp('light');
@@ -43,23 +36,15 @@ for (const host of hosts) {
     await page.locator('#station').fill('Hudson');
     await page.locator('#station').press('Tab');
     await expect(page.locator('#heading')).toContainText('Hudson');
-    // Visibility starts before Bootstrap's opening transition and focus
-    // transfer have finished. In WebKit that can redirect an edit.
-    await page.evaluate(()=>{
-      window.dialogShown=new Promise(resolve=>window.jQuery(document)
-        .one('shown.bs.modal','#shiny-modal',()=>resolve(true)));
-    });
-    await page.locator('#detail').click();
-    await page.evaluate(()=>window.dialogShown);
+    const alias=await openStationDialog(page);
     const modal=page.locator('.modal-content');
     await expect(modal).toBeVisible();
-    const alias=page.locator('#alias.shiny-bound-input');
     await expect(alias).toHaveValue('Hudson');
     await stamp('modal');
     await alias.fill('North');
     await expect(alias).toHaveValue('North');
-    await expect.poll(()=>aliases.at(-1)).toBe('North');
-    await page.locator('#save').click();
+    await expect.poll(sentAlias).toBe('North');
+    await page.locator('#save.shiny-bound-input').click();
     await expect(modal).toHaveCount(0);
     await expect(page.locator('#heading')).toContainText('North');
     if (host==='bs4Dash') {
