@@ -41,6 +41,8 @@ def glass_inspect(x: Any) -> dict[str, Any]:
     else:
         body = _body(x)
         if body is not None:
+            # A tag tree may be a complete page without a Bootstrap theme.
+            strategy = "overlay"
             for el in _children(body):
                 if not isinstance(el, HTMLDependency):
                     continue
@@ -57,7 +59,7 @@ def glass_inspect(x: Any) -> dict[str, Any]:
             "theme": "Apply glass() once to the page.",
             "overlay": "Retain your host theme and check contrast.",
             "deferred": "Inspect the result of the UI function.",
-            "unsupported": "Use a Shiny page or explicitly choose an overlay.",
+            "unsupported": "Supply a complete Shiny UI or a Shiny Theme.",
         }[strategy],
     }
 
@@ -133,7 +135,7 @@ def glass(
         return _LayeredTheme(x, settings)
     body = _body(x)
     if body is None or strategy == "unsupported":
-        raise ValueError("Expected a Shiny page. For a custom page use strategy='overlay'")
+        raise ValueError("Expected a Shiny page, a UI function or a Shiny Theme.")
     page = copy(body)
     children = _children(page)
     if strategy == "static":

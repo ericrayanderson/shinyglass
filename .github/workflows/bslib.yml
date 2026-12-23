@@ -78,4 +78,4 @@ jobs:
           npm ci
           export CHROME_PATH="$(command -v google-chrome)"
           npx playwright test adoption.spec.js --workers=1 \
-            -g 'needs no glass UI|standard sidebar|short navigation|changing title|phone tabs|wrapped title'
+            -g 'custom template|needs no glass UI|standard sidebar|short navigation|changing title|phone tabs|wrapped title'

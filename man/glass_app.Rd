@@ -37,7 +37,9 @@ precedence over application defaults and the original primary color.}
 at application startup or supply a list inside a per-session UI function.}
 
 \item{strategy}{\code{auto} preserves explicit older Bootstrap themes and
-AdminLTE pages via a CSS overlay. \code{theme} installs a Bootstrap 5 theme.
+AdminLTE pages via a CSS overlay. A custom UI built from tags or a
+template also uses this overlay if there is no Shiny Bootstrap dependency.
+\code{theme} installs a Bootstrap 5 theme.
 \code{overlay} keeps the host framework and its layout in place.
 \code{static} adds an external stylesheet only, with no shinyglass script,
 inline style or Sass compilation. This path accepts a page and \code{preset}

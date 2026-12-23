@@ -1,5 +1,5 @@
 import pytest
-from htmltools import HTMLDependency
+from htmltools import HTMLDependency, TagList
 from shiny import App, ui
 
 from shinyglass import glass, glass_app, glass_inspect, glass_theme
@@ -30,6 +30,22 @@ def test_existing_pages(host):
     assert 'id="module_name"' in str(page)
     assert "glassDesign='adaptive'" in str(deps["shinyglass-preset"].head)
     assert glass(page) is page
+
+
+@pytest.mark.parametrize("host", [
+    ui.tags.main(ui.input_text("name", "Name")),
+    TagList(ui.tags.h1("Details"), ui.input_text("name", "Name")),
+])
+def test_custom_root_tags(host):
+    assert glass_inspect(host)["strategy"] == "overlay"
+    page = glass(host)
+    deps = dependencies(page)
+    assert "bootstrap" not in deps
+    assert "shinyglass" in deps and "shinyglass-overlay" in deps
+    assert 'id="name"' in str(page)
+    assert "shinyglass" not in dependencies(host)
+    assert glass(page) is page
+    assert isinstance(glass_app(host, None), App)
 
 
 def test_host_theme():

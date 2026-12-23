@@ -19,6 +19,29 @@ test_that("a page keeps its IDs, one Bootstrap and one runtime", {
   }
 })
 
+test_that("custom root tags and templates keep their original framework", {
+  field <- shiny::textInput("name", "Name")
+  pages <- list(
+    htmltools::tags$main(field),
+    htmltools::tagList(htmltools::tags$h1("Title"), field),
+    htmltools::htmlTemplate(text_ = "<main>{{ field }}</main>", field = field)
+  )
+  for (ui in pages) {
+    expect_identical(glass_inspect(ui)$strategy, "overlay")
+    expect_false(glass_inspect(ui)$decorated)
+    page <- glass(ui)
+    expect_identical(glass(page), page)
+    out <- htmltools::renderTags(page)
+    expect_match(as.character(out$html), 'id="name"', fixed = TRUE)
+    deps <- vapply(out$dependencies, function(d) d$name, character(1))
+    expect_false("bootstrap" %in% deps)
+    expect_equal(sum(deps == "shinyglass"), 1)
+    expect_equal(sum(deps == "shinyglass-overlay"), 1)
+    expect_error(glass(ui, strategy = "theme"), "No replaceable")
+  }
+  expect_error(glass(1L), "Expected a Shiny page")
+})
+
 test_that("composition preserves branding and custom rules", {
   theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia")
   theme <- bslib::bs_add_rules(theme, ".customer-rule {color: red}")
