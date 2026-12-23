@@ -72,14 +72,19 @@ and server update functions stay the same when you apply the theme.
 | [`checkboxGroupInput()`](https://rdrr.io/pkg/shiny/man/checkboxGroupInput.html) | Multiple independent check marks |
 | Two to four inline [`radioButtons()`](https://rdrr.io/pkg/shiny/man/radioButtons.html) choices | A segmented control |
 | Standard [`sliderInput()`](https://rdrr.io/pkg/shiny/man/sliderInput.html) | A labeled track with a thumb that catches light when dragged |
-| [`actionButton()`](https://rdrr.io/pkg/shiny/man/actionButton.html) | A rounded action with a quiet fill |
+| [`actionButton()`](https://rdrr.io/pkg/shiny/man/actionButton.html) or [`downloadButton()`](https://rdrr.io/pkg/shiny/man/downloadButton.html) | A rounded action with a quiet fill |
 | `actionButton(class = "btn-primary")` | A tinted primary action with contrasting text |
 | [`selectInput()`](https://rdrr.io/pkg/shiny/man/selectInput.html) | A field with the selected option marked in the menu |
 
 Use short labels for inline choices. Keep longer lists vertical. Give a
 single action visual priority in a group. Use a button group or a
 toolbar when related controls operate on the same content. An explicit
-`btn-danger` continues to signal a destructive action.
+`btn-danger` continues to signal a destructive action. If exporting is
+the main task, use
+`downloadButton("report", "Save PDF", class = "btn-primary")`. A
+[`downloadLink()`](https://rdrr.io/pkg/shiny/man/downloadButton.html)
+stays a text link. Filled and outlined buttons use paired text and
+background colors so the label stays readable over a changing plot.
 
 ## Typography, rhythm and color
 

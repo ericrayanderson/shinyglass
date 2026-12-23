@@ -235,7 +235,10 @@ choices</td>
 dragged</td>
 </tr>
 <tr class="odd">
-<td align="left"><code><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton()</a></code></td>
+<td align="left">
+<code><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton()</a></code> or
+<code><a href="https://rdrr.io/pkg/shiny/man/downloadButton.html" class="external-link">downloadButton()</a></code>
+</td>
 <td align="left">A rounded action with a quiet fill</td>
 </tr>
 <tr class="even">
@@ -252,7 +255,12 @@ menu</td>
 <p>Use short labels for inline choices. Keep longer lists vertical. Give
 a single action visual priority in a group. Use a button group or a
 toolbar when related controls operate on the same content. An explicit
-<code>btn-danger</code> continues to signal a destructive action.</p>
+<code>btn-danger</code> continues to signal a destructive action. If
+exporting is the main task, use
+<code>downloadButton("report", "Save PDF", class = "btn-primary")</code>.
+A <code><a href="https://rdrr.io/pkg/shiny/man/downloadButton.html" class="external-link">downloadLink()</a></code> stays a text link. Filled and outlined
+buttons use paired text and background colors so the label stays
+readable over a changing plot.</p>
 </div>
 <div class="section level2">
 <h2 id="typography-rhythm-and-color">Typography, rhythm and color<a class="anchor" aria-label="anchor" href="#typography-rhythm-and-color"></a>
