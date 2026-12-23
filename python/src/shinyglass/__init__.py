@@ -1,7 +1,7 @@
 """Liquid Glass themes for Shiny for Python.
 
 Shares ``inst/scss/glass.scss`` and ``inst/js/shiny-glass.js`` with the R
-package (Option 2 layout).
+package.
 """
 
 from .tokens import (
@@ -138,7 +138,12 @@ from .diagnostics import (
     glass_diagnostics,
 )
 
+from .preview import (
+    glass_preview,
+)
+
 __all__ = [
+    "glass_preview",
     "glass_diagnostics",
     "glass_dashboard",
     "glass_shortcut",
