@@ -4,6 +4,8 @@ const {test,expect}=require('@playwright/test');
 const fs=require('node:fs');
 const seconds=Number(process.env.SOAK_SECONDS||0);
 const rounds=Number(process.env.SOAK_ROUNDS||20);
+const activity=process.env.SOAK_ACTIVITY||'mixed';
+if(!['mixed','controls','text'].includes(activity)) throw new Error('Use SOAK_ACTIVITY=mixed, controls or text');
 test.skip(!process.env.RUN_SOAK,'Set RUN_SOAK=1 for live Shiny memory checks');
 
 async function launch(browser,port) {
@@ -17,9 +19,10 @@ async function launch(browser,port) {
     await cdp.send('HeapProfiler.collectGarbage');
     const {usedSize}=await cdp.send('Runtime.getHeapUsage');
     const {nodes,jsEventListeners}=await cdp.send('Memory.getDOMCounters');
-    return {usedSize,nodes,jsEventListeners};
+    const elements=await page.locator('*').count();
+    return {usedSize,nodes,jsEventListeners,elements};
   };
-  const update=async count=>{
+  const replace=async count=>{
     await page.locator('#change').click();
     await expect(page.locator('#dynamic_note.shiny-bound-input')).toHaveValue('Messung '+count);
     await expect(page.locator('#dynamic .selectize-control')).toHaveCount(1);
@@ -30,7 +33,10 @@ async function launch(browser,port) {
       await expect(page.locator('#inside')).toHaveCount(0);
       await page.emulateMedia({colorScheme:count%16===0?'light':'dark'});
     }
-    if(count%5===0) {
+  };
+  const update=async count=>{
+    if(activity!=='text') await replace(count);
+    if(activity==='text' || (activity==='mixed' && count%5===0)) {
       await page.locator('#station-title').fill('Messung '+count);
       await page.locator('#station-title').press('Tab');
       await expect(page.locator('#summary')).toHaveText('Messung '+count+' Côte 3');
@@ -53,7 +59,7 @@ test('Shiny sessions release controls after repeated dynamic UI replacements',as
   };
   const measure=async()=>{
     const [a,b]=await Promise.all([glass.sample(),plain.sample()]);
-    const current={cycles,elapsed:Math.round((Date.now()-start)/1000),glass:a,plain:b};
+    const current={activity,cycles,elapsed:Math.round((Date.now()-start)/1000),glass:a,plain:b};
     history.push(current);
     fs.writeFileSync(progress,JSON.stringify(history,null,2));
     return current;

@@ -1,0 +1,36 @@
+[
+  {
+    "activity": "controls",
+    "cycles": 10,
+    "elapsed": 4,
+    "glass": {
+      "usedSize": 5582520,
+      "nodes": 1882,
+      "jsEventListeners": 319,
+      "elements": 365
+    },
+    "plain": {
+      "usedSize": 5236844,
+      "nodes": 3452,
+      "jsEventListeners": 260,
+      "elements": 354
+    }
+  },
+  {
+    "activity": "controls",
+    "cycles": 90,
+    "elapsed": 28,
+    "glass": {
+      "usedSize": 6267408,
+      "nodes": 1882,
+      "jsEventListeners": 319,
+      "elements": 365
+    },
+    "plain": {
+      "usedSize": 7163128,
+      "nodes": 17772,
+      "jsEventListeners": 530,
+      "elements": 434
+    }
+  }
+]
