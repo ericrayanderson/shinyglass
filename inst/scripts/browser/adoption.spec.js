@@ -1,8 +1,8 @@
+const {adoptionUrl} = require('./adoption-hosts');
 const { test, expect } = require('@playwright/test');
 
 test.skip(!process.env.RUN_ADOPTION, 'Set RUN_ADOPTION=1');
 test.use({hasTouch:true});
-const url = 'http://127.0.0.1:3955/';
 const errors = new WeakMap();
 test.beforeEach(async ({page})=>{
   const problems = [];
@@ -14,7 +14,7 @@ test.afterEach(async ({page})=>{
 });
 async function open(page,host,width=390) {
   await page.setViewportSize({width,height:844});
-  await page.goto(url+'?host='+host);
+  await page.goto(adoptionUrl(host));
   await expect(page.locator('#heading')).toContainText('July 1973',{timeout:20000});
   // A completed but failed image also reports complete. Wait for the
   // first decoded plot with the same startup allowance as the other outputs.

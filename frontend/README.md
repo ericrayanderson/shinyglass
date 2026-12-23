@@ -120,3 +120,13 @@ The image lens dependency ships its loader and renderer in a shared
 directory. Relative URLs and an inherited script nonce also work in
 a directory exported with htmltools. The original UI remains usable
 when the browser declines to render the decorative image.
+
+
+## Parallel browser fixtures
+
+The Playwright configuration uses `adoption-hosts.js` to start the
+standard Shiny and bslib fixture at port 3955 and separate applications
+for each legacy Bootstrap or dashboard stack. Shiny maps resource paths
+per process. Sharing the same name and version across incompatible
+dependency directories can return a 404 for the Selectize scripts. When
+adding a host to the matrix, route it through the shared URL helper.

@@ -1,3 +1,4 @@
+const {adoptionUrl} = require('./adoption-hosts');
 // Compare actual painted pixels, including backgrounds composed by the
 // browser, with the computed ink. A background declaration alone misses
 // translucency, gradients, compositing and inherited Bootstrap styles.
@@ -22,7 +23,7 @@ for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dar
     test.setTimeout(90000);
     await page.setViewportSize({width:1180,height:830});
     await page.emulateMedia({colorScheme:scheme,reducedMotion:'reduce'});
-    await page.goto('http://127.0.0.1:3955/?host='+hostName);
+    await page.goto(adoptionUrl(hostName));
     await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
     await page.evaluate(()=>{
       const host=document.createElement('section');
