@@ -15,7 +15,7 @@ const js = new ESLint({ overrideConfigFile: true, overrideConfig: {
     'valid-typeof':'error', 'no-redeclare':'error', 'no-fallthrough':'error'
   }
 }});
-for (const name of ['../../frontend/delivery/lens-loader.js','shiny-glass.js', 'glass-ios27.js', 'glass-lens.js', 'glass-mobile.js', 'glass-workspace.js', 'glass-diagnostics.js', 'glass-intensity-head.js', 'shinyglass-react.js']) {
+for (const name of ['../../frontend/delivery/lens-loader.js','shiny-glass.js', 'glass-ios27.js', 'glass-lens.js', 'glass-mobile.js', 'glass-appearance.js', 'glass-workspace.js', 'glass-diagnostics.js', 'glass-intensity-head.js', 'shinyglass-react.js']) {
   const code = fs.readFileSync('../../js/' + name, 'utf8');
   const reports = await js.lintText(name === 'glass-intensity-head.js' ? '(function(root, intensity){\n' + code + '\n})' : code);
   if (reports.some(r => r.errorCount)) {

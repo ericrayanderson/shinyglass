@@ -425,7 +425,7 @@ glass_theme <- function(
     name = "shinyglass",
     version = pkg_version,
     src = js_src,
-    script = c("shiny-glass.js", "glass-ios27.js"),
+    script = c("shiny-glass.js", "glass-ios27.js", if (controls) "glass-appearance.js"),
     all_files = FALSE
   )
   layers <- list(
