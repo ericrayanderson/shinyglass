@@ -1,0 +1,43 @@
+"""Include standalone tools and individual app pages in pkgdown search."""
+import html
+import json
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = ROOT / "docs"
+
+
+def records(site, base):
+    apps = json.loads((site / "gallery/starters.json").read_text(encoding="utf-8"))
+    for app in apps["apps"]:
+        yield {
+            "dir": "Gallery",
+            "path": base + "/gallery/index.html",
+            "id": "app-" + app["name"],
+            "title": "Shiny apps",
+            "previous_headings": "",
+            "what": html.escape(app["title"]),
+            "text": " ".join([app["name"], app["description"], "R Python example app download"]),
+        }
+
+
+def index(site=SITE):
+    path = site / "search.json"
+    items = json.loads(path.read_text(encoding="utf-8"))
+    base = next(i["path"].split("/reference/")[0] for i in items
+                if isinstance(i.get("path"), str) and "/reference/" in i["path"])
+    extra = list(records(site, base))
+    for entry in extra:
+        if not (site / entry["path"][len(base)+1:]).is_file():
+            raise ValueError(f"Missing search result {entry['path']}")
+    paths = {entry["path"] for entry in extra}
+    previous = [i for i in items if isinstance(i.get("path"), str) and i["path"] not in paths]
+    for item in previous:
+        if not item.get("dir"):
+            item["dir"] = "Documentation"
+    path.write_text(json.dumps(previous + extra, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"Indexed {len(extra)} app and tool pages in {path}")
+
+
+if __name__ == "__main__":
+    index()

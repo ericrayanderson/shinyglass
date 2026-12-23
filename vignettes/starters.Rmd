@@ -9,6 +9,10 @@ vignette: >
 
 ## Compare the same app
 
+Open the [app gallery](https://ericrayanderson.github.io/shinyglass/gallery/index.html)
+to compare screenshots, choose R or Python and download either version.
+The phone and desktop images come from running each app in a browser.
+
 Call `glass_demo()` to see the catalog. Try an example from the console.
 Close the running app before starting the next one.
 

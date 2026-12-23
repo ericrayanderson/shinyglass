@@ -50,6 +50,14 @@ jobs:
           RUN_ADOPTION: '1'
           RUN_LEGACY: '1'
           GLASS_BROWSERS: chromium,firefox,webkit
+      - name: Check downloadable R and Python examples
+        run: |
+          python tools/gallery.py --check
+          cd inst/scripts/browser
+          npx playwright test docs.spec.js --workers=2 --output=docs-results
+        env:
+          RUN_DOCS: '1'
+          GLASS_BROWSERS: chromium,firefox,webkit
       - run: python tools/quality_report.py
         if: always()
       - name: Save browser dependency versions
@@ -63,6 +71,7 @@ jobs:
           name: gallery-screenshots-audits-and-sizes
           path: |
             inst/scripts/browser/test-results/
+            inst/scripts/browser/docs-results/
             frontend/dist/
 
 

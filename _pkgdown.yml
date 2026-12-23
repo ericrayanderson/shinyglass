@@ -2,40 +2,44 @@ url: https://ericrayanderson.github.io/shinyglass/
 
 template:
   bootstrap: 5
-  bootswatch: flatly
+  light-switch: true
   bslib:
-    primary: "#007AFF"
+    primary: "#0065D3"
     border-radius: 0.75rem
     btn-border-radius: 0.75rem
 
 home:
   title: shinyglass • Liquid Glass themes for Shiny
   description: >
-    Liquid Glass themes for R Shiny. One function, glass_theme(), for
-    translucent surfaces, backdrop blur, and system typography on
-    Bootstrap-based apps. Runtime light/dark/auto switching included.
+    Change one line in an existing Shiny app to add Liquid Glass navigation
+    and controls. Keep your R or Python server, UI and bslib theme.
   sidebar:
     structure: [links, license, community, citation, authors, dev]
     components:
       links:
-        title: Links
+        title: Resources
         text: |
+          [Gallery](gallery/index.html)
+
+          [Migration guide](articles/migrating.html)
+
+          [Browser checks](quality/index.html)
+
           [Source code](https://github.com/ericrayanderson/shinyglass)
+
           [Report a bug](https://github.com/ericrayanderson/shinyglass/issues)
-          [Harbor notes](https://ericrayanderson.shinyapps.io/glass-chat/) ·
-          [Basics](https://ericrayanderson.shinyapps.io/glass-demo/) ·
-          [Dashboard](https://ericrayanderson.shinyapps.io/glass-dashboard/) ·
-          [Inputs](https://ericrayanderson.shinyapps.io/glass-inputs/) ·
-          [Olympics](https://ericrayanderson.shinyapps.io/glass-olympics/)
 
 navbar:
   structure:
-    left:  [intro, articles, reference, news]
-    right: [search, github]
+    left:  [intro, gallery, articles, reference, news]
+    right: [search, github, lightswitch]
   components:
     intro:
       text: Get started
       href: index.html
+    gallery:
+      text: Gallery
+      href: gallery/index.html
     articles:
       text: Articles
       menu:

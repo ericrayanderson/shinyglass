@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Shiny app gallery · shinyglass</title>
+  <meta name="description" content="Compare 20 working Shiny apps before and after a single line changes. Download each example in R or Python and preview it on a phone or desktop.">
+  <link rel="stylesheet" href="../studio.css">
+  <link rel="stylesheet" href="gallery.css">
+  <script type="module" src="gallery.js"></script>
+</head>
+<body>
+  <a class="skip" href="#browse">Skip to all apps</a>
+  <header class="mast">
+    <a href="../index.html" class="brand"><span class="drop"></span>shinyglass</a>
+    <nav aria-label="Documentation">
+      <a href="../articles/migrating.html">Migration guide</a>
+      <a href="../articles/starters.html">Run an app</a>
+      <a href="../reference/index.html">Reference</a>
+    </nav>
+  </header>
+  <main>
+    <h1 class="sr-only">Shiny app gallery</h1>
+    <noscript>Turn on JavaScript to compare screenshots, or use the <a href="../articles/starters.html">starter guide</a> to run every example locally.</noscript>
+    <p id="loading" role="status">Opening the gallery…</p>
+    <section id="feature" aria-label="Compare app versions" hidden>
+      <div class="feature">
+        <div class="about">
+          <a class="index-link" href="#browse">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="6" height="6" rx="2"/><rect x="2" y="12" width="6" height="6" rx="2"/><rect x="12" y="2" width="6" height="6" rx="2"/><rect x="12" y="12" width="6" height="6" rx="2"/></svg>
+            All <span id="total"></span> apps
+          </a>
+          <h2 id="title" tabindex="-1"></h2>
+          <p id="description"></p>
+        </div>
+        <div class="viewer">
+          <div class="frame">
+            <button id="zoom" aria-haspopup="dialog" aria-label="Enlarge screenshot">
+              <img id="shot" alt="" fetchpriority="high">
+              <span class="expand">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6m0-6-6 6m-4 10H4v-6m0 6 6-6"/></svg>
+              </span>
+            </button>
+          </div>
+          <div class="viewer-tools">
+            <fieldset class="segmented">
+              <legend class="sr-only">App appearance</legend>
+              <label><input type="radio" name="mode" value="plain">Original</label>
+              <label><input type="radio" name="mode" value="light" checked>Light</label>
+              <label><input type="radio" name="mode" value="dark">Dark</label>
+            </fieldset>
+            <fieldset class="segmented">
+              <legend class="sr-only">Screen size</legend>
+              <label title="Desktop"><input type="radio" name="device" value="desktop" checked>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="13.5" rx="2.5"/><path d="M7 21h10"/></svg>
+                <span>Desktop</span>
+              </label>
+              <label title="Phone"><input type="radio" name="device" value="phone">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="2" width="13" height="20" rx="3"/><path d="M10 19h4"/></svg>
+                <span>Phone</span>
+              </label>
+            </fieldset>
+          </div>
+          <p class="sr-only" role="status" id="view-status"></p>
+        </div>
+        <div class="launch">
+          <div class="options">
+            <h3>Change one line</h3>
+            <fieldset class="segmented">
+              <legend class="sr-only">Language</legend>
+              <label><input type="radio" name="lang" value="r" checked>R</label>
+              <label><input type="radio" name="lang" value="python">Python</label>
+            </fieldset>
+          </div>
+          <div class="diff">
+            <div><span aria-hidden="true">−</span><span class="sr-only">Replace </span><code id="minus"></code></div>
+            <div><span aria-hidden="true">+</span><span class="sr-only">With </span><code id="plus"></code></div>
+          </div>
+          <div class="actions">
+            <button id="copy">Copy line</button>
+            <a class="action primary" id="download" download>Download app</a>
+          </div>
+          <div class="actions">
+            <button id="source" class="link" aria-haspopup="dialog">View source</button>
+            <button id="share" class="link">Copy link</button>
+          </div>
+          <p class="hint">The UI and server stay the same. Download the selected version and <a href="../articles/starters.html">run it locally</a>.</p>
+        </div>
+      </div>
+    </section>
+    <section id="browse" aria-labelledby="all">
+      <div class="catalog-head">
+        <h2 id="all" tabindex="-1">All apps</h2>
+        <label class="search">
+          <span class="sr-only">Search examples</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+          <input type="search" id="filter" placeholder="Search apps">
+        </label>
+      </div>
+      <p id="count" role="status" class="sr-only"></p>
+      <ul id="grid"></ul>
+      <p hidden id="empty">No matching apps. <button class="link" id="clear">Clear search</button></p>
+    </section>
+  </main>
+  <footer>
+    <p>Screenshots from running apps with sample data. <a href="../quality/index.html">See browser checks</a>.</p>
+    <a href="https://github.com/ericrayanderson/shinyglass">Source on GitHub</a>
+  </footer>
+  <dialog id="photo" aria-labelledby="photo-title">
+    <form method="dialog">
+      <h2 id="photo-title"></h2>
+      <button autofocus>Done</button>
+    </form>
+    <div class="photo-scroll" tabindex="0" role="region" aria-label="Full-size screenshot"><img id="large" alt=""></div>
+  </dialog>
+  <dialog id="code-dialog" aria-labelledby="source-title">
+    <form method="dialog">
+      <h2 id="source-title"></h2>
+      <button autofocus>Done</button>
+    </form>
+    <div class="run">
+      <p id="instructions"></p>
+      <code id="run"></code>
+      <button id="copy-app">Copy source</button>
+      <a href="../articles/starters.html">Setup guide</a>
+    </div>
+    <pre tabindex="0" aria-label="App source"><code id="code"></code></pre>
+    <div id="code-status" class="status" role="status"></div>
+  </dialog>
+  <div id="feedback" class="status" role="status"></div>
+</body>
+</html>
