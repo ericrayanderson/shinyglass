@@ -98,7 +98,14 @@ from .adoption import (
     glass_app,
 )
 
+from .audit import (
+    glass_migrate,
+    glass_audit,
+)
+
 __all__ = [
+    "glass_migrate",
+    "glass_audit",
     "glass",
     "glass_inspect",
     "glass_app",

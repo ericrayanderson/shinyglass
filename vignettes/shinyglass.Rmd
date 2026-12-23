@@ -118,15 +118,10 @@ ui <- fluidPage(
 
 `update_glass_theme(session, ...)` changes these in a running app. Leave an argument `NULL` to keep the current value. Under Auto, color plots with `glass_resolved_preset(input)`, not the string `"auto"`.
 
-# Migrating to 0.5.0
+# Upgrading an existing app
 
-`vignette("migrating")` is the full note. The short version:
-
-- Default intensity moved from `0.45` to `0.5`.
-- Delete `material = "clear"`. Pass `intensity` instead. If you omit `intensity`, clear still maps to `0.12` and warns. Write `intensity = 0.12` to keep that clearer look.
-- Specular highlights are static top and bottom bands. `specular = FALSE` hides them. They do not follow the pointer.
-- `refraction`, `morph`, `press`, `scroll_edge`, `minimize_tabs`, and clear icon ink are on. `floating_sidebar` stays off until you set it to `TRUE`.
-- Existing page functions and click targets keep working.
+See [the migration guide](migrating.html) for single-file apps, framework launchers,
+existing themes and dashboards. Start with `shinyglass::glass_app(ui, server)`.
 
 # Plots, chat, and React
 
