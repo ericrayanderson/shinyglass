@@ -34,6 +34,18 @@ A plain copy runs with Shiny and bslib alone. Use
 `shinyglass::glass_migrate("app.R")` to preview the change you would
 make to its launch call. The same approach works in your own app.
 
+### Test a workflow
+
+Use `glass_demo("sales")` to try a sidebar, a chart and a download.
+Select Store, apply a discount and open Orders. The CSV should include
+only the selected channel, with the discount applied. On a narrow phone
+use the sidebar button beside the title to open the filters.
+
+Use `glass_demo("explore")` to try a day range, a table and an empty
+selection. Clear all stations, then pick one to restore the results. Use
+`glass_demo("real-estate")` to test a changing set of choices. Reduce
+the budget until there are no matches, then raise it again.
+
 ## Shiny for Python
 
 The Python package uses the same names. In each script the import
@@ -59,6 +71,16 @@ To run a saved copy, use `shiny run app.py` in the project folder.
 | portfolio | Portfolio | Explore a sample portfolio and see how a price change affects allocation. |
 | weather | Forecast | Compare hourly forecasts and switch units across three cities. |
 | maps | Trail guide | Follow an offline route and inspect stops along the way. |
+| executive | Business review | Compare operating profit across regions and inspect the quarterly ledger. |
+| clinical-trials | Study progress | Filter recruitment status across fictional study sites. |
+| sales | Sales | Model a discount and export the adjusted orders as a CSV file. |
+| healthcare | Bed planning | Simulate admissions and discharges across three fictional wards. |
+| enterprise | Service desk | Review purchase requests and keep a session decision log. |
+| real-estate | House hunt | Filter sample listings and estimate mortgage payments or save favorites. |
+| environment | River watch | Compare daily river levels with a reference line across three stations. |
+| explore | Bike share | Filter and sort station records and export the selection. |
+| modeling | Trip model | Fit a simple regression and inspect predictions and residuals. |
+| field | Field log | Record bird observations and download a session log with coordinates. |
 
 The examples use illustrative data. Changes to notes, controls and other
 app state last only for the current session unless you download a copy.

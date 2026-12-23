@@ -48,16 +48,36 @@ function, pass the result to
 
 ``` r
 glass_demo()
-#>        name       title
-#> 1    health    Activity
-#> 2 portfolio   Portfolio
-#> 3   weather    Forecast
-#> 4      maps Trail guide
-#>                                                                 description
-#> 1                          Set a daily goal and compare a week of movement.
-#> 2 Explore a sample portfolio and see how a price change affects allocation.
-#> 3            Compare hourly forecasts and switch units across three cities.
-#> 4                  Follow an offline route and inspect stops along the way.
+#>               name           title
+#> 1           health        Activity
+#> 2        portfolio       Portfolio
+#> 3          weather        Forecast
+#> 4             maps     Trail guide
+#> 5        executive Business review
+#> 6  clinical-trials  Study progress
+#> 7            sales           Sales
+#> 8       healthcare    Bed planning
+#> 9       enterprise    Service desk
+#> 10     real-estate      House hunt
+#> 11     environment     River watch
+#> 12         explore      Bike share
+#> 13        modeling      Trip model
+#> 14           field       Field log
+#>                                                                  description
+#> 1                           Set a daily goal and compare a week of movement.
+#> 2  Explore a sample portfolio and see how a price change affects allocation.
+#> 3             Compare hourly forecasts and switch units across three cities.
+#> 4                   Follow an offline route and inspect stops along the way.
+#> 5  Compare operating profit across regions and inspect the quarterly ledger.
+#> 6                    Filter recruitment status across fictional study sites.
+#> 7             Model a discount and export the adjusted orders as a CSV file.
+#> 8           Simulate admissions and discharges across three fictional wards.
+#> 9                  Review purchase requests and keep a session decision log.
+#> 10  Filter sample listings and estimate mortgage payments or save favorites.
+#> 11   Compare daily river levels with a reference line across three stations.
+#> 12                 Filter and sort station records and export the selection.
+#> 13            Fit a simple regression and inspect predictions and residuals.
+#> 14     Record bird observations and download a session log with coordinates.
 if (interactive()) {
   shiny::runApp(glass_demo("weather"))
 }

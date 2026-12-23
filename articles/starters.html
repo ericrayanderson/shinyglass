@@ -104,6 +104,20 @@ The helper refuses to replace a file that already exists.</p>
 <code>shinyglass::glass_migrate("app.R")</code> to preview the change
 you would make to its launch call. The same approach works in your own
 app.</p>
+<div class="section level3">
+<h3 id="test-a-workflow">Test a workflow<a class="anchor" aria-label="anchor" href="#test-a-workflow"></a>
+</h3>
+<p>Use <code>glass_demo("sales")</code> to try a sidebar, a chart and a
+download. Select Store, apply a discount and open Orders. The CSV should
+include only the selected channel, with the discount applied. On a
+narrow phone use the sidebar button beside the title to open the
+filters.</p>
+<p>Use <code>glass_demo("explore")</code> to try a day range, a table
+and an empty selection. Clear all stations, then pick one to restore the
+results. Use <code>glass_demo("real-estate")</code> to test a changing
+set of choices. Reduce the budget until there are no matches, then raise
+it again.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="shiny-for-python">Shiny for Python<a class="anchor" aria-label="anchor" href="#shiny-for-python"></a>
@@ -125,9 +139,9 @@ folder.</p>
 </h2>
 <table class="table">
 <colgroup>
-<col width="10%">
-<col width="12%">
-<col width="77%">
+<col width="15%">
+<col width="15%">
+<col width="69%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Name</th>
@@ -157,6 +171,66 @@ cities.</td>
 <td align="left">Trail guide</td>
 <td align="left">Follow an offline route and inspect stops along the
 way.</td>
+</tr>
+<tr class="odd">
+<td align="left">executive</td>
+<td align="left">Business review</td>
+<td align="left">Compare operating profit across regions and inspect the
+quarterly ledger.</td>
+</tr>
+<tr class="even">
+<td align="left">clinical-trials</td>
+<td align="left">Study progress</td>
+<td align="left">Filter recruitment status across fictional study
+sites.</td>
+</tr>
+<tr class="odd">
+<td align="left">sales</td>
+<td align="left">Sales</td>
+<td align="left">Model a discount and export the adjusted orders as a
+CSV file.</td>
+</tr>
+<tr class="even">
+<td align="left">healthcare</td>
+<td align="left">Bed planning</td>
+<td align="left">Simulate admissions and discharges across three
+fictional wards.</td>
+</tr>
+<tr class="odd">
+<td align="left">enterprise</td>
+<td align="left">Service desk</td>
+<td align="left">Review purchase requests and keep a session decision
+log.</td>
+</tr>
+<tr class="even">
+<td align="left">real-estate</td>
+<td align="left">House hunt</td>
+<td align="left">Filter sample listings and estimate mortgage payments
+or save favorites.</td>
+</tr>
+<tr class="odd">
+<td align="left">environment</td>
+<td align="left">River watch</td>
+<td align="left">Compare daily river levels with a reference line across
+three stations.</td>
+</tr>
+<tr class="even">
+<td align="left">explore</td>
+<td align="left">Bike share</td>
+<td align="left">Filter and sort station records and export the
+selection.</td>
+</tr>
+<tr class="odd">
+<td align="left">modeling</td>
+<td align="left">Trip model</td>
+<td align="left">Fit a simple regression and inspect predictions and
+residuals.</td>
+</tr>
+<tr class="even">
+<td align="left">field</td>
+<td align="left">Field log</td>
+<td align="left">Record bird observations and download a session log
+with coordinates.</td>
 </tr>
 </tbody>
 </table>
