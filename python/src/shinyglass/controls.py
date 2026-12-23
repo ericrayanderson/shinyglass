@@ -297,7 +297,7 @@ def observe_glass_intensity(
 def glass_plot_surface_input(
     id: str = "plot_surface",
     label: str | None = "Plot / table surface",
-    selected: str = "clear",
+    selected: str = "opaque",
     width: str | None = None,
 ) -> Tag:
     """Clear / Opaque select for chart and table panels.

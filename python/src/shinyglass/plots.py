@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ._packs import PACKS
+
 
 def _read_input(input: Any, key: str) -> Any:
     """Read ``input[key]`` from a Shiny ``Inputs`` object or a plain mapping."""
@@ -48,7 +50,7 @@ def glass_plot_colors(
     Returns a dict with ``preset``, ``ink``, ``grid``, ``fill``, ``paper`` and
     ``surface``. When ``preset`` is ``None`` it uses
     :func:`glass_resolved_preset` on ``input``. Use ``surface="opaque"`` for a
-    near-solid panel behind dense charts.
+    solid panel behind dense charts.
     """
     if preset is None:
         preset = glass_resolved_preset(input)
@@ -75,9 +77,7 @@ def glass_plot_colors(
             "surface": surface,
         }
     if surface == "opaque":
-        pal["paper"] = (
-            "rgba(28,28,30,0.94)" if preset == "dark" else "rgba(245,245,247,0.94)"
-        )
+        pal["paper"] = PACKS[preset]["--glass-plot-panel"]
     return pal
 
 

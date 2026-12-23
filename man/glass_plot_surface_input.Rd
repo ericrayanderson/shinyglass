@@ -7,7 +7,7 @@
 glass_plot_surface_input(
   inputId = "plot_surface",
   label = "Plot / table surface",
-  selected = c("clear", "opaque"),
+  selected = c("opaque", "clear"),
   width = NULL
 )
 }
@@ -16,7 +16,8 @@ glass_plot_surface_input(
 
 \item{label}{Display label (or \code{NULL} for none).}
 
-\item{selected}{\code{"clear"} or \code{"opaque"}.}
+\item{selected}{\code{"opaque"} (default) or \code{"clear"}. Match the initial
+\code{plot_surface} setting in your app.}
 
 \item{width}{The width of the input (e.g. \code{"100\%"}).}
 }

@@ -13,7 +13,7 @@ glass_plot_colors(preset = NULL, input = NULL, surface = c("clear", "opaque"))
 \item{input}{Optional Shiny \code{input} (used when \code{preset} is \code{NULL}).}
 
 \item{surface}{\code{"clear"} (transparent paper, default) or \code{"opaque"}
-(~94\% panel fill). Pair \code{"opaque"} with \code{\link[=glass_theme]{glass_theme()}}
+(solid paper). Pair \code{"opaque"} with \code{\link[=glass_theme]{glass_theme()}}
 \code{plot_surface = "opaque"} when the host CSS is not enough (for example
 exported ggplot images).}
 }
@@ -22,7 +22,7 @@ A list with \code{preset}, \code{ink}, \code{grid}, \code{fill}, \code{paper}, a
 }
 \description{
 Returns the ink, grid, fill, and paper colors for a light or dark glass
-page. Pass \code{surface = "opaque"} when a chart must sit on a near-solid panel.
+page. Pass \code{surface = "opaque"} when a chart must sit on a solid panel.
 }
 \examples{
 glass_plot_colors("light")

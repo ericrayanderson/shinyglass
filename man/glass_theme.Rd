@@ -64,7 +64,7 @@ older apps stay clearer than the midpoint. Prefer \code{intensity}.}
 
 \item{plot_surface}{\code{"clear"} (classic design) keeps plot/table hosts translucent
 so wallpaper shows through. \code{"opaque"} (default) densifies \code{.shiny-plot-output},
-plotly, gt, and DT hosts (~94\% panel fill, readable ink) while leaving
+plotly, gt, and DT hosts (solid panel fill, readable ink) while leaving
 nav and controls on Liquid Glass. Also available as the CSS class
 \code{.glass-plot-surface-opaque} on a host or ancestor.}
 
