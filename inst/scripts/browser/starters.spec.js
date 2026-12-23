@@ -193,10 +193,34 @@ const cases={
     await checkCSV(page,'orders.csv','Planner');
   }],
   maps:['#distance','3.6 km',async page=>{
+    const map=page.locator('#map svg.harbor-walk');
+    await expect(map).toHaveAccessibleName('Harbor walk at Pier');
+    await expect(page.locator('#height_now')).toHaveText('Elevation at Pier · 6 m');
+    await expect(page.locator('#profile circle')).toHaveAttribute('cy','114');
+    await expect(page.locator('#estimate')).toHaveText('45 min to the lookout');
     await page.locator('#next_stop').click();
     await expect(page.locator('#distance')).toHaveText('2.5 km to go');
+    await expect(map).toHaveAccessibleName('Harbor walk at Market');
+    await expect(page.locator('#profile circle')).toHaveAttribute('cy','94');
+    await expect(page.locator('#height_now')).toHaveText('Elevation at Market · 26 m');
     await page.locator('#stop').selectOption('Lookout');
     await expect(page.locator('#distance')).toContainText('0.0 km');
+    await expect(page.locator('#profile circle')).toHaveAttribute('cy','22');
+    await expect(page.locator('#height_now')).toHaveText('Elevation at Lookout · 98 m');
+    await expect(page.locator('#next_stop')).toHaveText('Restart walk');
+    await page.locator('#next_stop').click();
+    await expect(map).toHaveAccessibleName('Harbor walk at Pier');
+    const tabs=page.locator('.navbar .nav-link');
+    await tabs.nth(2).click();
+    await expect(page.locator('#duration')).toHaveText('45 min remaining');
+    await page.locator('#pace input[value="6"]').check();
+    await expect(page.locator('#duration')).toHaveText('36 min remaining');
+    await page.getByText('Walk back to the pier',{exact:true}).click();
+    await expect(page.locator('#duration')).toHaveText('72 min remaining');
+    await expect(page.locator('#plan')).toContainText('7.2 km from Pier at 6.0 km/h');
+    await tabs.first().click();
+    await expect(page.locator('#estimate')).toHaveText('72 min including return');
+    await expect(page.locator('#distance')).toHaveText('7.2 km to go');
   }],
   weather:['#sky','11°C',async page=>{
     await page.locator('#city input[value="Lisbon"]').check();
@@ -292,6 +316,7 @@ for(const lang of languages) for(const [name,[id,text,interact]] of Object.entri
         if(version==='glass') {
           const tabs=page.locator('.sg-phone-nav button');
           await expect(tabs.first()).toBeVisible();
+          if (name==='maps') await expect(tabs.locator('svg,i')).toHaveCount(3);
           await tabs.nth(1).click();
           await expect(tabs.nth(1)).toHaveAttribute('aria-current','page');
           await expect(page.locator('.tab-pane.active').first()).toContainText(detail[name]);
