@@ -20,4 +20,29 @@ function adoptionServers({RUN_ADOPTION,RUN_LEGACY}) {
     timeout:90000
   }));
 }
-module.exports={adoptionUrl,adoptionServers};
+
+// Install before navigation. A visible edit need not have passed through
+// Shiny's text input debounce yet. Only count updates sent to the server.
+function watchAlias(page) {
+  let alias;
+  page.on('websocket',socket=>socket.on('framesent',({payload})=>{
+    if(typeof payload!=='string'||!payload.includes('"alias"'))return;
+    const message=JSON.parse(payload);
+    if(message.method==='update'&&Object.hasOwn(message.data,'alias'))alias=message.data.alias;
+  }));
+  return ()=>alias;
+}
+
+async function openStationDialog(page) {
+  // The field can appear before Bootstrap transfers focus to the dialog.
+  // Listen before the click so this also works without a transition.
+  await page.evaluate(()=>{
+    window.dialogShown=new Promise(resolve=>window.jQuery(document)
+      .one('shown.bs.modal','#shiny-modal',()=>resolve(true)));
+  });
+  await page.locator('#detail').click();
+  await page.evaluate(()=>window.dialogShown);
+  return page.locator('#alias.shiny-bound-input');
+}
+
+module.exports={adoptionUrl,adoptionServers,watchAlias,openStationDialog};

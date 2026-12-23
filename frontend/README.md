@@ -7,18 +7,22 @@ second installed copy of a module is unnecessary. Build complete files
 before linting. The catalog drives both languages' token metadata and scene
 labels.
 
-Run from the repository root using Python 3.12, the dependencies from
-`python/pyproject.toml` and Node 22.
+Run from the repository root using Python 3.12 with the `dev` dependencies
+from `python/pyproject.toml` and Node 24.
 
 ```sh
 python tools/frontend.py
 python tools/overlay.py
+python tools/portable.py
 (cd inst/scripts/browser && npm ci && node assets.mjs)
 python python/scripts/vendor_assets.py
 python tools/frontend.py --check
+python tools/overlay.py --check
+python tools/portable.py --check
+python tools/gallery.py --check
 python tools/api_parity.py
 cd inst/scripts/browser
-npm ci
+node assets.mjs --check
 npx playwright install chromium
 npx playwright test
 ```
@@ -68,9 +72,9 @@ npx playwright install --with-deps chromium firefox webkit
 RUN_GALLERY=1 GLASS_BROWSERS=chromium,firefox,webkit npx playwright test gallery.spec.js quality.spec.js regression.spec.js --workers=2
 ```
 
-The size report and minified files go into `frontend/dist`. A release
-build needs the canonical JS in both languages. Minified copies are for
-standalone sites. The CSS is an overlay and requires the host framework.
+The size report and budgeted files go into `frontend/dist`. Both language
+packages ship readable scripts alongside the minified runtime. The Bootstrap
+overlay requires the host framework. Use `web/glass.css` for standalone pages.
 The audit artifacts include screenshots, automated failures and unresolved
 manual checks. Inspect those checks before claiming conformance.
 
@@ -141,6 +145,11 @@ for each legacy Bootstrap or dashboard stack. Shiny maps resource paths
 per process. Sharing the same name and version across incompatible
 dependency directories can return a 404 for the Selectize scripts. When
 adding a host to the matrix, route it through the shared URL helper.
+
+For modal edits, register `watchAlias(page)` before navigating. Use
+`openStationDialog(page)` to wait for Bootstrap's focus transfer and
+check the bound field. Verify the edit left the browser before saving,
+then assert the new value appears in the server-rendered heading.
 
 ## Portable delivery
 
