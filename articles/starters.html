@@ -135,13 +135,35 @@ the call to <code>App(app_ui, server)</code>.</p>
 folder.</p>
 </div>
 <div class="section level2">
+<h2 id="try-the-research-assistant">Try the research assistant<a class="anchor" aria-label="anchor" href="#try-the-research-assistant"></a>
+</h2>
+<p>The research example searches four short astronomy summaries. It uses
+word overlap and links each matching source to NASA. Try asking for Mars
+or Venus. Opening a link visits NASA in a new tab.</p>
+<p>To add a generated summary, run Ollama on the same computer as the
+app. Choose a model already installed there. For R, install the optional
+<code>ellmer</code> package as well. Set the <code>RESEARCH_MODEL</code>
+environment variable to that model name before launching the example.
+For instance, in R, with a local model named <code>gemma3:1b</code>
+already installed, run</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Sys.setenv.html" class="external-link">Sys.setenv</a></span><span class="op">(</span>RESEARCH_MODEL <span class="op">=</span> <span class="st">"gemma3:1b"</span><span class="op">)</span></span>
+<span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_demo.html">glass_demo</a></span><span class="op">(</span><span class="st">"research"</span><span class="op">)</span></span></code></pre></div>
+<p>Select the Ollama checkbox and press <strong>Find evidence</strong>.
+Only the question and the matching summaries go to the Ollama service on
+the app server. Choose a local model and use public questions. Check the
+summary against the sources. Leave the checkbox clear for keyword search
+alone. The example uses synchronous calls, so run it locally for one
+user at a time.</p>
+</div>
+<div class="section level2">
 <h2 id="catalog">Catalog<a class="anchor" aria-label="anchor" href="#catalog"></a>
 </h2>
 <table class="table">
 <colgroup>
-<col width="15%">
-<col width="15%">
-<col width="69%">
+<col width="14%">
+<col width="14%">
+<col width="70%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Name</th>
@@ -231,6 +253,41 @@ residuals.</td>
 <td align="left">Field log</td>
 <td align="left">Record bird observations and download a session log
 with coordinates.</td>
+</tr>
+<tr class="odd">
+<td align="left">research</td>
+<td align="left">Space desk</td>
+<td align="left">Retrieve astronomy sources offline or summarize matches
+with a local model.</td>
+</tr>
+<tr class="even">
+<td align="left">notes</td>
+<td align="left">Notes</td>
+<td align="left">Write and search a notebook during the session.</td>
+</tr>
+<tr class="odd">
+<td align="left">projects</td>
+<td align="left">Exhibition</td>
+<td align="left">Create tasks and assign owners or move work across a
+project board.</td>
+</tr>
+<tr class="even">
+<td align="left">calendar</td>
+<td align="left">Day planner</td>
+<td align="left">Select a day in the monthly calendar and add events to
+an agenda.</td>
+</tr>
+<tr class="odd">
+<td align="left">media</td>
+<td align="left">Sound studies</td>
+<td align="left">Play two original audio studies and inspect their
+musical scores.</td>
+</tr>
+<tr class="even">
+<td align="left">kitchen-sink</td>
+<td align="left">Control room</td>
+<td align="left">Try familiar Shiny inputs and bslib cards with a live
+swatch preview.</td>
 </tr>
 </tbody>
 </table>

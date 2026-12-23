@@ -63,6 +63,31 @@ glass_demo("weather", plain=True).run()
 
 To run a saved copy, use `shiny run app.py` in the project folder.
 
+## Try the research assistant
+
+The research example searches four short astronomy summaries. It uses
+word overlap and links each matching source to NASA. Try asking for Mars
+or Venus. Opening a link visits NASA in a new tab.
+
+To add a generated summary, run Ollama on the same computer as the app.
+Choose a model already installed there. For R, install the optional
+`ellmer` package as well. Set the `RESEARCH_MODEL` environment variable
+to that model name before launching the example. For instance, in R,
+with a local model named `gemma3:1b` already installed, run
+
+``` r
+
+Sys.setenv(RESEARCH_MODEL = "gemma3:1b")
+shinyglass::glass_demo("research")
+```
+
+Select the Ollama checkbox and press **Find evidence**. Only the
+question and the matching summaries go to the Ollama service on the app
+server. Choose a local model and use public questions. Check the summary
+against the sources. Leave the checkbox clear for keyword search alone.
+The example uses synchronous calls, so run it locally for one user at a
+time.
+
 ## Catalog
 
 | Name | Title | Try it |
@@ -81,6 +106,12 @@ To run a saved copy, use `shiny run app.py` in the project folder.
 | explore | Bike share | Filter and sort station records and export the selection. |
 | modeling | Trip model | Fit a simple regression and inspect predictions and residuals. |
 | field | Field log | Record bird observations and download a session log with coordinates. |
+| research | Space desk | Retrieve astronomy sources offline or summarize matches with a local model. |
+| notes | Notes | Write and search a notebook during the session. |
+| projects | Exhibition | Create tasks and assign owners or move work across a project board. |
+| calendar | Day planner | Select a day in the monthly calendar and add events to an agenda. |
+| media | Sound studies | Play two original audio studies and inspect their musical scores. |
+| kitchen-sink | Control room | Try familiar Shiny inputs and bslib cards with a live swatch preview. |
 
 The examples use illustrative data. Changes to notes, controls and other
 app state last only for the current session unless you download a copy.

@@ -116,21 +116,33 @@ inside a function, pass the result to <code><a href="https://rdrr.io/pkg/shiny/m
 <span class="r-out co"><span class="r-pr">#&gt;</span> 12         explore      Bike share</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 13        modeling      Trip model</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14           field       Field log</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                  description</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                           Set a daily goal and compare a week of movement.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  Explore a sample portfolio and see how a price change affects allocation.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3             Compare hourly forecasts and switch units across three cities.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                   Follow an offline route and inspect stops along the way.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  Compare operating profit across regions and inspect the quarterly ledger.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6                    Filter recruitment status across fictional study sites.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7             Model a discount and export the adjusted orders as a CSV file.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8           Simulate admissions and discharges across three fictional wards.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9                  Review purchase requests and keep a session decision log.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10  Filter sample listings and estimate mortgage payments or save favorites.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11   Compare daily river levels with a reference line across three stations.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12                 Filter and sort station records and export the selection.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 13            Fit a simple regression and inspect predictions and residuals.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 14     Record bird observations and download a session log with coordinates.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15        research      Space desk</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16           notes           Notes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17        projects      Exhibition</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18        calendar     Day planner</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19           media   Sound studies</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20    kitchen-sink    Control room</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                    description</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                             Set a daily goal and compare a week of movement.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2    Explore a sample portfolio and see how a price change affects allocation.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3               Compare hourly forecasts and switch units across three cities.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                     Follow an offline route and inspect stops along the way.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5    Compare operating profit across regions and inspect the quarterly ledger.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6                      Filter recruitment status across fictional study sites.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7               Model a discount and export the adjusted orders as a CSV file.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8             Simulate admissions and discharges across three fictional wards.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9                    Review purchase requests and keep a session decision log.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10    Filter sample listings and estimate mortgage payments or save favorites.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11     Compare daily river levels with a reference line across three stations.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12                   Filter and sort station records and export the selection.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13              Fit a simple regression and inspect predictions and residuals.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 14       Record bird observations and download a session log with coordinates.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 15 Retrieve astronomy sources offline or summarize matches with a local model.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 16                             Write and search a notebook during the session.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17         Create tasks and assign owners or move work across a project board.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18           Select a day in the monthly calendar and add events to an agenda.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 19           Play two original audio studies and inspect their musical scores.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 20       Try familiar Shiny inputs and bslib cards with a live swatch preview.</span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/interactive.html" class="external-link">interactive</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu">glass_demo</span><span class="op">(</span><span class="st">"weather"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>

@@ -63,21 +63,33 @@ glass_demo()
 #> 12         explore      Bike share
 #> 13        modeling      Trip model
 #> 14           field       Field log
-#>                                                                  description
-#> 1                           Set a daily goal and compare a week of movement.
-#> 2  Explore a sample portfolio and see how a price change affects allocation.
-#> 3             Compare hourly forecasts and switch units across three cities.
-#> 4                   Follow an offline route and inspect stops along the way.
-#> 5  Compare operating profit across regions and inspect the quarterly ledger.
-#> 6                    Filter recruitment status across fictional study sites.
-#> 7             Model a discount and export the adjusted orders as a CSV file.
-#> 8           Simulate admissions and discharges across three fictional wards.
-#> 9                  Review purchase requests and keep a session decision log.
-#> 10  Filter sample listings and estimate mortgage payments or save favorites.
-#> 11   Compare daily river levels with a reference line across three stations.
-#> 12                 Filter and sort station records and export the selection.
-#> 13            Fit a simple regression and inspect predictions and residuals.
-#> 14     Record bird observations and download a session log with coordinates.
+#> 15        research      Space desk
+#> 16           notes           Notes
+#> 17        projects      Exhibition
+#> 18        calendar     Day planner
+#> 19           media   Sound studies
+#> 20    kitchen-sink    Control room
+#>                                                                    description
+#> 1                             Set a daily goal and compare a week of movement.
+#> 2    Explore a sample portfolio and see how a price change affects allocation.
+#> 3               Compare hourly forecasts and switch units across three cities.
+#> 4                     Follow an offline route and inspect stops along the way.
+#> 5    Compare operating profit across regions and inspect the quarterly ledger.
+#> 6                      Filter recruitment status across fictional study sites.
+#> 7               Model a discount and export the adjusted orders as a CSV file.
+#> 8             Simulate admissions and discharges across three fictional wards.
+#> 9                    Review purchase requests and keep a session decision log.
+#> 10    Filter sample listings and estimate mortgage payments or save favorites.
+#> 11     Compare daily river levels with a reference line across three stations.
+#> 12                   Filter and sort station records and export the selection.
+#> 13              Fit a simple regression and inspect predictions and residuals.
+#> 14       Record bird observations and download a session log with coordinates.
+#> 15 Retrieve astronomy sources offline or summarize matches with a local model.
+#> 16                             Write and search a notebook during the session.
+#> 17         Create tasks and assign owners or move work across a project board.
+#> 18           Select a day in the monthly calendar and add events to an agenda.
+#> 19           Play two original audio studies and inspect their musical scores.
+#> 20       Try familiar Shiny inputs and bslib cards with a live swatch preview.
 if (interactive()) {
   shiny::runApp(glass_demo("weather"))
 }
