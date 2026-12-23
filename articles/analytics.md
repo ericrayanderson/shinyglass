@@ -42,7 +42,7 @@ glass_brand("#006747")
     ## [1] 6.928211
     ## 
     ## $tints
-    ## [1] "#FFFFFF" "#CCE0DA" "#99C2B5" "#65A390" "#32856B" "#006747"
+    ## [1] "#FFFFFF" "#CCE1DA" "#99C2B5" "#66A491" "#33856C" "#006747"
 
 Use the same series order across panels. Add labels, symbols or line
 patterns for people who cannot distinguish the colors. For a diverging
@@ -92,7 +92,7 @@ brand <- glass_brand("#007AFF", background = "#FFFFFF")
 brand$ratio
 ```
 
-    ## [1] 4.501434
+    ## [1] 4.512903
 
 ``` r
 

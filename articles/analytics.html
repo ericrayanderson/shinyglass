@@ -108,7 +108,7 @@ visualization intact.</p>
 <span><span class="co">## [1] 6.928211</span></span>
 <span><span class="co">## </span></span>
 <span><span class="co">## $tints</span></span>
-<span><span class="co">## [1] "#FFFFFF" "#CCE0DA" "#99C2B5" "#65A390" "#32856B" "#006747"</span></span></code></pre>
+<span><span class="co">## [1] "#FFFFFF" "#CCE1DA" "#99C2B5" "#66A491" "#33856C" "#006747"</span></span></code></pre>
 <p>Use the same series order across panels. Add labels, symbols or line
 patterns for people who cannot distinguish the colors. For a diverging
 chart, center the limits on the meaningful reference value.</p>
@@ -186,7 +186,7 @@ on solid buttons. Contrast depends on the final rendered backdrop.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_brand.html">glass_brand</a></span><span class="op">(</span><span class="st">"#007AFF"</span>, background <span class="op">=</span> <span class="st">"#FFFFFF"</span><span class="op">)</span></span>
 <span><span class="va">brand</span><span class="op">$</span><span class="va">ratio</span></span></code></pre></div>
-<pre><code><span><span class="co">## [1] 4.501434</span></span></code></pre>
+<pre><code><span><span class="co">## [1] 4.512903</span></span></code></pre>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tokens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>primary <span class="op">=</span> <span class="va">brand</span><span class="op">$</span><span class="va">primary</span>, <span class="st">"on-primary"</span> <span class="op">=</span> <span class="va">brand</span><span class="op">$</span><span class="va">on_primary</span><span class="op">)</span></span>
 <span><span class="va">json</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_export_tokens.html">glass_export_tokens</a></span><span class="op">(</span><span class="va">tokens</span>, format <span class="op">=</span> <span class="st">"figma"</span><span class="op">)</span></span>

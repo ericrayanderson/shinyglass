@@ -78,4 +78,9 @@ glass_css_tokens()$css_var
 #> [39] "--glass-specular-bottom"    "--glass-edge"              
 #> [41] "--glass-press-scale"        "--glass-scroll-edge-fade"  
 #> [43] "--glass-minimize-scale"     "--glass-icon-clear"        
+#> [45] "--glass-bg-content-hover"   "--glass-rim"               
+#> [47] "--glass-edge-sheen"         "--glass-stroke-tb"         
+#> [49] "--glass-inner-glow"         "--glass-sheen-end"         
+#> [51] "--glass-fill-sheen-end"     "--glass-edge-span"         
+#> [53] "--glass-table-scrim"        "--glass-table-stripe"      
 ```
