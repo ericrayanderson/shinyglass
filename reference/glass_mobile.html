@@ -3,15 +3,23 @@
 To customize them, place this once inside a page, for example in page_navbar(header = glass_mobile()).
 At phone widths a simple navbar or glass_navigation_stack() becomes a
 bottom bar. Menus, custom links and controls retain the original navigation.
-A collapsible bslib sidebar can open as a bottom sheet. All inputs keep
-their original IDs, bindings and values. Swipe gestures and short vibration
-feedback require an explicit opt-in and are enhancements only."><meta property="og:description" content="Adaptive themes already include automatic navigation and sidebar sheets.
+A collapsible bslib sidebar can open as a bottom sheet. A single
+top-level shiny::sidebarLayout() with a standard sidebar form and
+main panel gets a Controls button on phones. The original inputs keep
+their IDs, bindings and values. Changes take effect immediately. Use
+Close or Escape to dismiss a sheet. On larger sheets, tap the handle
+or press Enter on it to switch between medium and full heights.
+Horizontal navigation gestures and vibration are opt-in."><meta property="og:description" content="Adaptive themes already include automatic navigation and sidebar sheets.
 To customize them, place this once inside a page, for example in page_navbar(header = glass_mobile()).
 At phone widths a simple navbar or glass_navigation_stack() becomes a
 bottom bar. Menus, custom links and controls retain the original navigation.
-A collapsible bslib sidebar can open as a bottom sheet. All inputs keep
-their original IDs, bindings and values. Swipe gestures and short vibration
-feedback require an explicit opt-in and are enhancements only."></head><body>
+A collapsible bslib sidebar can open as a bottom sheet. A single
+top-level shiny::sidebarLayout() with a standard sidebar form and
+main panel gets a Controls button on phones. The original inputs keep
+their IDs, bindings and values. Changes take effect immediately. Use
+Close or Escape to dismiss a sheet. On larger sheets, tap the handle
+or press Enter on it to switch between medium and full heights.
+Horizontal navigation gestures and vibration are opt-in."></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -65,9 +73,13 @@ feedback require an explicit opt-in and are enhancements only."></head><body>
 To customize them, place this once inside a page, for example in <code>page_navbar(header = glass_mobile())</code>.
 At phone widths a simple navbar or <code><a href="glass_toolbar.html">glass_navigation_stack()</a></code> becomes a
 bottom bar. Menus, custom links and controls retain the original navigation.
-A collapsible bslib sidebar can open as a bottom sheet. All inputs keep
-their original IDs, bindings and values. Swipe gestures and short vibration
-feedback require an explicit opt-in and are enhancements only.</p>
+A collapsible bslib sidebar can open as a bottom sheet. A single
+top-level <code><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html" class="external-link">shiny::sidebarLayout()</a></code> with a standard sidebar form and
+main panel gets a Controls button on phones. The original inputs keep
+their IDs, bindings and values. Changes take effect immediately. Use
+Close or Escape to dismiss a sheet. On larger sheets, tap the handle
+or press Enter on it to switch between medium and full heights.
+Horizontal navigation gestures and vibration are opt-in.</p>
     </div>
 
     <div class="section level2">
@@ -129,17 +141,17 @@ allow a scrollable bottom bar for longer lists, or keep tabs inline.</p></dd>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;h1 class="sg-heading"&gt;Weather&lt;/h1&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;div class="sg-stack"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;div class="tabbable"&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;ul class="nav nav-tabs" data-tabsetid="9669"&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;ul class="nav nav-tabs" data-tabsetid="8860"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;li class="active"&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;a href="#tab-9669-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today"&gt;Today&lt;/a&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;a href="#tab-8860-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today"&gt;Today&lt;/a&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;/li&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;li&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;a href="#tab-9669-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week"&gt;Week&lt;/a&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;a href="#tab-8860-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week"&gt;Week&lt;/a&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;/li&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;/ul&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;div class="tab-content" data-tabsetid="9669"&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;div class="tab-pane active" data-value="Today" id="tab-9669-1"&gt;Clear&lt;/div&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;div class="tab-pane" data-value="Week" id="tab-9669-2"&gt;Cloudy&lt;/div&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;div class="tab-content" data-tabsetid="8860"&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;div class="tab-pane active" data-value="Today" id="tab-8860-1"&gt;Clear&lt;/div&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;div class="tab-pane" data-value="Week" id="tab-8860-2"&gt;Cloudy&lt;/div&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;/div&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;/div&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   &lt;/div&gt;</span>

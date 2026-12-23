@@ -89,6 +89,22 @@ functions and update calls alone. There is no required observer, theme
 chooser or IDE.</p>
 </div>
 <div class="section level2">
+<h2 id="what-changes-on-a-phone">What changes on a phone<a class="anchor" aria-label="anchor" href="#what-changes-on-a-phone"></a>
+</h2>
+<p>With an ordinary top-level <code><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html" class="external-link">sidebarLayout()</a></code>, the results
+appear first and a Controls button opens the existing form in a sheet.
+Editing an input has the same effect as editing it on a desktop. Closing
+the sheet keeps your changes. If a sidebar contains instructions that
+should always be visible, include
+<code>shinyglass::glass_mobile(sidebar = "inline")</code> in the page.
+Nested layouts and browsers without popover support keep the inline
+form.</p>
+<p>A short navbar moves to the bottom on phones. More complex navigation
+with menus and custom links stays with its host. Use
+<code>shinyglass::glass_app(ui, server, mobile = FALSE)</code> if the
+app already provides its own mobile navigation and sidebars.</p>
+</div>
+<div class="section level2">
 <h2 id="when-the-framework-owns-the-launch">When the framework owns the launch<a class="anchor" aria-label="anchor" href="#when-the-framework-owns-the-launch"></a>
 </h2>
 <p>In a split app, return the decorated page at the end of

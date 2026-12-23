@@ -7,9 +7,14 @@ or
 [`glass_navigation_stack()`](https://ericrayanderson.github.io/shinyglass/reference/glass_toolbar.md)
 becomes a bottom bar. Menus, custom links and controls retain the
 original navigation. A collapsible bslib sidebar can open as a bottom
-sheet. All inputs keep their original IDs, bindings and values. Swipe
-gestures and short vibration feedback require an explicit opt-in and are
-enhancements only.
+sheet. A single top-level
+[`shiny::sidebarLayout()`](https://rdrr.io/pkg/shiny/man/sidebarLayout.html)
+with a standard sidebar form and main panel gets a Controls button on
+phones. The original inputs keep their IDs, bindings and values. Changes
+take effect immediately. Use Close or Escape to dismiss a sheet. On
+larger sheets, tap the handle or press Enter on it to switch between
+medium and full heights. Horizontal navigation gestures and vibration
+are opt-in.
 
 ## Usage
 
@@ -71,17 +76,17 @@ bslib::page_fluid(
 #>   <h1 class="sg-heading">Weather</h1>
 #>   <div class="sg-stack">
 #>     <div class="tabbable">
-#>       <ul class="nav nav-tabs" data-tabsetid="9669">
+#>       <ul class="nav nav-tabs" data-tabsetid="8860">
 #>         <li class="active">
-#>           <a href="#tab-9669-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today">Today</a>
+#>           <a href="#tab-8860-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today">Today</a>
 #>         </li>
 #>         <li>
-#>           <a href="#tab-9669-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week">Week</a>
+#>           <a href="#tab-8860-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week">Week</a>
 #>         </li>
 #>       </ul>
-#>       <div class="tab-content" data-tabsetid="9669">
-#>         <div class="tab-pane active" data-value="Today" id="tab-9669-1">Clear</div>
-#>         <div class="tab-pane" data-value="Week" id="tab-9669-2">Cloudy</div>
+#>       <div class="tab-content" data-tabsetid="8860">
+#>         <div class="tab-pane active" data-value="Today" id="tab-8860-1">Clear</div>
+#>         <div class="tab-pane" data-value="Week" id="tab-8860-2">Cloudy</div>
 #>       </div>
 #>     </div>
 #>   </div>
