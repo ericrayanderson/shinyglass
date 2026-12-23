@@ -202,3 +202,8 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 - [`glass_export_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_export_tokens.md)
   [`glass_import_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_export_tokens.md)
   : Exchange design tokens as JSON
+
+## Optics
+
+- [`glass_lens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_lens.md)
+  : Add a local lens with optional image lighting
