@@ -30,8 +30,6 @@
 ^inst/examples/dreamrs-
 ^inst/examples/superzip-glass\.R$
 ^inst/examples/shinywidgets-gallery-glass\.R$
-^inst/examples/bs4dash-glass-demo\.R$
-^inst/examples/shinydashboardPlus-glass-demo\.R$
 ^inst/examples/teal-glass-demo\.R$
 ^inst/examples/querychat-demo\.R$
 ^inst/examples/quarto$

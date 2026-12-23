@@ -12,6 +12,7 @@ Run from the repository root using Python 3.12, the dependencies from
 
 ```sh
 python tools/frontend.py
+python tools/overlay.py
 python python/scripts/vendor_assets.py
 python tools/frontend.py --check
 python tools/api_parity.py
@@ -101,3 +102,8 @@ both texture and displacement.
 Use `GLASS_BROWSERS=chromium,firefox,webkit npx playwright test lens.spec.js`
 from `inst/scripts/browser` to check corner geometry, optical symmetry,
 resize invalidation, fallback, luminance adaptation and reduced transparency.
+
+The Bootstrap 3 and 4 overlay uses the same material and control sources as
+the full theme. `tools/overlay.py` combines the Bootstrap-independent modules
+with `legacy/` and compiles them using the development libsass dependency.
+The installed R package reads the generated CSS directly.

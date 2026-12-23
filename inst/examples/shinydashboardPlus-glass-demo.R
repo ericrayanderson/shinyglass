@@ -16,168 +16,106 @@ if (!requireNamespace("shinyglass", quietly = TRUE)) {
 }
 
 library(shiny)
-library(shinydashboard)
-library(shinydashboardPlus)
-library(shinyglass)
-library(htmltools)
 
-resolve_pkg_root <- function() {
-  env_root <- Sys.getenv("SHINYGLASS_PKG_ROOT", unset = "")
-  if (nzchar(env_root) && dir.exists(env_root)) {
-    return(normalizePath(env_root, winslash = "/"))
-  }
-  args <- commandArgs(trailingOnly = FALSE)
-  file_arg <- grep("^--file=", args, value = TRUE)
-  if (length(file_arg)) {
-    this_file <- sub("^--file=", "", file_arg[1])
-    return(normalizePath(file.path(dirname(this_file), "..", ".."), winslash = "/"))
-  }
-  # runApp("inst/examples/....R") often sets wd to the examples/ dir
-  candidates <- c(
-    ".",
-    "..",
-    file.path("..", ".."),
-    if (requireNamespace("shinyglass", quietly = TRUE)) {
-      system.file(package = "shinyglass")
-    } else {
-      character()
-    }
-  )
-  for (cand in candidates) {
-    if (!nzchar(cand) || !dir.exists(cand)) next
-    utils_path <- file.path(cand, "inst", "scripts", "tier-ab-utils.R")
-    # installed package: scripts live under package root without extra inst/
-    utils_path2 <- file.path(cand, "scripts", "tier-ab-utils.R")
-    if (file.exists(utils_path) || file.exists(utils_path2)) {
-      return(normalizePath(cand, winslash = "/"))
-    }
-  }
-  NA_character_
-}
+glass_preset <- match.arg(Sys.getenv("SHINYGLASS_PRESET", "auto"), c("auto", "light", "dark"))
 
-pkg_root <- resolve_pkg_root()
-if (!is.na(pkg_root)) {
-  utils_path <- file.path(pkg_root, "inst", "scripts", "tier-ab-utils.R")
-  if (!file.exists(utils_path)) {
-    utils_path <- file.path(pkg_root, "scripts", "tier-ab-utils.R")
-  }
-  if (file.exists(utils_path)) source(utils_path)
-}
-
-if (!exists("glass_overlay_dependency", mode = "function")) {
-  stop(
-    "glass_overlay_dependency() not found. Run from the package source tree:\n",
-    "  shiny::runApp('inst/examples/shinydashboardPlus-glass-demo.R')",
-    call. = FALSE
-  )
-}
-
-glass_preset <- match.arg(Sys.getenv("SHINYGLASS_PRESET", "light"), c("light", "dark"))
-glass_dep <- glass_overlay_dependency(preset = glass_preset)
-
-glass_head <- tags$head(
-  glass_dep,
-  tags$script(HTML(sprintf(
-    "document.documentElement.dataset.glassPreset=%s;",
-    shQuote(glass_preset, type = "cmd")
-  ))),
-  tags$style(HTML("
-    .content-wrapper, .main-footer, .right-side { background: transparent !important; }
-    body { min-height: 100vh; }
-  "))
-)
-
-ui <- dashboardPage(
+ui <- shinydashboardPlus::dashboardPage(
   title = "shinydashboardPlus + glass",
-  header = dashboardHeader(
+  header = shinydashboardPlus::dashboardHeader(
     title = "Glass + Plus",
-    dropdownMenu(
+    shinydashboard::dropdownMenu(
       type = "notifications",
       badgeStatus = "primary",
-      notificationItem(text = "Glass overlay active", icon = icon("glass-water"))
+      shinydashboardPlus::notificationItem(text = "Glass overlay active", icon = icon("glass-water"))
     ),
-    userOutput("user")
+    shinydashboardPlus::userOutput("user")
   ),
-  sidebar = dashboardSidebar(
-    sidebarMenu(
+  sidebar = shinydashboardPlus::dashboardSidebar(
+    shinydashboard::sidebarMenu(
       id = "tabs",
-      menuItem("Dashboard", tabName = "dash", icon = icon("gauge"), selected = TRUE),
-      menuItem("Widgets", tabName = "widgets", icon = icon("sliders"))
+      shinydashboard::menuItem("Dashboard", tabName = "dash", icon = icon("gauge"), selected = TRUE),
+      shinydashboard::menuItem("Widgets", tabName = "widgets", icon = icon("sliders"))
     )
   ),
-  body = dashboardBody(
-    glass_head,
-    tabItems(
-      tabItem(
+  body = shinydashboard::dashboardBody(
+    shinydashboard::tabItems(
+      shinydashboard::tabItem(
         "dash",
         fluidRow(
-          valueBox(150, "Observations", icon = icon("database"), color = "blue", width = 4),
-          valueBox(3, "Species", icon = icon("seedling"), color = "green", width = 4),
-          valueBox("5.8 cm", "Avg sepal", icon = icon("ruler"), color = "aqua", width = 4)
+          shinydashboard::valueBox(150, "Observations", icon = icon("database"), color = "blue", width = 4),
+          shinydashboard::valueBox(3, "Species", icon = icon("seedling"), color = "green", width = 4),
+          shinydashboard::valueBox("5.8 cm", "Avg sepal", icon = icon("ruler"), color = "aqua", width = 4)
         ),
         fluidRow(
-          box(
-            title = "Iris head",
+          shinydashboardPlus::box(
+            title = "Flower measurements",
             status = "primary",
             solidHeader = TRUE,
             width = 6,
             collapsible = TRUE,
             tableOutput("tbl")
           ),
-          box(
-            title = "Controls",
+          shinydashboardPlus::box(
+            title = "Filter readings",
             status = "info",
             solidHeader = FALSE,
             width = 6,
-            selectInput("n", "Rows", c(5, 10, 15), selected = 5),
-            sliderInput("bins", "Demo slider", 1, 20, 8),
+            selectInput("species", "Species", levels(iris$Species)),
+            sliderInput("n", "Rows", 1, 20, 5, ticks = FALSE),
             p(class = "text-muted", "Preset: ", strong(glass_preset))
           )
         )
       ),
-      tabItem(
+      shinydashboard::tabItem(
         "widgets",
         fluidRow(
-          box(
+          shinydashboardPlus::box(
             title = "Description blocks",
             width = 12,
             fluidRow(
-              column(4, descriptionBlock(number = "150", header = "n", text = "rows", rightBorder = TRUE)),
-              column(4, descriptionBlock(number = "3", header = "k", text = "groups", rightBorder = TRUE)),
-              column(4, descriptionBlock(number = "4", header = "p", text = "features", rightBorder = FALSE))
+              shiny::column(4, shinydashboardPlus::descriptionBlock(number = "150", header = "n", text = "rows", rightBorder = TRUE)),
+              shiny::column(4, shinydashboardPlus::descriptionBlock(number = "3", header = "k", text = "groups", rightBorder = TRUE)),
+              shiny::column(4, shinydashboardPlus::descriptionBlock(number = "4", header = "p", text = "features", rightBorder = FALSE))
             )
           )
         )
       )
     )
   ),
-  controlbar = dashboardControlbar(
+  controlbar = shinydashboardPlus::dashboardControlbar(
     skin = if (identical(glass_preset, "dark")) "dark" else "light",
-    controlbarMenu(
+    shinydashboardPlus::controlbarMenu(
       id = "cb_menu",
-      controlbarItem(
+      shinydashboardPlus::controlbarItem(
         "Theme",
-        p("Restart with SHINYGLASS_PRESET=dark for the dark glass pack."),
-        p(class = "text-muted", "Controlbar uses glass overlay CSS.")
+        p("Auto follows the device appearance."),
+        p(class = "text-muted", "The original dashboard controls stay available.")
       )
     )
   ),
-  footer = dashboardFooter(left = "shinyglass", right = "shinydashboardPlus")
+  footer = shinydashboardPlus::dashboardFooter(left = "shinyglass", right = "shinydashboardPlus")
 )
 
 server <- function(input, output, session) {
-  output$user <- renderUser({
-    dashboardUser(
+  output$user <- shinydashboardPlus::renderUser({
+    shinydashboardPlus::dashboardUser(
       name = "Glass User",
-      image = NULL,
+      image = paste0("data:image/svg+xml,", utils::URLencode(
+        paste0("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'>",
+               "<circle cx='24' cy='24' r='24' fill='#2466bb'/>",
+               "<path d='M13 41Q24 22 35 41' fill='white'/>",
+               "<circle cx='24' cy='18' r='8' fill='white'/></svg>"), reserved = TRUE)),
       title = "Demo",
       subtitle = "shinyglass"
     )
   })
 
   output$tbl <- renderTable({
-    head(iris, as.integer(input$n))
+    req(input$species)
+    d <- iris[iris$Species == input$species, c("Sepal.Length", "Petal.Length", "Petal.Width")]
+    names(d) <- c("Sepal (cm)", "Petal (cm)", "Width (cm)")
+    head(d, as.integer(input$n))
   })
 }
 
-shinyApp(ui, server)
+shinyglass::glass_app(ui, server, preset = glass_preset)

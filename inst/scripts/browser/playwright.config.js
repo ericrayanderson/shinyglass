@@ -29,7 +29,7 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
-    if (process.env.RUN_ADOPTION) servers.push({ command: "Rscript adoption-app.R", url: "http://127.0.0.1:3955", timeout: 90000 });
+    if (process.env.RUN_ADOPTION || process.env.RUN_LEGACY) servers.push({ command: "Rscript adoption-app.R", url: "http://127.0.0.1:3955", timeout: 90000 });
     if (process.env.RUN_GALLERY) servers.push({ command: "Rscript gallery-app.R", url: "http://127.0.0.1:3952", timeout: 90000 });
     if (process.env.RUN_MOBILE) servers.push({ command: "Rscript mobile-app.R", url: "http://127.0.0.1:3953", timeout: 90000 });
     if (process.env.RUN_BSLIB) servers.push({ command: "Rscript bslib-app.R", url: "http://127.0.0.1:3954", timeout: 90000 });

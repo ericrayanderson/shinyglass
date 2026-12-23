@@ -72,6 +72,10 @@ jobs:
         env:
           SHINYGLASS_PKG_ROOT: ${{ github.workspace }}
 
+      - name: Check the Bootstrap 3 and 4 stylesheet
+        working-directory: ${{ github.workspace }}
+        run: python tools/overlay.py --check
+
       - name: Check vendored assets match R sources
         working-directory: ${{ github.workspace }}
         run: |

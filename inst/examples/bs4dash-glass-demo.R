@@ -14,108 +14,47 @@ if (!requireNamespace("shinyglass", quietly = TRUE)) {
 }
 
 library(shiny)
-library(bs4Dash)
-library(shinyglass)
-library(htmltools)
 
-# Resolve package scripts when running from a source checkout or staged wrapper
-resolve_pkg_root <- function() {
-  env_root <- Sys.getenv("SHINYGLASS_PKG_ROOT", unset = "")
-  if (nzchar(env_root) && dir.exists(env_root)) {
-    return(normalizePath(env_root, winslash = "/"))
-  }
-  args <- commandArgs(trailingOnly = FALSE)
-  file_arg <- grep("^--file=", args, value = TRUE)
-  if (length(file_arg)) {
-    this_file <- sub("^--file=", "", file_arg[1])
-    return(normalizePath(file.path(dirname(this_file), "..", ".."), winslash = "/"))
-  }
-  if (file.exists("inst/scripts/tier-ab-utils.R")) {
-    return(normalizePath(".", winslash = "/"))
-  }
-  NA_character_
-}
-
-pkg_root <- resolve_pkg_root()
-if (!is.na(pkg_root)) {
-  utils_path <- file.path(pkg_root, "inst", "scripts", "tier-ab-utils.R")
-  if (file.exists(utils_path)) source(utils_path)
-}
-
-if (!exists("glass_overlay_dependency", mode = "function")) {
-  stop(
-    "glass_overlay_dependency() not found. Run from the package source tree:\n",
-    "  shiny::runApp('inst/examples/bs4dash-glass-demo.R')",
-    call. = FALSE
-  )
-}
-
-glass_preset <- match.arg(Sys.getenv("SHINYGLASS_PRESET", "light"), c("light", "dark"))
+glass_preset <- match.arg(Sys.getenv("SHINYGLASS_PRESET", "auto"), c("auto", "light", "dark"))
 use_dark <- identical(glass_preset, "dark")
 
-glass_dep <- glass_overlay_dependency(preset = glass_preset)
-
-glass_head <- tags$head(
-  tags$script(HTML(sprintf(
-    "document.documentElement.dataset.glassPreset=%s;",
-    shQuote(glass_preset, type = "cmd")
-  ))),
-  tags$style(HTML("
-    /* Keep AdminLTE layout; only restyle chrome, not structure */
-    body.hold-transition {
-      min-height: 100vh;
-    }
-    .content-wrapper, .main-footer {
-      background: transparent !important;
-    }
-    .main-sidebar, .main-header.navbar {
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-    }
-  "))
-)
-
-ui <- dashboardPage(
+ui <- bs4Dash::dashboardPage(
   title = "bs4Dash + shinyglass",
   dark = use_dark,
   help = NULL,
   fullscreen = TRUE,
   scrollToTop = TRUE,
-  header = dashboardHeader(
-    title = dashboardBrand(
-      title = "Glass + bs4Dash",
-      color = "primary"
-    )
+  header = bs4Dash::dashboardHeader(
+    title = "Service health"
   ),
-  sidebar = dashboardSidebar(
+  sidebar = bs4Dash::dashboardSidebar(
     skin = if (use_dark) "dark" else "light",
-    sidebarMenu(
+    bs4Dash::sidebarMenu(
       id = "sidebar_menu",
-      menuItem("Dashboard", tabName = "dash", icon = icon("chart-line")),
-      menuItem("Boxes", tabName = "boxes", icon = icon("box"))
+      bs4Dash::menuItem("Dashboard", tabName = "dash", icon = icon("chart-line")),
+      bs4Dash::menuItem("Boxes", tabName = "boxes", icon = icon("box"))
     )
   ),
-  body = dashboardBody(
-    glass_head,
-    tabItems(
-      tabItem(
+  body = bs4Dash::dashboardBody(
+    bs4Dash::tabItems(
+      bs4Dash::tabItem(
         tabName = "dash",
         fluidRow(
-          valueBox(
+          bs4Dash::valueBox(
             value = 128,
             subtitle = "Active users",
             color = "primary",
             icon = icon("users"),
             width = 4
           ),
-          valueBox(
+          bs4Dash::valueBox(
             value = "98%",
             subtitle = "Uptime",
             color = "success",
             icon = icon("server"),
             width = 4
           ),
-          valueBox(
+          bs4Dash::valueBox(
             value = 7,
             subtitle = "Open issues",
             color = "warning",
@@ -124,8 +63,8 @@ ui <- dashboardPage(
           )
         ),
         fluidRow(
-          box(
-            title = "Histogram",
+          bs4Dash::box(
+            title = "Response times",
             status = "primary",
             solidHeader = TRUE,
             collapsible = TRUE,
@@ -133,70 +72,63 @@ ui <- dashboardPage(
             sliderInput("n", "Observations", 50, 500, 150, width = "100%"),
             plotOutput("hist", height = 280)
           ),
-          box(
+          bs4Dash::box(
             title = "Notes",
             status = "info",
             width = 4,
             collapsible = TRUE,
-            p(
-              "Overlay CSS from ",
-              code("glass.scss"),
-              " (without Bootstrap 5 reboot) so AdminLTE3 layout stays intact",
-              " while .box / value boxes pick up glass surfaces."
-            ),
-            actionButton("notify", "Show notification", class = "btn-primary")
+            p("The chart shows a simulated distribution of request latency. Use the sidebar to explore the other panels."),
+            shiny::actionButton("notify", "Show notification", class = "btn-primary")
           )
         )
       ),
-      tabItem(
+      bs4Dash::tabItem(
         tabName = "boxes",
         fluidRow(
-          box(
+          bs4Dash::box(
             title = "Closable box",
             width = 6,
             status = "danger",
             closable = TRUE,
             collapsible = TRUE,
-            "Card body content sits under glass overrides for .box."
+            "Close this panel using the button in its header."
           ),
-          box(
+          bs4Dash::box(
             title = "Solid header",
             width = 6,
             status = "success",
             solidHeader = TRUE,
             collapsible = TRUE,
-            "Second box to check multi-column gap and overflow."
+            "Collapse this panel to make more room for the plot."
           )
         )
       )
     )
   ),
-  controlbar = dashboardControlbar(
+  controlbar = bs4Dash::dashboardControlbar(
     skin = if (use_dark) "dark" else "light",
-    controlbarMenu(
+    bs4Dash::controlbarMenu(
       id = "controlbar_menu",
-      controlbarItem(
+      bs4Dash::controlbarItem(
         title = "Theme",
-        p(paste("Preset env: SHINYGLASS_PRESET =", glass_preset))
+        p(paste("Appearance", glass_preset))
       )
     )
   ),
-  footer = dashboardFooter(
-    left = "shinyglass tier-B demo",
+  footer = bs4Dash::dashboardFooter(
+    left = "shinyglass",
     right = "bs4Dash"
   )
 )
 
-ui <- attachDependencies(ui, glass_dep, append = TRUE)
-
 server <- function(input, output, session) {
   output$hist <- renderPlot({
     hist(
-      rnorm(input$n),
+      stats::qlnorm(stats::ppoints(input$n), log(145), .32),
       col = "#007AFF",
       border = NA,
-      main = paste(input$n, "draws"),
-      xlab = NULL
+      main = NULL,
+      xlab = "Latency (ms)"
     )
   })
 
@@ -205,4 +137,4 @@ server <- function(input, output, session) {
   })
 }
 
-shinyApp(ui, server)
+shinyglass::glass_app(ui, server, preset = glass_preset)

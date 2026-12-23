@@ -8502,6 +8502,9 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     -webkit-backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
     backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
   }
+}
+
+:root[data-glass-design="adaptive"] {
   body {
     color: var(--sg-ink);
     -webkit-font-smoothing: antialiased;
@@ -9300,4 +9303,17 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 }
 :root[data-glass-design="adaptive"] .sidebar-content {
   scroll-padding-block: 3.5rem 1rem;
+}
+
+// Swap foreground and background in the same paint. Interpolating a
+// white card to charcoal underneath an already light label temporarily
+// brings its contrast close to 1:1. Retain motion and elevation changes.
+:root.glass-theme-settling[data-glass-preset] {
+  body,
+  :is(.card,.card-header,.card-body,.card-footer,.bslib-value-box,.well,.box,.panel),
+  :is(.navbar,.navbar-nav,.nav-link,.sidebar,.main-sidebar,.modal-content,.offcanvas),
+  :is(.popover,.dropdown-menu,.dropdown-item,.list-group-item,.page-link,.sg-surface),
+  :is(.btn,.form-control,.form-select,.selectize-input,.input-group-text,.control-label,.sg-plate) {
+    transition-property: transform, translate, scale, opacity, box-shadow !important;
+  }
 }
