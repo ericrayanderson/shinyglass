@@ -29,6 +29,10 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
+    if (process.env.RUN_DOCS) servers.push({
+      command:'python -m http.server 4199 --bind 127.0.0.1 --directory ../../../pkgdown/assets',
+      url:'http://127.0.0.1:4199/gallery/',timeout:30000,stdout:'ignore',stderr:'ignore'
+    });
     if (process.env.RUN_PROJECTS) {
       for (const [runner,port] of [['Rscript project-host.R',4185],['python project-host.py',4186]]) {
         for (const [template,offset] of [['mobile',0],['dashboard',2],['desktop',8]]) {
