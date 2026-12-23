@@ -76,6 +76,16 @@ test('a standard sidebar opens and closes from the title row',async ({page},info
   await page.screenshot({path:info.outputPath('native-compact.png')});
 });
 
+test('a custom template keeps its bindings without introducing Bootstrap',async ({page})=>{
+  await page.goto(adoptionUrl('custom'));
+  await expect(page.locator('#selected_site')).toHaveText('Harbor');
+  await page.getByRole('textbox',{name:'Station'}).fill('Pier');
+  await expect(page.locator('#selected_site')).toHaveText('Pier');
+  await expect(page.locator('html')).toHaveAttribute('data-sg-bootstrap','host');
+  await expect(page.locator('link[href*="/overlay.css"]')).toHaveCount(1);
+  await expect(page.locator('link[href*="bootstrap"],script[src*="bootstrap"]')).toHaveCount(0);
+});
+
 test('fluidPage keeps its Shiny and Bootstrap controls',async ({page},info)=>{
   await open(page,'shiny',1150);
   await expect(page.locator('#rows tbody tr')).toHaveCount(5);

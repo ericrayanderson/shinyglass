@@ -14,7 +14,9 @@
 #' @param config Named defaults. Set `options(shinyglass.defaults = list(...))`
 #'   at application startup or supply a list inside a per-session UI function.
 #' @param strategy `auto` preserves explicit older Bootstrap themes and
-#'   AdminLTE pages via a CSS overlay. `theme` installs a Bootstrap 5 theme.
+#'   AdminLTE pages via a CSS overlay. A custom UI built from tags or a
+#'   template also uses this overlay if there is no Shiny Bootstrap dependency.
+#'   `theme` installs a Bootstrap 5 theme.
 #'   `overlay` keeps the host framework and its layout in place.
 #'   `static` adds an external stylesheet only, with no shinyglass script,
 #'   inline style or Sass compilation. This path accepts a page and `preset`
@@ -52,7 +54,7 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
   if (info$decorated) return(x)
   if (strategy == "auto") strategy <- info$strategy
   if (strategy == "unsupported") {
-    stop("Expected a Shiny page or bslib theme. For a custom page use strategy = 'overlay'.",
+    stop("Expected a Shiny page, a UI function or a bslib theme.",
          call. = FALSE)
   }
   if (is.null(args$design)) args$design <- "adaptive"
@@ -194,6 +196,9 @@ glass_inspect <- function(x) {
   } else if (is.function(x)) {
     strategy <- "deferred"
   } else if (inherits(x, c("shiny.tag.list", "shiny.tag"))) {
+    # A tag, tag list, or htmlTemplate() can be the whole UI. Without a
+    # replaceable Bootstrap dependency leave the host framework alone.
+    strategy <- "overlay"
     loc <- .glass_bootstrap(x)
     if (!is.null(loc)) {
       theme <- loc$theme
@@ -202,7 +207,6 @@ glass_inspect <- function(x) {
     }
     shell <- .glass_shell(x)
     if (!is.null(shell) && is.null(loc)) {
-      strategy <- "overlay"
       classes <- paste(shell$attribs$class, collapse = " ")
       if (grepl("(^| )skin-", classes)) version <- "3"
       else if (grepl("(^| )sidebar-mini( |$)", classes)) version <- "4"
@@ -216,9 +220,9 @@ glass_inspect <- function(x) {
   list(bootstrap = version, strategy = strategy, decorated = decorated,
        advice = if (decorated) "Glass is already active." else switch(strategy,
          theme = "Apply glass() once. Check any Bootstrap 3-specific CSS.",
-         overlay = "Keep host layout and Bootstrap. Check color and contrast.",
+         overlay = "Keep the existing layout and styles. Check color and contrast.",
          deferred = "Inspect the page returned by the UI function.",
-         "Use theme = glass_theme() at page creation or explicitly choose an overlay."))
+         "Supply a complete Shiny UI or a bslib theme."))
 }
 
 .glass_static <- function(x, args) {

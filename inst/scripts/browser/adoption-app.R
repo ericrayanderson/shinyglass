@@ -38,6 +38,13 @@ ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
   host <- if (host_app == "native") query$host else host_app
   if (is.null(host)) host <- "bslib"
+  if (host == "custom") {
+    return(htmlTemplate(
+      text_ = "<main>{{ field }} {{ result }}</main>",
+      field = textInput("site", "Station", "Harbor"),
+      result = textOutput("selected_site")
+    ))
+  }
   if (host == "widgets") {
     return(fluidPage(
       h1("Annual survey"),
