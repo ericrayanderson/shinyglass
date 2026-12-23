@@ -7,30 +7,59 @@ control styles and an overlay. The host still owns the grid, navigation,
 menus and sidebar. These packages are optional. Run `glass_inspect(ui)`
 to see which path will be used.
 
-## Support matrix
+## Which line changes?
 
-| Stack | Status | Notes |
-|----|----|----|
-| `fluidPage` / `navbarPage` | Supported | Keep either page and change the launch call |
-| bslib `page_navbar` / `nav_menu` | Supported | See `chrome-kitchen-sink.R` |
-| bslib `page_sidebar` / `layout_sidebar` | Supported | Floating glass sidebar; nested layouts stay in-flow (0.1.1+) |
-| bslib cards, value boxes, navsets, accordion | Supported | Tooltip / popover / toast use the glass menu surface |
-| DT | Supported | Visible `.page-link` chips (not li-only) |
-| reactable | Supported | Avoids double-framing the html-output |
-| **gt** | Supported | Table / heading / stripe / summary chrome |
-| leaflet | Supported | Map container transparency |
-| **plotly** | Good | Glass frame + modebar; set `paper_bgcolor` transparent in R for best dark |
-| shinyWidgets (common inputs) | Good | Slider tooltips / noUiSlider chips |
-| shinydashboard / **bs4Dash** / **shinydashboardPlus** | Overlay | Retains AdminLTE. Test custom skins, navigation and content plugins |
-| teal | Good | Use `options(teal.bs_theme = glass_theme())` |
-| **waiter** / shinybusy / loaders | Good | Blurred overlays, not solid white scrims |
-| **shinyalert** / SweetAlert2 | Good | Popup uses glass menu surface |
-| rhandsontable | Partial | Frame + cell ink; core grid still third-party |
-| echarts4r / highcharter / apex | Partial | Host wrapper glass; chart internals set in R |
-| Explicit Bootstrap 3 or 4 | Overlay | Retains the host grid and scripts |
-| **shinyreact** | Supported | [`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md) loads the React components and `useGlassTheme()` ([`vignette("shinyreact")`](https://ericrayanderson.github.io/shinyglass/articles/shinyreact.md)). `page_react(theme = glass_theme())` gets the CSS without the component module. `page_react_html()` takes [`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md) as `extra_deps`. Do not hard-code panel colors. Shadow roots need `window.shinyglass.adoptShadow()`. |
-| **shinychat** | Supported | `page_chat(theme = glass_theme())` and embedded `chat_ui()`. See [`vignette("shinychat")`](https://ericrayanderson.github.io/shinyglass/articles/shinychat.md) and [`vignette("migrating")`](https://ericrayanderson.github.io/shinyglass/articles/migrating.md). |
-| bslib [`offcanvas()`](https://rstudio.github.io/bslib/reference/offcanvas.html) | Supported | Glass material, scale from the trigger, scroll edge on the header. Bootstrap still owns the slide. |
+| If your app uses | Edit |
+|----|----|
+| Shiny, bslib, or an AdminLTE dashboard | Replace the final call with `shinyglass::glass_app(ui, server)`. |
+| An existing Bootstrap 5 theme | Pass `theme = shinyglass::glass(my_theme)` to the page. This is an alternative to changing the launcher. |
+| golem | In `run_app()`, pass `app = shinyglass::glass_app(app_ui, app_server)` to `with_golem_options()`. Keep the options. |
+| Rhino | In `app/main.R`, return `shinyglass::glass(page)` from the top-level UI module. Keep `rhino::app()`. |
+| teal | After `app <- teal::init(...)`, use `shinyglass::glass_app(app$ui, app$server)`. Existing `options(teal.bs_theme = glass_theme())` apps can keep their launchers. |
+| shinychat and QueryChat | Keep the chat UI, provider and server. Use the page launcher or pass `theme = shinyglass::glass_theme()` to `page_chat()`. |
+| shinyreact | Use [`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md) for the components. Pass [`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md) as `extra_deps` to `page_react_html()` for styles. Open shadow roots need `window.shinyglass.adoptShadow(root)`. |
+| Shiny for Python | Replace `App(ui, server)` with `shinyglass.glass_app(ui, server)`. |
+
+### Versions exercised for 1.0
+
+These are specific configurations tested during development. The matrix
+describes the interactions covered. It is not a minimum version list. CI
+also exercises bslib 0.6.2, 0.9.0 and the latest release. Python has a
+separate installed-wheel test using two independent sessions. The R
+browser reports include the installed package versions.
+
+| Host | Version | Path | Exercise |
+|:---|:---|:---|:---|
+| shiny | 1.16.1 | glass_app | fluidPage and navbarPage with dynamic inputs |
+| bslib | 0.12.0 | glass_app | Navigation and sidebar layouts with live theme changes |
+| shinydashboard | 0.7.3 | Automatic overlay | Native sidebar and modal |
+| shinydashboardPlus | 2.0.6 | Automatic overlay | Native sidebar and modal |
+| bs4Dash | 2.3.5 | Automatic overlay | Sidebar and host dark mode |
+| shinyWidgets | 0.9.2 | Existing UI | Picker and drop menu |
+| shinyjs | 2.1.1 | Existing UI | Hide and show controls |
+| shinyFeedback | 0.4.0 | Existing UI | Add and remove a validation description |
+| shinycssloaders | 1.1.0 | Existing UI | Plot redraw inside spinner |
+| shinybusy | 0.4.0 | Existing UI | Cancel or finish a modal task |
+| waiter | 0.2.5.1 | Existing UI | Blocking overlay and dismissal |
+| shinychat | 0.5.1 | Page or embedded | Streaming and history |
+| querychat | 0.4.2 | glass_app | Local DuckDB filters and table updates |
+| teal | 1.2.1 | glass_app | Switch datasets with an active filter |
+| golem | 1.0.1 | glass_app | Launch options and reactive selection |
+| rhino | 1.12.0 | glass on the page | Box module and namespaced inputs |
+| shinyreact | 0.1.0 | glass_page_react | Dynamic outputs and open shadow root |
+| DT | 0.34.0 | Existing UI | Filter a table under Bootstrap 5 |
+| reactable | 0.4.5 | Existing UI | Render an interactive table |
+| plotly | 4.10.4 | Existing UI | Chart and toolbar |
+| leaflet | 2.2.3 | Existing UI | Map controls |
+| echarts4r | 0.6.0 | Existing UI | Canvas host |
+
+A chart’s own drawing surface and exported files are under the chart
+library’s control. See the analytics article for R helpers. For
+rhandsontable, highcharter and apexcharts, plan to set grid cells or
+chart colors in the widget. Check custom SweetAlert2 dialogs, extra
+AdminLTE plugins, private CSS, and closed shadow roots in your own app.
+If a Linux distribution omits a DT Bootstrap 5 stylesheet, install a
+complete DT build and check the Network panel for missing files.
 
 ### Serving different dashboard stacks
 
@@ -57,7 +86,28 @@ on independent local servers.
 - AdminLTE left sidebars keep fixed AdminLTE geometry; glass is visual
   overlay only.
 
-## Examples
+## Installed starters
+
+Install the optional packages for your host, then run a starter from the
+installed shinyglass package. No checkout or working directory change is
+required. Copy the directory or file before editing it.
+
+``` r
+
+example <- function(name) {
+  shiny::runApp(system.file("examples", name, package = "shinyglass", mustWork = TRUE))
+}
+example("golem-glass")         # golem
+example("rhino-glass")         # rhino and box
+example("teal-glass-demo.R")   # teal
+example("feedback-glass.R")    # shinyFeedback, shinybusy, shinycssloaders
+example("querychat-demo.R")    # querychat, duckdb, DT, shinychat
+```
+
+The QueryChat starter runs fixed local queries. To enable chat, set
+`SHINYGLASS_QUERYCHAT_MODEL` to an ellmer provider and model and
+configure that provider’s credentials. Enabling a remote provider may
+send data to it.
 
 ``` r
 
@@ -76,10 +126,10 @@ shiny::runApp(system.file("examples", "shinydashboardPlus-glass-demo.R", package
 shiny::runApp(system.file("examples/shinyreact-glass", package = "shinyglass"))
 ```
 
-Dual-theme contrast audit (optional ecosystem apps skip if packages
-missing):
+From a checkout, run the dual-theme contrast audit for installed
+applications.
 
-``` r
+``` sh
 Rscript inst/scripts/audit-glass-contrast.R --apps=demo,dashboard,inputs,plotly_gt,chrome,chat
 ```
 

@@ -82,146 +82,233 @@ adds the shared control styles and an overlay. The host still owns the
 grid, navigation, menus and sidebar. These packages are optional. Run
 <code>glass_inspect(ui)</code> to see which path will be used.</p>
 <div class="section level2">
-<h2 id="support-matrix">Support matrix<a class="anchor" aria-label="anchor" href="#support-matrix"></a>
+<h2 id="which-line-changes">Which line changes?<a class="anchor" aria-label="anchor" href="#which-line-changes"></a>
 </h2>
 <table class="table">
 <colgroup>
-<col width="31%">
-<col width="36%">
-<col width="31%">
+<col width="50%">
+<col width="50%">
 </colgroup>
 <thead><tr class="header">
-<th>Stack</th>
-<th>Status</th>
-<th>Notes</th>
+<th>If your app uses</th>
+<th>Edit</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>
-<code>fluidPage</code> / <code>navbarPage</code>
-</td>
-<td>Supported</td>
-<td>Keep either page and change the launch call</td>
+<td>Shiny, bslib, or an AdminLTE dashboard</td>
+<td>Replace the final call with
+<code>shinyglass::glass_app(ui, server)</code>.</td>
 </tr>
 <tr class="even">
-<td>bslib <code>page_navbar</code> / <code>nav_menu</code>
-</td>
-<td>Supported</td>
-<td>See <code>chrome-kitchen-sink.R</code>
-</td>
+<td>An existing Bootstrap 5 theme</td>
+<td>Pass <code>theme = shinyglass::glass(my_theme)</code> to the page.
+This is an alternative to changing the launcher.</td>
 </tr>
 <tr class="odd">
-<td>bslib <code>page_sidebar</code> / <code>layout_sidebar</code>
-</td>
-<td>Supported</td>
-<td>Floating glass sidebar; nested layouts stay in-flow (0.1.1+)</td>
+<td>golem</td>
+<td>In <code>run_app()</code>, pass
+<code>app = shinyglass::glass_app(app_ui, app_server)</code> to
+<code>with_golem_options()</code>. Keep the options.</td>
 </tr>
 <tr class="even">
-<td>bslib cards, value boxes, navsets, accordion</td>
-<td>Supported</td>
-<td>Tooltip / popover / toast use the glass menu surface</td>
+<td>Rhino</td>
+<td>In <code>app/main.R</code>, return
+<code>shinyglass::glass(page)</code> from the top-level UI module. Keep
+<code>rhino::app()</code>.</td>
 </tr>
 <tr class="odd">
-<td>DT</td>
-<td>Supported</td>
-<td>Visible <code>.page-link</code> chips (not li-only)</td>
-</tr>
-<tr class="even">
-<td>reactable</td>
-<td>Supported</td>
-<td>Avoids double-framing the html-output</td>
-</tr>
-<tr class="odd">
-<td><strong>gt</strong></td>
-<td>Supported</td>
-<td>Table / heading / stripe / summary chrome</td>
-</tr>
-<tr class="even">
-<td>leaflet</td>
-<td>Supported</td>
-<td>Map container transparency</td>
-</tr>
-<tr class="odd">
-<td><strong>plotly</strong></td>
-<td>Good</td>
-<td>Glass frame + modebar; set <code>paper_bgcolor</code> transparent in
-R for best dark</td>
-</tr>
-<tr class="even">
-<td>shinyWidgets (common inputs)</td>
-<td>Good</td>
-<td>Slider tooltips / noUiSlider chips</td>
-</tr>
-<tr class="odd">
-<td>shinydashboard / <strong>bs4Dash</strong> /
-<strong>shinydashboardPlus</strong>
-</td>
-<td>Overlay</td>
-<td>Retains AdminLTE. Test custom skins, navigation and content
-plugins</td>
-</tr>
-<tr class="even">
 <td>teal</td>
-<td>Good</td>
-<td>Use <code>options(teal.bs_theme = glass_theme())</code>
-</td>
-</tr>
-<tr class="odd">
-<td>
-<strong>waiter</strong> / shinybusy / loaders</td>
-<td>Good</td>
-<td>Blurred overlays, not solid white scrims</td>
+<td>After <code>app &lt;- teal::init(...)</code>, use
+<code>shinyglass::glass_app(app$ui, app$server)</code>. Existing
+<code>options(teal.bs_theme = glass_theme())</code> apps can keep their
+launchers.</td>
 </tr>
 <tr class="even">
-<td>
-<strong>shinyalert</strong> / SweetAlert2</td>
-<td>Good</td>
-<td>Popup uses glass menu surface</td>
+<td>shinychat and QueryChat</td>
+<td>Keep the chat UI, provider and server. Use the page launcher or pass
+<code>theme = shinyglass::glass_theme()</code> to
+<code>page_chat()</code>.</td>
 </tr>
 <tr class="odd">
-<td>rhandsontable</td>
-<td>Partial</td>
-<td>Frame + cell ink; core grid still third-party</td>
+<td>shinyreact</td>
+<td>Use <code><a href="../reference/glass_page_react.html">glass_page_react()</a></code> for the components. Pass
+<code><a href="../reference/glass_theme_dependencies.html">glass_theme_dependencies()</a></code> as <code>extra_deps</code> to
+<code>page_react_html()</code> for styles. Open shadow roots need
+<code>window.shinyglass.adoptShadow(root)</code>.</td>
 </tr>
 <tr class="even">
-<td>echarts4r / highcharter / apex</td>
-<td>Partial</td>
-<td>Host wrapper glass; chart internals set in R</td>
-</tr>
-<tr class="odd">
-<td>Explicit Bootstrap 3 or 4</td>
-<td>Overlay</td>
-<td>Retains the host grid and scripts</td>
-</tr>
-<tr class="even">
-<td><strong>shinyreact</strong></td>
-<td>Supported</td>
-<td>
-<code><a href="../reference/glass_page_react.html">glass_page_react()</a></code> loads the React components and
-<code>useGlassTheme()</code> (<code><a href="../articles/shinyreact.html">vignette("shinyreact")</a></code>).
-<code>page_react(theme = glass_theme())</code> gets the CSS without the
-component module. <code>page_react_html()</code> takes
-<code><a href="../reference/glass_theme_dependencies.html">glass_theme_dependencies()</a></code> as <code>extra_deps</code>. Do
-not hard-code panel colors. Shadow roots need
-<code>window.shinyglass.adoptShadow()</code>.</td>
-</tr>
-<tr class="odd">
-<td><strong>shinychat</strong></td>
-<td>Supported</td>
-<td>
-<code>page_chat(theme = glass_theme())</code> and embedded
-<code>chat_ui()</code>. See <code><a href="../articles/shinychat.html">vignette("shinychat")</a></code> and
-<code><a href="../articles/migrating.html">vignette("migrating")</a></code>.</td>
-</tr>
-<tr class="even">
-<td>bslib <code><a href="https://rstudio.github.io/bslib/reference/offcanvas.html" class="external-link">offcanvas()</a></code>
-</td>
-<td>Supported</td>
-<td>Glass material, scale from the trigger, scroll edge on the header.
-Bootstrap still owns the slide.</td>
+<td>Shiny for Python</td>
+<td>Replace <code>App(ui, server)</code> with
+<code>shinyglass.glass_app(ui, server)</code>.</td>
 </tr>
 </tbody>
 </table>
+<div class="section level3">
+<h3 id="versions-exercised-for-1-0">Versions exercised for 1.0<a class="anchor" aria-label="anchor" href="#versions-exercised-for-1-0"></a>
+</h3>
+<p>These are specific configurations tested during development. The
+matrix describes the interactions covered. It is not a minimum version
+list. CI also exercises bslib 0.6.2, 0.9.0 and the latest release.
+Python has a separate installed-wheel test using two independent
+sessions. The R browser reports include the installed package
+versions.</p>
+<table class="table">
+<colgroup>
+<col width="19%">
+<col width="8%">
+<col width="18%">
+<col width="55%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Host</th>
+<th align="left">Version</th>
+<th align="left">Path</th>
+<th align="left">Exercise</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">shiny</td>
+<td align="left">1.16.1</td>
+<td align="left">glass_app</td>
+<td align="left">fluidPage and navbarPage with dynamic inputs</td>
+</tr>
+<tr class="even">
+<td align="left">bslib</td>
+<td align="left">0.12.0</td>
+<td align="left">glass_app</td>
+<td align="left">Navigation and sidebar layouts with live theme
+changes</td>
+</tr>
+<tr class="odd">
+<td align="left">shinydashboard</td>
+<td align="left">0.7.3</td>
+<td align="left">Automatic overlay</td>
+<td align="left">Native sidebar and modal</td>
+</tr>
+<tr class="even">
+<td align="left">shinydashboardPlus</td>
+<td align="left">2.0.6</td>
+<td align="left">Automatic overlay</td>
+<td align="left">Native sidebar and modal</td>
+</tr>
+<tr class="odd">
+<td align="left">bs4Dash</td>
+<td align="left">2.3.5</td>
+<td align="left">Automatic overlay</td>
+<td align="left">Sidebar and host dark mode</td>
+</tr>
+<tr class="even">
+<td align="left">shinyWidgets</td>
+<td align="left">0.9.2</td>
+<td align="left">Existing UI</td>
+<td align="left">Picker and drop menu</td>
+</tr>
+<tr class="odd">
+<td align="left">shinyjs</td>
+<td align="left">2.1.1</td>
+<td align="left">Existing UI</td>
+<td align="left">Hide and show controls</td>
+</tr>
+<tr class="even">
+<td align="left">shinyFeedback</td>
+<td align="left">0.4.0</td>
+<td align="left">Existing UI</td>
+<td align="left">Add and remove a validation description</td>
+</tr>
+<tr class="odd">
+<td align="left">shinycssloaders</td>
+<td align="left">1.1.0</td>
+<td align="left">Existing UI</td>
+<td align="left">Plot redraw inside spinner</td>
+</tr>
+<tr class="even">
+<td align="left">shinybusy</td>
+<td align="left">0.4.0</td>
+<td align="left">Existing UI</td>
+<td align="left">Cancel or finish a modal task</td>
+</tr>
+<tr class="odd">
+<td align="left">waiter</td>
+<td align="left">0.2.5.1</td>
+<td align="left">Existing UI</td>
+<td align="left">Blocking overlay and dismissal</td>
+</tr>
+<tr class="even">
+<td align="left">shinychat</td>
+<td align="left">0.5.1</td>
+<td align="left">Page or embedded</td>
+<td align="left">Streaming and history</td>
+</tr>
+<tr class="odd">
+<td align="left">querychat</td>
+<td align="left">0.4.2</td>
+<td align="left">glass_app</td>
+<td align="left">Local DuckDB filters and table updates</td>
+</tr>
+<tr class="even">
+<td align="left">teal</td>
+<td align="left">1.2.1</td>
+<td align="left">glass_app</td>
+<td align="left">Switch datasets with an active filter</td>
+</tr>
+<tr class="odd">
+<td align="left">golem</td>
+<td align="left">1.0.1</td>
+<td align="left">glass_app</td>
+<td align="left">Launch options and reactive selection</td>
+</tr>
+<tr class="even">
+<td align="left">rhino</td>
+<td align="left">1.12.0</td>
+<td align="left">glass on the page</td>
+<td align="left">Box module and namespaced inputs</td>
+</tr>
+<tr class="odd">
+<td align="left">shinyreact</td>
+<td align="left">0.1.0</td>
+<td align="left">glass_page_react</td>
+<td align="left">Dynamic outputs and open shadow root</td>
+</tr>
+<tr class="even">
+<td align="left">DT</td>
+<td align="left">0.34.0</td>
+<td align="left">Existing UI</td>
+<td align="left">Filter a table under Bootstrap 5</td>
+</tr>
+<tr class="odd">
+<td align="left">reactable</td>
+<td align="left">0.4.5</td>
+<td align="left">Existing UI</td>
+<td align="left">Render an interactive table</td>
+</tr>
+<tr class="even">
+<td align="left">plotly</td>
+<td align="left">4.10.4</td>
+<td align="left">Existing UI</td>
+<td align="left">Chart and toolbar</td>
+</tr>
+<tr class="odd">
+<td align="left">leaflet</td>
+<td align="left">2.2.3</td>
+<td align="left">Existing UI</td>
+<td align="left">Map controls</td>
+</tr>
+<tr class="even">
+<td align="left">echarts4r</td>
+<td align="left">0.6.0</td>
+<td align="left">Existing UI</td>
+<td align="left">Canvas host</td>
+</tr>
+</tbody>
+</table>
+<p>A chart’s own drawing surface and exported files are under the chart
+library’s control. See the analytics article for R helpers. For
+rhandsontable, highcharter and apexcharts, plan to set grid cells or
+chart colors in the widget. Check custom SweetAlert2 dialogs, extra
+AdminLTE plugins, private CSS, and closed shadow roots in your own app.
+If a Linux distribution omits a DT Bootstrap 5 stylesheet, install a
+complete DT build and check the Network panel for missing files.</p>
+</div>
 <div class="section level3">
 <h3 id="serving-different-dashboard-stacks">Serving different dashboard stacks<a class="anchor" aria-label="anchor" href="#serving-different-dashboard-stacks"></a>
 </h3>
@@ -251,9 +338,25 @@ overlay only.</li>
 </ul>
 </div>
 <div class="section level2">
-<h2 id="examples">Examples<a class="anchor" aria-label="anchor" href="#examples"></a>
+<h2 id="installed-starters">Installed starters<a class="anchor" aria-label="anchor" href="#installed-starters"></a>
 </h2>
+<p>Install the optional packages for your host, then run a starter from
+the installed shinyglass package. No checkout or working directory
+change is required. Copy the directory or file before editing it.</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">example</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">name</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="va">name</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span>, mustWork <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="op">}</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/example.html" class="external-link">example</a></span><span class="op">(</span><span class="st">"golem-glass"</span><span class="op">)</span>         <span class="co"># golem</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/example.html" class="external-link">example</a></span><span class="op">(</span><span class="st">"rhino-glass"</span><span class="op">)</span>         <span class="co"># rhino and box</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/example.html" class="external-link">example</a></span><span class="op">(</span><span class="st">"teal-glass-demo.R"</span><span class="op">)</span>   <span class="co"># teal</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/example.html" class="external-link">example</a></span><span class="op">(</span><span class="st">"feedback-glass.R"</span><span class="op">)</span>    <span class="co"># shinyFeedback, shinybusy, shinycssloaders</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/utils/example.html" class="external-link">example</a></span><span class="op">(</span><span class="st">"querychat-demo.R"</span><span class="op">)</span>    <span class="co"># querychat, duckdb, DT, shinychat</span></span></code></pre></div>
+<p>The QueryChat starter runs fixed local queries. To enable chat, set
+<code>SHINYGLASS_QUERYCHAT_MODEL</code> to an ellmer provider and model
+and configure that provider’s credentials. Enabling a remote provider
+may send data to it.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># overlays: datepicker, notifications, showModal, accordion, navbar menu</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"chrome-kitchen-sink.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
@@ -267,9 +370,9 @@ overlay only.</li>
 <span></span>
 <span><span class="co"># React client (requires shinyreact). www/ui.js is the UI.</span></span>
 <span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/shinyreact-glass"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<p>Dual-theme contrast audit (optional ecosystem apps skip if packages
-missing):</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode r"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a>Rscript inst<span class="sc">/</span>scripts<span class="sc">/</span>audit<span class="sc">-</span>glass<span class="sc">-</span>contrast.R <span class="sc">--</span>apps<span class="ot">=</span>demo,dashboard,inputs,plotly_gt,chrome,chat</span></code></pre></div>
+<p>From a checkout, run the dual-theme contrast audit for installed
+applications.</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" tabindex="-1"></a><span class="ex">Rscript</span> inst/scripts/audit-glass-contrast.R <span class="at">--apps</span><span class="op">=</span>demo,dashboard,inputs,plotly_gt,chrome,chat</span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="tips">Tips<a class="anchor" aria-label="anchor" href="#tips"></a>
