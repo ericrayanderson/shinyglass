@@ -210,7 +210,8 @@
         }
         > .collapse-toggle {
           position: fixed;
-          top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;
+          top: calc(.75rem - var(--sg-title-lift,0rem)/2 + env(safe-area-inset-top, 0px)) !important;
+          transition: top var(--sg-title-motion,0s);
           left: auto !important;
           right: calc(1rem + var(--sg-title-extra, 0px) + env(safe-area-inset-right, 0px)) !important;
           &:dir(rtl) {

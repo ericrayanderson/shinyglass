@@ -265,3 +265,71 @@ test('a changing title uses only the room left by visible sidebar buttons',async
   expect(await title.evaluate(n=>n.scrollHeight-n.clientHeight)).toBeLessThanOrEqual(1);
   await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThan(2);
 });
+
+test('phone tabs remember the scroll position of each page and retap goes to the top',async({page},info)=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await open(page,'bslib');
+  const tabs=page.locator('.sg-phone-nav button');
+  await page.setViewportSize({width:390,height:680});
+  const top=async y=>page.evaluate(value=>scrollTo({top:value,behavior:'instant'}),y);
+  const near=async y=>expect.poll(()=>page.evaluate(value=>Math.abs(scrollY-value),y)).toBeLessThan(2);
+  const title=page.locator('.sg-nav-host .navbar-brand');
+  await top(138);
+  await expect(title).toHaveCSS('font-size','17px');
+  await expect.poll(()=>title.evaluate(el=>{
+    const rect=el.getBoundingClientRect();
+    const nav=el.closest('nav').getBoundingClientRect();
+    const side=document.querySelector('.collapse-toggle').getBoundingClientRect();
+    return Math.abs(rect.x+rect.width/2-innerWidth/2)<1.5 && nav.height<58 &&
+      Math.abs(nav.height/2-(side.y+side.height/2))<2;
+  })).toBe(true);
+  await near(138);
+  await page.screenshot({path:info.outputPath('phone-title-inline.png')});
+  await tabs.nth(1).tap();
+  await expect(page.locator('#all table')).toBeVisible();
+  await near(0);
+  await top(240);
+  await expect(title).toHaveCSS('font-size','17px');
+  await near(240);
+  await tabs.first().tap();
+  await near(138);
+  await tabs.first().tap();
+  await near(0);
+  await expect.poll(()=>title.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(30);
+  await tabs.nth(1).tap();
+  await near(240);
+});
+
+test('a wrapped title stays clear of actions without oscillating at the scroll threshold',async({page},info)=>{
+  await open(page,'bslib',320);
+  const title=page.locator('.sg-nav-host .navbar-brand');
+  await title.evaluate(el=>el.textContent='Business review of four different countries');
+  for (const [direction,motion] of [['ltr','no-preference'],['rtl','reduce']]) {
+    await page.emulateMedia({reducedMotion:motion});
+    await page.evaluate(dir=>{
+      document.documentElement.dir=dir;
+      scrollTo({top:0,behavior:'instant'});
+    },direction);
+    await expect.poll(()=>title.evaluate(el=>el.offsetHeight)).toBeGreaterThan(80);
+    const series=await page.evaluate(async()=>{
+      const readings=[];
+      const nav=document.querySelector('.sg-nav-host');
+      const before=nav.offsetHeight;
+      const height=document.documentElement.scrollHeight;
+      scrollTo({top:70,behavior:'instant'});
+      for(let i=0;i<20;i++){
+        await new Promise(requestAnimationFrame);
+        if(i>2) readings.push([nav.offsetHeight<before,Math.abs(scrollY-70),
+          Math.abs(document.documentElement.scrollHeight-height)]);
+      }
+      return readings;
+    });
+    expect(series.filter(([small,y,height])=>!small||y>1||height>1)).toEqual([]);
+    const box=await title.boundingBox();
+    const side=await page.locator('.collapse-toggle').boundingBox();
+    if(direction==='ltr') expect(box.x+box.width).toBeLessThan(side.x);
+    else expect(box.x).toBeGreaterThan(side.x+side.width);
+    expect(await title.evaluate(el=>el.scrollHeight-el.clientHeight)).toBeLessThan(2);
+    await page.screenshot({path:info.outputPath('phone-wrapped-'+direction+'.png')});
+  }
+});

@@ -182,6 +182,11 @@
   }
   :root.sg-mobile.sg-bottom-nav[data-glass-design="adaptive"] {
     body.bslib-page-navbar.bslib-flow-mobile { overflow-y: visible; }
+    // Keep a leading card's margin inside the panel. Collapsing it
+    // against the title spacer shifts the reading position on each visit.
+    body > .sg-nav-host ~ :is(.container-fluid,.container) > .tab-content:not(.html-fill-container,.d-flex,.d-grid) {
+      display: flow-root;
+    }
     // A title only needs to make space for actions on its current page.
     // A hidden sidebar in a different tab must not narrow the title.
     body:has(> .sg-nav-host) {
@@ -191,11 +196,20 @@
         --sg-title-sidebar: 56px;
       }
     }
+    // The shorter title releases space for the scrolling content. Reserve
+    // that difference in flow, so a short page doesn't jump over the
+    // collapse threshold as the bar changes height.
+    --sg-title-lift: 0rem;
+    --sg-title-motion: var(--sg-speed) var(--sg-ease);
+    &.sg-compact { --sg-title-lift: .875rem; }
     body > nav.navbar.sg-nav-host {
       position: sticky;
       top: env(safe-area-inset-top,0px);
       z-index: 1030;
-      min-height: 4.25rem;
+      min-height: calc(4.25rem - var(--sg-title-lift));
+      transform: none;
+      transition: min-height var(--sg-title-motion), margin-bottom var(--sg-title-motion);
+      &.sg-wrapped { --sg-title-motion: 0s; }
       padding: .5rem calc(.625rem + env(safe-area-inset-right,0px))
                .5rem calc(.625rem + env(safe-area-inset-left,0px)) !important;
       margin: 0 !important;
@@ -209,11 +223,20 @@
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       &::before, &::after { display: none; }
+      // Let short, compact titles center on the screen. Longer labels
+      // can borrow space on the leading side but never cover the actions.
       .navbar-header {
+        --sg-title-actions: calc(var(--sg-title-sidebar,0px) + var(--sg-title-extra,0px));
+        display: grid;
+        grid-template-columns: minmax(0,0fr) minmax(0,max-content) minmax(var(--sg-title-actions),1fr);
+        transition: grid-template-columns var(--sg-title-motion);
+        width: 100%;
         min-width: 0;
-        max-width: calc(100% - var(--sg-title-sidebar,0px) - var(--sg-title-extra,0px));
+        max-width: 100%;
+        &::before, &::after { display: none; }
       }
       .navbar-brand {
+        grid-column: 2;
         display: block;
         min-width: 0;
         max-width: 100%;
@@ -221,33 +244,38 @@
         font-weight: 700;
         line-height: 1.16;
         letter-spacing: -.035em;
-        transition: font-size var(--sg-speed) var(--sg-ease);
+        transition: font-size var(--sg-title-motion);
         white-space: normal;
         overflow-wrap: anywhere;
         margin: 0;
         color: var(--sg-ink) !important;
       }
     }
-    &.sg-compact body > nav.navbar.sg-nav-host .navbar-brand {
-      font-size: 1.1875rem;
-      font-weight: 640;
-      letter-spacing: -.022em;
+    &.sg-compact body > nav.navbar.sg-nav-host {
+      margin-bottom: var(--sg-title-lift) !important;
+      &.sg-wrapped { margin-bottom: var(--sg-title-gap,0px) !important; }
+      .navbar-header {
+        grid-template-columns: minmax(0,1fr) minmax(0,max-content) minmax(var(--sg-title-actions),1fr);
+      }
+      .navbar-brand {
+        font-size: 1.0625rem;
+        font-weight: 625;
+        letter-spacing: -.018em;
+        text-align: center;
+      }
     }
     &[data-glass-controls="true"] body:has(> .sg-nav-host) { --sg-title-extra: 56px; }
     body:has(> .sg-nav-host) > .sg-appearance {
-      top: calc(.68rem + env(safe-area-inset-top,0px));
+      top: calc(.68rem - var(--sg-title-lift)/2 + env(safe-area-inset-top,0px));
+      transition: top var(--sg-title-motion);
       bottom: auto;
     }
     .sg-sticky { top: calc(var(--sg-header-height,4.25rem) + env(safe-area-inset-top,0px)); }
-    &:is([data-sg-motion-limited="true"],[data-glass-motion="false"]) body > nav.navbar.sg-nav-host .navbar-brand {
-      transition: none;
-    }
+    &:is([data-sg-motion-limited="true"],[data-glass-motion="false"]) { --sg-title-motion: 0s; }
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  :root.sg-mobile.sg-bottom-nav[data-glass-design="adaptive"] body > nav.navbar.sg-nav-host .navbar-brand {
-    transition: none;
-  }
+  :root.sg-mobile.sg-bottom-nav[data-glass-design="adaptive"] { --sg-title-motion: 0s; }
 }
 
 // tableOutput() can have display:contents. Absolutely positioned decorations
