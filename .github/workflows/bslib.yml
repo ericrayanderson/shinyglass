@@ -15,7 +15,8 @@ jobs:
     # htmltools 0.5.7 needs R's pre-4.6 C API. Keep the full minimum stack
     # together and exercise the other bslib versions on the current R release.
     runs-on: ${{ matrix.version == '0.6.2' && 'ubuntu-24.04' || 'ubuntu-latest' }}
-    timeout-minutes: 15
+    # The archived stack downloads R 4.5 and compiles Sass from source.
+    timeout-minutes: ${{ matrix.version == '0.6.2' && 35 || 15 }}
     strategy:
       fail-fast: false
       matrix:
