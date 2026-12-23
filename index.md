@@ -35,7 +35,16 @@ release (0.6.0) uses the earlier theme API.
 remotes::install_github("ericrayanderson/shinyglass")
 ```
 
-Run the example above from R, or try the change on your own app.
+To see the result before editing anything, run this in the folder of a
+trusted `app.R` that ends with `shinyApp(...)`.
+
+``` r
+
+shinyglass::glass_preview()
+```
+
+This runs your app with the change in memory. Stop it as usual. To try
+Trail guide instead, run the included example.
 
 ``` r
 
@@ -56,8 +65,8 @@ inputs are required.
 | Shared Bootstrap 5 theme | Pipe your existing `bs_theme()` into [`shinyglass::glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md). |
 | [Shiny for Python](https://github.com/ericrayanderson/shinyglass/tree/main/python) | Import `from shinyglass import glass_app as App` and keep your `App(...)` call. |
 
-Choose one route. To preview the edit without running or changing the
-app, try `shinyglass::glass_migrate("app.R")`. Use
+Choose one route. To see the proposed edit without running any app code,
+try `shinyglass::glass_migrate("app.R")`. Use
 `shinyglass::glass_audit(".")` to check a larger project for common
 migration issues.
 

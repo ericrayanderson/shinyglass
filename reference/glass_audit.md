@@ -9,9 +9,9 @@ evaluates a supplied UI function.
 ## Usage
 
 ``` r
-glass_audit(x)
+glass_audit(x = ".")
 
-glass_migrate(path, output = NULL)
+glass_migrate(path = ".", output = NULL)
 ```
 
 ## Arguments
@@ -19,11 +19,13 @@ glass_migrate(path, output = NULL)
 - x:
 
   A Shiny page, UI function, bslib theme, UTF-8 R file, or app directory
-  containing `app.R`, `ui.R`, `server.R` or `global.R`.
+  containing `app.R`, `ui.R`, `server.R` or `global.R`. Defaults to the
+  current directory.
 
 - path:
 
-  A UTF-8 R script, or a directory containing `app.R`.
+  A UTF-8 R script, or a directory containing `app.R`. Defaults to the
+  current directory.
 
 - output:
 
@@ -49,7 +51,9 @@ the context of the running app.
 changes the function name. For a framework or a split app with no direct
 launcher, wrap the completed UI in
 [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
-instead. An existing glass launcher needs no migration.
+instead. An existing glass launcher needs no migration. To run a trusted
+single-file app with the proposed change in memory, use
+[`glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md).
 
 ## Examples
 

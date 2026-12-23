@@ -104,6 +104,25 @@ functions and update calls alone. There is no required observer, theme
 chooser or IDE.</p>
 </div>
 <div class="section level2">
+<h2 id="try-it-before-you-edit">Try it before you edit<a class="anchor" aria-label="anchor" href="#try-it-before-you-edit"></a>
+</h2>
+<p>In a folder with a trusted <code>app.R</code>, run the following from
+the R console.</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_preview.html">glass_preview</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>The preview makes the launcher change in memory. It loads the app’s
+<code>R/</code> helpers, resolves relative paths from the app folder and
+serves <code>www/</code> assets. Stop it as you would stop
+<code><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">shiny::runApp()</a></code>. Restart it to pick up changes. To run
+another app, pass a folder or file, for example
+<code>shinyglass::glass_preview("reports/app.R", port = 8080)</code>.</p>
+<p>The app still executes its own code and can write data or call
+services. For a read-only look at the one-line edit, use
+<code>shinyglass::glass_migrate("app.R")</code>. If the app has a custom
+launcher or separate UI and server files, follow the UI instructions
+below.</p>
+</div>
+<div class="section level2">
 <h2 id="what-changes-on-a-phone">What changes on a phone<a class="anchor" aria-label="anchor" href="#what-changes-on-a-phone"></a>
 </h2>
 <p>With an ordinary top-level <code><a href="https://rdrr.io/pkg/shiny/man/sidebarLayout.html" class="external-link">sidebarLayout()</a></code>, the results
@@ -136,8 +155,20 @@ app already provides its own mobile navigation and sidebars.</p>
 <code>ui.R</code>. For an application package, make this the last line
 of the UI factory. Apply the wrapper once at the page boundary, outside
 the modules.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span></span></code></pre></div>
+<p>If <code>ui.R</code> ends directly in a page call, wrap that
+expression. There is no need to create a variable named <code>ui</code>.
+With R 4.1 or later, you can also append
+<code>|&gt; shinyglass::glass()</code> to the closing parenthesis.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/titlePanel.html" class="external-link">titlePanel</a></span><span class="op">(</span><span class="st">"Inventory"</span><span class="op">)</span>,</span>
+<span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderTable.html" class="external-link">tableOutput</a></span><span class="op">(</span><span class="st">"stock"</span><span class="op">)</span></span>
+<span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>Leave <code>server.R</code> alone. In an older
+<code>shinyUI(...)</code> call, put the wrapper around the page inside
+<code>shinyUI</code>.</p>
 <p>For a custom component fragment with no Bootstrap page, apply glass
 at the containing page. Use an explicit
 <code>strategy = "overlay"</code> on a custom HTML shell if you want the
@@ -149,7 +180,7 @@ host to supply its own stylesheets.</p>
 <p>The launch call picks up an existing Bootstrap 5 theme. To control
 the theme directly, keep the page and launcher and wrap the theme
 instead.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brand</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#006747"</span>, base_font <span class="op">=</span> <span class="st">"Georgia"</span><span class="op">)</span></span>
 <span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="va">brand</span><span class="op">)</span></span>
 <span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="va">theme</span>, <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">card</a></span><span class="op">(</span><span class="st">"Quarterly results"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -168,7 +199,7 @@ Bootstrap and navigation. Explicit Bootstrap 3 and 4 themes also keep
 their original framework. An ordinary <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> without a
 theme moves to Bootstrap 5. If a legacy plugin or stylesheet depends on
 Bootstrap 3, pin the original layout with</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, strategy <span class="op">=</span> <span class="st">"overlay"</span><span class="op">)</span></span></code></pre></div>
 <p>Check your sidebar toggle, menus, skin colors and fixed panels on a
 phone and in both appearances. An overlay can only adapt controls that
@@ -177,7 +208,7 @@ the host exposes to the page stylesheet.</p>
 <div class="section level2">
 <h2 id="optional-checks-for-larger-apps">Optional checks for larger apps<a class="anchor" aria-label="anchor" href="#optional-checks-for-larger-apps"></a>
 </h2>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass_inspect</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>                      <span class="co"># detected strategy</span></span>
 <span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_audit</a></span><span class="op">(</span><span class="st">"path/to/app"</span><span class="op">)</span>             <span class="co"># lines to review</span></span>
 <span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_migrate</a></span><span class="op">(</span><span class="st">"app.R"</span><span class="op">)</span>                 <span class="co"># preview only</span></span>
@@ -211,9 +242,9 @@ verification.</p>
 <h2 id="shiny-for-python">Shiny for Python<a class="anchor" aria-label="anchor" href="#shiny-for-python"></a>
 </h2>
 <p>For a Core app, keep the same server, UI and app options.</p>
-<div class="sourceCode" id="cb6"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
-<span id="cb6-2"><a href="#cb6-2" tabindex="-1"></a></span>
-<span id="cb6-3"><a href="#cb6-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
+<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
+<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
 <p>Use <code>glass_audit("app.py")</code> or
 <code>glass_migrate("app.py")</code> from <code>shinyglass</code> to
 preview a direct Core launcher. For an Express app, choose a theme

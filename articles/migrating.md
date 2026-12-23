@@ -16,6 +16,28 @@ can keep creating the page per request. Leave modules, IDs, render
 functions and update calls alone. There is no required observer, theme
 chooser or IDE.
 
+## Try it before you edit
+
+In a folder with a trusted `app.R`, run the following from the R
+console.
+
+``` r
+
+shinyglass::glass_preview()
+```
+
+The preview makes the launcher change in memory. It loads the app’s `R/`
+helpers, resolves relative paths from the app folder and serves `www/`
+assets. Stop it as you would stop
+[`shiny::runApp()`](https://rdrr.io/pkg/shiny/man/runApp.html). Restart
+it to pick up changes. To run another app, pass a folder or file, for
+example `shinyglass::glass_preview("reports/app.R", port = 8080)`.
+
+The app still executes its own code and can write data or call services.
+For a read-only look at the one-line edit, use
+`shinyglass::glass_migrate("app.R")`. If the app has a custom launcher
+or separate UI and server files, follow the UI instructions below.
+
 ## What changes on a phone
 
 With an ordinary top-level
@@ -54,6 +76,21 @@ the wrapper once at the page boundary, outside the modules.
 
 shinyglass::glass(ui)
 ```
+
+If `ui.R` ends directly in a page call, wrap that expression. There is
+no need to create a variable named `ui`. With R 4.1 or later, you can
+also append `|> shinyglass::glass()` to the closing parenthesis.
+
+``` r
+
+shiny::fluidPage(
+  shiny::titlePanel("Inventory"),
+  shiny::tableOutput("stock")
+) |> shinyglass::glass()
+```
+
+Leave `server.R` alone. In an older `shinyUI(...)` call, put the wrapper
+around the page inside `shinyUI`.
 
 For a custom component fragment with no Bootstrap page, apply glass at
 the containing page. Use an explicit `strategy = "overlay"` on a custom

@@ -97,8 +97,11 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ericrayanderson/shinyglass"</span><span class="op">)</span></span></code></pre></div>
-<p>Run the example above from R, or try the change on your own app.</p>
+<p>To see the result before editing anything, run this in the folder of a trusted <code>app.R</code> that ends with <code>shinyApp(...)</code>.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_preview.html">glass_preview</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>This runs your app with the change in memory. Stop it as usual. To try Trail guide instead, run the included example.</p>
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_demo.html">glass_demo</a></span><span class="op">(</span><span class="st">"maps"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -134,7 +137,7 @@
 </tr>
 </tbody>
 </table>
-<p>Choose one route. To preview the edit without running or changing the app, try <code>shinyglass::glass_migrate("app.R")</code>. Use <code>shinyglass::glass_audit(".")</code> to check a larger project for common migration issues.</p>
+<p>Choose one route. To see the proposed edit without running any app code, try <code>shinyglass::glass_migrate("app.R")</code>. Use <code>shinyglass::glass_audit(".")</code> to check a larger project for common migration issues.</p>
 <p>A Bootstrap 5 theme keeps its colors and fonts. Classic Shiny pages without an explicit theme upgrade to Bootstrap 5. For older plugins that need the original Bootstrap, use <code>strategy = "overlay"</code>. Explicit Bootstrap 3 and 4 themes and supported AdminLTE dashboards use this overlay automatically. <a href="https://ericrayanderson.github.io/shinyglass/articles/migrating.html">Read the migration guide</a>.</p>
 </div>
 <div class="section level2">
@@ -142,7 +145,7 @@
 </h2>
 <p>The default design follows the device’s appearance. Navigation and controls float above content. Charts, tables and cards keep a steady background. On phones, simple top-level tabs move to the bottom and collapsible sidebars open as sheets. More complex menus stay with the original navigation.</p>
 <p>To let people adjust the appearance and remember their choices in this browser, add two optional arguments.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>The design follows Apple’s <a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass" class="external-link">Liquid Glass guidance</a> within browser capabilities. Supported Chromium browsers can refract the backdrop. Safari and Firefox use blur, highlights and tint. System settings for reduced motion, reduced transparency and contrast take priority where the browser exposes them.</p>
 </div>
@@ -164,7 +167,7 @@
 </li>
 </ul>
 <p>To try the 40 optional component helpers with a live Shiny session, run</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">runApp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples/component-gallery.R"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p>Hosted examples include <a href="https://ericrayanderson.shinyapps.io/glass-chat/" class="external-link">Harbor notes</a>, <a href="https://ericrayanderson.shinyapps.io/glass-demo/" class="external-link">Basics</a>, <a href="https://ericrayanderson.shinyapps.io/glass-dashboard/" class="external-link">Dashboard</a>, <a href="https://ericrayanderson.shinyapps.io/glass-inputs/" class="external-link">Inputs</a> and <a href="https://ericrayanderson.shinyapps.io/glass-olympics/" class="external-link">Olympic medals</a>. Deployed examples can use an earlier version.</p>
 </div>

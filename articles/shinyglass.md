@@ -6,6 +6,13 @@ a framework launches the app, return `shinyglass::glass(ui)` from the
 page factory. Both routes preserve Bootstrap 5 themes and use the system
 appearance by default.
 
+To run a trusted single-file app before editing it, use
+[`shinyglass::glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md)
+from its folder. To see just the proposed edit, use
+`shinyglass::glass_migrate("app.R")`. The [migration
+guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.md)
+covers split apps and custom launchers.
+
 ### A small example
 
 ``` r
@@ -113,7 +120,11 @@ second React.
 |----|----|
 | Cards or text ignore the glass colors | Remove app CSS that sets those colors. Use [`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md) or `glass_theme(tokens = list(blur = "28px"))`. |
 | The plot is a solid rectangle, or the series disappears on the wallpaper | `renderPlot(..., bg = "transparent")` and [`glass_plot_colors()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_colors.md). Or `plot_surface = "opaque"`. |
-| The toggle or slider does nothing | Call `observe_glass(input, session)` in the server. Custom ids need the matching `observe_glass_*()` helper. [`observe_glass()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass.md) only watches `glass_toggle`, `glass_intensity`, and `glass_accent`. |
+| R cannot find `glass_app` or `glass_preview` | Check `packageVersion("shinyglass")`. Both functions require 1.0 or the development build. Restart R after updating. |
+| The Appearance button is missing | Set `controls = TRUE` in [`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md) or [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md). The menu works in the browser without a server observer. |
+| A separately added theme toggle, intensity slider or accent picker does nothing | Call `observe_glass(input, session)` for the standard IDs. Custom IDs need the matching `observe_glass_*()` helper. |
+| My phone still has a menu | A top-level dropdown or a custom navigation link keeps the original bar. Check `mobile` too. |
+| The preview found no launcher | For split apps and framework launchers, wrap the UI return value with [`shinyglass::glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md). |
 | Plot colors stay on one mode while Auto is selected | Use `glass_resolved_preset(input)`, which is `"light"` or `"dark"`. |
 | Warning about `material = "clear"` | Delete `material`. Pass `intensity` from `0` to `1`. Use `0.12` for the old clear look. |
 | shinyreact page has no glass CSS | Pass `theme = glass_theme()` by name. |

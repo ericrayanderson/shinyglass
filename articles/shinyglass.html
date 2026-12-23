@@ -96,6 +96,11 @@ server. If a framework launches the app, return
 <code>shinyglass::glass(ui)</code> from the page factory. Both routes
 preserve Bootstrap 5 themes and use the system appearance by
 default.</p>
+<p>To run a trusted single-file app before editing it, use
+<code><a href="../reference/glass_preview.html">shinyglass::glass_preview()</a></code> from its folder. To see just
+the proposed edit, use <code>shinyglass::glass_migrate("app.R")</code>.
+The <a href="migrating.html">migration guide</a> covers split apps and
+custom launchers.</p>
 <div class="section level3">
 <h3 id="a-small-example">A small example<a class="anchor" aria-label="anchor" href="#a-small-example"></a>
 </h3>
@@ -314,11 +319,34 @@ wallpaper</td>
 <code>plot_surface = "opaque"</code>.</td>
 </tr>
 <tr class="odd">
-<td>The toggle or slider does nothing</td>
-<td>Call <code>observe_glass(input, session)</code> in the server.
-Custom ids need the matching <code>observe_glass_*()</code> helper.
-<code><a href="../reference/observe_glass.html">observe_glass()</a></code> only watches <code>glass_toggle</code>,
-<code>glass_intensity</code>, and <code>glass_accent</code>.</td>
+<td>R cannot find <code>glass_app</code> or
+<code>glass_preview</code>
+</td>
+<td>Check <code>packageVersion("shinyglass")</code>. Both functions
+require 1.0 or the development build. Restart R after updating.</td>
+</tr>
+<tr class="even">
+<td>The Appearance button is missing</td>
+<td>Set <code>controls = TRUE</code> in <code><a href="../reference/glass_app.html">glass_app()</a></code> or
+<code><a href="../reference/glass.html">glass()</a></code>. The menu works in the browser without a server
+observer.</td>
+</tr>
+<tr class="odd">
+<td>A separately added theme toggle, intensity slider or accent picker
+does nothing</td>
+<td>Call <code>observe_glass(input, session)</code> for the standard
+IDs. Custom IDs need the matching <code>observe_glass_*()</code>
+helper.</td>
+</tr>
+<tr class="even">
+<td>My phone still has a menu</td>
+<td>A top-level dropdown or a custom navigation link keeps the original
+bar. Check <code>mobile</code> too.</td>
+</tr>
+<tr class="odd">
+<td>The preview found no launcher</td>
+<td>For split apps and framework launchers, wrap the UI return value
+with <code><a href="../reference/glass.html">shinyglass::glass()</a></code>.</td>
 </tr>
 <tr class="even">
 <td>Plot colors stay on one mode while Auto is selected</td>
