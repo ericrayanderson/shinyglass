@@ -1,0 +1,638 @@
+
+// Nested layout_sidebar (inside another sidebar layout / page main): keep
+// glass surface styling but use bslib's in-flow 2-column grid. Absolute float
+// + main reserve on nested layouts double-pads and leaves a large empty gutter.
+.bslib-sidebar-layout .bslib-sidebar-layout {
+  @include media-breakpoint-up(sm) {
+    // Restore two tracks: sidebar column + flexible main (bslib-like).
+    grid-template-columns:
+      Min(calc(100% - var(--_padding-icon, 3rem)), var(--_sidebar-width, 250px))
+      minmax(0, 1fr) !important;
+    position: relative !important;
+
+    > .sidebar {
+      position: relative !important;
+      top: auto !important;
+      bottom: auto !important;
+      left: auto !important;
+      right: auto !important;
+      inset: auto !important;
+      width: 100% !important;
+      max-width: none !important;
+      max-height: none !important;
+      height: auto !important;
+      margin: 0.35rem 0 0.35rem 0.35rem !important;
+      z-index: 1 !important;
+      grid-column: 1 / 2 !important;
+      grid-row: 1 / 2 !important;
+      transform: none !important;
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    > .main,
+    > .main.bslib-page-main {
+      grid-column: 2 / 3 !important;
+      grid-row: 1 / 2 !important;
+      padding: 0.35rem 0.5rem !important;
+    }
+
+    &.sidebar-right {
+      grid-template-columns:
+        minmax(0, 1fr)
+        Min(calc(100% - var(--_padding-icon, 3rem)), var(--_sidebar-width, 250px)) !important;
+
+      > .sidebar {
+        grid-column: 2 / 3 !important;
+        margin: 0.35rem 0.35rem 0.35rem 0 !important;
+      }
+
+      > .main,
+      > .main.bslib-page-main {
+        grid-column: 1 / 2 !important;
+      }
+    }
+
+    // Collapse toggles sit on the grid edge rather than over absolute chrome.
+    > .collapse-toggle,
+    &:not(.sidebar-collapsed) > .collapse-toggle,
+    &.sidebar-right:not(.sidebar-collapsed) > .collapse-toggle,
+    &.sidebar-collapsed > .collapse-toggle,
+    &.sidebar-right.sidebar-collapsed > .collapse-toggle {
+      left: auto !important;
+      right: auto !important;
+      top: 0.5rem !important;
+      position: absolute !important;
+    }
+
+    &:not(.sidebar-right) > .collapse-toggle {
+      // Near the sidebar / main seam
+      left: calc(
+        Min(calc(100% - var(--_padding-icon, 3rem)), var(--_sidebar-width, 250px)) -
+          var(--_icon-button-size, 2rem) * 0.5
+      ) !important;
+    }
+
+    &.sidebar-right > .collapse-toggle {
+      right: calc(
+        Min(calc(100% - var(--_padding-icon, 3rem)), var(--_sidebar-width, 250px)) -
+          var(--_icon-button-size, 2rem) * 0.5
+      ) !important;
+    }
+
+    &.sidebar-collapsed {
+      grid-template-columns: 0 minmax(0, 1fr) !important;
+
+      > .sidebar {
+        opacity: 0;
+        pointer-events: none;
+        transform: none !important;
+        width: 0 !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border-width: 0 !important;
+        overflow: hidden !important;
+      }
+
+      > .main,
+      > .main.bslib-page-main {
+        padding-left: calc(0.35rem + var(--_padding-icon, 3rem)) !important;
+        padding-right: 0.5rem !important;
+      }
+
+      > .collapse-toggle {
+        left: 0.35rem !important;
+        right: auto !important;
+      }
+    }
+
+    &.sidebar-right.sidebar-collapsed {
+      grid-template-columns: minmax(0, 1fr) 0 !important;
+
+      > .main,
+      > .main.bslib-page-main {
+        padding-left: 0.5rem !important;
+        padding-right: calc(0.35rem + var(--_padding-icon, 3rem)) !important;
+      }
+
+      > .collapse-toggle {
+        left: auto !important;
+        right: 0.35rem !important;
+      }
+    }
+  }
+}
+
+.shiny-plot-output,
+.shiny-image-output {
+  @include glass-surface(calc(var(--glass-radius) * 0.85));
+  padding: 0.65rem;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+// Nested plots / tables inside cards: no second pane. The card is the glass;
+// let page orbs show through a transparent host (pair with renderPlot(bg=NA)).
+.card .shiny-plot-output,
+.card .shiny-image-output,
+.bslib-card .shiny-plot-output,
+.bslib-card .shiny-image-output,
+.glass-surface .shiny-plot-output,
+.glass-surface .shiny-image-output,
+.glass-surface .plotly.html-widget,
+.glass-surface .plotly.html-widget-output,
+.glass-surface .js-plotly-plot,
+.glass-card .shiny-plot-output,
+.glass-card .shiny-image-output,
+.glass-sidebar .shiny-plot-output,
+.glass-sidebar .shiny-image-output,
+.card .dataTables_wrapper,
+.bslib-card .dataTables_wrapper,
+.card .shiny-html-output:has(.dataTables_wrapper),
+.bslib-card .shiny-html-output:has(.dataTables_wrapper),
+.card .shiny-html-output:has(.gt_table),
+.bslib-card .shiny-html-output:has(.gt_table) {
+  background: transparent !important;
+  background-color: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0.15rem 0 0;
+  margin-bottom: 0;
+
+  &::before,
+  &::after {
+    content: none !important;
+    display: none !important;
+  }
+
+  img {
+    border-radius: 0;
+  }
+}
+
+// Frame html outputs that carry real content. Empty teal validation
+// placeholders (and similar) must not become thin glass bars.
+.shiny-html-output:not(:has(.Reactable)):is(
+  .shiny-table-output,
+  :has(table),
+  :has(.dataTables_wrapper),
+  :has(.html-widget),
+  :has(.plotly),
+  :has(img),
+  :has(pre),
+  :has(canvas),
+  :has(.form-group),
+  :has(.shiny-input-container),
+  :has(.shiny-plot-output),
+  :has(.shiny-image-output)
+) {
+  @include glass-surface(calc(var(--glass-radius) * 0.85));
+  padding: 0.65rem;
+  margin-bottom: 0.75rem;
+  overflow: hidden;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+// Explicitly neutralize empty / message-only html outputs
+.shiny-html-output:empty,
+.shiny-html-output:not(:has(*)),
+.teal_validated > .shiny-html-output,
+.teal-output-warning.shiny-html-output:empty {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+
+.shiny-plot-output img,
+.shiny-image-output img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  border-radius: calc(var(--glass-radius) * 0.45);
+}
+
+// reactable has its own surface; don't double-frame the wrapper
+.shiny-html-output.reactable,
+.shiny-html-output:has(.Reactable) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  margin-bottom: 0.75rem;
+}
+
+.dataTables_wrapper {
+  @include glass-surface(calc(var(--glass-radius) * 0.85));
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.75rem;
+  overflow-x: auto;
+  overflow-y: visible;
+  max-width: 100%;
+
+  .dataTables_length,
+  .dataTables_filter,
+  .dataTables_info,
+  .dataTables_paginate {
+    color: inherit;
+    margin-bottom: 0.5rem;
+  }
+
+  .dataTables_scroll,
+  .dataTables_scrollHead,
+  .dataTables_scrollBody {
+    max-width: 100%;
+  }
+
+  .dataTables_scrollHeadInner,
+  .dataTables_scrollHeadInner table,
+  .dataTables_scrollBody table {
+    width: 100% !important;
+  }
+
+  .dataTables_length select,
+  .dataTables_filter input {
+    @include glass-input();
+    border-radius: 0.65rem;
+    color: inherit;
+    margin: 0 0.35rem;
+    padding: 0.3rem 0.55rem;
+  }
+
+  table.dataTable {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100% !important;
+    // Share the card even in a 6/6 page_sidebar split (~1280px + sidebar).
+    table-layout: fixed !important;
+
+    thead th,
+    thead td {
+      background: var(--glass-table-scrim, var(--glass-bg-hover));
+      border-bottom: 1px solid var(--glass-border) !important;
+      color: inherit;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 0.65rem 0.85rem;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+
+    tbody tr {
+      background: transparent;
+      transition: background 0.15s ease;
+
+      > td {
+        border-bottom: 1px solid color-mix(in srgb, var(--glass-border) 55%, transparent);
+        color: inherit;
+        padding: 0.55rem 0.85rem;
+        vertical-align: middle;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        background-color: var(--glass-table-scrim, rgba(242, 242, 247, 0.96)) !important;
+      }
+
+      &:nth-child(even) > td {
+        background: var(--glass-table-stripe, rgba(226, 226, 232, 0.98)) !important;
+        background-color: var(--glass-table-stripe, rgba(226, 226, 232, 0.98)) !important;
+      }
+
+      &:hover > td {
+        background: var(--glass-bg-hover);
+      }
+    }
+  }
+
+  // DT Bootstrap 5 markup is <li.paginate_button.page-item><a.page-link>.
+  // Style the visible .page-link surface (not the li), otherwise Bootstrap's
+  // default page-link bg (light grey / pure black) shows through as solid
+  // chips that look wrong on glass — especially in dark mode.
+  .dataTables_paginate {
+    .pagination {
+      flex-wrap: wrap;
+      gap: 0.2rem;
+      margin: 0;
+    }
+
+    .paginate_button,
+    .page-item {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
+      opacity: 1 !important;
+    }
+
+    .page-link,
+    .paginate_button > a {
+      @include glass-input();
+      border-radius: 0.55rem !important;
+      color: inherit !important;
+      background-color: var(--glass-bg) !important;
+      border: 1px solid var(--glass-border) !important;
+      margin: 0 !important;
+      padding: 0.3rem 0.65rem !important;
+      line-height: 1.25;
+      min-width: 2rem;
+      text-align: center;
+
+      &:hover,
+      &:focus {
+        background: var(--glass-bg-hover) !important;
+        background-color: var(--glass-bg-hover) !important;
+        border-color: var(--glass-border) !important;
+        color: inherit !important;
+        box-shadow:
+          inset 0 1px 0 var(--glass-highlight),
+          0 2px 8px var(--glass-shadow);
+        z-index: 1;
+      }
+
+      &:focus-visible {
+        outline: none;
+        border-color: rgba($primary, 0.45) !important;
+        box-shadow:
+          0 0 0 0.15rem rgba($primary, 0.18),
+          inset 0 1px 0 var(--glass-highlight);
+      }
+    }
+
+    .paginate_button.current .page-link,
+    .paginate_button.current > a,
+    .page-item.active .page-link,
+    .paginate_button.active .page-link {
+      background: #{$glass-accent} !important;
+      background-color: #{$glass-accent} !important;
+      border-color: #{$glass-accent} !important;
+      color: #fff !important;
+      box-shadow:
+        0 4px 14px rgba($primary, 0.28),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+
+      &:hover,
+      &:focus {
+        background: #{$glass-accent} !important;
+        background-color: #{$glass-accent} !important;
+        border-color: #{$glass-accent} !important;
+        color: #fff !important;
+      }
+    }
+
+    .paginate_button.disabled .page-link,
+    .paginate_button.disabled > a,
+    .page-item.disabled .page-link {
+      background: var(--glass-bg) !important;
+      background-color: var(--glass-bg) !important;
+      border-color: var(--glass-border) !important;
+      color: inherit !important;
+      opacity: 0.45;
+      pointer-events: none;
+      box-shadow: inset 0 1px 0 var(--glass-highlight);
+    }
+  }
+}
+
+// Bootstrap pagination outside DT (same glass chips)
+.pagination {
+  flex-wrap: wrap;
+  gap: 0.2rem;
+
+  .page-link {
+    @include glass-input();
+    border-radius: 0.55rem !important;
+    color: inherit !important;
+    background-color: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    margin: 0 !important;
+
+    &:hover,
+    &:focus {
+      background: var(--glass-bg-hover) !important;
+      background-color: var(--glass-bg-hover) !important;
+      border-color: var(--glass-border) !important;
+      color: inherit !important;
+      z-index: 1;
+    }
+  }
+
+  .page-item.active .page-link {
+    background: #{$glass-accent} !important;
+    background-color: #{$glass-accent} !important;
+    border-color: #{$glass-accent} !important;
+    color: #fff !important;
+  }
+
+  .page-item.disabled .page-link {
+    background: var(--glass-bg) !important;
+    background-color: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: inherit !important;
+    opacity: 0.45;
+  }
+}
+
+// Other table hosts (Bootstrap, gt, reactable) get the same body backing.
+html[data-glass-preset] :is(
+  .table > tbody > tr > td,
+  .table > tbody > tr > th,
+  .gt_table .gt_row,
+  .rt-td
+) {
+  background-color: var(--glass-table-scrim, rgba(242, 242, 247, 0.96)) !important;
+  color: var(--glass-body-color) !important;
+}
+
+html[data-glass-preset] :is(
+  .table-striped > tbody > tr:nth-of-type(even) > *,
+  .rt-tr-striped .rt-td
+) {
+  background-color: var(--glass-table-stripe, rgba(226, 226, 232, 0.98)) !important;
+}
+
+.stati {
+  @include glass-surface(calc(var(--glass-radius) * 0.9));
+  background: var(--glass-bg) !important;
+  background-color: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: inherit !important;
+  box-shadow:
+    0 8px 32px var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  margin: 0.65rem 0;
+
+  &:hover {
+    background: var(--glass-bg-hover) !important;
+    box-shadow:
+      0 12px 40px var(--glass-elevated-shadow),
+      inset 0 1px 0 var(--glass-highlight) !important;
+  }
+
+  .stati-content .stati-value,
+  .stati-content .stati-subtitle {
+    color: inherit !important;
+  }
+
+  i,
+  svg {
+    color: inherit !important;
+    opacity: 0.85;
+  }
+}
+
+// body prefix beats AdminLTE/www CSS load order
+body .box {
+  @include glass-floating(calc(var(--glass-radius) * 0.9));
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: inherit;
+  overflow: visible;
+
+  > .box-header,
+  &.box-primary > .box-header,
+  &.box-solid.box-primary > .box-header,
+  &.box-solid.box-success > .box-header,
+  &.box-solid.box-info > .box-header,
+  &.box-solid.box-warning > .box-header,
+  &.box-solid.box-danger > .box-header {
+    background: color-mix(in srgb, var(--glass-bg-hover) 75%, transparent) !important;
+    background-color: color-mix(in srgb, var(--glass-bg-hover) 75%, transparent) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    border-top-color: var(--glass-border) !important;
+    color: inherit !important;
+  }
+
+  &.box-primary,
+  &.box-info,
+  &.box-success,
+  &.box-warning,
+  &.box-danger,
+  &.box-solid.box-primary,
+  &.box-solid.box-info,
+  &.box-solid.box-success,
+  &.box-solid.box-warning,
+  &.box-solid.box-danger {
+    border-top-color: var(--glass-border) !important;
+    border-color: var(--glass-border) !important;
+  }
+
+  > .box-body {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: inherit;
+  }
+}
+
+// valueBox / infoBox — glass surface + soft status tint (not solid AdminLTE fills)
+body .small-box,
+body .info-box,
+body .small-box.bg-aqua,
+body .small-box.bg-blue,
+body .small-box.bg-green,
+body .small-box.bg-yellow,
+body .small-box.bg-red,
+body .small-box.bg-navy,
+body .small-box.bg-teal,
+body .small-box.bg-purple,
+body .small-box.bg-maroon,
+body .small-box.bg-orange,
+body .info-box.bg-aqua,
+body .info-box.bg-blue,
+body .info-box.bg-green,
+body .info-box.bg-yellow,
+body .info-box.bg-red,
+body .info-box.bg-navy,
+body .info-box.bg-teal,
+body .info-box.bg-purple,
+body .info-box.bg-maroon,
+body .info-box.bg-orange,
+body .bg-navy,
+body .bg-teal,
+body .bg-green,
+body .bg-aqua {
+  @include glass-surface(calc(var(--glass-radius) * 0.9));
+  background: var(--glass-bg) !important;
+  background-color: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  color: inherit !important;
+  overflow: hidden;
+  box-shadow:
+    0 12px 36px var(--glass-elevated-shadow),
+    inset 0 1px 0 var(--glass-highlight) !important;
+
+  .inner,
+  .small-box-footer,
+  .info-box-content,
+  .info-box-number,
+  .info-box-text,
+  .info-box-icon {
+    background: transparent !important;
+    color: inherit !important;
+  }
+
+  // Status accent: subtle wash + icon tint instead of solid AdminLTE swatches
+  &.bg-aqua,
+  &.bg-blue {
+    background: color-mix(in srgb, var(--bs-info, #5ac8fa) 18%, var(--glass-bg)) !important;
+    background-color: color-mix(in srgb, var(--bs-info, #5ac8fa) 18%, var(--glass-bg)) !important;
+  }
+  &.bg-green {
+    background: color-mix(in srgb, var(--bs-success, #34c759) 18%, var(--glass-bg)) !important;
+    background-color: color-mix(in srgb, var(--bs-success, #34c759) 18%, var(--glass-bg)) !important;
+  }
+  &.bg-yellow,
+  &.bg-orange {
+    background: color-mix(in srgb, var(--bs-warning, #ff9500) 18%, var(--glass-bg)) !important;
+    background-color: color-mix(in srgb, var(--bs-warning, #ff9500) 18%, var(--glass-bg)) !important;
+  }
+  &.bg-red,
+  &.bg-maroon {
+    background: color-mix(in srgb, var(--bs-danger, #ff3b30) 18%, var(--glass-bg)) !important;
+    background-color: color-mix(in srgb, var(--bs-danger, #ff3b30) 18%, var(--glass-bg)) !important;
+  }
+  &.bg-purple,
+  &.bg-navy {
+    background: color-mix(in srgb, var(--bs-primary, #007aff) 16%, var(--glass-bg)) !important;
+    background-color: color-mix(in srgb, var(--bs-primary, #007aff) 16%, var(--glass-bg)) !important;
+  }
+
+  .icon,
+  .icon-large,
+  .info-box-icon > i,
+  .info-box-icon > span {
+    color: inherit !important;
+    opacity: 0.4;
+  }
+
+  // Icon gutter: keep a soft glass plate so status icons read on both presets
+  .icon,
+  .info-box-icon {
+    background: color-mix(in srgb, var(--glass-bg-hover) 55%, transparent) !important;
+  }
+}
+
+// bs4Dash smallBox / valueBox extras — even chrome across status classes
+body .small-box .icon > i,
+body .info-box .info-box-icon > i {
+  transition: opacity 0.2s ease;
+}
+
+body .small-box:hover .icon > i,
+body .info-box:hover .info-box-icon > i {
+  opacity: 0.55;
+}

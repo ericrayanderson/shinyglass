@@ -1,0 +1,338 @@
+
+// ---------------------------------------------------------------------------
+// plotly — avoid white paper / opaque modebar floating on glass
+// Layout paper_bgcolor can still be set in R; CSS covers toolbar chrome.
+// ---------------------------------------------------------------------------
+
+.js-plotly-plot,
+.plotly.html-widget,
+.plotly.html-widget-output {
+  @include glass-surface(calc(var(--glass-radius) * 0.85));
+  background: color-mix(in srgb, var(--glass-bg) 55%, transparent) !important;
+  // Extra bottom padding so axis titles / tick labels aren't clipped by the
+  // glass-surface overflow:hidden from the mixin. Scroll internally rather
+  // than growing the page (overflow:visible leaked at ~1280px + sidebar).
+  padding: 0.45rem 0.45rem 0.85rem;
+  margin-bottom: 0.75rem;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+// Inner plotly container can still size to the card; don't re-clip titles
+.js-plotly-plot .plotly,
+.js-plotly-plot .plot-container,
+.js-plotly-plot .svg-container {
+  overflow: visible !important;
+}
+
+// Don't double-frame when plotly sits inside a generic shiny-html-output
+.shiny-html-output:has(> .js-plotly-plot),
+.shiny-html-output:has(> .plotly) {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+.js-plotly-plot .plotly,
+.js-plotly-plot .plot-container {
+  background: transparent !important;
+}
+
+// Modebar (zoom / pan / download) — translucent glass, body ink icons
+.js-plotly-plot .modebar-container,
+.js-plotly-plot .modebar {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border);
+  border-radius: 0.65rem;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  padding: 0.15rem 0.25rem !important;
+}
+
+.js-plotly-plot .modebar-btn {
+  border-radius: 0.4rem !important;
+
+  &:hover {
+    background: var(--glass-bg-hover) !important;
+  }
+
+  path {
+    fill: var(--glass-body-color) !important;
+    opacity: 0.85;
+  }
+
+  &:hover path,
+  &.active path {
+    fill: #{$glass-accent} !important;
+    opacity: 1;
+  }
+}
+
+.js-plotly-plot .modebar-group {
+  background: transparent !important;
+  border: none !important;
+}
+
+// Hover tooltip / colorbar labels pick up page font when possible
+.js-plotly-plot .hovertext,
+.js-plotly-plot .hoverlayer {
+  font-family: inherit;
+  z-index: 1100;
+  pointer-events: none;
+}
+
+// Snap axis / title ink to the live pack. SVG fill does not follow
+// --glass-body-color on its own, so theme tweens left stale dark/light
+// labels on the new wallpaper until Plotly relayout.
+.js-plotly-plot .xtick text,
+.js-plotly-plot .ytick text,
+.js-plotly-plot .xtitle,
+.js-plotly-plot .ytitle,
+.js-plotly-plot .g-xtitle text,
+.js-plotly-plot .g-ytitle text,
+.js-plotly-plot .gtitle {
+  fill: var(--glass-body-color) !important;
+  transition: none !important;
+}
+
+// ---------------------------------------------------------------------------
+// gt — Posit grammar-of-tables (light shells by default)
+// ---------------------------------------------------------------------------
+
+.gt_table {
+  @include glass-surface(calc(var(--glass-radius) * 0.75));
+  background: var(--glass-bg) !important;
+  background-color: var(--glass-bg) !important;
+  color: var(--glass-body-color, inherit) !important;
+  border-color: var(--glass-border) !important;
+  // glass-surface sets overflow:hidden for rounded corners; allow horizontal
+  // scroll so last column headers (e.g. "Petal Length") are not clipped.
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  margin-bottom: 0.75rem;
+  max-width: 100%;
+  width: 100%;
+  table-layout: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  th,
+  td {
+    color: inherit !important;
+    border-color: color-mix(in srgb, var(--glass-border) 70%, transparent) !important;
+    // Prefer wrap over ellipsis/clip in narrow glass cards
+    overflow: visible !important;
+    text-overflow: clip !important;
+    white-space: normal !important;
+    word-break: normal;
+    hyphens: manual;
+    vertical-align: bottom;
+    line-height: 1.25;
+  }
+}
+
+.gt_heading,
+.gt_title,
+.gt_subtitle,
+.gt_caption {
+  background: transparent !important;
+  background-color: transparent !important;
+  color: var(--glass-body-color, inherit) !important;
+  border-color: var(--glass-border) !important;
+}
+
+.gt_col_headings,
+.gt_col_heading,
+.gt_column_spanner,
+.gt_column_spanner_outer,
+.gt_stub_head {
+  background: var(--glass-bg-hover) !important;
+  background-color: var(--glass-bg-hover) !important;
+  color: var(--glass-body-color, inherit) !important;
+  border-color: var(--glass-border) !important;
+  font-weight: 600;
+  // Keep multi-word headers readable when the card is narrow
+  white-space: normal !important;
+  overflow: visible !important;
+  text-overflow: clip !important;
+  min-width: 3.25rem;
+  padding-left: 0.55rem !important;
+  padding-right: 0.55rem !important;
+}
+
+.gt_row,
+.gt_stub,
+.gt_table_body {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+.gt_row.gt_striped,
+.gt_striped {
+  background: color-mix(in srgb, var(--glass-bg) 70%, transparent) !important;
+}
+
+.gt_summary_row,
+.gt_grand_summary_row,
+.gt_group_heading,
+.gt_row_group_first {
+  background: color-mix(in srgb, var(--glass-bg-hover) 80%, transparent) !important;
+  color: inherit !important;
+  border-color: var(--glass-border) !important;
+  font-weight: 600;
+}
+
+.gt_sourcenote,
+.gt_footnote,
+.gt_footnotes,
+.gt_footnote_marks {
+  background: transparent !important;
+  color: inherit !important;
+  opacity: 0.85;
+  border-color: var(--glass-border) !important;
+}
+
+.gt_from_md,
+.gt_table a {
+  color: #{$glass-accent};
+}
+
+// Don't double-frame gt inside shiny-html-output; allow the host to scroll
+// when the table is wider than the glass card.
+.shiny-html-output:has(.gt_table),
+.gt_shiny,
+.card:has(.gt_table) > .card-body,
+.bslib-card:has(.gt_table) > .card-body {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  overflow-x: auto !important;
+  overflow-y: visible !important;
+  max-width: 100%;
+}
+
+.shiny-html-output:has(.gt_table) {
+  // restore a little inset so glass rim of .gt_table still breathes
+  padding: 0.15rem !important;
+}
+
+// ---------------------------------------------------------------------------
+// Opaque / regular plot + table panels
+//
+// HIG: Liquid Glass on nav/controls; denser material for charts and tables.
+// Default remains clear (wallpaper show-through). Opt in with
+// glass_theme(plot_surface = "opaque"), update_glass_theme(plot_surface =),
+// or the .glass-plot-surface-opaque helper on a host / ancestor.
+// ---------------------------------------------------------------------------
+
+:root {
+  --glass-plot-panel: color-mix(in srgb, var(--glass-body-bg) 94%, var(--glass-menu-bg));
+}
+
+:root[data-glass-preset="dark"] {
+  --glass-plot-panel: color-mix(in srgb, var(--glass-body-bg) 92%, #1c1c1e);
+}
+
+@mixin glass-plot-panel-opaque {
+  background: var(--glass-plot-panel) !important;
+  background-color: var(--glass-plot-panel) !important;
+  color: var(--glass-body-color) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+@mixin glass-plot-panel-hosts {
+  .shiny-plot-output,
+  .shiny-image-output,
+  .js-plotly-plot,
+  .plotly.html-widget,
+  .plotly.html-widget-output,
+  .dataTables_wrapper,
+  .gt_table,
+  .handsontable,
+  .billboarder-output,
+  .apexchart-output {
+    @include glass-plot-panel-opaque;
+  }
+
+  // Nested hosts drop the extra glass frame by default so wallpaper shows
+  // through. Opaque mode restores a readable panel without a second rim.
+  .card .shiny-plot-output,
+  .card .shiny-image-output,
+  .bslib-card .shiny-plot-output,
+  .bslib-card .shiny-image-output,
+  .glass-surface .shiny-plot-output,
+  .glass-surface .shiny-image-output,
+  .glass-surface .js-plotly-plot,
+  .glass-surface .plotly.html-widget,
+  .glass-surface .plotly.html-widget-output,
+  .glass-card .shiny-plot-output,
+  .glass-card .shiny-image-output,
+  .glass-sidebar .shiny-plot-output,
+  .glass-sidebar .shiny-image-output,
+  .card .dataTables_wrapper,
+  .bslib-card .dataTables_wrapper,
+  .card .shiny-html-output:has(.dataTables_wrapper),
+  .bslib-card .shiny-html-output:has(.dataTables_wrapper),
+  .card .shiny-html-output:has(.gt_table),
+  .bslib-card .shiny-html-output:has(.gt_table),
+  .card .js-plotly-plot,
+  .bslib-card .js-plotly-plot,
+  .card .plotly.html-widget,
+  .bslib-card .plotly.html-widget {
+    @include glass-plot-panel-opaque;
+    border: none !important;
+    box-shadow: none !important;
+
+    &::before,
+    &::after {
+      content: none !important;
+      display: none !important;
+    }
+  }
+
+  .gt_heading,
+  .gt_title,
+  .gt_subtitle,
+  .gt_caption,
+  .gt_row,
+  .gt_stub,
+  .gt_table_body {
+    background: transparent !important;
+    background-color: transparent !important;
+    color: inherit !important;
+  }
+
+  .gt_col_headings,
+  .gt_col_heading,
+  .gt_column_spanner,
+  .gt_column_spanner_outer,
+  .gt_stub_head {
+    background: color-mix(in srgb, var(--glass-plot-panel) 88%, var(--glass-bg-hover)) !important;
+    background-color: color-mix(in srgb, var(--glass-plot-panel) 88%, var(--glass-bg-hover)) !important;
+    color: var(--glass-body-color) !important;
+  }
+
+  .js-plotly-plot .plotly,
+  .js-plotly-plot .plot-container {
+    background: transparent !important;
+  }
+}
+
+:root[data-glass-plot-surface="opaque"] {
+  @include glass-plot-panel-hosts;
+}
+
+.glass-plot-surface-opaque {
+  @include glass-plot-panel-opaque;
+  @include glass-plot-panel-hosts;
+}

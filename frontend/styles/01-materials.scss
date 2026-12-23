@@ -1,0 +1,226 @@
+
+// Liquid Glass material layers (Regular):
+//   1. Illumination — translucent fill + backdrop blur/saturate
+//   2. Highlight  — static top and bottom specular (::before)
+//   3. Shadow/rim — contact shadow + dual-edge lip for glass thickness (::after)
+// Chrome (sidebars, nav, floating wells) uses this mixin.
+// Content cards use glass-content-surface to avoid glass-on-glass stacking.
+  // iOS 27 Liquid Glass material (Regular):
+//   • More even diffusion so busy content does not punch through
+//   • Defined borders (not shadow-only separation)
+//   • Darkened edge ring + bright rim for thickness
+//   • Chromatic micro-edge (refraction cue; Chromium also displaces the backdrop)
+//   • Top and bottom specular on ::before, plus an optional pointer sheen
+// $overflow: hidden clips children to the rounded rect (correct for chrome);
+// use overflow-x: auto on surfaces that hold wide content (tables) so headers
+// are not silently clipped — see .gt_table overrides.
+@mixin glass-surface($radius: var(--glass-radius), $overflow: hidden) {
+  position: relative;
+  isolation: isolate;
+  // Golden Gate fill: 90° top catch + diffusion (not a 45° diagonal sheen)
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glass-highlight) 48%, transparent) 0%,
+      transparent var(--glass-fill-sheen-end, 30%)
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--glass-bg) 86%, transparent) 0%,
+      var(--glass-bg) 100%
+    );
+  backdrop-filter:
+    blur(calc(var(--glass-blur) * var(--glass-diffusion, 1.06)))
+    saturate(var(--glass-saturate))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04));
+  -webkit-backdrop-filter:
+    blur(calc(var(--glass-blur) * var(--glass-diffusion, 1.06)))
+    saturate(var(--glass-saturate))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04));
+  border: 0.5px solid var(--glass-border);
+  border-radius: $radius;
+  // SDR-readable glass: light top/bottom strokes, darker sides, small shadow.
+  box-shadow:
+    0 1px 1px color-mix(in srgb, var(--glass-shadow) 55%, transparent),
+    0 10px 28px color-mix(in srgb, var(--glass-shadow) 62%, transparent),
+    0 0 0 1px var(--glass-edge, var(--glass-border-outer, rgba(0, 0, 0, 0.28))),
+    inset 0 1px 0 var(--glass-stroke-tb, var(--glass-highlight)),
+    inset 0 -1px 0 var(--glass-lip),
+    inset 1.35px 0 0 var(--glass-stroke-side, rgba(0, 0, 0, 0.22)),
+    inset -1.35px 0 0 var(--glass-stroke-side, rgba(0, 0, 0, 0.22)),
+    inset 0 var(--glass-top-bloom-y, 10px) var(--glass-top-bloom-blur, 22px) color-mix(in srgb, var(--glass-highlight) 28%, transparent),
+    inset 0.7px 0 0 var(--glass-refract-a, transparent),
+    inset -0.7px 0 0 var(--glass-refract-b, transparent);
+  overflow: $overflow;
+  transition:
+    background 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.25s ease,
+    backdrop-filter 0.35s ease,
+    -webkit-backdrop-filter 0.35s ease;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      // Pointer sheen (glass_theme(pointer_specular = TRUE)); a no-op layer
+      // unless the JS marks this surface .glass-pointer-lit.
+      var(--glass-pointer-sheen, linear-gradient(transparent, transparent)),
+      linear-gradient(
+        180deg,
+        var(--glass-specular-top, var(--glass-specular)) 0%,
+        transparent var(--glass-sheen-end, 26%)
+      ),
+      linear-gradient(
+        0deg,
+        var(--glass-specular-bottom, color-mix(in srgb, var(--glass-specular) 70%, transparent)) 0%,
+        transparent var(--glass-bottom-sheen-end, 20%)
+      ),
+      linear-gradient(
+        180deg,
+        var(--glass-edge-sheen) 0%,
+        transparent var(--glass-edge-span, 34%)
+      );
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 1;
+    transition: opacity 0.2s ease;
+  }
+
+  &:hover::before {
+    opacity: 1;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow:
+      inset 0 0 0 0.5px color-mix(in srgb, var(--glass-rim) 90%, transparent),
+      inset 0 0 0 1.5px color-mix(in srgb, var(--glass-lip) 52%, transparent),
+      inset 0 var(--glass-inner-bloom-y, 12px) var(--glass-inner-bloom-blur, 28px) var(--glass-inner-glow),
+      inset 0 -16px 30px color-mix(in srgb, var(--glass-lip) 70%, transparent),
+      inset 0 -1px 14px color-mix(in srgb, var(--glass-refract-a, transparent) 40%, transparent);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+// Content surfaces: adaptive Regular fill, less "double glass" under chrome
+@mixin glass-content-surface($radius: var(--glass-radius)) {
+  position: relative;
+  isolation: isolate;
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--glass-highlight) 18%, transparent) 0%,
+      transparent var(--glass-content-catch-end, 34%)
+    ),
+    var(--glass-bg-content, var(--glass-bg));
+  // Slightly less blur than chrome — content hierarchy (no glass-on-glass mud)
+  backdrop-filter:
+    blur(calc(var(--glass-blur) * 0.92))
+    saturate(calc(var(--glass-saturate) * 0.92))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04));
+  -webkit-backdrop-filter:
+    blur(calc(var(--glass-blur) * 0.92))
+    saturate(calc(var(--glass-saturate) * 0.92))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04));
+  border: 0.5px solid var(--glass-border);
+  border-radius: $radius;
+  box-shadow:
+    0 0 0 0.5px var(--glass-border-outer, rgba(0, 0, 0, 0.06)),
+    0 6px 22px color-mix(in srgb, var(--glass-shadow) 70%, transparent),
+    0 0 0 0.5px color-mix(in srgb, var(--glass-rim) 50%, transparent),
+    inset 0 1px 0 var(--glass-stroke-tb, var(--glass-highlight)),
+    inset 0 -0.85px 0 var(--glass-lip),
+    inset 1px 0 0 var(--glass-stroke-side, rgba(0, 0, 0, 0.10)),
+    inset -1px 0 0 var(--glass-stroke-side, rgba(0, 0, 0, 0.10));
+  overflow: hidden;
+  transition:
+    background 0.28s ease,
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(
+        180deg,
+        color-mix(in srgb, var(--glass-specular-top, var(--glass-specular)) 78%, transparent) 0%,
+        transparent var(--glass-content-sheen-end, 24%)
+      ),
+      linear-gradient(
+        0deg,
+        color-mix(in srgb, var(--glass-specular-bottom, var(--glass-specular)) 70%, transparent) 0%,
+        transparent var(--glass-content-bottom-end, 18%)
+      );
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    opacity: 0.75;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 0.5px color-mix(in srgb, var(--glass-rim) 50%, transparent);
+    pointer-events: none;
+    z-index: -1;
+  }
+}
+
+// inputs: no pseudo-elements (overflow must stay visible for menus)
+@mixin glass-input {
+  background: color-mix(in srgb, var(--glass-bg) 88%, transparent);
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.55)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.55)) saturate(var(--glass-saturate));
+  border: 0.5px solid var(--glass-border);
+  border-radius: var(--glass-radius-control);
+  box-shadow:
+    inset 0 0.5px 0 var(--glass-highlight),
+    inset 0 -0.5px 0 var(--glass-lip);
+  transition: background 0.25s ease, box-shadow 0.25s ease, border-color 0.2s ease;
+}
+
+@mixin glass-floating($radius: var(--glass-radius)) {
+  @include glass-surface($radius);
+  margin: var(--glass-float-margin);
+  // Thicker material when elevated (WWDC: larger glass → deeper shadow / richer rim)
+  backdrop-filter:
+    blur(calc(var(--glass-blur) * 1.08))
+    saturate(calc(var(--glass-saturate) * 1.05))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04));
+  -webkit-backdrop-filter:
+    blur(calc(var(--glass-blur) * 1.08))
+    saturate(calc(var(--glass-saturate) * 1.05))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04));
+  box-shadow:
+    0 0 0 0.5px var(--glass-border-outer, rgba(0, 0, 0, 0.1)),
+    0 2px 6px var(--glass-shadow),
+    0 22px 56px var(--glass-elevated-shadow),
+    0 0 0 0.5px color-mix(in srgb, var(--glass-rim) 72%, transparent),
+    0 0 0 1.35px color-mix(in srgb, var(--glass-lip) 45%, transparent),
+    inset 0 0.7px 0 var(--glass-highlight),
+    inset 0 -1.25px 0 var(--glass-lip),
+    inset 0.7px 0 0 var(--glass-refract-a, transparent),
+    inset -0.7px 0 0 var(--glass-refract-b, transparent);
+}
+
+.container-fluid > .row {
+  align-items: flex-start;
+}

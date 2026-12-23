@@ -1,0 +1,251 @@
+
+// ---------------------------------------------------------------------------
+// Accessibility overrides
+//
+// shiny-glass.js writes --glass-bg / border / lip / rim inline on <html>.
+// Those inline values beat a normal stylesheet, so every override below uses
+// !important. The same rules are keyed to data-glass-* attributes that the
+// head script and JS set, so they also win when the media query is emulated
+// through the attribute. Later blocks win when more than one applies:
+// increased contrast, then Reduce Transparency (solid), then forced colors.
+// ---------------------------------------------------------------------------
+@mixin glass-contrast-chrome {
+  .card,
+  .navbar,
+  .btn,
+  .form-control,
+  .form-select,
+  .glass-surface,
+  .glass-card,
+  .glass-sidebar {
+    border-width: 1.5px !important;
+  }
+}
+
+@mixin glass-contrast-light {
+  --glass-bg: rgba(255, 255, 255, 0.92) !important;
+  --glass-bg-hover: rgba(255, 255, 255, 0.97) !important;
+  --glass-bg-content: rgba(255, 255, 255, 0.94) !important;
+  --glass-bg-content-hover: #ffffff !important;
+  --glass-border: rgba(29, 29, 31, 0.72) !important;
+  --glass-rim: rgba(29, 29, 31, 0.55) !important;
+  --glass-lip: rgba(29, 29, 31, 0.48) !important;
+  --glass-border-outer: rgba(29, 29, 31, 0.40) !important;
+  --glass-stroke-side: rgba(29, 29, 31, 0.55) !important;
+  --glass-refract-a: transparent !important;
+  --glass-refract-b: transparent !important;
+  --glass-refract-brightness: 1 !important;
+  --glass-refract-contrast: 1 !important;
+}
+
+@mixin glass-contrast-dark {
+  --glass-bg: rgba(28, 28, 30, 0.94) !important;
+  --glass-bg-hover: rgba(44, 44, 46, 0.97) !important;
+  --glass-bg-content: rgba(28, 28, 30, 0.96) !important;
+  --glass-bg-content-hover: rgba(44, 44, 46, 0.98) !important;
+  --glass-border: rgba(245, 245, 247, 0.78) !important;
+  --glass-rim: rgba(245, 245, 247, 0.62) !important;
+  --glass-lip: rgba(0, 0, 0, 0.88) !important;
+  --glass-border-outer: rgba(245, 245, 247, 0.28) !important;
+  --glass-stroke-side: rgba(0, 0, 0, 0.90) !important;
+  --glass-refract-a: transparent !important;
+  --glass-refract-b: transparent !important;
+  --glass-refract-brightness: 1 !important;
+  --glass-refract-contrast: 1 !important;
+}
+
+@mixin glass-solid-light {
+  --glass-blur: 0px !important;
+  --glass-saturate: 100% !important;
+  --glass-bg: #f5f5f7 !important;
+  --glass-bg-hover: #ffffff !important;
+  --glass-bg-content: #f5f5f7 !important;
+  --glass-bg-content-hover: #ffffff !important;
+  --glass-menu-bg: #ffffff !important;
+  --glass-border: rgba(29, 29, 31, 0.28) !important;
+  --glass-rim: rgba(29, 29, 31, 0.22) !important;
+  --glass-lip: rgba(29, 29, 31, 0.18) !important;
+  --glass-refract-a: transparent !important;
+  --glass-refract-b: transparent !important;
+  --glass-refract-brightness: 1 !important;
+  --glass-refract-contrast: 1 !important;
+}
+
+@mixin glass-solid-dark {
+  --glass-blur: 0px !important;
+  --glass-saturate: 100% !important;
+  --glass-bg: #1c1c1e !important;
+  --glass-bg-hover: #2c2c2e !important;
+  --glass-bg-content: #1c1c1e !important;
+  --glass-bg-content-hover: #2c2c2e !important;
+  --glass-menu-bg: #2c2c2e !important;
+  --glass-border: rgba(245, 245, 247, 0.34) !important;
+  --glass-rim: rgba(245, 245, 247, 0.24) !important;
+  --glass-lip: rgba(0, 0, 0, 0.72) !important;
+  --glass-refract-a: transparent !important;
+  --glass-refract-b: transparent !important;
+  --glass-refract-brightness: 1 !important;
+  --glass-refract-contrast: 1 !important;
+}
+
+@mixin glass-backdrop-none {
+  .card,
+  form.well,
+  .col-sm-4.well,
+  .navbar,
+  .navbar.navbar-static-top,
+  .navbar.navbar-default,
+  .bslib-page-sidebar > .navbar,
+  .bslib-sidebar-layout > .sidebar,
+  .modal-content,
+  .dropdown-menu,
+  .accordion-button,
+  .accordion-body,
+  .tooltip .tooltip-inner,
+  .popover,
+  .toast,
+  .shiny-notification,
+  .value-box,
+  .bslib-value-box,
+  .gt_table,
+  .dataTables_wrapper,
+  .js-plotly-plot,
+  .shiny-plot-output,
+  .glass-surface,
+  .glass-card,
+  .glass-sidebar,
+  .glass-page-controls,
+  .glass-intensity-chip,
+  .offcanvas,
+  .shiny-chat-page-header,
+  .shiny-chat-page-sidebar,
+  .shiny-chat-input .tiptap,
+  .shiny-chat-user-message,
+  .shiny-chat-slash-palette,
+  .shiny-tool-card,
+  .shiny-chat-tool-call-row,
+  .shiny-chat-tool-group,
+  .shiny-aside-pill,
+  .shiny-aside-popover,
+  .shiny-chat-history-drawer {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@mixin glass-forced-colors {
+  --glass-blur: 0px !important;
+  --glass-saturate: 100% !important;
+  --glass-bg: Canvas !important;
+  --glass-bg-hover: Canvas !important;
+  --glass-bg-content: Canvas !important;
+  --glass-bg-content-hover: Canvas !important;
+  --glass-menu-bg: Canvas !important;
+  --glass-page-bg: Canvas !important;
+  --glass-body-bg: Canvas !important;
+  --glass-body-color: CanvasText !important;
+  --glass-menu-color: CanvasText !important;
+  --glass-border: ButtonBorder !important;
+  --glass-rim: ButtonBorder !important;
+  --glass-lip: ButtonBorder !important;
+  --glass-shadow: transparent !important;
+  --glass-elevated-shadow: transparent !important;
+  --glass-refract-a: transparent !important;
+  --glass-refract-b: transparent !important;
+  --glass-refract-brightness: 1 !important;
+  --glass-refract-contrast: 1 !important;
+
+  body::before,
+  body::after {
+    display: none !important;
+  }
+
+  @include glass-backdrop-none;
+
+  .card,
+  .navbar,
+  .modal-content,
+  .bslib-sidebar-layout > .sidebar,
+  .glass-surface,
+  .glass-card,
+  .glass-sidebar,
+  body.glass-scroll-edge .navbar,
+  body.glass-scroll-edge .bslib-sidebar-layout > .sidebar {
+    background: Canvas !important;
+    color: CanvasText !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    box-shadow: none !important;
+    border: 1px solid ButtonBorder !important;
+  }
+}
+
+@mixin glass-a11y-contrast {
+  :root,
+  :root[data-glass-preset="light"] {
+    @include glass-contrast-light;
+  }
+
+  :root[data-glass-preset="dark"] {
+    @include glass-contrast-dark;
+  }
+
+  @include glass-contrast-chrome;
+}
+
+@mixin glass-a11y-solid {
+  :root,
+  :root[data-glass-preset="light"] {
+    @include glass-solid-light;
+  }
+
+  :root[data-glass-preset="dark"] {
+    @include glass-solid-dark;
+  }
+
+  @include glass-backdrop-none;
+}
+
+@media (prefers-contrast: more) {
+  @include glass-a11y-contrast;
+}
+
+:root[data-glass-contrast="more"],
+:root[data-glass-preset="light"][data-glass-contrast="more"] {
+  @include glass-contrast-light;
+}
+
+:root[data-glass-preset="dark"][data-glass-contrast="more"] {
+  @include glass-contrast-dark;
+}
+
+:root[data-glass-contrast="more"] {
+  @include glass-contrast-chrome;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  @include glass-a11y-solid;
+}
+
+:root[data-glass-reduced-transparency="reduce"],
+:root[data-glass-preset="light"][data-glass-reduced-transparency="reduce"] {
+  @include glass-solid-light;
+}
+
+:root[data-glass-preset="dark"][data-glass-reduced-transparency="reduce"] {
+  @include glass-solid-dark;
+}
+
+:root[data-glass-reduced-transparency="reduce"] {
+  @include glass-backdrop-none;
+}
+
+@media (forced-colors: active) {
+  :root {
+    @include glass-forced-colors;
+  }
+}
+
+:root[data-glass-forced-colors="active"] {
+  @include glass-forced-colors;
+}

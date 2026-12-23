@@ -1,0 +1,61 @@
+
+// ---------------------------------------------------------------------------
+// Flatten / print / screenshot (glass_flatten(), ?glass_flatten=1, @media print)
+// Neutralize backdrop-filter translucency that breaks chromote / PDF / static
+// HTML. Keep ink and layout; swap fills to the opaque menu pack.
+// ---------------------------------------------------------------------------
+@mixin glass-flatten-mode {
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+
+  body::before,
+  body::after {
+    filter: none !important;
+    animation: none !important;
+    opacity: 0.22;
+  }
+
+  @include glass-backdrop-none;
+
+  .card,
+  form.well,
+  .navbar,
+  .bslib-sidebar-layout > .sidebar,
+  .modal-content,
+  .dropdown-menu,
+  .accordion-button,
+  .popover,
+  .toast,
+  .shiny-notification {
+    background: var(--glass-menu-bg) !important;
+    background-color: var(--glass-menu-bg) !important;
+  }
+
+  .modal-backdrop,
+  .glass-file-scrim {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background-color: rgba(15, 15, 20, 0.55) !important;
+  }
+}
+
+:root[data-glass-flatten="true"] {
+  @include glass-flatten-mode;
+}
+
+@media print {
+  :root {
+    @include glass-flatten-mode;
+  }
+
+  html,
+  body {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  body::before,
+  body::after {
+    display: none !important;
+  }
+}

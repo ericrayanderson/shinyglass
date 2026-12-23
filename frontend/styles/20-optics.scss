@@ -1,0 +1,136 @@
+
+// ---------------------------------------------------------------------------
+// iOS 27 refraction, morph, press, tab minimize, clear icons, floating sidebar
+// Refraction filters are attached by glass-ios27.js only when the browser
+// supports backdrop-filter: url(). These rules must not use !important on
+// backdrop-filter, so reduced transparency / contrast / forced colors win.
+// ---------------------------------------------------------------------------
+.glass-refract {
+  backdrop-filter:
+    blur(calc(var(--glass-blur) * var(--glass-diffusion, 1.06)))
+    saturate(var(--glass-saturate))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04))
+    var(--glass-refract-filter);
+  -webkit-backdrop-filter:
+    blur(calc(var(--glass-blur) * var(--glass-diffusion, 1.06)))
+    saturate(var(--glass-saturate))
+    brightness(var(--glass-refract-brightness, 1.04))
+    contrast(var(--glass-refract-contrast, 1.04))
+    var(--glass-refract-filter);
+}
+
+.glass-morph-group > .nav-item,
+.glass-morph-group > .nav-link,
+.glass-morph-group > .btn,
+.glass-morph-group > li {
+  position: relative;
+  z-index: 1;
+}
+
+.glass-morph-indicator {
+  position: absolute;
+  z-index: 0;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, var(--glass-specular-top, rgba(255, 255, 255, 0.75)) 0%, transparent 46%),
+    color-mix(in srgb, var(--glass-bg-hover) 88%, transparent);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-lip),
+    0 0 0 0.5px var(--glass-border);
+  transition:
+    transform 0.52s cubic-bezier(0.22, 1.24, 0.3, 1),
+    width 0.52s cubic-bezier(0.22, 1.24, 0.3, 1),
+    height 0.52s cubic-bezier(0.22, 1.24, 0.3, 1);
+}
+
+.glass-morph-indicator:not([data-ready="1"]) {
+  opacity: 0;
+}
+
+.nav-pills,
+.glass-tabbar,
+nav.fixed-bottom,
+.navbar.fixed-bottom {
+  transition: transform 0.48s cubic-bezier(0.22, 1.18, 0.32, 1);
+}
+
+body.glass-tabs-min {
+  .nav-pills,
+  .glass-tabbar,
+  .tabbable > .nav-pills {
+    transform: scale(var(--glass-minimize-scale, 0.92));
+    transform-origin: center top;
+  }
+
+  nav.fixed-bottom,
+  .navbar.fixed-bottom,
+  .glass-tabbar.glass-tabbar-bottom {
+    transform: scale(var(--glass-minimize-scale, 0.92));
+    transform-origin: center bottom;
+  }
+}
+
+html[data-glass-icon-style="clear"] {
+  .navbar :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .nav-link :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .glass-tabbar :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .btn:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info) :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .glass-button:not(.glass-button-primary) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
+    color: var(--glass-icon-clear, var(--glass-body-color));
+    filter: drop-shadow(0 0.5px 0 var(--glass-highlight));
+  }
+
+  .nav-link.active :is(.bi, .fa, .fas, .far, .fab, .glyphicon),
+  .nav-link[aria-selected="true"] :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
+    color: inherit;
+    filter: none;
+  }
+}
+
+html[data-glass-icon-style="all"] :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
+  color: var(--glass-icon-clear, var(--glass-body-color));
+  filter: drop-shadow(0 0.5px 0 var(--glass-highlight));
+}
+
+html[data-glass-icon-style="all"] :is(.btn-primary, .btn-success, .btn-danger, .btn-warning, .btn-info, .bg-primary, .bg-success, .bg-danger) :is(.bi, .fa, .fas, .far, .fab, .glyphicon) {
+  color: inherit;
+  filter: none;
+}
+
+// Opt-in iPadOS 26 card. Default glass sidebars stay on the existing
+// absolute overlay. These rules come last and use !important so they beat
+// the docked-float layout above. Main keeps its reserve, so the card does
+// not cover the column.
+:root[data-glass-floating-sidebar="true"] {
+  .bslib-sidebar-layout {
+    --glass-sidebar-reserve: calc(0.85rem + var(--_sidebar-width, 250px) + 0.85rem);
+  }
+
+  .bslib-sidebar-layout > .sidebar,
+  aside.glass-sidebar.glass-sidebar-floating,
+  .glass-sidebar-floating {
+    margin: 0.85rem 0.35rem 0.85rem 0.85rem !important;
+    border-radius: 1.75rem !important;
+    top: 0.85rem !important;
+    bottom: 0.85rem !important;
+    left: 0.85rem !important;
+    height: auto !important;
+    max-height: calc(100vh - 1.7rem) !important;
+    box-shadow:
+      0 16px 44px var(--glass-elevated-shadow),
+      0 0 0 0.5px var(--glass-edge, var(--glass-border)),
+      inset 0 1px 0 var(--glass-highlight) !important;
+  }
+
+  .bslib-sidebar-layout.sidebar-right > .sidebar {
+    left: auto !important;
+    right: 0.85rem !important;
+    margin-right: 0.85rem !important;
+    margin-left: 0.35rem !important;
+  }
+}

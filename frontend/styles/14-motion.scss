@@ -1,0 +1,290 @@
+
+
+
+// ---------------------------------------------------------------------------
+
+
+// Kept so older tests and custom CSS can still name the keyframes.
+// iOS 27 highlights are static, so this does not run unless a page sets
+// data-glass-specular-drift="true". glass_theme() does not set that.
+@keyframes glass-ambient-specular {
+  0%   { --glass-specular-x: 18%; --glass-specular-y: 0%; }
+  40%  { --glass-specular-x: 78%; --glass-specular-y: 4%; }
+  70%  { --glass-specular-x: 52%; --glass-specular-y: 0%; }
+  100% { --glass-specular-x: 18%; --glass-specular-y: 0%; }
+}
+
+:root[data-glass-specular-drift="true"]:not(.glass-pointer-active):not([data-glass-ambient-motion="false"]) {
+  .card,
+  form.well,
+  .col-sm-4.well,
+  .bslib-sidebar-layout > .sidebar,
+  .navbar,
+  .tabbable > .nav-tabs,
+  .modal-content,
+  .dropdown-menu {
+    animation: glass-ambient-specular 14s ease-in-out infinite;
+  }
+}
+
+:root[data-glass-specular="false"] :is(
+  .card,
+  form.well,
+  .navbar,
+  .glass-surface,
+  .glass-card,
+  .modal-content,
+  .dropdown-menu,
+  .bslib-sidebar-layout > .sidebar
+)::before {
+  opacity: 0 !important;
+}
+
+// Legibility veil when content scrolls under floating sidebars/nav
+.bslib-sidebar-layout > .main::before {
+  content: "";
+  position: sticky;
+  top: 0;
+  display: block;
+  height: 1.35rem;
+  margin-bottom: -1.35rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--glass-body-bg) 72%, transparent),
+    color-mix(in srgb, var(--glass-body-bg) 28%, transparent) 55%,
+    transparent
+  );
+  pointer-events: none;
+  z-index: 3;
+}
+
+body.glass-scroll-edge .bslib-sidebar-layout > .main::before {
+  height: 1.75rem;
+  margin-bottom: -1.75rem;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--glass-body-bg) 82%, transparent),
+    color-mix(in srgb, var(--glass-body-bg) 36%, transparent) 60%,
+    transparent
+  );
+}
+
+// iOS 27-style Liquid Glass intensity slider (glass_intensity_slider())
+// Ultra Clear ←————→ Tinted
+// ---------------------------------------------------------------------------
+.glass-intensity-slider {
+  --glass-intensity-track-h: 1.65rem;
+  margin-bottom: 1rem;
+
+  > .control-label {
+    display: block;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.45rem;
+  }
+
+  .glass-intensity-row {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+  }
+
+  .glass-intensity-end {
+    flex: 0 0 auto;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    opacity: 0.62;
+    white-space: nowrap;
+    user-select: none;
+  }
+
+  .glass-intensity-end.is-active {
+    opacity: 1;
+    color: var(--glass-accent, #{$primary});
+  }
+
+  .glass-intensity-track {
+    position: relative;
+    flex: 1 1 auto;
+    height: var(--glass-intensity-track-h);
+    border-radius: 999px;
+    // Live glass material sample under the thumb
+    background:
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.08) 0%,
+        color-mix(in srgb, var(--glass-accent, #{$primary}) 18%, rgba(255, 255, 255, 0.35)) 100%
+      );
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.7)) saturate(var(--glass-saturate));
+    border: 0.5px solid var(--glass-border);
+    box-shadow:
+      inset 0 0.5px 0 var(--glass-highlight),
+      inset 0 -0.5px 0 var(--glass-lip),
+      0 4px 16px var(--glass-shadow);
+    overflow: hidden;
+  }
+
+  // Fill from left to thumb (tinted amount)
+  .glass-intensity-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(var(--glass-intensity, 0.5) * 100%);
+    border-radius: inherit;
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--glass-accent, #{$primary}) 12%, transparent),
+      color-mix(in srgb, var(--glass-accent, #{$primary}) 38%, rgba(255, 255, 255, 0.25))
+    );
+    pointer-events: none;
+    transition: width 0.05s linear;
+  }
+
+  input.glass-intensity-range {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0; // custom thumb via sibling; keep input for a11y hit target
+    cursor: pointer;
+    z-index: 2;
+  }
+
+  // Visible thumb (glass pill)
+  .glass-intensity-thumb {
+    position: absolute;
+    top: 50%;
+    left: calc(var(--glass-intensity, 0.5) * 100%);
+    width: 1.85rem;
+    height: 1.85rem;
+    margin-left: -0.925rem;
+    margin-top: -0.925rem;
+    border-radius: 999px;
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.72) 0%,
+        rgba(255, 255, 255, 0.38) 100%
+      );
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 0.5px solid rgba(255, 255, 255, 0.85);
+    box-shadow:
+      0 2px 10px rgba(0, 0, 0, 0.18),
+      0 0 0 0.5px color-mix(in srgb, var(--glass-lip) 50%, transparent),
+      inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+    pointer-events: none;
+    z-index: 1;
+    transition: left 0.05s linear, transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  &.is-dragging .glass-intensity-thumb {
+    transform: scale(1.08);
+  }
+
+  .glass-intensity-preview {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0.4rem;
+    margin-top: 0.55rem;
+  }
+
+  .glass-intensity-chip {
+    height: 2.1rem;
+    border-radius: 0.65rem;
+    border: 0.5px solid var(--glass-border);
+    background: var(--glass-bg);
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+    box-shadow:
+      inset 0 0.5px 0 var(--glass-highlight),
+      inset 0 -0.5px 0 var(--glass-lip);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.65rem;
+    font-weight: 600;
+    opacity: 0.75;
+    letter-spacing: -0.01em;
+  }
+
+  .glass-intensity-hint {
+    display: block;
+    margin-top: 0.35rem;
+    font-size: 0.72rem;
+    opacity: 0.55;
+  }
+}
+
+:root[data-glass-preset="dark"] .glass-intensity-slider {
+  .glass-intensity-thumb {
+    background:
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.42) 0%,
+        rgba(255, 255, 255, 0.18) 100%
+      );
+    border-color: rgba(255, 255, 255, 0.45);
+  }
+
+  .glass-intensity-track {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.06) 0%,
+        color-mix(in srgb, var(--glass-accent, #{$primary}) 28%, rgba(255, 255, 255, 0.14)) 100%
+      );
+  }
+}
+
+// Reduce Transparency is fully solid (see the accessibility block below).
+// Do not force --glass-intensity here: the slider keeps the user's value.
+
+// Native range remains keyboard-focusable even under its decorative thumb.
+.glass-intensity-slider:focus-within,
+.glass-theme-toggle .btn:focus-visible {
+  outline: 3px solid var(--glass-body-color);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::before,
+  body::after {
+    animation: none !important;
+  }
+
+  .card,
+  .well,
+  .form-control,
+  .form-select,
+  .form-check-input,
+  .btn,
+  .action-button,
+  .navbar,
+  .tabbable > .nav-tabs,
+  .bslib-sidebar-layout > .sidebar,
+  .shiny-plot-output,
+  .dataTables_wrapper,
+  .value-box,
+  .small-box,
+  .info-box {
+    transition: none !important;
+    animation: none !important;
+  }
+
+  body.glass-nav-compact .navbar,
+  body.glass-nav-compact .navbar.navbar-static-top,
+  body.glass-nav-compact .navbar.navbar-default,
+  body.glass-nav-expanded .navbar,
+  body.glass-nav-compact .tabbable > .nav-tabs,
+  body.glass-nav-expanded .tabbable > .nav-tabs {
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  // Scroll-edge densify is contrast, not motion — keep the fill, drop scale.
+}
