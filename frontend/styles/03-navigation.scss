@@ -287,9 +287,9 @@ body.glass-nav-expanded {
 
 @mixin glass-button-type {
   font-family: inherit;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  line-height: 1.2;
+  font-weight: var(--sg-bslib-button-weight,600);
+  font-size: var(--sg-bslib-button-size,.9375rem);
+  line-height: var(--sg-bslib-button-line,1.2);
   letter-spacing: -0.022em;
   text-transform: none;
   -webkit-font-smoothing: antialiased;

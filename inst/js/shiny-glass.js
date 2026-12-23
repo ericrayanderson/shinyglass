@@ -822,6 +822,43 @@
     }
   }
 
+  // Read a separate compiled value since runtime accent choices deliberately
+  // override --bs-primary. A later stylesheet from setCurrentTheme() should
+  // update the accent once, without resetting any other appearance preference.
+  function bindBootstrapTheme() {
+    var root = rootEl();
+    var frame = 0;
+    var previous = "";
+    function read(first) {
+      frame = 0;
+      var raw = getComputedStyle(root).getPropertyValue("--sg-bslib-primary").trim();
+      if (!raw || previous === raw) return;
+      previous = raw;
+      if (first && (root.dataset.glassPersistRestored === "true" ||
+          root.dataset.glassDesign === "classic")) return;
+      var parsed = parseCssColor(raw);
+      if (parsed && parsed.hex !== root.dataset.glassPrimary) setPrimary(parsed.hex);
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(function () { read(false); });
+    }
+    read(true);
+    if (!previous || !document.head || !window.MutationObserver) return;
+    document.addEventListener("load", function (e) {
+      if (e.target.matches && e.target.matches('link[rel="stylesheet"]')) schedule();
+    },true);
+    new MutationObserver(function (entries) {
+      if (entries.some(function (m) {
+        if (m.target.matches && m.target.matches('style,link[rel="stylesheet"]')) return true;
+        var style = function (node) {
+          return node.nodeType === 1 && node.matches('style,link[rel="stylesheet"]');
+        };
+        return Array.prototype.some.call(m.addedNodes,style) ||
+          Array.prototype.some.call(m.removedNodes,style);
+      })) schedule();
+    }).observe(document.head,{childList:true,subtree:true,attributes:true,attributeFilter:["media","disabled"]});
+  }
+
   function sampleCanvas(canvas) {
     if (!canvas || !canvas.width || !canvas.height) return null;
     try {
@@ -2105,6 +2142,7 @@
     if (rootEl().dataset.glassPrimary) {
       setPrimary(rootEl().dataset.glassPrimary);
     }
+    bindBootstrapTheme();
     syncAccentWells(rootEl().dataset.glassPrimary);
 
     // iOS 27 intensity (0 Ultra Clear → Tinted)

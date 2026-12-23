@@ -31,6 +31,7 @@ module.exports = defineConfig({
     const servers = [];
     if (process.env.RUN_GALLERY) servers.push({ command: "Rscript gallery-app.R", url: "http://127.0.0.1:3952", timeout: 90000 });
     if (process.env.RUN_MOBILE) servers.push({ command: "Rscript mobile-app.R", url: "http://127.0.0.1:3953", timeout: 90000 });
+    if (process.env.RUN_BSLIB) servers.push({ command: "Rscript bslib-app.R", url: "http://127.0.0.1:3954", timeout: 90000 });
     if (process.env.RUN_SHINY_TESTS) {
       servers.push({
         command: 'Rscript shiny-app.R',

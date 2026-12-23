@@ -1198,9 +1198,9 @@ body.glass-nav-expanded {
 
 @mixin glass-button-type {
   font-family: inherit;
-  font-weight: 600;
-  font-size: 0.9375rem;
-  line-height: 1.2;
+  font-weight: var(--sg-bslib-button-weight,600);
+  font-size: var(--sg-bslib-button-size,.9375rem);
+  line-height: var(--sg-bslib-button-line,1.2);
   letter-spacing: -0.022em;
   text-transform: none;
   -webkit-font-smoothing: antialiased;
@@ -2434,11 +2434,11 @@ small,
 }
 
 .tooltip {
-  z-index: 1090 !important;
+  z-index: 1090;
 }
 
 .popover {
-  z-index: 1085 !important;
+  z-index: 1085;
 }
 
 .modal {
@@ -2454,22 +2454,22 @@ small,
 .bslib-card > .card-header .nav,
 .bslib-navs-card-title {
   background: color-mix(in srgb, var(--glass-bg) 70%, transparent);
-  border-color: var(--glass-border) !important;
+  border-color: var(--glass-border);
 }
 
 .navset-pill .nav-link,
 .navset-underline .nav-link,
 .navset-card-tab .nav-link,
 .navset-card-pill .nav-link {
-  color: var(--glass-body-color) !important;
+  color: var(--glass-body-color);
   border-radius: 0.75rem;
 }
 
 .navset-pill .nav-link.active,
 .navset-card-tab .nav-link.active,
 .navset-card-pill .nav-link.active {
-  background: var(--glass-bg-hover) !important;
-  color: var(--glass-body-color) !important;
+  background: var(--glass-bg-hover);
+  color: var(--glass-body-color);
 }
 
 .navset-underline .nav-link.active {
@@ -2483,8 +2483,8 @@ small,
 .card .bslib-value-box,
 .bslib-card .bslib-value-box {
   background: color-mix(in srgb, var(--glass-bg-content, var(--glass-bg)) 82%, var(--glass-menu-bg)) !important;
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(var(--glass-saturate)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(var(--glass-saturate)) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .bslib-value-box:focus-within,
@@ -2519,16 +2519,16 @@ small,
   --bs-toast-bg: var(--glass-menu-bg);
   --bs-toast-color: var(--glass-menu-color);
   --bs-toast-border-color: var(--glass-border);
-  background: var(--glass-menu-bg) !important;
-  color: var(--glass-menu-color) !important;
-  border: 1px solid var(--glass-border) !important;
+  background: var(--glass-menu-bg);
+  color: var(--glass-menu-color);
+  border: 1px solid var(--glass-border);
   border-radius: 0.9rem;
 }
 
 .toast-header {
-  background: transparent !important;
-  color: inherit !important;
-  border-color: var(--glass-border) !important;
+  background: transparent;
+  color: inherit;
+  border-color: var(--glass-border);
 }
 
 .toast-body {
@@ -8116,5 +8116,53 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   :root.sg-mobile .sg-toolbar .shiny-date-range-input .input-daterange {
     grid-template-columns: 1fr;
     gap: .2rem;
+  }
+}
+
+// Retain bslib's gap variables and fill contracts. A nested fill item often
+// contains an output with an intrinsic minimum width, such as an SVG chart.
+:root:is([data-glass-design="adaptive"],[data-glass-design="minimal"]) {
+  :where(.bslib-grid,.bslib-gap-spacing,.layout-column-wrap,.layout-column-plot) {
+    --bslib-spacer: var(--sg-pad);
+  }
+  :is(.bslib-grid,.layout-column-wrap,.bslib-gap-spacing) {
+    gap: var(--bslib-spacer,var(--sg-pad));
+  }
+  :where(.bslib-grid,.html-fill-container,.bslib-sidebar-layout > .main) > .html-fill-item {
+    min-height: 0;
+    min-width: 0;
+  }
+  .bslib-card[data-full-screen="true"] {
+    --sg-radius: 1rem;
+    --sg-pad: clamp(1rem, 2vw, 1.75rem);
+    isolation: isolate;
+    max-width: 100%;
+    .html-fill-container { min-height: 0; min-width: 0; }
+  }
+  .bslib-card:not([data-full-screen="true"]) > .card-body {
+    min-width: 0;
+    min-height: 0;
+  }
+  .bslib-value-box {
+    .value-box-area { gap: var(--sg-step); }
+    .value-box-value, .value-box-title { overflow-wrap: anywhere; }
+  }
+  .accordion {
+    --bs-accordion-bg: var(--sg-paper);
+    --bs-accordion-border-color: var(--sg-line);
+    --bs-accordion-border-radius: var(--sg-radius);
+    --bs-accordion-btn-color: var(--sg-ink);
+    --bs-accordion-active-color: var(--sg-ink);
+    --bs-accordion-active-bg: var(--sg-canvas);
+    .accordion-button { font-weight: 550; }
+  }
+  .nav-tabs, .nav-pills, .nav-underline {
+    --bs-nav-link-color: var(--sg-muted);
+    --bs-nav-link-hover-color: var(--sg-ink);
+    --bs-nav-tabs-link-active-color: var(--sg-ink);
+    --bs-nav-pills-link-active-color: var(--sg-ink);
+    --bs-nav-pills-link-active-bg: var(--sg-paper);
+    --bs-nav-tabs-border-color: var(--sg-line);
+    .nav-link.active { font-weight: 650; }
   }
 }
