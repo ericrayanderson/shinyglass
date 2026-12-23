@@ -129,7 +129,14 @@ from .project import (
     glass_install_files,
 )
 
+from .workspace import (
+    glass_dashboard,
+    glass_shortcut,
+)
+
 __all__ = [
+    "glass_dashboard",
+    "glass_shortcut",
     "glass_project",
     "glass_install_files",
     "glass_wallpaper",

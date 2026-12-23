@@ -57,7 +57,7 @@ def server(input, output, session):
     def profile():
         _, h = walks[input.route()]
         return ui.TagList(
-            glass_sparkline(h, label="Sample elevations in meters"),
+            glass_sparkline(h, label="Sample elevations in meters", area=True),
             ui.tags.small(f"{input.route()} rises from {min(h)} to {max(h)} m"),
         )
 

@@ -189,8 +189,9 @@
 .sg-skeleton span { display: block; height: .825rem; background: var(--sg-line); border-radius: 1rem; margin: .55rem 0; }
 .sg-skeleton span:last-child { width: 65%; }
 .sg-metrics { align-items: stretch; gap: 0; }
+.sg-metrics > .sg-metric { flex: 1 1 10rem; }
 .sg-metric {
-  flex: 1 1 10rem;
+  align-content: start;
   display: grid;
   gap: .25rem;
   padding: var(--sg-pad);

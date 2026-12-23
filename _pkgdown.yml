@@ -216,6 +216,11 @@ reference:
   - glass_project
   - glass_install_files
 
+- title: Workspace
+  contents:
+  - glass_dashboard
+  - glass_shortcut
+
 articles:
 - title: Guides
   contents:

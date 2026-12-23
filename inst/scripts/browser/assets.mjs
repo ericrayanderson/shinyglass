@@ -34,12 +34,17 @@ function write(name, code, budget) {
   report[name] = {gzip: bytes, budget};
   fs.writeFileSync(out + '/' + name, code + '\n');
 }
-for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['shinyglass-react',9000]]) {
+for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['glass-workspace',5500],['shinyglass-react',9000]]) {
   const code = fs.readFileSync('../../js/' + name + '.js','utf8');
   const bundle = await minify(code,{module:name==='shinyglass-react', compress:{passes:2}});
   write(name+'.min.js',bundle.code,budget);
   serve(prod + '/' + (name==='glass-lens' ? 'lens/render' : name) + '.js', bundle.code);
 }
+const workspaceStyle = new CleanCSS({level:1, rebase:false}).minify(
+  fs.readFileSync('../../../frontend/workspace/layout.css','utf8'));
+if (workspaceStyle.errors.length) throw Error(workspaceStyle.errors.join('\n'));
+write('glass-workspace.min.css',workspaceStyle.styles,2000);
+serve(prod+'/glass-workspace.css',workspaceStyle.styles);
 const loader = await minify(fs.readFileSync('../../../frontend/delivery/lens-loader.js','utf8'));
 write('lens-loader.min.js',loader.code,1000);
 serve(prod + '/lens/glass-lens.js',loader.code);

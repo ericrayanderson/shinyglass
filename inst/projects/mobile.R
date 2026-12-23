@@ -49,7 +49,7 @@ server <- function(input, output, session) {
   output$profile <- renderUI({
     h <- walk()$heights
     tagList(
-      glass_sparkline(h, label = "Sample elevations in meters"),
+      glass_sparkline(h, label = "Sample elevations in meters", area = TRUE),
       tags$small(sprintf("%s rises from %d to %d m", input$route, min(h), max(h)))
     )
   })

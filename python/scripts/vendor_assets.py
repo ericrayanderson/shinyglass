@@ -138,6 +138,7 @@ def vendor(*, quiet: bool = False) -> Path:
     shutil.copy2(root / "inst" / "icons" / "outline.json", STATIC / "outline.json")
     shutil.copy2(js_src, STATIC / "shiny-glass.js")
     shutil.copy2(root / "inst" / "js" / "glass-lens.js", STATIC / "glass-lens.js")
+    shutil.copy2(root / "inst" / "js" / "glass-workspace.js", STATIC / "glass-workspace.js")
     shutil.copy2(root / "inst" / "js" / "glass-mobile.js", STATIC / "glass-mobile.js")
     # Include the lazy lens entry point and renderer together so copying an
     # app to a static directory also works without a build tool or CDN.
@@ -182,7 +183,7 @@ def vendor(*, quiet: bool = False) -> Path:
             [
                 "shinyglass static assets",
                 "source=inst",
-                "files=protocol.json,profiles.json,project-assets/,portable/,min/,outline.json,glass.scss,shiny-glass.js,glass-ios27.js,glass-lens.js,glass-mobile.js,glass-intensity-head.js,theme-light.css,theme-dark.css,"
+                "files=protocol.json,profiles.json,project-assets/,portable/,min/,outline.json,glass.scss,shiny-glass.js,glass-ios27.js,glass-lens.js,glass-mobile.js,glass-workspace.js,glass-intensity-head.js,theme-light.css,theme-dark.css,"
                 "glass-rules-light.css,glass-rules-dark.css",
             ]
         )

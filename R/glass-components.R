@@ -14,6 +14,8 @@
 #' @param open Initially expand the inspector.
 #' @param value,placeholder Initial search text and empty field hint.
 #' @param trigger Button caption.
+#' @param customize Offer controls for hiding and reordering toolbar items.
+#' @param id,keys,persist Layout settings as in [glass_dashboard()].
 #' @param shortcut Enable `Ctrl+K` or `Command+K` for this palette.
 #' @return UI tags for a glass themed Shiny page.
 #' @examples
@@ -21,8 +23,14 @@
 #'   "Period", c("Week", "Month")))
 #' glass_command_palette(shiny::actionButton("save", "Save document"))
 #' @export
-glass_toolbar <- function(..., label = "Tools") {
-  .sg_group("toolbar", label, ...)
+glass_toolbar <- function(..., label = "Tools", customize = FALSE, id = NULL,
+                          keys = NULL, persist = FALSE) {
+  if (!is.logical(customize) || length(customize) != 1L || is.na(customize)) {
+    stop("customize must be TRUE or FALSE.", call. = FALSE)
+  }
+  if (customize) return(.sg_layout(list(...), "toolbar", id, label, NULL, keys, persist))
+  if (!identical(persist, FALSE) || !is.null(keys)) stop("Set customize = TRUE for layout options.")
+  .sg_group("toolbar", label, ..., id = id)
 }
 
 .sg_group <- function(kind, label, ...) {
@@ -294,6 +302,8 @@ glass_confirmation_dialog <- function(inputId, trigger, title, message, confirm 
 #' @param unit Optional unit suffix.
 #' @param ... Children of the group or summary.
 #' @param values Finite numeric observations.
+#' @param area Shade between the line and zero. With shading, the scale
+#'   always includes zero.
 #' @param labels,colors Legend labels and matching hex colors.
 #' @param items Events in display order.
 #' @param status Status category.
@@ -317,15 +327,25 @@ glass_metric_group <- function(..., label = "Key figures") {
 
 #' @rdname glass_metric
 #' @export
-glass_sparkline <- function(values, label = "Trend") {
+glass_sparkline <- function(values, label = "Trend", area = FALSE) {
   if (!is.numeric(values) || length(values) < 2L || any(!is.finite(values))) {
     stop("At least two finite numbers are required.")
   }
-  span <- diff(range(values))
-  y <- if (span == 0) rep(16, length(values)) else 30 - 28 * ((values - min(values)) / span)
+  if (!is.logical(area) || length(area) != 1L || is.na(area)) {
+    stop("area must be TRUE or FALSE.")
+  }
+  bounds <- range(values, if (area) 0)
+  span <- diff(bounds)
+  scale_y <- function(x) {
+    if (span == 0) rep(16, length(x)) else 30 - 28 * ((x - bounds[1]) / span)
+  }
+  y <- scale_y(values)
   points <- paste(sprintf("%.2f,%.2f", seq(2, 118, length.out = length(values)), y), collapse = " ")
   htmltools::tags$svg(viewBox = "0 0 120 32", class = "sg-sparkline", role = "img",
     `aria-label` = paste(label, paste(values, collapse = ", ")),
+    if (area) htmltools::tag("polygon", list(
+      points = sprintf("2,%.2f %s 118,%.2f", scale_y(0), points, scale_y(0)),
+      fill = "currentColor", `fill-opacity` = ".12")),
     htmltools::tag("polyline", list(points = points, fill = "none", stroke = "currentColor",
                                     `stroke-width` = 2, `stroke-linejoin` = "round")))
 }
