@@ -1,5 +1,6 @@
 const {test,expect}=require('@playwright/test');
 const fs=require('node:fs');
+const {PNG}=require('pngjs');
 const path=require('node:path');
 const web=path.resolve(__dirname,'../../../web');
 const bg={light:'rgb(242, 242, 247)',dark:'rgb(9, 9, 11)'};
@@ -115,6 +116,45 @@ test('Shinylive renders in WebAssembly and changes trees',async({page},info)=>{
   await app.locator('#next_tree').click();
   await expect(app.locator('#heading')).toHaveText('Tree 2 growth');
   await expect(app.locator('#readings tbody tr')).toHaveCount(7);
+  // The worker can replace the iframe before WebKit paints it. Wait for
+  // actual pixels in the empty top-left margin, then check the CSS too.
+  const screenshot = info.outputPath('shinylive.png');
+  await expect.poll(async()=>{
+    const image=PNG.sync.read(await page.screenshot({path:screenshot}));
+    const start=(image.width*4+4)*4;
+    return Array.from(image.data.subarray(start,start+4));
+  }, {timeout:10000}).toEqual([242,242,247,255]);
   await expect(app.locator('body')).toHaveCSS('background-color',bg.light);
-  await page.screenshot({path:info.outputPath('shinylive.png')});
+});
+
+test('the editor link opens both source files and a live R app', async({page,browserName}, info)=>{
+  test.skip(!process.env.RUN_PORTABLE_SITES || browserName!=='chromium');
+  test.setTimeout(150000);
+  const examples=path.resolve(__dirname,'../../examples');
+  const url=new URL(fs.readFileSync(path.join(examples,'shinylive-editor.txt'),'utf8').trim());
+  expect(url.origin+url.pathname).toBe('https://shinylive.io/r/editor/');
+  const code=new URLSearchParams(url.hash.slice(1)).get('code');
+  const files=JSON.parse(require('lz-string').decompressFromEncodedURIComponent(code));
+  expect(files).toEqual(['app.R','www/glass.css'].map(name=>({
+    name,content:fs.readFileSync(path.join(examples,'shinylive-glass',name),'utf8')
+  })));
+
+  // Use the official editor locally. Pass the same hash used by the
+  // public link, with no app.json fallback and no call to a remote host.
+  await page.route('**/editor-test.html', async route=>{
+    const response=await route.fetch({url:'http://127.0.0.1:3988/'});
+    const html=(await response.text())
+      .replace('import { runExportedApp }','import { runApp }')
+      .replace(/runExportedApp\(\{[^}]+\}\);/,
+        'runApp(document.getElementById("root"), "editor-viewer", { allowCodeUrl: true }, "r");');
+    await route.fulfill({response,body:html});
+  });
+  await page.goto('http://127.0.0.1:3988/editor-test.html'+url.hash);
+  const app=page.frameLocator('iframe[src*="app_"]').first();
+  await expect(app.locator('#heading')).toHaveText('Tree 1 growth',{timeout:100000});
+  await expect(app.locator('body')).toHaveCSS('background-color',bg.light);
+  await expect(page.locator('.cm-editor').first()).toBeVisible();
+  await app.locator('#next_tree').click();
+  await expect(app.locator('#heading')).toHaveText('Tree 2 growth');
+  await page.screenshot({path:info.outputPath('editor.png')});
 });

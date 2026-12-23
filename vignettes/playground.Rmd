@@ -11,17 +11,46 @@ vignette: >
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 ```
 
-# Live demo
+## Try it in your browser
+
+[Open Orchard survey in the Shinylive editor][orchard]. Choose **Next tree**
+to update the chart and table. The first visit downloads WebR, which can
+take a minute. No local installation is needed.
+
+[orchard]: <`r readLines(system.file("examples", "shinylive-editor.txt", package = "shinyglass"), n = 1L)`>
+
+The editor opens the R code and a portable stylesheet. Try changing
+`"Orchard survey"` to your own title in `app.R`. Run the app again.
+Remove the `tags$head(...)` line to compare plain Shiny. This example
+uses the CSS features of shinyglass that work in WebAssembly.
+
+If your browser clips a long editor link, follow the
+[local export instructions](compatibility.html#shinylive-and-webr).
+Use only public example data in shared editor links.
+
+## Try the same launch change locally
+
+```r
+shinyglass::glass_demo("weather", plain = TRUE)
+# Close that app before starting the styled copy.
+shinyglass::glass_demo("weather")
+```
+
+To style an existing R app, replace its final `shinyApp(ui, server)`
+with `shinyglass::glass_app(ui, server)`. This keeps the existing page
+and reactive code.
+
+## Hosted demos
 
 [Harbor notes](https://ericrayanderson.shinyapps.io/glass-chat/) is the
 flagship chat. The [basics demo](https://ericrayanderson.shinyapps.io/glass-demo/)
 is a full Shiny app with theme persistence, intensity, accent wells, and
 `theme_glass()` plots. Apps may take a moment to wake up.
 
-# Shinylive
+## Run the controls example in R
 
-Paste this into the [Shinylive editor](https://shinylive.io/r/editor/) (install
-shinyglass from GitHub in the editor if the CRAN build is older than 0.5.0):
+To try the full runtime, including theme persistence, use the installed
+package in an R session.
 
 ```r
 library(shiny)

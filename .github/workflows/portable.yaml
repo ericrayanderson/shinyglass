@@ -6,6 +6,8 @@ on:
       - 'inst/portable/**'
       - 'inst/examples/quarto/**'
       - 'inst/examples/shinylive-glass/**'
+      - 'inst/examples/shinylive-editor.txt'
+      - 'inst/scripts/browser/assets.mjs'
       - 'inst/scripts/browser/*portable*'
       - 'inst/scripts/browser/static-app.R'
       - 'inst/scripts/browser/playwright.config.js'

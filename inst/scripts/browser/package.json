@@ -6,6 +6,7 @@
     "eslint": "10.17.0",
     "globals": "17.15.1",
     "jquery": "3.7.1",
+    "lz-string": "1.5.0",
     "pngjs": "7.0.0",
     "postcss-scss": "4.0.9",
     "stylelint": "18.2.0",
