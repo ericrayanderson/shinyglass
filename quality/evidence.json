@@ -1,12 +1,12 @@
 {
-  "revision": "39ce4cb718bc75d21923f88a27a1639099e2d484",
-  "run": "51317850858",
+  "revision": "3ffba4c5b1b1d05f2d4a58de29e4eb9214fb05bf",
+  "run": "51321585429",
   "versions": {
     "shiny": "1.16.1",
     "R": "4.6.2",
     "bslib": "0.12.0"
   },
-  "timestamp": "2026-12-23T12:29:16+00:00",
+  "timestamp": "2026-12-23T12:29:54+00:00",
   "audits": [
     {
       "browser": "chromium",
@@ -410,7 +410,7 @@
       "browser": "webkit",
       "surface": "bslib-desktop",
       "mode": "light",
-      "rules": 31,
+      "rules": 30,
       "violations": 0,
       "review": []
     },
@@ -572,7 +572,7 @@
       "browser": "webkit",
       "surface": "shiny-desktop",
       "mode": "light",
-      "rules": 25,
+      "rules": 26,
       "violations": 0,
       "review": []
     },
@@ -615,7 +615,7 @@
   ],
   "budgets": {
     "shiny-glass.min.js": {
-      "gzip": 18153,
+      "gzip": 18269,
       "budget": 22000
     },
     "glass-ios27.min.js": {
@@ -627,7 +627,7 @@
       "budget": 5000
     },
     "glass-mobile.min.js": {
-      "gzip": 5974,
+      "gzip": 5989,
       "budget": 6000
     },
     "glass-appearance.min.js": {
@@ -659,14 +659,14 @@
       "budget": 1000
     },
     "shinyglass.min.css": {
-      "gzip": 56780,
+      "gzip": 56865,
       "budget": 60000
     }
   },
   "delivery": {
-    "webkit": 33149,
-    "chromium": 33149,
-    "firefox": 33149
+    "webkit": 33281,
+    "chromium": 33281,
+    "firefox": 33281
   },
   "cycles": 80,
   "warmup": 10,
@@ -674,17 +674,17 @@
     "glass": {
       "nodes": 16,
       "jsEventListeners": 0,
-      "usedSize": 721016
+      "usedSize": 721068
     },
     "plain": {
       "nodes": 14336,
       "jsEventListeners": 270,
-      "usedSize": 1929792
+      "usedSize": 1948084
     }
   },
   "stress": {
     "rounds": 10,
-    "render": 84.25,
-    "update": 32.54999999998836
+    "render": 50.70000000001164,
+    "update": 33.29999999998836
   }
 }
