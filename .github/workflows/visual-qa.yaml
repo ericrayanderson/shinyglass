@@ -6,6 +6,12 @@ on:
 
 name: visual-qa
 
+# Keep a separate run for each pull request. Only the newest commit on a
+# branch can publish the visual report, so let it use the available runners.
+concurrency:
+  group: visual-qa-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 

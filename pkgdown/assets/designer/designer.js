@@ -79,7 +79,7 @@ function start({profiles:catalog,scenes,packs}) {
   const profile=el('profile');
   const system=profiles.system.settings;
   let settings={...system}, mounted='', ready=false;
-  let reading=0, previous=null;
+  let reading=0, previous=null, fileContents='';
   for (const name of Object.keys(profiles)) profile.add(new Option(title(name),name));
   const custom=new Option('Custom','custom');
   custom.disabled=true;
@@ -156,7 +156,12 @@ function start({profiles:catalog,scenes,packs}) {
       if (catalog.choices[key]) input.value=value[key];
       else input.checked=!input.disabled && value[key];
     }
-    fileLink(el('download'),json+'\n','shinyglass.json','application/json');
+    // Re-importing an unchanged profile must keep an in-flight download
+    // valid. Revoke the old object URL only when the actual file changes.
+    if (json!==fileContents) {
+      fileLink(el('download'),json+'\n','shinyglass.json','application/json');
+      fileContents=json;
+    }
     code();
     applyPreview();
   }
