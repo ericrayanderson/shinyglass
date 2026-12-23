@@ -33,6 +33,9 @@ ui <- function(request) {
   }
   theme <- switch(variant,
     plain = bslib::bs_theme(version = 5, primary = "#007AFF"),
+    adaptive = glass_theme(preset = "auto", design = "adaptive"),
+    light = glass_theme(preset = "auto", design = "adaptive", performance = "light"),
+    minimal = glass_theme(preset = "auto", design = "minimal"),
     static = glass_theme(preset = "auto", tint = FALSE, specular = FALSE,
                          nav_morph = FALSE, ambient_motion = FALSE),
     glass_theme(preset = "auto")
