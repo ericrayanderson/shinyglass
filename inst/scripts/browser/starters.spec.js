@@ -8,7 +8,116 @@ const fs=require('node:fs');
 
 test.skip(!process.env.RUN_STARTERS,'Set RUN_STARTERS=1 to launch the paired apps');
 test.describe.configure({mode:'parallel'});
+const detail={
+  field:'Recorded observations',
+  modeling:'residual',
+  explore:'Campus',
+  environment:'2026-04-14',
+  'real-estate':'No favorites',
+  healthcare:'48 occupied', enterprise:'No decisions',
+  maps:'ferry gate', weather:'Thu', portfolio:'Equities', health:'Mon',
+  sales:'Planner', executive:'Q4', 'clinical-trials':'Grove',
+};
+async function checkCSV(page,filename,text) {
+  await page.locator('.navbar .nav-link').nth(1).click();
+  const link=page.locator('.shiny-download-link');
+  await expect(link).toHaveAttribute('href',/.+/);
+  const pending=page.waitForEvent('download');
+  await link.click();
+  const file=await pending;
+  expect(file.suggestedFilename()).toBe(filename);
+  expect(fs.readFileSync(await file.path(),'utf8')).toContain(text);
+}
 const cases={
+  field:['#count','0 birds',async page=>{
+    await page.locator('#site').fill('=2+3');
+    await page.locator('#add').click();
+    await expect(page.locator('#message')).toContainText('site code');
+    await page.locator('#site').fill('Park-2');
+    await page.locator('#number').fill('7');
+    await page.locator('#add').click();
+    await expect(page.locator('#count')).toHaveText('7 birds');
+    await checkCSV(page,'observations.csv','Park-2');
+  }],
+  modeling:['#estimate','18.7 min',async page=>{
+    await page.locator('#mode input[value="Bus"]').check();
+    await expect(page.locator('#estimate')).toHaveText('22.2 min');
+    await page.locator('#distance').fill('6');
+    await expect(page.locator('#estimate')).toHaveText('25.0 min');
+  }],
+  explore:['#count','42',async page=>{
+    for(const value of ['Campus','Harbor','Square']) await page.locator('#stations input[value="'+value+'"]').uncheck();
+    await expect(page.locator('#count')).toHaveText('0');
+    await expect(page.getByText('Choose at least one station.')).toBeVisible();
+    await page.locator('#stations input[value="Harbor"]').check();
+    await expect(page.locator('#count')).toHaveText('14');
+    await checkCSV(page,'rides.csv','Harbor');
+  }],
+  environment:['#today','Grove 53 cm',async page=>{
+    await page.locator('#station input[value="Meadow"]').check();
+    await expect(page.locator('#today')).toHaveText('Meadow 39 cm');
+    await expect(page.locator('#over')).toContainText('0 days');
+    await expect(page.locator('#trend svg')).toHaveAttribute('aria-label',/61 cm/);
+  }],
+  'real-estate':['#details','Market loft',async page=>{
+    await page.locator('#home').selectOption('Orchard cottage');
+    await expect(page.locator('#details')).toContainText('Orchard cottage');
+    const rate=page.locator('#rate');
+    await rate.click();
+    await rate.press('ControlOrMeta+a');
+    await rate.press('0');
+    await rate.press('Tab');
+    await expect(rate).toHaveValue('0');
+    await expect(page.locator('#details')).toContainText('$960');
+    await page.locator('#save').click();
+    await expect(page.locator('#saved')).toHaveText('1 saved');
+    if(await page.locator('html').getAttribute('data-glass-design')) {
+      const slider=page.getByRole('slider',{name:'Maximum price'});
+      await slider.press('Home');
+      await expect(page.locator('#details')).toContainText('Increase your budget');
+      await expect(page.locator('#home option')).toHaveCount(0);
+      await slider.press('End');
+      await expect(page.locator('#home option')).toHaveCount(3);
+      await expect(page.locator('#details')).toContainText('Market loft');
+    }
+  }],
+  healthcare:['#free','6 of 54',async page=>{
+    await page.locator('#admit').click();
+    await expect(page.locator('#free')).toContainText('5 of 54');
+    await page.locator('#unit').selectOption('Pine');
+    await page.locator('#admit').click();
+    await expect(page.locator('#message')).toContainText('is full');
+    await page.locator('#leave').click();
+    await expect(page.locator('#free')).toContainText('6 of 54');
+  }],
+  enterprise:['#waiting','3 awaiting',async page=>{
+    await page.locator('#decision input[value="Return"]').check();
+    await page.locator('#submit').click();
+    await expect(page.locator('#status')).toContainText('Please add');
+    await page.locator('#comment').fill('Add a second estimate');
+    await page.locator('#submit').click();
+    await expect(page.locator('#waiting')).toHaveText('2 awaiting review');
+    await page.locator('#submit').click();
+    await expect(page.locator('#status')).toContainText('Already reviewed');
+  }],
+  executive:['#revenue','$3,021k',async page=>{
+    await page.locator('#region input[value="North"]').check();
+    await expect(page.locator('#revenue')).toHaveText('$1,744k');
+    await expect(page.locator('#profit')).toHaveText('$457k');
+  }],
+  'clinical-trials':['#count','126 of 180',async page=>{
+    await page.locator('#area input[value="Coast"]').check();
+    await expect(page.locator('#count')).toHaveText('55 of 70');
+    await page.locator('#active').check();
+    await expect(page.locator('#count')).toHaveText('25 of 40');
+  }],
+  sales:['#units','467',async page=>{
+    await page.locator('#channel input[value="Store"]').check();
+    await expect(page.locator('#units')).toHaveText('195');
+    await page.locator('#clear').click();
+    await expect(page.locator('#units')).toHaveText('467');
+    await checkCSV(page,'orders.csv','Planner');
+  }],
   maps:['#distance','3.6 km',async page=>{
     await page.locator('#next_stop').click();
     await expect(page.locator('#distance')).toHaveText('2.5 km to go');
@@ -97,7 +206,7 @@ for(const lang of languages) for(const [name,[id,text,interact]] of Object.entri
       page.setDefaultTimeout(8500);
       page.on('pageerror',e=>errors.push(e.message));
       try{
-        await page.goto(app.url);
+        await page.goto(app.url,{waitUntil:'domcontentloaded',timeout:30000});
         await expect(page.locator(id)).toContainText(text,{timeout:20000});
         expect(await page.locator('html').getAttribute('data-glass-design')).toBe(version==='glass'?'adaptive':null);
         await capture(page,info,version,1280,'light');
@@ -111,6 +220,9 @@ for(const lang of languages) for(const [name,[id,text,interact]] of Object.entri
           await expect(tabs.first()).toBeVisible();
           await tabs.nth(1).click();
           await expect(tabs.nth(1)).toHaveAttribute('aria-current','page');
+          await expect(page.locator('.tab-pane.active').first()).toContainText(detail[name]);
+          await expect(page.locator('.shiny-output-error:visible')).toHaveCount(0);
+          await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
           await tabs.first().click();
           await expect(tabs.first()).toHaveAttribute('aria-current','page');
         }

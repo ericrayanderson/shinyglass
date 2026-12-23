@@ -36,6 +36,18 @@ A plain copy runs with Shiny and bslib alone. Use
 `shinyglass::glass_migrate("app.R")` to preview the change you would make
 to its launch call. The same approach works in your own app.
 
+### Test a workflow
+
+Use `glass_demo("sales")` to try a sidebar, a chart and a download.
+Select Store, apply a discount and open Orders. The CSV should include
+only the selected channel, with the discount applied. On a narrow phone
+use the sidebar button beside the title to open the filters.
+
+Use `glass_demo("explore")` to try a day range, a table and an empty
+selection. Clear all stations, then pick one to restore the results.
+Use `glass_demo("real-estate")` to test a changing set of choices.
+Reduce the budget until there are no matches, then raise it again.
+
 ## Shiny for Python
 
 The Python package uses the same names. In each script the import changes
