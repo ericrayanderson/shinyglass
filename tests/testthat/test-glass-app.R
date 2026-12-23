@@ -62,3 +62,14 @@ test_that("existing dashboard shells keep Bootstrap and AdminLTE", {
     expect_equal(sum(names == "shinyglass"), 1)
   }
 })
+
+test_that("automatic phone layout follows the design with an explicit opt-out", {
+  scripts <- function(x) vapply(htmltools::renderTags(x)$dependencies, function(d) d$name,
+                                character(1))
+  expect_true("shinyglass-mobile" %in% scripts(glass(shiny::fluidPage())))
+  expect_false("shinyglass-mobile" %in% scripts(glass(shiny::fluidPage(), mobile = FALSE)))
+  expect_false("shinyglass-mobile" %in% scripts(glass(shiny::fluidPage(), design = "classic")))
+  opt <- glass(bslib::page_fluid(glass_mobile(navigation = "inline")))
+  expect_equal(sum(scripts(opt) == "shinyglass-mobile"), 1)
+  expect_error(glass_theme(mobile = "FALSE"), "mobile")
+})

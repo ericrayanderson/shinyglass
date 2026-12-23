@@ -31,7 +31,8 @@ allow a scrollable bottom bar for longer lists, or keep tabs inline.}
 Page configuration and an optional heading. Include once per page.
 }
 \description{
-Place once inside a page, for example in \code{page_navbar(header = glass_mobile())}.
+Adaptive themes already include automatic navigation and sidebar sheets.
+To customize them, place this once inside a page, for example in \code{page_navbar(header = glass_mobile())}.
 At phone widths a simple navbar or \code{\link[=glass_navigation_stack]{glass_navigation_stack()}} becomes a
 bottom bar. Menus, custom links and controls retain the original navigation.
 A collapsible bslib sidebar can open as a bottom sheet. All inputs keep

@@ -1,6 +1,7 @@
 #' Adapt a page to touch and small screens
 #'
-#' Place once inside a page, for example in `page_navbar(header = glass_mobile())`.
+#' Adaptive themes already include automatic navigation and sidebar sheets.
+#' To customize them, place this once inside a page, for example in `page_navbar(header = glass_mobile())`.
 #' At phone widths a simple navbar or [glass_navigation_stack()] becomes a
 #' bottom bar. Menus, custom links and controls retain the original navigation.
 #' A collapsible bslib sidebar can open as a bottom sheet. All inputs keep
@@ -30,11 +31,7 @@ glass_mobile <- function(title = NULL, navigation = c("auto", "bottom", "inline"
   if (!all(vapply(flags, function(x) is.logical(x) && length(x) == 1L && !is.na(x),
                   logical(1)))) stop("Mobile switches must be TRUE or FALSE.", call. = FALSE)
   htmltools::tagList(
-    htmltools::htmlDependency(
-      name = "shinyglass-mobile", version = as.character(utils::packageVersion("shinyglass")),
-      src = system.file("js", package = "shinyglass"),
-      script = "glass-mobile.js", all_files = FALSE
-    ),
+    .glass_mobile_dependency(),
     htmltools::div(class = "sg-mobile-options", hidden = NA,
                    `data-navigation` = match.arg(navigation),
                    `data-sidebar` = match.arg(sidebar),
@@ -42,5 +39,13 @@ glass_mobile <- function(title = NULL, navigation = c("auto", "bottom", "inline"
                    `data-haptics` = tolower(haptics),
                    `data-sticky` = tolower(sticky)),
     if (!is.null(title)) htmltools::tags$h1(class = "sg-heading", title)
+  )
+}
+
+.glass_mobile_dependency <- function() {
+  htmltools::htmlDependency(
+    name = "shinyglass-mobile", version = as.character(utils::packageVersion("shinyglass")),
+    src = system.file("js", package = "shinyglass"),
+    script = "glass-mobile.js", all_files = FALSE
   )
 }

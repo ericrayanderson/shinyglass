@@ -69,7 +69,12 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
     if (!is.null(loc$theme) && info$bootstrap != "5") {
       stop("Explicit legacy Bootstrap theme. Use strategy = 'overlay'.")
     }
-    theme <- do.call(glass_theme, c(args, list(.base = loc$theme)))
+    # page_*() passes a complete Bootstrap theme even when the app has
+    # supplied no branding. Align that case with an ordinary fluidPage().
+    base <- loc$theme
+    if (identical(args$design, "adaptive") && !is.null(base) &&
+        identical(base, bslib::bs_theme(version = 5))) base <- NULL
+    theme <- do.call(glass_theme, c(args, list(.base = base)))
     if (length(loc$path)) {
       # A page wrapped in tagList() still owns its Bootstrap dependency.
       page <- x[[loc$path]]

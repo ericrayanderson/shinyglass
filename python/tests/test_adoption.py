@@ -1,4 +1,5 @@
 import pytest
+from htmltools import HTMLDependency
 from shiny import App, ui
 
 from shinyglass import glass, glass_app, glass_inspect, glass_theme
@@ -32,10 +33,16 @@ def test_existing_pages(host):
 
 
 def test_host_theme():
-    host = ui.Theme("darkly")
+    # A host can ship its own stylesheet with no Sass compiler installed.
+    class BrandedTheme(ui.Theme):
+        def _html_dependencies(self):
+            return [HTMLDependency("shiny-theme-brand", "1.0",
+                                   head="<style>:root { --bs-primary: #006747 }</style>")]
+
+    host = BrandedTheme()
     for page in (glass(ui.page_fluid(theme=host)), ui.page_fluid(theme=glass(host))):
         deps = dependencies(page)
-        assert "shiny-theme-darkly" in deps and "shinyglass-overlay" in deps
+        assert "shiny-theme-brand" in deps and "shinyglass-overlay" in deps
         assert not any(name.startswith("shinyglass-theme") for name in deps)
         assert "var prim=''" in str(deps["shinyglass-preset"].head)
     g = glass_theme()
@@ -62,3 +69,19 @@ def test_factory_and_application(tmp_path):
     app = glass_app(make, None, static_assets=tmp_path, debug=True)
     assert isinstance(app, App)
     assert app._debug
+
+
+def test_automatic_mobile():
+    ui_page = ui.page_fluid()
+    assert "shinyglass-mobile" in dependencies(glass(ui_page))
+    assert "shinyglass-mobile" not in dependencies(glass(ui_page, mobile=False))
+    assert "shinyglass-mobile" not in dependencies(glass(ui_page, design="classic"))
+    with pytest.raises(TypeError, match="mobile"):
+        glass(ui_page, mobile=12)
+
+
+def test_composition_with_shiny_bootswatch():
+    pytest.importorskip("sass", reason="Shiny requires its theme extra to compile Bootswatch")
+    host = ui.Theme("darkly")
+    for page in (glass(ui.page_fluid(theme=host)), ui.page_fluid(theme=glass(host))):
+        assert "shiny-theme-darkly" in dependencies(page)

@@ -308,6 +308,7 @@ class GlassTheme(Theme):
         controls: bool = False,
         density: str = "auto",
         performance: str = "auto",
+        mobile: bool = False,
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -336,6 +337,7 @@ class GlassTheme(Theme):
         self._nav_pill = bool(nav_pill)
         self._style = style if style in ("default", "clear", "tinted") else "default"
         self._motion = bool(motion)
+        self._mobile = mobile
         self._design, self._controls = design, controls
         self._density, self._performance = density, performance
         self._font = "system" if font == "system" else "matched"
@@ -409,6 +411,16 @@ class GlassTheme(Theme):
                 all_files=False,
             )
         )
+        if self._mobile:
+            deps.append(
+                HTMLDependency(
+                    name="shinyglass-mobile",
+                    version=__version__,
+                    source={"subdir": js_src},
+                    script={"src": "glass-mobile.js"},
+                    all_files=False,
+                )
+            )
         extra_tokens = getattr(self, "_glass_tokens", None)
         if extra_tokens:
             css = ":root{" + "".join(f"{k}:{v};" for k, v in extra_tokens.items()) + "}"
@@ -478,6 +490,7 @@ def glass_theme(
     controls: bool = False,
     density: str = "auto",
     performance: str = "auto",
+    mobile: bool | None = None,
     *,
     tokens: Mapping[str, Any] | None = None,
     base: str | None = None,
@@ -554,6 +567,10 @@ def glass_theme(
         raise ValueError("Unknown density")
     if performance not in ("auto", "full", "light"):
         raise ValueError("Unknown performance")
+    if mobile is None:
+        mobile = design == "adaptive"
+    if not isinstance(mobile, bool):
+        raise TypeError("mobile must be a boolean")
     if not isinstance(controls, bool):
         raise TypeError("controls must be a boolean")
     if plot_surface is None:
@@ -622,7 +639,7 @@ def glass_theme(
         style=style,
         motion=motion,
         font=font,
-        design=design, controls=controls, density=density, performance=performance,
+        design=design, controls=controls, density=density, performance=performance, mobile=mobile,
     )
 
     if use_precompiled:

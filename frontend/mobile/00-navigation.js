@@ -1,4 +1,4 @@
-// Loaded only by glass_mobile(). Keep Bootstrap's tab instances, sidebar
+// Keep Bootstrap's tab instances, sidebar
 // inputs, form controls and focus state in their original locations.
 (function () {
   "use strict";
@@ -7,7 +7,7 @@
   const doc = document;
   const root = doc.documentElement;
   const phone = matchMedia("(max-width: 767.98px)");
-  const selector = "nav.navbar .navbar-nav,.sg-stack .nav-tabs";
+  let selector = "nav.navbar .navbar-nav,.sg-stack .nav-tabs";
   const api = () => window.shinyglass || {};
   let options, source, links = [], bar, pending, toolbar, heading;
   let swipe, drawer;
@@ -59,7 +59,10 @@
   function navigation() {
     if (options.navigation === "inline" || !phone.matches) return resetBar();
     const list = doc.querySelector(selector);
-    if (!list) return resetBar();
+    if (!list || list.closest("[data-sg-material=plain],[data-glass-no-mobile]")) return resetBar();
+    const host = list.closest(".navbar");
+    if (host && (host.querySelectorAll(".navbar-nav").length > 1 ||
+        host.querySelector(".nav-item.dropdown,.navbar-form,.navbar-text,.navbar-right"))) return resetBar();
     const navbar = list.closest(".navbar-collapse");
     if (navbar && [...navbar.children].some(child => child !== list && !child.matches("script,style"))) {
       return resetBar();
@@ -83,7 +86,7 @@
       button.type = "button";
       button.textContent = label(tab);
       button.dataset.sgLabel = label(tab);
-      const icon = tab.querySelector("svg.sg-icon, svg.bi, i.fa, i.bi, i.fas");
+      const icon = tab.querySelector("svg.sg-icon, svg.bi, i.fa, i.bi, i.fas, i.fa-solid, i.fa-regular, i.far");
       if (icon && !icon.querySelector("[id]")) {
         const copy = icon.cloneNode(true);
         copy.removeAttribute("id");
@@ -99,7 +102,6 @@
     pill.setAttribute("aria-hidden","true");
     bar.append(pill);
     source.classList.add("sg-nav-source");
-    const host = source.closest(".navbar");
     if (host) host.classList.add("sg-nav-host");
     doc.body.append(bar);
     root.classList.add("sg-bottom-nav");

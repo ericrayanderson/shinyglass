@@ -45,8 +45,10 @@
   }
   function init() {
     const config = doc.querySelector(".sg-mobile-options");
-    if (!config) return;
-    options = config.dataset;
+    // Only transform a page-level bar by default. Nested, multi-purpose
+    // navigation and host application gestures are left alone.
+    if (!config) selector = "body > nav.navbar .navbar-nav";
+    options = config ? config.dataset : {navigation:"auto",sidebar:"sheet"};
     root.classList.add("sg-mobile");
     refresh();
     const mediaChange = () => { schedule(); viewport(); };
