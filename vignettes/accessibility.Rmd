@@ -45,6 +45,12 @@ store those choices on the device. Operating system settings for reduced
 motion, reduced transparency, more contrast and forced colors take precedence.
 Browser support for individual preferences varies.
 
+In Appearance, use arrow keys to select Auto, Light or Dark. Edits take
+effect immediately. Close or press Escape to keep them. The curved arrow
+undoes choices made during this visit to the panel, leaving app inputs
+alone. At phone widths, tap the grabber or press Space when it has focus
+to switch between the two heights. You can also drag down to dismiss.
+
 Keep one obvious way to complete each action with a keyboard. In a sidebar,
 Tab moves between fields, arrow keys select an item in a radio group, and
 Space changes a checkbox. On a standard numeric range slider, Tab reaches

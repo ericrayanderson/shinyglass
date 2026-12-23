@@ -125,3 +125,100 @@ for (const scheme of ['light','dark']) {
     await expect(page.locator('.sg-scroll-boundary:visible')).toHaveCount(0);
   });
 }
+
+
+test('appearance previews, undoes and resizes without altering Shiny inputs',async({page},info)=>{
+  test.setTimeout(90000);
+  const {AxeBuilder}=require('@axe-core/playwright');
+  const root=page.locator('html');
+  const launch=page.getByRole('button',{name:'Appearance',exact:true});
+  await launch.tap();
+  const sheet=page.getByRole('dialog',{name:'Appearance'});
+  await expect(sheet).toBeVisible();
+  const mode=sheet.getByRole('radiogroup',{name:'Mode'});
+  const selected=mode.locator('[aria-checked=true]');
+  const undo=sheet.getByRole('button',{name:'Undo appearance changes'});
+  await expect(undo).toBeDisabled();
+  await expect(selected).toHaveCount(1);
+  await selected.focus();
+  await page.keyboard.press('End');
+  await expect(selected).toHaveText('Dark');
+  await expect(root).toHaveAttribute('data-glass-preset','dark');
+  await page.keyboard.press('ArrowLeft');
+  await expect(selected).toHaveText('Light');
+  await expect(selected).toBeFocused();
+  await expect(root).toHaveAttribute('data-glass-preset','light');
+  await page.keyboard.press('End');
+  const amount=sheet.getByRole('slider',{name:'Intensity'});
+  await amount.focus();
+  await page.keyboard.press('Home');
+  await expect(amount).toHaveAttribute('aria-valuetext','0%');
+  const grip=sheet.locator('.sg-grip');
+  const height=(await sheet.boundingBox()).height;
+  await grip.focus();
+  await page.keyboard.press('Space');
+  await expect(grip).toHaveAttribute('aria-expanded','false');
+  await expect.poll(async()=>(await sheet.boundingBox()).height).toBeLessThan(height*.8);
+  await page.screenshot({path:info.outputPath('appearance-medium.png')});
+  await grip.tap();
+  await expect(grip).toHaveAttribute('aria-expanded','true');
+  await sheet.getByLabel('Text size').selectOption('larger');
+  await page.setViewportSize({width:320,height:700});
+  await sheet.getByRole('switch',{name:'Motion'}).uncheck();
+  await expect(root).toHaveAttribute('data-glass-motion','false');
+  await expect.poll(()=>sheet.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(2);
+  await page.screenshot({path:info.outputPath('appearance-large-type.png')});
+  const audit=await new AxeBuilder({page}).include('.sg-preferences')
+    .withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze();
+  expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+  await undo.tap();
+  await expect(undo).toBeDisabled();
+  await expect(root).toHaveAttribute('data-sg-text','system');
+  await expect(root).toHaveAttribute('data-glass-motion','true');
+  await expect(root).toHaveAttribute('data-glass-mode','auto');
+  await expect(amount).toHaveAttribute('aria-valuetext','50%');
+  await sheet.getByRole('button',{name:'Close appearance'}).tap();
+  await expect(launch).toBeFocused();
+  await expect(page.locator('#visits')).toHaveText('239');
+  await launch.tap();
+  await expect(sheet.locator('.sg-grip')).toHaveCount(1);
+  const bounds=await grip.boundingBox();
+  const x=bounds.x+bounds.width/2, y=bounds.y+bounds.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y+320,{steps:5});
+  await page.mouse.up();
+  await expect(sheet).not.toBeVisible();
+  await expect(launch).toBeFocused();
+});
+
+test('appearance reading area stays stable as content changes behind it', async ({page})=>{
+  const {PNG}=require('pngjs');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.locator('.sg-appearance').tap();
+  const sheet=page.locator('.sg-preferences');
+  await sheet.locator('.sg-grip').tap();
+  await expect(sheet).toHaveClass(/sg-half/);
+  const legend=await sheet.locator('legend').first().boundingBox();
+  expect(legend.y).toBeLessThan(844);
+  await page.evaluate(()=>{
+    const test=document.createElement('div');
+    test.id='test-paper';
+    test.style.cssText='position:fixed;inset:0;z-index:99999;pointer-events:none';
+    document.body.append(test);
+  });
+  async function painted(color) {
+    await page.locator('#test-paper').evaluate((el,fill)=>el.style.background=fill,color);
+    return PNG.sync.read(await page.screenshot({scale:'css',animations:'disabled'}));
+  }
+  const black=await painted('black'), white=await painted('white');
+  expect(white.data[0]-black.data[0]).toBeGreaterThan(100);
+  let max=0;
+  for(let y=Math.ceil(legend.y);y<legend.y+legend.height;y++) {
+    for(let x=Math.ceil(legend.x);x<legend.x+legend.width;x++){
+      const i=(y*white.width+x)*4;
+      max=Math.max(max, Math.abs(white.data[i]-black.data[i]));
+    }
+  }
+  expect(max).toBeLessThanOrEqual(2);
+});

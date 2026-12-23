@@ -1,0 +1,323 @@
+
+// Settings update immediately. Keep the accessory controls on one plate
+// around the sheet and place the readable rows on opaque inset surfaces.
+@mixin sg-pref-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  background: #fff;
+  width: 2.3rem;
+  height: 1.65rem;
+  border-radius: 1rem;
+  border: 1px solid rgba(0,0,0,.12);
+  box-shadow: 0 2px 5px rgba(0,0,0,.18);
+}
+@mixin sg-pref-track {
+  height: .46rem;
+  border-radius: 1rem;
+  background: linear-gradient(var(--sg-axis,to right),var(--sg-fill) var(--sg-amount),var(--sg-track) var(--sg-amount));
+}
+
+:root[data-glass-preset] .sg-preferences {
+  --sg-fill: var(--sg-tint-ink, var(--glass-accent));
+  box-sizing: border-box;
+  margin: auto;
+  width: 27.5rem;
+  max-width: calc(100% - 1.5rem);
+  max-height: 85vh;
+  max-height: 85dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-top: 5rem;
+  padding: 0 1rem 1rem;
+  border-radius: 2rem;
+  border-color: var(--sg-outline,var(--sg-line));
+  background: var(--sg-canvas);
+  box-shadow: var(--sg-lip, inset 0 1px rgba(255,255,255,.2)), var(--sg-float);
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--sg-ink);
+  text-align: start;
+  &::backdrop { background: rgba(8,9,18,.28); }
+  button, select, input {
+    color: inherit;
+    background: transparent;
+    box-sizing: border-box;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    font: inherit;
+    cursor: pointer;
+    min-height: 44px;
+    max-width: 100%;
+    &:focus-visible {
+      outline: 3px solid var(--sg-fill);
+      outline-offset: -2px;
+    }
+    &:disabled { opacity: .42; cursor: default; }
+  }
+  > header {
+    position: sticky;
+    top: 0;
+    background: var(--sg-canvas);
+    z-index: 2;
+    display: grid;
+    grid-template-columns: 44px minmax(0,1fr) 44px;
+    place-items: center;
+    padding: .8rem 1rem;
+    margin-inline: -1rem;
+    font-weight: 650;
+    text-align: center;
+    font-size: 1.12rem;
+    letter-spacing: -.025em;
+    overflow-wrap: anywhere;
+    button:not(.sg-grip) {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      border-radius: 50%;
+      box-shadow: var(--sg-selection);
+      background: var(--sg-plate);
+      color: var(--sg-ink);
+      &:nth-child(3):not(:disabled) { color: var(--sg-fill); }
+      &:active:not(:disabled) { background: var(--sg-track); }
+      svg { pointer-events: none; }
+    }
+  }
+  .sg-grip { display: none; }
+  .sg-pref-mode {
+    position: relative;
+    display: grid;
+    --sg-option: 0;
+    --sg-dir: 1;
+    &:dir(rtl) { --sg-dir: -1; }
+    &::before {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset-block: 3px;
+      inset-inline-start: 3px;
+      width: calc((100% - 6px) / 3);
+      border-radius: inherit;
+      background: var(--sg-plate);
+      box-shadow: var(--sg-selection);
+      translate: calc(100% * var(--sg-dir) * var(--sg-option)) 0;
+    }
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    padding: 3px;
+    border-radius: 2rem;
+    background: var(--sg-track);
+    button {
+      position: relative;
+      padding-inline: .25rem;
+      min-width: 0;
+      border-radius: 2rem;
+      font-size: .93rem;
+      font-weight: 550;
+      overflow-wrap: anywhere;
+      &[aria-checked="true"] {
+        color: var(--sg-fill);
+        font-weight: 680;
+      }
+    }
+  }
+  fieldset {
+    display: block;
+    min-inline-size: 0;
+    position: relative;
+    border: 0;
+    margin: 2.65rem 0 0;
+    padding: 0 1rem;
+    background: var(--sg-paper);
+    border-radius: 1.2rem;
+  }
+  legend {
+    color: var(--sg-muted);
+    font-size: .875rem;
+    font-weight: 550;
+    letter-spacing: -.01em;
+    line-height: 1.2;
+    width: auto;
+    float: none;
+    border: none;
+    margin: 0;
+    padding: 0;
+    position: absolute;
+    bottom: calc(100% + .46rem);
+  }
+  label {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .15rem .65rem;
+    margin: 0;
+    padding-block: .21rem;
+    min-height: 52px;
+    font-weight: 450;
+    cursor: pointer;
+    &:not(:last-child) { border-bottom: 1px solid var(--sg-line); }
+    & > span { overflow-wrap: anywhere; }
+  }
+  select {
+    appearance: none;
+    -webkit-appearance: none;
+    text-align: end;
+    text-align-last: end;
+    font-size: 1rem;
+    color: var(--sg-muted);
+    padding-inline: .4rem 1.25rem;
+    min-width: 3rem;
+    flex: 1 1 6rem;
+    width: 0;
+    margin-inline-start: auto;
+    text-overflow: ellipsis;
+    border-radius: .6rem;
+    option { color: var(--sg-ink); background-color: var(--sg-paper); }
+  }
+  .sg-pref-select::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset-inline-end: .12rem;
+    bottom: calc(.21rem + 22px - .18rem);
+    width: .5rem;
+    height: .5rem;
+    border-block-end: 2px solid var(--sg-muted);
+    border-inline-end: 2px solid var(--sg-muted);
+    transform: rotate(45deg);
+  }
+  .sg-pref-select:dir(rtl)::after { transform: rotate(-45deg); }
+  input[type="color"] {
+    width: 44px;
+    padding: 3px;
+    background: conic-gradient(#fa5b58,#ffd454,#39bf76,#50c4fa,#8a74ec,#ef61c9,#fa5b58);
+    border: 4px solid var(--sg-paper);
+    border-radius: 50%;
+    &::-webkit-color-swatch-wrapper { padding: 0; }
+    &::-webkit-color-swatch { border: 2px solid var(--sg-paper); border-radius: 50%; }
+    &::-moz-color-swatch { border: 2px solid var(--sg-paper); border-radius: 50%; }
+  }
+  .sg-pref-range {
+    padding-top: .8rem;
+    span:nth-child(2) { color: var(--sg-muted); font-variant-numeric: tabular-nums; }
+  }
+  input[type="range"] {
+    width: 100%;
+    flex: 1 0 100%;
+    appearance: none;
+    -webkit-appearance: none;
+    &:dir(rtl) { --sg-axis: to left; }
+    &::-webkit-slider-runnable-track { @include sg-pref-track; }
+    &::-moz-range-track { @include sg-pref-track; }
+    &::-webkit-slider-thumb { @include sg-pref-thumb; margin-top: -.595rem; }
+    &::-moz-range-thumb { @include sg-pref-thumb; }
+  }
+  input[role="switch"] {
+    position: relative;
+    appearance: none;
+    -webkit-appearance: none;
+    border-radius: 2rem;
+    width: 54px;
+    &::before, &::after {
+      content: "";
+      position: absolute;
+      border-radius: 1rem;
+    }
+    &::before {
+      inset: 6px 0;
+      background: var(--sg-switch-track,#797980);
+    }
+    &::after {
+      inset: 8.5px auto auto 3px;
+      background: white;
+      box-shadow: 0 1px 3px rgba(0,0,0,.25);
+      width: 29px;
+      height: 27px;
+    }
+    &:checked::before { background: var(--sg-switch-on,#188145); }
+    &:checked::after { transform: translateX(19px); }
+    &:dir(rtl)::after { left: auto; right: 3px; }
+    &:dir(rtl):checked::after { transform: translateX(-19px); }
+  }
+}
+
+
+:root[data-glass-preset] .sg-preferences:not([open]) { display: none; }
+:root[data-glass-preset] .sg-preferences[open] { display: block; }
+@media screen and (max-width:767.98px) {
+  :root.sg-mobile[data-glass-preset] .sg-preferences {
+    margin-block: auto Max(.55rem,env(safe-area-inset-bottom,0px));
+    max-height: calc(91dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    max-width: calc(100% - 1rem);
+    width: 31rem;
+    padding-inline: .875rem;
+    translate: 0 var(--sg-pull,0);
+    border-radius: 2.125rem;
+    &.sg-half { max-height: 54dvh; }
+    > header {
+      margin-inline: -.875rem;
+      padding-inline: .875rem;
+      padding-top: 1.4rem;
+      padding-bottom: .5rem;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .sg-grip:not([hidden]) {
+      display: grid;
+      place-items: center;
+      position: absolute;
+      width: 6rem;
+      max-width: 40%;
+      top: 0;
+      min-height: 28px;
+      border-radius: 1rem;
+      cursor: ns-resize;
+      &::before {
+        content: "";
+        width: 2.25rem;
+        height: .3125rem;
+        border-radius: 1rem;
+        background: color-mix(in srgb,currentColor 42%,transparent);
+      }
+    }
+  }
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-glass-design="adaptive"][data-glass-preset]:not([data-sg-light="true"],[data-glass-flatten="true"],[data-glass-reduced-transparency],[data-glass-forced-colors],[data-glass-contrast="more"]) .sg-preferences {
+    // Some compositors report a top-layer blur but paint the underlying
+    // chart at full resolution. Keep the reading column independent of
+    // that filter, leaving the outer edge free to sample its surroundings.
+    background-image: linear-gradient(90deg, transparent, var(--sg-canvas) .9rem,
+      var(--sg-canvas) calc(100% - .9rem), transparent);
+    background-color: color-mix(in srgb, var(--sg-canvas) 90%, transparent);
+    &.sg-half { background-color: color-mix(in srgb, var(--sg-canvas) 77%, transparent); }
+    -webkit-backdrop-filter: var(--sg-lens-filter);
+    backdrop-filter: var(--sg-lens-filter);
+    > header { background: linear-gradient(var(--sg-canvas) 87%, transparent); }
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-glass-motion="false"],[data-sg-motion-limited="true"]) .sg-preferences {
+    .sg-pref-mode::before { transition: translate .32s var(--sg-spring); }
+    input[role="switch"]::after { transition: transform .22s var(--sg-spring); }
+    input[role="switch"]::before { transition: background .18s; }
+  }
+}
+@media (forced-colors: active) {
+  :root[data-glass-preset] .sg-preferences {
+    border: 1px solid ButtonBorder;
+    background: Canvas;
+    .sg-pref-mode [aria-checked="true"] { outline: 2px solid Highlight; text-decoration: underline; }
+    .sg-pref-mode::before { display: none; }
+    select, input { appearance: auto; }
+    input[role="switch"]::before, input[role="switch"]::after, .sg-pref-select::after { display: none; }
+    .sg-grip::before { background: ButtonText; }
+  }
+}
+@media print {
+  :root[data-glass-preset] .sg-preferences[open] { display: none !important; }
+}
