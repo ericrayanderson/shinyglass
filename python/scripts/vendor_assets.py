@@ -116,6 +116,9 @@ def vendor(*, quiet: bool = False) -> Path:
         raise FileNotFoundError(js_src)
 
     STATIC.mkdir(parents=True, exist_ok=True)
+    starters = STATIC.parent / "starters"
+    starters.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(root / "inst" / "starters" / "catalog.csv", starters / "catalog.csv")
 
     # Ensure package imports resolve when run as a script
     sys.path.insert(0, str(PYTHON_ROOT / "src"))

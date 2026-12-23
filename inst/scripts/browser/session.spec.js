@@ -152,8 +152,10 @@ test('moving and rebinding controls preserves them and removing them disposes pl
   expect(result).toEqual({connected:true,detached:true,rebound:true});
   await expect(page.locator('#dynamic_type')).toHaveValue('Schnee');
   await expect(page.locator('#dynamic_range')).toHaveValue('25;70');
-  await page.locator('#change').click();
-  await expect(page.locator('#dynamic_note')).toHaveValue('Messung 2');
+  // The Selectize dropdown can still cover the button while it closes.
+  // Exercise real keyboard activation without depending on its screen position.
+  await page.locator('#change').press('Enter');
+  await expect(page.locator('#dynamic_note.shiny-bound-input')).toHaveValue('Messung 2');
   await page.waitForFunction(()=>window.released(),null,{timeout:4000});
   await choose(page,'dynamic_type','Schnee');
   await expect(page.locator('#dynamic_type')).toHaveValue('Schnee');
@@ -162,10 +164,14 @@ test('moving and rebinding controls preserves them and removing them disposes pl
 
 test('closing a transient modal releases its Bootstrap instance and restores focus',async({page})=>{
   await open(page);
+  // Bootstrap ignores dismissals until the opening transition completes.
+  await page.evaluate(()=>{
+    window.modalShown=new Promise(resolve=>window.jQuery(document).one('shown.bs.modal',()=>resolve(true)));
+  });
   await page.locator('#details').focus();
   await page.locator('#details').press('Enter');
   await expect(page.locator('#inside')).toBeVisible();
-  await expect(page.locator('#shiny-modal')).toHaveClass(/show/);
+  await page.evaluate(()=>window.modalShown);
   expect(await page.evaluate(()=>{
     const modal=document.getElementById('shiny-modal');
     window.modalInstance=()=>Boolean(bootstrap.Modal.getInstance(modal));

@@ -103,7 +103,12 @@ from .audit import (
     glass_audit,
 )
 
+from .demo import (
+    glass_demo,
+)
+
 __all__ = [
+    "glass_demo",
     "glass_migrate",
     "glass_audit",
     "glass",

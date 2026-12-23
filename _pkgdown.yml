@@ -39,6 +39,8 @@ navbar:
     articles:
       text: Articles
       menu:
+        - text: Run a starter app
+          href: articles/starters.html
         - text: Designing a glass interface
           href: articles/interface.html
         - text: Accessibility and verification
@@ -194,9 +196,14 @@ reference:
   - glass_icon
   - glass_icon_names
 
+- title: Demo
+  contents:
+  - glass_demo
+
 articles:
 - title: Guides
   contents:
+  - starters
   - theming
   - analytics
   - interface
