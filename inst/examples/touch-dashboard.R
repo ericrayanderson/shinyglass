@@ -14,7 +14,7 @@ ui <- page_navbar(
   title = "Trail counts", id = "section", fillable = FALSE,
   theme = glass_theme(preset = "auto", design = "adaptive", controls = TRUE),
   header = glass_mobile(swipe = TRUE),
-  nav_panel("Today",
+  nav_panel("Today", icon = glass_icon("chart"),
     layout_sidebar(
       sidebar = sidebar(id = "options", title = "Route",
         radioButtons("path", "Trail", unique(trips$path)),
@@ -26,13 +26,13 @@ ui <- page_navbar(
         glass_metric("Daily mean", textOutput("average", inline = TRUE))),
       card(card_header("Daily counts"),
            plotOutput("trend", height = "225px")),
-      actionButton("view", "View log")
+      actionButton("view", "View log", icon = glass_icon("table"))
     )
   ),
-  nav_panel("Log", h2("Trail log"),
+  nav_panel("Log", icon = glass_icon("list"), h2("Trail log"),
     glass_toolbar(dateRangeInput("dates", "Observation window", min(trips$day), max(trips$day))),
     tableOutput("log")),
-  nav_panel("About", h2("About these counts"),
+  nav_panel("About", icon = glass_icon("info"), h2("About these counts"),
     p("This example uses simulated trail counts. No location data is collected."),
     tags$small(textOutput("current", inline = TRUE)))
 )

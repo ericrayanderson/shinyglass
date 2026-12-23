@@ -178,11 +178,17 @@ reference:
   contents:
   - glass_mobile
 
+- title: Icons
+  contents:
+  - glass_icon
+  - glass_icon_names
+
 articles:
 - title: Guides
   contents:
   - theming
   - analytics
+  - interface
   - migrating
   - compatibility
   - shinyreact

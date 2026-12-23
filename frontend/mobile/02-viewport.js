@@ -10,11 +10,17 @@
       const keyboard = phone.matches && typing && hidden > 90 && view.scale <= 1.05;
       root.classList.toggle("sg-keyboard",!!keyboard);
       root.style.setProperty("--sg-keyboard-inset",keyboard ? Math.round(hidden)+"px" : "0px");
-      if (bar) root.style.setProperty("--sg-nav-height",Math.ceil(bar.offsetHeight + 20)+"px");
+      if (bar) {
+        sync();
+        const height = Math.ceil(bar.offsetHeight + 20)+"px";
+        if (root.style.getPropertyValue("--sg-nav-height") !== height) {
+          root.style.setProperty("--sg-nav-height",height);
+        }
+      }
     });
   }
   function compact(e) {
-    if (!heading && !toolbar) return;
+    if (!heading && !toolbar && !bar) return;
     const target = e.target === doc ? doc.scrollingElement : e.target;
     if (!target || (target !== doc.scrollingElement && !target.matches(".main,.tab-pane,.bslib-page-fill"))) return;
     if (target.scrollTop > 56) root.classList.add("sg-compact");

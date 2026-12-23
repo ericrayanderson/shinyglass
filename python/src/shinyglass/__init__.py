@@ -87,7 +87,14 @@ from .mobile import (
     glass_mobile,
 )
 
+from .icons import (
+    glass_icon_names,
+    glass_icon,
+)
+
 __all__ = [
+    "glass_icon_names",
+    "glass_icon",
     "glass_mobile",
     "glass_lens",
     "glass_surface",

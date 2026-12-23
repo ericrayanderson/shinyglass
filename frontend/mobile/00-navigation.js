@@ -11,6 +11,7 @@
   const api = () => window.shinyglass || {};
   let options, source, links = [], bar, pending, toolbar, heading;
   let swipe, drawer;
+  let pill;
   const safe = el => !(el.hidden || el.matches(".disabled,.d-none,.hidden,[aria-disabled='true']") ||
     el.style.display === "none");
   function current(el) {
@@ -24,7 +25,14 @@
       if (selected) button.setAttribute("aria-current","page");
       else button.removeAttribute("aria-current");
       if (selected && phone.matches) {
-        const x = button.offsetLeft - (bar.clientWidth - button.offsetWidth)/2;
+        const left = button.offsetLeft;
+        if (pill) {
+          const width = button.offsetWidth + "px";
+          const next = "translateX(" + left + "px)";
+          if (pill.style.width !== width) pill.style.width = width;
+          if (pill.style.transform !== next) pill.style.transform = next;
+        }
+        const x = left - (bar.clientWidth - button.offsetWidth)/2;
         bar.scrollLeft = x;
       }
     });
@@ -37,7 +45,7 @@
   }
   function resetBar() {
     if (bar) bar.remove();
-    bar = null;
+    bar = pill = null;
     if (source) {
       source.classList.remove("sg-nav-source");
       const host = source.closest(".navbar");
@@ -63,7 +71,7 @@
         tabs.some(el => !el || !safe(el) || !el.textContent.trim())) return resetBar();
     const label = el => el.textContent.trim().replace(/\s+/g," ");
     if (source === list && tabs.length === links.length &&
-        tabs.every((el,i) => links[i] === el && label(el) === bar.children[i].textContent)) return sync();
+        tabs.every((el,i) => links[i] === el && label(el) === bar.children[i].dataset.sgLabel)) return sync();
     resetBar();
     source = list;
     links = tabs;
@@ -74,10 +82,22 @@
       const button = doc.createElement("button");
       button.type = "button";
       button.textContent = label(tab);
+      button.dataset.sgLabel = label(tab);
+      const icon = tab.querySelector("svg.sg-icon, svg.bi, i.fa, i.bi, i.fas");
+      if (icon && !icon.querySelector("[id]")) {
+        const copy = icon.cloneNode(true);
+        copy.removeAttribute("id");
+        copy.setAttribute("aria-hidden","true");
+        button.prepend(copy);
+      }
       if (tab.hash) button.setAttribute("aria-controls",tab.hash.slice(1));
       button.addEventListener("click", () => activate(i));
       bar.append(button);
     });
+    pill = doc.createElement("span");
+    pill.className = "sg-phone-selection";
+    pill.setAttribute("aria-hidden","true");
+    bar.append(pill);
     source.classList.add("sg-nav-source");
     const host = source.closest(".navbar");
     if (host) host.classList.add("sg-nav-host");
