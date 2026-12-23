@@ -27,7 +27,9 @@ Change the last line of `app.R` and keep your UI, server, modules and [bslib](ht
 
 ## Install
 
-The one-line launcher is in the 1.0 development build. The current CRAN release (0.6.0) uses the earlier theme API.
+The launcher and preview require **shinyglass 1.0.0 or later**. Install
+from GitHub while CRAN carries an earlier version. If your project pins
+dependencies, use Shiny 1.8.0 and bslib 0.6.2 or later.
 
 ```r
 # install.packages("remotes")
@@ -70,6 +72,8 @@ A Bootstrap 5 theme keeps its colors and fonts. Classic Shiny pages without
 an explicit theme upgrade to Bootstrap 5. For older plugins that need the
 original Bootstrap, use `strategy = "overlay"`. Explicit Bootstrap 3 and 4
 themes and supported AdminLTE dashboards use this overlay automatically.
+A page built from HTML tags or a template can keep its own styles without
+adding Bootstrap.
 [Read the migration guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.html).
 
 ## What changes
@@ -92,9 +96,22 @@ backdrop. Safari and Firefox use blur, highlights and tint. System settings
 for reduced motion, reduced transparency and contrast take priority where
 the browser exposes them.
 
+## Plots that follow the app
+
+The launcher keeps existing plots intact. For a plot that redraws when the
+visitor changes appearance, the optional
+[shinyglassviz package](https://github.com/ericrayanderson/shinyglass/tree/main/extras/shinyglassviz)
+provides a replacement for `renderPlot()`. It also saves PNG, PDF and SVG
+files with a solid background.
+
+```diff
+- output$distance <- renderPlot(plot(cars, pch = 19))
++ output$distance <- shinyglassviz::render_glass_plot(plot(cars, pch = 19))
+```
+
 ## Explore
 
-- [Theme designer](https://ericrayanderson.github.io/shinyglass/designer/index.html) and [interface design](https://ericrayanderson.github.io/shinyglass/articles/interface.html) and [theming](https://ericrayanderson.github.io/shinyglass/articles/theming.html)
+- [Theme designer](https://ericrayanderson.github.io/shinyglass/designer/index.html), [interface design](https://ericrayanderson.github.io/shinyglass/articles/interface.html) and [theming](https://ericrayanderson.github.io/shinyglass/articles/theming.html)
 - [Starter projects](https://ericrayanderson.github.io/shinyglass/articles/starters.html) and [data displays](https://ericrayanderson.github.io/shinyglass/articles/analytics.html)
 - [Compatibility](https://ericrayanderson.github.io/shinyglass/articles/compatibility.html), [accessibility](https://ericrayanderson.github.io/shinyglass/articles/accessibility.html) and [performance](https://ericrayanderson.github.io/shinyglass/articles/performance.html)
 - [Browser test results](https://ericrayanderson.github.io/shinyglass/quality/index.html), [reference](https://ericrayanderson.github.io/shinyglass/reference/index.html) and [release notes](https://ericrayanderson.github.io/shinyglass/news/index.html)

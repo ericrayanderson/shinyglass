@@ -69,7 +69,8 @@ phone_preview <- function(page, app, request = NULL) {
   # inline script at the end of the body, so it does not sit in the head
   # and change when the app connects. It fetches the assets only when the
   # desktop media query matches. The resource prefix matches the dependency.
-  prefix <- "shinyglass-phone-preview-0.5.0"
+  version <- as.character(utils::packageVersion("shinyglass"))
+  prefix <- paste0("shinyglass-phone-preview-", version)
   loader <- sprintf(
     '<script id="shinyglass-phone-preview-loader">
 (function () {
@@ -112,7 +113,7 @@ phone_preview <- function(page, app, request = NULL) {
   }
   dep <- htmltools::htmlDependency(
     name = "shinyglass-phone-preview",
-    version = "0.5.0",
+    version = version,
     src = c(file = dir),
     meta = meta,
     head = boot,

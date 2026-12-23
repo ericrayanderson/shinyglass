@@ -15,7 +15,8 @@
 #'
 #' A single file must return one direct `shinyApp(...)` or
 #' `shiny::shinyApp(...)` call, optionally assigned to a name. Split
-#' apps must return a standard page in `ui.R` and a function in `server.R`.
+#' apps must return a recognized page, tag tree, template or UI function
+#' in `ui.R` and a function in `server.R`.
 #' The preview shares `global.R` and `R/` helpers between the two scripts,
 #' using a local environment for `global.R`. It also serves `www/` assets.
 #' This preview is for local development.

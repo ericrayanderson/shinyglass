@@ -32,8 +32,9 @@ A styled widget, table theme or list of map arguments.
 }
 \description{
 Call inside a render expression with \code{input = input} for automatic mode
-updates. For maps, supply the returned list to \code{do.call()} with
-\code{mapgl::popup_style}, \code{mapgl::tooltip_style} or \code{leaflet::popupOptions}.
+updates. For Leaflet maps, use \code{do.call()} to pass the list to
+\code{leaflet::popupOptions}. For \code{mapgl}, use \code{mapgl::popup_style} or
+\code{mapgl::tooltip_style}.
 Pass the table theme to \code{reactable::reactable(theme = ...)}.
 }
 \examples{

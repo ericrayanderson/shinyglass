@@ -188,7 +188,7 @@ $glass-check-input: ".form-check-input, .shiny-input-checkbox, .shiny-input-cont
   // Opaque enough that striped table text does not sit on the wallpaper.
   --glass-table-scrim: rgba(242, 242, 247, 0.96);
   --glass-table-stripe: rgba(226, 226, 232, 0.98);
-  // iOS 27 midpoint (intensity 0.5): stronger rim, lip, and edge, even blur.
+  // Default glass intensity (intensity 0.5): stronger rim, lip, and edge, even blur.
   // These match the JS blend so nothing shifts when shiny-glass.js loads.
   --glass-bg: rgba(255, 255, 255, 0.30);
   --glass-bg-hover: rgba(255, 255, 255, 0.41);
@@ -252,7 +252,7 @@ $glass-check-input: ".form-check-input, .shiny-input-checkbox, .shiny-input-cont
   --glass-body-color: #f5f5f7;
   --glass-table-scrim: rgba(22, 22, 24, 0.96);
   --glass-table-stripe: rgba(40, 40, 44, 0.98);
-  // iOS 27 midpoint (intensity 0.5), dark pack. Matches the JS blend.
+  // Default glass intensity (intensity 0.5), dark pack. Matches the JS blend.
   --glass-bg: rgba(255, 255, 255, 0.16);
   --glass-bg-hover: rgba(255, 255, 255, 0.23);
   --glass-bg-content: rgba(255, 255, 255, 0.14);
@@ -6240,7 +6240,7 @@ html[data-glass-icon-style="all"] :is(.shiny-download-link,.btn[class*="btn-outl
   filter: none;
 }
 
-// Opt-in iPadOS 26 card. Default glass sidebars stay on the existing
+// Optional floating sidebar. Default glass sidebars stay on the existing
 // absolute overlay. These rules come last and use !important so they beat
 // the docked-float layout above. Main keeps its reserve, so the card does
 // not cover the column.

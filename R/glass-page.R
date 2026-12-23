@@ -111,19 +111,23 @@ glass_page <- function(
   )
 }
 
-#' Observe every built-in glass control
+#' Observe the appearance controls on a glass page
 #'
-#' Registers [observe_glass_theme_toggle()], [observe_glass_intensity()], and
-#' [observe_glass_accent()] with the default input ids used by [glass_page()].
+#' Register the three observers for the optional control row in [glass_page()].
+#' Each ID defaults to the one used by the page.
+#'
+#' * [observe_glass_theme_toggle()] follows the appearance toggle.
+#' * [observe_glass_intensity()] follows the intensity slider.
+#' * [observe_glass_accent()] follows the selected color.
 #'
 #' @param input,session Shiny server `input` and `session` objects.
-#' @param toggle_id,intensity_id,accent_id Character input ids matching the UI
-#'   controls. Defaults `"glass_toggle"`, `"glass_intensity"`, `"glass_accent"`.
+#' @param toggle_id Input ID of the appearance toggle.
+#' @param intensity_id Input ID of the intensity slider.
+#' @param accent_id Input ID of the accent selector.
 #'
 #' @return `NULL`, invisibly.
-#' @seealso [glass_page()], [observe_glass_theme_toggle()],
-#'   [observe_glass_intensity()], [observe_glass_accent()]
-#' @family glass controls
+#' @seealso [glass_page()], [update_glass_theme()]
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)

@@ -12,6 +12,11 @@ framework launches the app, return \code{shinyglass::glass(ui)} from the page
 factory. Both routes preserve Bootstrap 5 themes and use the system
 appearance by default.
 }
+\details{
+To preview a trusted local app, run \code{\link[=glass_preview]{glass_preview()}} in its folder.
+For a read-only look at the proposed edit, run \code{\link[=glass_migrate]{glass_migrate()}}.
+Both accept a standard \code{app.R} or a split \code{ui.R} and \code{server.R} project.
+}
 \section{A small example}{
 
 
@@ -64,24 +69,29 @@ own navigation. The controls use the original inputs and Shiny bindings.
 \tabular{lll}{
    Argument \tab Default \tab Allowed \cr
    \code{preset} \tab \code{"auto"} \tab \code{"light"}, \code{"dark"}, \code{"auto"} \cr
-   \code{intensity} \tab \code{0.5} \tab number from \code{0} (Ultra Clear) to \code{1} (Tinted) \cr
-   \code{primary} \tab \code{"#007AFF"} \tab hex, \code{rgb()}, or a name from \code{\link[=glass_system_colors]{glass_system_colors()}} \cr
-   \code{material} \tab \code{"regular"} \tab \code{"regular"}. \code{"clear"} is deprecated \cr
+   \code{design} \tab \code{"adaptive"} \tab \code{"adaptive"}, \code{"classic"}, \code{"minimal"} \cr
+   \code{intensity} \tab \code{0.5} \tab From \code{0} (Ultra Clear) to \code{1} (Tinted) \cr
+   \code{primary} \tab \code{"#007AFF"} \tab Hex, RGB or a system color name \cr
+   \code{material} \tab \code{"regular"} \tab \code{"regular"} \cr
    \code{plot_surface} \tab \code{"opaque"} \tab \code{"clear"}, \code{"opaque"} \cr
    \code{scene} \tab \code{"default"} \tab \code{names(glass_scenes())} \cr
    \code{persist} \tab \code{FALSE} \tab \code{TRUE} or \code{FALSE} \cr
-   \code{refraction}, \code{morph}, \code{press}, \code{scroll_edge}, \code{minimize_tabs} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
+   \code{refraction}, \code{morph}, \code{press} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
+   \code{scroll_edge}, \code{minimize_tabs} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
    \code{icon_style} \tab \code{"clear"} \tab \code{"clear"}, \code{"color"}, \code{"all"} \cr
    \code{floating_sidebar} \tab \code{FALSE} \tab \code{TRUE} or \code{FALSE} \cr
    \code{specular} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
-   \code{pointer_specular}, \code{nav_pill}, \code{motion} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
+   \code{pointer_specular}, \code{nav_pill} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
+   \code{motion} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
    \code{style} \tab \code{"default"} \tab \code{"default"}, \code{"clear"}, \code{"tinted"} \cr
    \code{font} \tab \code{"matched"} \tab \code{"matched"}, \code{"system"} \cr
 }
 
 
-\code{\link[=update_glass_theme]{update_glass_theme()}} changes these in a running app. \code{NULL} leaves that
-setting alone. When the user picks Auto, \code{input$glass_preset} stays
+Use \code{\link[=glass_system_colors]{glass_system_colors()}} to look up color names. Choose the design
+when building the page. To adjust a running app, see \code{\link[=update_glass_theme]{update_glass_theme()}}
+for the settings that can change live. An argument of \code{NULL} leaves a setting
+alone. When the user picks Auto, \code{input$glass_preset} stays
 \code{"auto"}. Plot ink must use \code{\link[=glass_resolved_preset]{glass_resolved_preset()}}, which is \code{"light"}
 or \code{"dark"}.
 }
@@ -96,8 +106,8 @@ Replace \code{material = "clear"} with \code{intensity = 0.12}.
 \section{Pitfalls}{
 
 \itemize{
-\item App CSS that sets panel or text colors fights the theme. Use \verb{--glass-*}
-tokens from \code{\link[=glass_css_tokens]{glass_css_tokens()}}, or
+\item Fixed text colors can become hard to read in dark mode. See
+\code{\link[=glass_css_tokens]{glass_css_tokens()}} or try
 \code{glass_theme(tokens = list(blur = "28px"))}.
 \item For transparent plots, pass \code{bg = "transparent"} to
 \code{renderPlot()}, or set \code{plot_surface = "opaque"} when the wallpaper

@@ -15,9 +15,10 @@
 #' @param profile A named list of appearance settings.
 #' @param file Optional local JSON file to read or write.
 #' @param text Profile JSON to read instead of a file (up to 16,384 bytes).
-#' @return `glass_profiles()` returns descriptions indexed by name.
-#'   `glass_profile()` and `glass_import_profile()` return named lists.
-#'   `glass_export_profile()` returns a JSON string.
+#' @return
+#' * `glass_profiles()` returns descriptions indexed by name.
+#' * `glass_profile()` and `glass_import_profile()` return named lists.
+#' * `glass_export_profile()` returns a JSON string.
 #' @examples
 #' glass_profiles()
 #' look <- glass_profile("studio", primary = "#006747")

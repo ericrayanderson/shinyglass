@@ -1,67 +1,76 @@
-# shinyglass CRAN release checklist (0.6.0 candidate)
+# Releasing shinyglass 1.0.0
 
-Do **not** submit to CRAN until the maintainer explicitly asks.
-This file is excluded from the tarball (`.Rbuildignore`).
+## Before submission
 
-`DESCRIPTION` `Version` is **0.6.0** on the release-candidate branch.
-Do not file a submission from a development (`.9000`) tree.
+Start on the release commit of `main`. Keep `CRAN-SUBMISSION` at its previous
+value until an actual submission. The R source archive excludes this guide,
+the web tools, the Python wheel, the optional visualization package, local
+plot files and the hosted demo projects.
 
-## This candidate (done on the 0.6.0 bump)
+1. Compare `DESCRIPTION`, `NEWS.md`, the migration vignette, `python/pyproject.toml`,
+   `python/src/shinyglass/_version.py`, `web/package.json`, the Quarto extension
+   and `extras/shinyglassviz/DESCRIPTION`. Check both the companion's version
+   and its minimum shinyglass dependency.
+2. Review the R package checks, bslib matrix, Python wheels, visual tests
+   and the published documentation. Check the previous CRAN version and
+   reverse dependencies on [the package page](https://cran.r-project.org/package=shinyglass).
+3. Reproduce the local checks below with the package dependencies, devtools,
+   spelling, urlchecker, a working LaTeX installation and qpdf. Run from the
+   repository root. The tarball goes in the parent directory.
 
-- [x] `Version: 0.6.0` in DESCRIPTION (no Date field; follow existing style).
-- [x] NEWS.md finalized under a **0.6.0** heading (development notes since 0.5.0 folded in).
-- [x] `cran-comments.md` refreshed for this upload.
-- [x] `vignette("migrating")` covers the visual and API changes, the
-      0.4.0 approximation, and `material = "clear"`.
-- [x] pkgdown reference lists every export (`tests/testthat/test-pkgdown-reference.R`
-      checks this when `_pkgdown.yml` is present).
-- [x] Python `pyproject.toml` / `_version.py` track 0.6.0 (not in tarball).
-- [x] README install instructions mention CRAN 0.5.0; GitHub is secondary.
-      Harbor notes is the flagship and links to the hosted app. The
-      archived plotly-gt URL is not linked.
-- [x] DESCRIPTION Title / Description CRAN-clean (quoted software names).
-- [x] Examples are cheap or `interactive()`-guarded.
-- [x] Confirm Python / `inst/scripts` / large README figures stay in `.Rbuildignore`.
+```sh
+Rscript -e 'devtools::document()'
+Rscript -e 'testthat::test_local(stop_on_failure = TRUE)'
+Rscript -e 'spelling::spell_check_package()'
+Rscript -e 'urlchecker::url_check()'
+Rscript tools/lint.R
+python tools/frontend.py --check
+python tools/api_parity.py
+git diff --exit-code
+Rscript -e 'pkgbuild::build(".", dest_path = "..", manual = TRUE)'
+R CMD check --as-cran ../shinyglass_1.0.0.tar.gz
+qpdf --check shinyglass.Rcheck/shinyglass-manual.pdf
+```
 
-## Before upload (maintainer)
+4. Inspect the check log, package size and files in the archive. Verify the
+   source build starts from a clean checkout. If the time service is
+   unreachable, compare the file timestamps in the archive to a separate
+   present UTC clock. Record the actual check results and test environments
+   in `cran-comments.md`. Refresh the count of recent updates if it changes.
+5. Use the [device checklist](../../frontend/DEVICE-TESTS.md) to separate
+   browser coverage from tests on a physical phone. Report which devices
+   were tested and anything still unverified.
 
-- [ ] `R CMD check --as-cran` clean (0 errors / 0 warnings). Notes documented
-      in `cran-comments.md` (CI uses `--no-manual`; submit the full tarball).
-- [ ] `devtools::spell_check()` / `spelling::spell_check_package()`,
-      against `inst/WORDLIST`. CI fails the ubuntu release job when words are missing.
-- [ ] `urlchecker::url_check()` on DESCRIPTION, README, vignettes.
-- [ ] Examples run (`R CMD check` examples).
-- [ ] Vignettes build (`theming`, `migrating`, `compatibility`, `shinyreact`,
-      `shinychat`, `playground`).
-- [ ] `devtools::test()` and visual-qa workflow green, including the Harbor
-      notes contrast pass.
-- [ ] R-CMD-check: ubuntu (release + devel + oldrel) + windows (R 4.5) +
-      macOS (R 4.5) green. That is the feasible win-builder / rhub stand-in.
-      Do not email a win-builder or rhub submission from this branch.
-      macOS and Windows stay on R 4.5 because R 4.6 CRAN binaries are zstd
-      (macOS) and pak has no Windows 4.6 index.
-- [ ] Reverse dependencies: `revdepcheck::revdep_check()` if any appear
-      on CRAN. None known at the time of this candidate.
-- [ ] Rebuild man pages / pkgdown if roxygen source changed after the bump.
+## Submit to CRAN
 
-## Submit (maintainer only)
+Check the [submission portal](https://cran.r-project.org/submit.html) before
+uploading. CRAN announced maintenance from December 22, 2026 to January 7,
+2027. If the portal is closed, keep the checked source and recheck the
+release commit when it reopens.
 
-- [ ] `devtools::release()` or upload via the CRAN portal.
-- [ ] Confirm the upload from the link CRAN emails to the maintainer.
+Run this once in an interactive R session in the package directory.
 
-## After accept
+```r
+devtools::submit_cran()
+```
 
-- [ ] GitHub release (tag `vX.Y.Z`) + pkgdown. Publishing the release runs
-      **Deploy Connect Cloud demos**, which updates the five hosted demos
-      (`core5`) in place. Merges to main do not deploy.
-- [ ] Without a release, deploy by hand: **Actions, Deploy Connect Cloud
-      demos, Run workflow** on `main`. Leave **Stage and validate only**
-      checked for a dry run, and uncheck it to publish. Each real deploy
-      uses Connect Cloud usage credits, so skip it when no CSS, JS or
-      example changed. Harbor notes is `shinyglass-chat`. See
-      `inst/scripts/CONNECT-CLOUD-DEPLOY.md`.
-- [ ] Python package, if `python/` changed: bump `version` in
-      `python/pyproject.toml` and `python/src/shinyglass/_version.py`, then
-      publish a GitHub release tagged `py-vX.Y.Z`. **Publish Python package to PyPI** runs
-      on `py-v` releases only, and the demo deploy skips them.
-- [ ] Record the upload in `CRAN-SUBMISSION` (devtools writes this).
+The function builds the source with `manual = TRUE` and prompts for the
+maintainer address and submission. Follow the CRAN confirmation link sent
+to the maintainer. Verify receipt and inspect `CRAN-SUBMISSION` before
+committing that record. A local build or a clean test run alone does not
+indicate that CRAN received or accepted an upload.
+
+## Publication is a separate step
+
+* After CRAN acceptance, verify `install.packages("shinyglass")` on a clean
+  library. Update the README install example and publish the R release from
+  the accepted revision. The normal R tag is `v1.0.0`.
+* Publishing an R release can also run the Connect Cloud deployment workflow.
+  Check the intended target and credentials first. The shinyapps.io workflow
+  is manual and starts in dry-run mode.
+* Verify installed Python examples and the wheel built from its source
+  distribution. A separate `py-v1.0.0` release triggers the PyPI workflow.
+  Update Python installation instructions once the package is available.
+* The npm package, Quarto extension, Figma plugin and shinyglassviz have
+  independent distribution paths. No CRAN upload publishes those artifacts.
+* Start the next development version after the release records are saved.

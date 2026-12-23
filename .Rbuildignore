@@ -4,6 +4,7 @@
 ^\.github$
 ^\.Rcheck$
 ^shinyglass\.Rcheck$
+(^|/)Rplots\.pdf$
 ^.*\.tar\.gz$
 ^cran-comments\.md$
 ^_pkgdown\.yml$
@@ -31,7 +32,7 @@
 ^inst/examples/superzip-glass\.R$
 ^inst/examples/shinywidgets-gallery-glass\.R$
 ^inst/examples/quarto$
-# Shiny for Python spike (Option 2), not part of the CRAN tarball
+# The Python wheel and companion projects have their own distributions.
 ^python$
 ^check$
 ^CRAN-SUBMISSION$

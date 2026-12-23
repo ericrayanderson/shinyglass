@@ -1,7 +1,7 @@
 Package: shinyglass
 Type: Package
 Title: Liquid Glass Design Themes for 'shiny' Applications
-Version: 0.6.0.9000
+Version: 1.0.0
 Authors@R: c(
     person("Eric", "Anderson",
            email = "eric.ray.anderson@gmail.com",
@@ -9,16 +9,13 @@ Authors@R: c(
     person("The Inter Project Authors", role = c("ctb", "cph"),
            comment = "Inter font in inst/fonts/inter, SIL Open Font License 1.1")
     )
-Description: Provides drop-in Liquid Glass themes for 'shiny'. Call
-    glass_theme() and pass the result as theme = to fluidPage(),
-    navbarPage(), or any 'bslib'-aware page function to get
-    translucent surfaces, backdrop blur, and system typography on
-    'Bootstrap' components. Includes light and dark presets with
-    runtime switching and an OS-following 'auto' mode, an iOS-style
-    intensity control from Ultra Clear to Tinted, optional
-    persistence of the look, named wallpaper scenes, helpers to
-    match 'ggplot2', 'plotly', 'gt', and 'DT' output to the glass pack,
-    a flatten mode for print and screenshots, and documented CSS tokens.
+Description: Apply a Liquid Glass interface to an existing 'shiny'
+    application with glass_app() or wrap a complete page with glass().
+    Build on 'bslib' themes for 'Bootstrap' 5 and retain older layouts
+    with a style overlay. Adapt navigation, controls and plot surfaces
+    to screen size and appearance preferences. Preview local applications,
+    inspect proposed source edits and customize themes with reusable
+    profiles, color palettes and optional components.
 License: GPL-3
 URL: https://ericrayanderson.github.io/shinyglass/,
     https://github.com/ericrayanderson/shinyglass

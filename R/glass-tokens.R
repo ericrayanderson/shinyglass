@@ -59,7 +59,7 @@ glass_scenes <- function() {
 #'
 #' @return A [shiny::selectInput()] tag marked for client bindings.
 #' @seealso [glass_scenes()], [observe_glass_scene()], [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' glass_scene_input(selected = "harbor")
 #' @export
@@ -107,7 +107,7 @@ glass_scene_input <- function(
 #'   Default `"glass_scene"`.
 #' @return An [shiny::observeEvent()] observer (invisibly).
 #' @seealso [glass_scene_input()], [glass_scenes()], [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)

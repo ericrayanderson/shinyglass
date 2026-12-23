@@ -436,7 +436,7 @@ test_that("glass_theme intensity is marked in head", {
   expect_match(preset_deps[[1]]$head, "--glass-intensity")
 })
 
-test_that("iOS 27 scroll-edge assets and Appearance copy ship", {
+test_that("scroll-edge assets and the in-app intensity hint ship", {
   js <- paste(readLines(system.file("js", "shiny-glass.js", package = "shinyglass"), warn = FALSE), collapse = "\n")
   scss <- paste(readLines(system.file("scss", "glass.scss", package = "shinyglass"), warn = FALSE), collapse = "\n")
   expect_match(js, "glass-scroll-edge")
@@ -448,7 +448,7 @@ test_that("iOS 27 scroll-edge assets and Appearance copy ship", {
   expect_match(scss, "glass-theme-settling")
   expect_match(scss, "overflow-x: clip")
   html <- as.character(glass_intensity_slider("gi", preview = FALSE))
-  expect_match(html, "Appearance")
+  expect_match(html, "Adjust the tint of glass controls in this app.", fixed = TRUE)
 })
 
 test_that("glass_intensity_slider returns a tag with range input", {
@@ -759,7 +759,7 @@ test_that("compiled CSS and JS ship shipping-iOS-27 edge tokens", {
   expect_match(scss, "--glass-refract-contrast")
 })
 
-test_that("default intensity is the iOS 27 midpoint", {
+test_that("default intensity is the midpoint of the app scale", {
   skip_if_not_installed("bslib")
   th <- glass_theme()
   deps <- bslib::bs_theme_dependencies(th)
@@ -967,6 +967,9 @@ test_that("shinychat glass example builds an app", {
   expect_match(env$harbor_system_prompt(), "ordinary conversation")
   expect_match(env$harbor_system_prompt(), "glass_theme()", fixed = TRUE)
   expect_match(env$harbor_system_prompt(), "glass_page()", fixed = TRUE)
+  for (answer in list(env$harbor_system_prompt(), env$scripted_reply("How does glass work?")$body)) {
+    expect_match(answer, "shinyglass::glass_app(ui, server)", fixed = TRUE)
+  }
   expect_match(env$harbor_system_prompt(), "glass_intensity_slider()", fixed = TRUE)
   expect_match(env$harbor_system_prompt(), "iOS 27", fixed = TRUE)
   expect_match(env$harbor_system_prompt(), "page_chat()", fixed = TRUE)

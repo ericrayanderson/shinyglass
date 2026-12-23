@@ -1,33 +1,45 @@
 #' HTML dependency for the shinyreact components
 #'
-#' [shinyreact::page_react()] serves `www/ui.js` as an ES module and exposes
-#' one React on `window.shinyreact`. [glass_react_dependency()] is the matching
-#' module, `inst/js/shinyglass-react.js`. It registers `useGlassTheme`,
-#' `GlassPage`, `GlassMain`, `GlassSidebar`, `GlassSurface`, `GlassCard`,
-#' `GlassStack`, `GlassButton`, `GlassTitle`, `GlassMuted`, `GlassRange`,
-#' and `GlassIntensitySlider` on `window.shinyglass` and as named exports.
-#' `useGlassTheme()` also reports `reducedTransparency`, `increasedContrast`,
-#' `forcedColors`, `reducedMotion`, `refraction`, `morph`, `press`,
-#' `scrollEdge`, `minimizeTabs`, `iconStyle`, and `floatingSidebar`.
+#' [shinyreact::page_react()] serves `www/ui.js` as an ES module. The
+#' matching shinyglass module is `inst/js/shinyglass-react.js`.
 #'
-#' The module does not import React and does not bundle a second copy.
-#' Components call `window.shinyreact.React` when they render. Styling is
-#' class names (`.glass-page`, `.glass-sidebar`, `.glass-surface`,
-#' `.glass-button-primary`, and so on). Colors, blur, and radius come from
-#' the `--glass-*` custom properties already defined by [glass_theme()], so
-#' the React pieces stay in sync with the R and Python themes.
+#' Each named export is also available on `window.shinyglass`.
 #'
-#' [glass_page_react()] bundles this dependency into the theme, which
-#' [shiny::bootstrapPage()] emits before the app module. `www/ui.js` can read
-#' `window.shinyglass` at top level. [glass_theme_dependencies()] appends the
-#' same dependency for [shinyreact::page_react_html()]. A plain
-#' [glass_theme()] does not load the module, so classic Shiny pages are
-#' unchanged.
+#' * Use `GlassPage`, `GlassMain` and `GlassSidebar` for page layout.
+#' * Group content with `GlassSurface`, `GlassCard` and `GlassStack`.
+#' * Set type with `GlassTitle` and `GlassMuted`.
+#' * Add actions with `GlassButton`, `GlassRange` and `GlassIntensitySlider`.
+#' * Read the active theme with the `useGlassTheme` hook.
 #'
-#' An npm package is intentionally not the distribution. shinyreact's default
-#' app has no build step, and htmltools serves this file at a versioned URL,
-#' so a hardcoded `import` in `www/ui.js` would break on every package
-#' version. The global matches how shinyreact itself is consumed.
+#' The hook exposes the accessibility preferences for motion, contrast,
+#' transparency and forced colors. It also reports the current settings
+#' for materials, motion, navigation and icons. For example, check
+#' `reducedMotion` before animating a custom control.
+#' In a function component, read just the fields you need.
+#'
+#' ```js
+#' const {
+#'   mode, preset, scene, material, intensity,
+#'   reducedTransparency, increasedContrast, forcedColors, reducedMotion,
+#'   refraction, refractionSupport, morph, press,
+#'   scrollEdge, minimizeTabs, iconStyle, floatingSidebar
+#' } = window.shinyglass.useGlassTheme()
+#' ```
+#'
+#' Components share the React instance at `window.shinyreact.React`.
+#' Their classes, such as `.glass-page` and `.glass-surface`, use
+#' the color, blur and radius values defined by [glass_theme()].
+#'
+#' With [glass_page_react()], the theme loads before the app module.
+#' The app can read `window.shinyglass` at the top of `www/ui.js`.
+#'
+#' Use [glass_theme_dependencies()] to include the same module on
+#' a [shinyreact::page_react_html()] page. Classic Shiny pages using
+#' [glass_theme()] skip the React module.
+#'
+#' The R package serves this module at a versioned URL. Use the global
+#' variable in `www/ui.js` to keep the same code across package versions. The
+#' standalone npm package distributes the CSS for static sites.
 #'
 #' @return An [htmltools::htmlDependency()].
 #'
@@ -81,9 +93,12 @@ glass_react_dependency <- function() {
 #' component classes are what pick up Liquid Glass. Do not set panel or text
 #' colors in the client's own CSS.
 #'
-#' Shadow roots do not see document class rules. `--glass-*` custom properties
-#' inherit. Call `window.shinyglass.adoptShadow(shadowRoot)` from the
-#' component that created the root to inject a `.glass-surface` rule.
+#' Shadow roots inherit the `--glass-*` values. To add the surface class
+#' inside a shadow tree, call this from the component that created it.
+#'
+#' ```js
+#' window.shinyglass.adoptShadow(shadowRoot)
+#' ```
 #'
 #' For [shinyreact::page_react_html()], pass
 #' [glass_theme_dependencies()] as `extra_deps`. That helper does not need
@@ -106,7 +121,7 @@ glass_react_dependency <- function() {
 #'   ui <- glass_page_react(theme = glass_theme(preset = "auto", scene = "tahoe"))
 #' }
 #'
-#' @family glass themes
+#' @concept glass themes
 #' @family shinyreact glass
 #' @export
 glass_page_react <- function(..., theme = NULL) {
@@ -138,11 +153,15 @@ glass_page_react <- function(..., theme = NULL) {
 
 #' HTML dependencies for a glass theme
 #'
-#' Turns [glass_theme()] into the [htmltools::htmlDependency()] list that
-#' [bslib::bs_theme_dependencies()] would attach on a Bootstrap page, and
-#' appends [glass_react_dependency()]. Use this when the page has no `theme`
-#' argument, in particular
-#' `shinyreact::page_react_html(extra_deps = glass_theme_dependencies(...))`.
+#' Use this for a page that accepts extra dependencies but has no
+#' `theme` argument. The helper calls [bslib::bs_theme_dependencies()]
+#' on the theme and adds [glass_react_dependency()] to the result.
+#'
+#' ```r
+#' shinyreact::page_react_html(
+#'   extra_deps = glass_theme_dependencies()
+#' )
+#' ```
 #'
 #' [glass_page_react()] is the easier entry for [shinyreact::page_react()].
 #'
@@ -158,7 +177,7 @@ glass_page_react <- function(..., theme = NULL) {
 #' @examples
 #' deps <- glass_theme_dependencies(glass_theme(preset = "dark"))
 #'
-#' @family glass themes
+#' @concept glass themes
 #' @family shinyreact glass
 #' @export
 glass_theme_dependencies <- function(theme = glass_theme()) {

@@ -61,11 +61,16 @@
   value <- .sg_split_return(source, "shinyUI")
   if (is.null(value)) return(NULL)
   expr <- value$expr
-  pages <- c("fluidPage", "fixedPage", "fillPage", "basicPage", "navbarPage", "bootstrapPage",
+  tags <- c("tagList", "htmlTemplate", "div")
+  pages <- c(tags, "uiOutput", "htmlOutput",
+             "fluidPage", "fixedPage", "fillPage", "basicPage", "navbarPage", "bootstrapPage",
              "page", "page_fluid", "page_fixed", "page_fillable", "page_navbar", "page_sidebar",
              "dashboardPage", "dashboardPagePlus", "bs4DashPage", "function")
   namespaces <- c("shiny", "bslib", "shinydashboard", "shinydashboardPlus", "bs4Dash")
   name <- .sg_call_name(expr, namespaces)
+  if (name == "" && .sg_call_name(expr, "htmltools") %in% tags) {
+    name <- .sg_call_name(expr, "htmltools")
+  }
   if (!identical(expr, quote(ui)) && !name %in% pages) return(NULL)
   if (nzchar(name) && is.name(expr[[1L]]) && name != "function" &&
       any(t$token %in% c("SYMBOL", "SYMBOL_FORMALS") & t$text == name)) return(NULL)

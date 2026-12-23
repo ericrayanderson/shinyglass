@@ -89,7 +89,7 @@ Leave private links, credentials and personal information out of all
 examples. Credit the authors and identify any changes to their work.
 
 The first examples are adaptations of the GPL-3 apps in
-[inst/shinyapps](../inst/shinyapps). To update them, install the R
+[inst/shinyapps](https://github.com/ericrayanderson/shinyglass/tree/main/inst/shinyapps). To update them, install the R
 dependencies listed in the corresponding `inst/examples/dreamrs-*.R`
 files. The capture script runs three apps with their actual data and
 checks the outputs, controls and screenshots. Run from the repository root.

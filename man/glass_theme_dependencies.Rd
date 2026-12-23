@@ -16,13 +16,16 @@ compiled glass rules, the preset head script, \code{shiny-glass.js}, and
 \code{shinyglass-react.js}).
 }
 \description{
-Turns \code{\link[=glass_theme]{glass_theme()}} into the \code{\link[htmltools:htmlDependency]{htmltools::htmlDependency()}} list that
-\code{\link[bslib:bs_theme_dependencies]{bslib::bs_theme_dependencies()}} would attach on a Bootstrap page, and
-appends \code{\link[=glass_react_dependency]{glass_react_dependency()}}. Use this when the page has no \code{theme}
-argument, in particular
-\code{shinyreact::page_react_html(extra_deps = glass_theme_dependencies(...))}.
+Use this for a page that accepts extra dependencies but has no
+\code{theme} argument. The helper calls \code{\link[bslib:bs_theme_dependencies]{bslib::bs_theme_dependencies()}}
+on the theme and adds \code{\link[=glass_react_dependency]{glass_react_dependency()}} to the result.
 }
 \details{
+\if{html}{\out{<div class="sourceCode r">}}\preformatted{shinyreact::page_react_html(
+  extra_deps = glass_theme_dependencies()
+)
+}\if{html}{\out{</div>}}
+
 \code{\link[=glass_page_react]{glass_page_react()}} is the easier entry for \code{\link[shinyreact:page_react]{shinyreact::page_react()}}.
 }
 \examples{
@@ -31,13 +34,6 @@ deps <- glass_theme_dependencies(glass_theme(preset = "dark"))
 }
 \seealso{
 \code{\link[=glass_page_react]{glass_page_react()}}, \code{\link[=glass_theme]{glass_theme()}}, \code{\link[=glass_react_dependency]{glass_react_dependency()}}
-
-Other glass themes:
-\code{\link[=glass_flatten]{glass_flatten()}},
-\code{\link[=glass_page]{glass_page()}},
-\code{\link[=glass_page_react]{glass_page_react()}},
-\code{\link[=glass_theme]{glass_theme()}},
-\code{\link[=update_glass_theme]{update_glass_theme()}}
 
 Other shinyreact glass:
 \code{\link[=glass_page_react]{glass_page_react()}},

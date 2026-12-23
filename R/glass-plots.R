@@ -180,7 +180,7 @@ plotly_glass <- function(p = NULL, preset = NULL, input = NULL,
 #'
 #' @return A [shiny::selectInput()] tag marked for client bindings.
 #' @seealso [observe_glass_plot_surface()], [glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' glass_plot_surface_input(selected = "opaque")
 #' @export
@@ -216,7 +216,7 @@ glass_plot_surface_input <- function(
 #'   Default `"plot_surface"`.
 #' @return An [shiny::observeEvent()] observer (invisibly).
 #' @seealso [glass_plot_surface_input()], [update_glass_theme()]
-#' @family glass controls
+#' @concept glass controls
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)

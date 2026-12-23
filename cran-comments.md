@@ -1,28 +1,29 @@
 ## Submission
 
-This is an update from 0.5.0 to 0.6.0.
-
-New in this version: the specular highlight can follow the mouse on desktop,
-a navbar that shrinks into a pill while scrolling, "clear" and "tinted"
-glass styles, a single `motion` switch, and glass styling for progress bars
-and range inputs. NEWS.md lists every change.
-
-The package now bundles Inter (SIL Open Font License 1.1) as a local
-variable font, latin subset, about 100 KB, in `inst/fonts/inter/`. It is
-served with the app so no outside font server is contacted. The license is
-in `inst/fonts/inter/OFL.txt`, `inst/COPYRIGHTS` describes the file, and the
-copyright holder is listed in Authors@R.
+This updates shinyglass 0.6.0 to 1.0.0. Existing Shiny apps can adopt the
+theme by changing the launch call. New helpers preview an app locally,
+inspect migration edits, adapt navigation to smaller screens and support
+appearance preferences. The existing R functions retain their argument
+order. NEWS and the migration vignette describe changes to visual defaults
+and minimum dependency versions.
 
 ## Test environments
 
-* local: Debian 13, R 4.5.3
-* GitHub Actions: Windows (R 4.5), macOS (R 4.5), Ubuntu (devel, release, oldrel)
-* win-builder: R-devel and R-release
+* Debian 13, R 4.5.0, source build with the PDF manual
+* GitHub Actions on Ubuntu (R release, devel and oldrel), macOS and
+  Windows (R 4.5)
 
-## R CMD check results
+## R CMD check --as-cran
 
-0 errors | 0 warnings | 0 notes
+0 errors, 0 warnings and 2 local notes.
+
+* The incoming check reports seven updates in the preceding six months.
+  The last CRAN version was published on 1 November 2026. This submission
+  groups the new interface, compatibility changes and documentation into
+  one major update.
+* R could not verify the current time using its external clock services.
+  An independent UTC check found no future timestamps in the source archive.
 
 ## Reverse dependencies
 
-None on CRAN.
+No reverse dependencies were listed on CRAN for 0.6.0.

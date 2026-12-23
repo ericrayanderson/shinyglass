@@ -2,7 +2,7 @@
 % Please edit documentation in R/glass-page.R
 \name{observe_glass}
 \alias{observe_glass}
-\title{Observe every built-in glass control}
+\title{Observe the appearance controls on a glass page}
 \usage{
 observe_glass(
   input,
@@ -15,15 +15,25 @@ observe_glass(
 \arguments{
 \item{input, session}{Shiny server \code{input} and \code{session} objects.}
 
-\item{toggle_id, intensity_id, accent_id}{Character input ids matching the UI
-controls. Defaults \code{"glass_toggle"}, \code{"glass_intensity"}, \code{"glass_accent"}.}
+\item{toggle_id}{Input ID of the appearance toggle.}
+
+\item{intensity_id}{Input ID of the intensity slider.}
+
+\item{accent_id}{Input ID of the accent selector.}
 }
 \value{
 \code{NULL}, invisibly.
 }
 \description{
-Registers \code{\link[=observe_glass_theme_toggle]{observe_glass_theme_toggle()}}, \code{\link[=observe_glass_intensity]{observe_glass_intensity()}}, and
-\code{\link[=observe_glass_accent]{observe_glass_accent()}} with the default input ids used by \code{\link[=glass_page]{glass_page()}}.
+Register the three observers for the optional control row in \code{\link[=glass_page]{glass_page()}}.
+Each ID defaults to the one used by the page.
+}
+\details{
+\itemize{
+\item \code{\link[=observe_glass_theme_toggle]{observe_glass_theme_toggle()}} follows the appearance toggle.
+\item \code{\link[=observe_glass_intensity]{observe_glass_intensity()}} follows the intensity slider.
+\item \code{\link[=observe_glass_accent]{observe_glass_accent()}} follows the selected color.
+}
 }
 \examples{
 if (interactive()) {
@@ -37,23 +47,6 @@ if (interactive()) {
 }
 }
 \seealso{
-\code{\link[=glass_page]{glass_page()}}, \code{\link[=observe_glass_theme_toggle]{observe_glass_theme_toggle()}},
-\code{\link[=observe_glass_intensity]{observe_glass_intensity()}}, \code{\link[=observe_glass_accent]{observe_glass_accent()}}
-
-Other glass controls:
-\code{\link[=glass_accent_input]{glass_accent_input()}},
-\code{\link[=glass_intensity_slider]{glass_intensity_slider()}},
-\code{\link[=glass_plot_surface_input]{glass_plot_surface_input()}},
-\code{\link[=glass_preset_input]{glass_preset_input()}},
-\code{\link[=glass_resolved_preset]{glass_resolved_preset()}},
-\code{\link[=glass_scene_input]{glass_scene_input()}},
-\code{\link[=glass_system_colors]{glass_system_colors()}},
-\code{\link[=glass_theme_toggle]{glass_theme_toggle()}},
-\code{\link[=observe_glass_accent]{observe_glass_accent()}},
-\code{\link[=observe_glass_intensity]{observe_glass_intensity()}},
-\code{\link[=observe_glass_plot_surface]{observe_glass_plot_surface()}},
-\code{\link[=observe_glass_preset_input]{observe_glass_preset_input()}},
-\code{\link[=observe_glass_scene]{observe_glass_scene()}},
-\code{\link[=observe_glass_theme_toggle]{observe_glass_theme_toggle()}}
+\code{\link[=glass_page]{glass_page()}}, \code{\link[=update_glass_theme]{update_glass_theme()}}
 }
 \concept{glass controls}
