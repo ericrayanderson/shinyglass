@@ -53,3 +53,29 @@ test_that("UI factories defer rendering and resolve defaults", {
   expect_error(glass(list()), "Expected")
   expect_error(glass(shiny::fluidPage(), "dark"), "named")
 })
+
+test_that("design groups validate, merge and preserve the classic entry point", {
+  cfg <- glass_config(appearance = list(design = "adaptive", controls = TRUE),
+                      motion = list(motion = FALSE))
+  preset <- function(t) {
+    deps <- bslib::bs_theme_dependencies(t)
+    Filter(function(d) d$name == "shinyglass-preset", deps)[[1]]$head
+  }
+  head <- preset(do.call(glass_theme, cfg))
+  expect_match(head, "glassControls='true'", fixed = TRUE)
+  expect_match(head, "glassDesign='adaptive'", fixed = TRUE)
+  expect_match(head, "opaque", fixed = TRUE)
+  expect_match(preset(glass_theme()), "glassDesign='classic'", fixed = TRUE)
+  expect_error(glass_theme(controls = 1), "controls")
+  expect_error(glass_theme(design = "wrong"))
+  expect_error(glass_config(appearance = list(style = "clear"), style = "tinted"))
+  expect_match(as.character(glass_surface("Hello", material = "plain")), "data-glass-no-refract")
+})
+
+test_that("live design updates send only validated changes", {
+  sent <- NULL
+  session <- list(sendCustomMessage = function(type, message) sent <<- message)
+  update_glass_theme(session, design = "adaptive", density = "compact")
+  expect_identical(sent, list(design = "adaptive", density = "compact"))
+  expect_error(update_glass_theme(session, performance = "bogus"))
+})

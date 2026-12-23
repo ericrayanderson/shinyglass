@@ -102,6 +102,11 @@
 #'   and Android get a close match instead of Segoe UI or Roboto. Inter is
 #'   tuned with optical sizing and rounded punctuation. `"system"` skips the
 #'   bundled font.
+#' @param design Use classic glass, adaptive content surfaces or minimal styling.
+#' @param controls Add a client-side appearance button. With `persist = TRUE`
+#'   choices are saved per app in the current browser.
+#' @param density Component spacing. Auto keeps touch targets comfortable.
+#' @param performance Choose automatic, full or light rendering.
 #' @param .base An existing Bootstrap 5 theme. Prefer [glass()] for composition.
 #' @param ... Additional arguments forwarded to [bslib::bs_theme()].
 #'
@@ -168,7 +173,15 @@ glass_theme <- function(
     style = c("default", "clear", "tinted"),
     motion = TRUE,
     font = c("matched", "system"),
-    ..., .base = NULL) {
+    ..., .base = NULL,
+    design = c("classic", "adaptive", "minimal"),
+    controls = FALSE, density = c("auto", "compact", "comfortable"),
+    performance = c("auto", "full", "light")) {
+  design <- match.arg(design)
+  density <- match.arg(density)
+  performance <- match.arg(performance)
+  .glass_assert_flag(controls, "controls")
+  if (design != "classic" && missing(plot_surface)) plot_surface <- "opaque"
   if (!is.null(.base)) {
     if (!bslib::is_bs_theme(.base) || bslib::theme_version(.base) != "5") {
       stop(".base must be a Bootstrap 5 bslib theme.")
@@ -322,6 +335,14 @@ glass_theme <- function(
     font = font
   )
 
+  config <- sprintf(
+    paste0("root.dataset.glassDesign='%s';root.dataset.glassControls='%s';",
+           "root.dataset.glassDensity='%s';root.dataset.glassPerformance='%s';"),
+    design, tolower(as.character(controls)), density, performance
+  )
+  head_script <- sub("root.dataset.glassFont=", paste0(config, "root.dataset.glassFont="),
+                     head_script, fixed = TRUE)
+
   # htmlDependency (not tagFunction-returned tags) so htmltools does not
   # warn when dependencies are resolved via bs_theme_dependencies().
   preset_dep <- htmltools::htmlDependency(
@@ -386,6 +407,7 @@ glass_theme <- function(
 #' @param icon_style Optional `"clear"`, `"color"`, or `"all"`.
 #' @param pointer_specular,nav_pill,motion Optional logicals. See
 #'   [glass_theme()].
+#' @param design,density,performance Optional display settings as in [glass_theme()].
 #' @param style Optional `"default"`, `"clear"`, or `"tinted"`. Also sets
 #'   intensity when `intensity` is not given.
 #'
@@ -437,7 +459,7 @@ update_glass_theme <- function(
     pointer_specular = NULL,
     nav_pill = NULL,
     style = NULL,
-    motion = NULL) {
+    motion = NULL, design = NULL, density = NULL, performance = NULL) {
   if (missing(session) || is.null(session)) {
     .glass_need_session("update_glass_theme")
   }
@@ -505,17 +527,6 @@ update_glass_theme <- function(
     style <- match.arg(style, c("default", "clear", "tinted"))
     if (is.null(intensity)) intensity <- .glass_style_intensity(style, NULL)
   }
-  if (is.null(pointer_specular) && is.null(nav_pill) && is.null(motion) &&
-      is.null(style) &&
-      is.null(preset) && is.null(tint) && is.null(primary) && is.null(intensity) &&
-      is.null(material) && is.null(plot_surface) && is.null(ambient_motion) &&
-      is.null(scene) && is.null(flatten) && (is.null(tokens) || !length(tokens)) &&
-      is.null(refraction) && is.null(morph) && is.null(press) &&
-      is.null(scroll_edge) && is.null(minimize_tabs) && is.null(icon_style) &&
-      is.null(floating_sidebar)) {
-    return(invisible(session))
-  }
-
   payload <- list()
   if (!is.null(preset)) payload$preset <- preset
   if (!is.null(tint)) payload$tint <- tint
@@ -538,6 +549,11 @@ update_glass_theme <- function(
   if (!is.null(nav_pill)) payload$nav_pill <- nav_pill
   if (!is.null(style)) payload$style <- style
   if (!is.null(motion)) payload$motion <- motion
+
+  if (!is.null(design)) payload$design <- match.arg(design, c("classic", "adaptive", "minimal"))
+  if (!is.null(density)) payload$density <- match.arg(density, c("auto", "compact", "comfortable"))
+  if (!is.null(performance)) payload$performance <- match.arg(performance, c("auto", "full", "light"))
+  if (!length(payload)) return(invisible(session))
 
   # Dual-channel delivery: structured shinyglass payload + legacy glassPreset
   # string. Some hosts rewrite or drop one channel but not both; the client

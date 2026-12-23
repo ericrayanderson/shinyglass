@@ -72,6 +72,8 @@ reference:
   - glass_theme
   - glass
   - glass_inspect
+  - glass_config
+  - glass_surface
   - update_glass_theme
   - glass_theme_toggle
   - observe_glass_theme_toggle

@@ -30,6 +30,8 @@
     if (!on) clearPointerLit();
   };
   api.setNavPill = function (on) { setFlag("glassNavPill", !!on); };
+  window.addEventListener("shinyglass:preferences", scheduleIos27Motion);
+  document.addEventListener("visibilitychange", scheduleIos27Motion);
   api.setMotion = setMotion;
   api.setStyle = setStyle;
   api._pointerSpecularEnabled = pointerSpecularEnabled;
