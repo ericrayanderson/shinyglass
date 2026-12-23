@@ -32,3 +32,18 @@ test_that("bslib updates preserve idempotence and have a single runtime", {
   expect_equal(sum(names == "shinyglass"), 1)
   expect_equal(sum(names == "bootstrap"), 1)
 })
+
+test_that("unbranded page defaults match Shiny for either Bootstrap version spelling", {
+  appearance <- function(page) {
+    theme <- .glass_bootstrap(glass(page))$theme
+    bslib::bs_get_variables(theme, c("primary", "font-family-base"))
+  }
+  native <- appearance(shiny::fluidPage())
+  expect_equal(appearance(bslib::page_navbar(bslib::nav_panel("Example", "Data"))), native)
+  for (version in list("5", 5)) {
+    expect_equal(appearance(bslib::page_fluid(theme = bslib::bs_theme(version))), native)
+  }
+  custom <- bslib::bs_theme(version = "5", primary = "#006747", base_font = "Georgia")
+  expect_equal(appearance(bslib::page_fluid(theme = custom)),
+               bslib::bs_get_variables(custom, names(native)))
+})

@@ -188,11 +188,12 @@
       display: flow-root;
     }
     // A title only needs to make space for actions on its current page.
-    // A hidden sidebar in a different tab must not narrow the title.
+    // Stop at the layout. In WebKit a selector reaching through it to the
+    // toggle can stay matched after its containing tab becomes inactive.
     body:has(> .sg-nav-host) {
       --sg-title-sidebar: 0px;
       &:has(> :is(.container-fluid,.container) > .tab-content > .tab-pane.active >
-             .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"] > .collapse-toggle) {
+             .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"]) {
         --sg-title-sidebar: 56px;
       }
     }

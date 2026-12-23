@@ -37,6 +37,8 @@ for (const host of ['bslib','navbar']) {
     await expect(bar.locator('button')).toHaveCount(3);
     await expect(bar.getByText('Overview')).toHaveAttribute('aria-current','page');
     await expect(bar.locator('button > i')).toHaveCount(3);
+    // A decoded image can still be clipped by a collapsed host grid row.
+    await expect(page.locator('#trend img')).toBeInViewport({ratio:.75});
     const kpi=page.locator('.value-box-value');
     expect(await kpi.first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(17);
     const ys=await kpi.evaluateAll(items=>items.map(el=>el.getBoundingClientRect().top));
@@ -258,6 +260,7 @@ test('a changing title uses only the room left by visible sidebar buttons',async
   }
   await bar.getByText('About').tap();
   await expect(toggle).toBeHidden();
+  await expect.poll(()=>title.evaluate(el=>getComputedStyle(el).getPropertyValue('--sg-title-sidebar').trim())).toBe('0px');
   await expect.poll(lines).toBe(1);
   await page.screenshot({path:info.outputPath('title-without-sidebar.png')});
   await title.evaluate(n=>n.textContent='Öffentliche Verkehrsmittel im Zentrum');

@@ -203,8 +203,15 @@
       body:has(> nav.sg-nav-host) > :is(.container-fluid,.container) > .tab-content >
         .tab-pane > .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"],
       body.bslib-page-sidebar:has(> div.navbar .bslib-page-title) > .bslib-sidebar-layout[data-collapsible-mobile="true"] {
-        // bslib creates a dedicated toggle row only below Bootstrap sm.
-        @media (max-width:575.98px) { grid-template-rows: 0 1fr; }
+        // With the button in the title row, both columns share a single
+        // track. In bslib 0.6 and 0.7 row one contains the app. Since 0.8
+        // that row is reserved for the button and the app uses row two.
+        @media (max-width:575.98px) {
+          grid-template-rows: 1fr;
+          > .main, > .sidebar { grid-row: 1 / 2; }
+          // Older hosts reserve the button's height as top padding.
+          > .main { --_toggle-collective-height: var(--sg-inset); }
+        }
         @media (min-width:576px) {
           > .main { padding-inline: var(--sg-step) !important; }
         }

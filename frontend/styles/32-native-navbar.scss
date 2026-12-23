@@ -41,6 +41,8 @@
       flex-wrap: wrap;
       align-items: center;
       row-gap: .125rem;
+      // bslib 0.6 sets both physical sides to 5px with !important.
+      &.nav-underline > li > a { padding-inline: var(--bs-navbar-nav-link-padding-x) !important; }
       > li > a, > .nav-item > .nav-link {
         padding: .59rem var(--bs-navbar-nav-link-padding-x);
         @media (any-pointer: coarse) {

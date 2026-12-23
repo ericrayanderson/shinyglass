@@ -37,7 +37,6 @@ test_that("starter paths never overwrite user files or select arbitrary code", {
 })
 
 test_that("the launcher creates a Shiny app in both modes", {
-  skip_if_not_installed("bslib", "0.6.2")
   expect_s3_class(glass_demo("weather"), "shiny.appobj")
   expect_s3_class(glass_demo("weather", plain = TRUE), "shiny.appobj")
 })
