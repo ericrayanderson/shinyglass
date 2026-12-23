@@ -17,9 +17,9 @@ plot files and the hosted demo projects.
    For the publication date in `cran-comments.md`, use the page's **Published**
    field or `Date/Publication` in the published source package. The date in
    `CRAN-SUBMISSION` records the earlier upload.
-3. Reproduce the local checks below with the package dependencies, devtools,
-   spelling, urlchecker, a working LaTeX installation and qpdf. Run from the
-   repository root. The tarball goes in the parent directory.
+3. Reproduce the local checks below with the current R release, the package
+   dependencies, devtools, spelling, urlchecker, HTML Tidy, LaTeX and qpdf.
+   Run from the repository root. The tarball goes in the parent directory.
 
 ```sh
 Rscript -e 'devtools::document()'
@@ -35,8 +35,10 @@ R CMD check --as-cran ../shinyglass_1.0.0.tar.gz
 qpdf --check shinyglass.Rcheck/shinyglass-manual.pdf
 ```
 
-4. Inspect the check log, package size and files in the archive. Verify the
-   source build starts from a clean checkout. If the time service is
+4. Inspect the check log, package size and files in the archive. Check that
+   both HTML and PDF manual validation ran and passed. R can skip HTML
+   validation when Tidy is unavailable. Verify the source build starts
+   from a clean checkout. If the time service is
    unreachable, compare the file timestamps in the archive to a separate
    present UTC clock. Record the actual check results and test environments
    in `cran-comments.md`. Refresh the count of recent updates if it changes.

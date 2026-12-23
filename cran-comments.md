@@ -9,20 +9,22 @@ and minimum dependency versions.
 
 ## Test environments
 
-* Debian 13, R 4.5.0, source build with the PDF manual
+* Debian 13, R 4.6.2 and 4.5.0, source build with the PDF manual
 * GitHub Actions on Ubuntu (R release, devel and oldrel), macOS and
   Windows (R 4.5)
 
 ## R CMD check --as-cran
 
-0 errors, 0 warnings and 2 local notes.
+0 errors, 0 warnings and 1 NOTE on R 4.6.2.
 
 * The incoming check reports seven updates in the preceding six months.
   The last CRAN version was published on 2 November 2026. This submission
   groups the new interface, compatibility changes and documentation into
   one major update.
-* R could not verify the current time using its external clock services.
-  An independent UTC check found no future timestamps in the source archive.
+
+On R 4.5.0, the same archive had one additional NOTE because R could not
+reach its external clock services. The timestamp check passed on R 4.6.2.
+An independent UTC check also found no future timestamps.
 
 ## Reverse dependencies
 
