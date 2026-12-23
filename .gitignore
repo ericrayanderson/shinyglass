@@ -32,3 +32,6 @@ playwright-report/
 Rplots.pdf
 frontend/dist/
 device-results/
+
+# Staged from existing package assets with tools/studio.py
+pkgdown/assets/designer/engine/

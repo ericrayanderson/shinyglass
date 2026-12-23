@@ -25,7 +25,7 @@ for (const name of ['../../frontend/delivery/lens-loader.js','shiny-glass.js', '
 }
 const website = '../../../pkgdown/';
 const webSources = fs.readdirSync(website,{recursive:true})
-  .filter(file => /[.](js|css)$/.test(file))
+  .filter(file => !file.includes('engine/') && /[.](js|css)$/.test(file))
   .map(file => website + file);
 for (const path of webSources.filter(file => file.endsWith('.js'))) {
   const reports = await js.lintText(fs.readFileSync(path,'utf8'));

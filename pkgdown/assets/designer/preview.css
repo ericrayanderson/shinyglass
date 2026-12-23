@@ -1,0 +1,61 @@
+/* Layout only. The package supplies the controls, material and typography. */
+body { padding-bottom:max(18px,var(--sg-nav-height,0px)); overflow-wrap:anywhere }
+main { margin:0 auto; padding-inline:clamp(.65rem,2.1vw,1.3rem); max-width:1180px }
+.navbar .container-fluid { justify-content:flex-start }
+.navbar .nav { flex-direction:row; flex-wrap:wrap }
+.navbar-collapse { flex-basis:auto; min-width:0 }
+.navbar button { padding-inline:.75rem }
+svg.sg-icon {
+  width:1.3em; height:1.3em; color:inherit; stroke:currentColor; fill:none;
+  stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; vertical-align:middle;
+}
+.nav-link svg { margin-right:.38em }
+.art { position:relative; isolation:isolate }
+#view {
+  display:block; width:100%; min-height:195px; max-height:360px; height:auto;
+  object-fit:cover; border-radius:var(--sg-radius);
+}
+#place .sg-toolbar {
+  position:absolute; left:12px; top:12px; gap:0; flex-wrap:nowrap; padding:.2rem;
+  max-width:calc(100% - 24px); border-radius:1.65rem;
+}
+#place .sg-toolbar button { min-width:44px; min-height:44px; padding:6px 10px }
+#save svg { margin-right:6px }
+#save[aria-pressed="true"] svg { fill:currentColor }
+.place-grid {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(248px,40%);
+  gap:var(--sg-pad); margin-block:var(--sg-pad); align-items:start;
+}
+.description { padding:var(--sg-pad) }
+.description h1 { line-height:1.15; margin:0 }
+.description p { font-size:1.0625rem; line-height:1.5; margin:.65rem 0 0 }
+#distance { font-size:1rem; color:var(--sg-muted); font-variant-numeric:tabular-nums }
+#visit, #place .form-group { width:100%; max-width:100% }
+#samples {
+  min-height:270px; display:grid; place-items:center; border-radius:var(--sg-radius);
+  padding:clamp(12px,4vw,32px);
+  background:url(engine/canyon.svg) center/cover;
+}
+#samples.neutral { background:var(--sg-paper) }
+#sample { width:min(100%,22rem) }
+#sample p { font-size:1.0625rem; margin:0 }
+#material-name { font-size:1.45rem; font-weight:650 }
+.chooser,#recipe { margin:1rem auto; max-width:32rem }
+#recipe { overflow-wrap:anywhere }
+#recipe code { color:inherit }
+#type .card { margin-bottom:var(--sg-pad) }
+#type small { color:var(--sg-muted) }
+#metrics {
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:var(--sg-step);
+  margin:0; font-size:.9375rem;
+}
+#metrics dd { text-align:right; margin:0; font-variant-numeric:tabular-nums }
+@media (max-width:595px) {
+  .place-grid { grid-template-columns:minmax(0,1fr) }
+  .description { padding:0 .7rem }
+  .navbar:not(.sg-nav-host) .nav-link svg { display:none }
+}
+@media(max-width:349px) {
+  #place .sg-toolbar { left:8px; top:8px; max-width:calc(100% - 16px) }
+  #place .sg-toolbar button { padding-inline:6px }
+}

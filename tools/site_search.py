@@ -8,6 +8,15 @@ SITE = ROOT / "docs"
 
 
 def records(site, base):
+    yield {
+        "dir": "Designer",
+        "path": base + "/designer/index.html",
+        "id": "settings",
+        "title": "Theme designer",
+        "previous_headings": "",
+        "what": "Theme designer",
+        "text": "Profiles logo import export color accent palette materials type spacing code R Python",
+    }
     apps = json.loads((site / "gallery/starters.json").read_text(encoding="utf-8"))
     for app in apps["apps"]:
         yield {

@@ -12,6 +12,7 @@ name: pkgdown
 jobs:
   pkgdown:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     concurrency:
       group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
     permissions:
@@ -29,6 +30,7 @@ jobs:
           use-public-rspm: true
 
       - uses: r-lib/actions/setup-r-dependencies@v2
+        timeout-minutes: 25
         with:
           extra-packages: any::pkgdown, local::.
           needs: website
@@ -37,8 +39,10 @@ jobs:
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}
 
-      - name: Index app downloads
-        run: python tools/site_search.py
+      - name: Prepare the designer and index app downloads
+        run: |
+          python tools/studio.py --site docs
+          python tools/site_search.py
 
       - name: Deploy to GitHub Pages
         if: github.event_name != 'pull_request'

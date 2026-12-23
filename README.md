@@ -83,7 +83,7 @@ the browser exposes them.
 
 ## Explore
 
-- [Interface design](https://ericrayanderson.github.io/shinyglass/articles/interface.html) and [theming](https://ericrayanderson.github.io/shinyglass/articles/theming.html)
+- [Theme designer](https://ericrayanderson.github.io/shinyglass/designer/index.html) and [interface design](https://ericrayanderson.github.io/shinyglass/articles/interface.html) and [theming](https://ericrayanderson.github.io/shinyglass/articles/theming.html)
 - [Starter projects](https://ericrayanderson.github.io/shinyglass/articles/starters.html) and [data displays](https://ericrayanderson.github.io/shinyglass/articles/analytics.html)
 - [Compatibility](https://ericrayanderson.github.io/shinyglass/articles/compatibility.html), [accessibility](https://ericrayanderson.github.io/shinyglass/articles/accessibility.html) and [performance](https://ericrayanderson.github.io/shinyglass/articles/performance.html)
 - [Browser test results](https://ericrayanderson.github.io/shinyglass/quality/index.html), [reference](https://ericrayanderson.github.io/shinyglass/reference/index.html) and [release notes](https://ericrayanderson.github.io/shinyglass/news/index.html)

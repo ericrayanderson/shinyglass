@@ -68,6 +68,7 @@ The public previews use lossless WebP versions of the Chromium captures.
 The README uses three original PNGs from the same run. For text-only
 catalog updates run `python tools/gallery.py` without the capture flag.
 
+Run `python tools/studio.py` from the root to stage the preview assets.
 Run `RUN_DOCS=1 npx playwright test docs.spec.js` in
 `inst/scripts/browser` to check the previews, actual downloads, copy
 controls and keyboard access. To preview the site with search, run
