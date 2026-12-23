@@ -1,0 +1,26 @@
+Package: shinyglassviz
+Type: Package
+Title: Appearance-Aware Plot Rendering for 'shinyglass'
+Version: 1.0.0
+Authors@R: person("Eric", "Anderson", email = "eric.ray.anderson@gmail.com",
+                  role = c("aut", "cre", "cph"))
+Description: Render base graphics and 'ggplot2' plots using the light or
+    dark appearance of the current 'shiny' session. Save plots to solid
+    PNG, PDF or SVG files using the same colors without changing global
+    plotting defaults.
+License: GPL-3
+Encoding: UTF-8
+URL: https://github.com/ericrayanderson/shinyglass
+BugReports: https://github.com/ericrayanderson/shinyglass/issues
+Imports:
+    graphics,
+    grDevices,
+    shiny (>= 1.8.0),
+    shinyglass (>= 0.6.0.9000),
+    tools
+Suggests:
+    ggplot2 (>= 3.4.0),
+    png,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.2

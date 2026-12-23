@@ -29,6 +29,8 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
+    if (process.env.RUN_VIZ) servers.push({command:'Rscript viz-host.R',
+      url:'http://127.0.0.1:4266',timeout:90000});
     if (process.env.RUN_PREVIEW) {
       servers.push({command:'Rscript -e "shinyglass::glass_preview(\'preview\', port=4264, launch.browser=FALSE)"',
         url:'http://127.0.0.1:4264',timeout:90000});

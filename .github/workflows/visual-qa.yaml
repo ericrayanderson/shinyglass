@@ -506,8 +506,13 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::ellmer, local::.
+          extra-packages: any::ellmer, any::ggplot2, any::png, any::testthat, local::.
           needs: install
+      - name: Check the optional R plotting companion
+        run: |
+          R CMD build --no-manual extras/shinyglassviz
+          R CMD check --no-manual shinyglassviz_*.tar.gz
+          R CMD INSTALL shinyglassviz_*.tar.gz
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -530,6 +535,10 @@ jobs:
           RUN_PROJECTS: '1'
           RUN_PREVIEW: '1'
           RUN_DIAGNOSTICS: '1'
+      - run: npx playwright test viz.spec.js --output=plot-results
+        working-directory: inst/scripts/browser
+        env:
+          RUN_VIZ: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -537,3 +546,4 @@ jobs:
           path: |
             inst/scripts/browser/test-results/
             inst/scripts/browser/project-results/
+            inst/scripts/browser/plot-results/
