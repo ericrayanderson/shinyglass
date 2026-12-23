@@ -316,7 +316,7 @@
   }
   function sheet(aside) {
     if (!phone.matches || options.sidebar !== "sheet" || !aside.showPopover ||
-        aside.hidden || aside.hasAttribute("popover") || !aside.getClientRects().length ||
+        aside.hidden || aside.closest("[data-glass-no-mobile],[data-sg-material=plain]") || aside.hasAttribute("popover") || !aside.getClientRects().length ||
         !aside.parentElement.matches('.bslib-sidebar-layout[data-collapsible-mobile="true"]:not(.sidebar-collapsed)')) return;
     const toggle = aside.parentElement.querySelector(":scope > .collapse-toggle");
     if (!toggle || !toggle.getClientRects().length) return;
@@ -387,7 +387,7 @@
     if (drawer && !phone.matches) release(false);
     const selector = '.bslib-sidebar-layout[data-collapsible-mobile="true"][data-collapsible-desktop="true"]';
     doc.querySelectorAll(selector).forEach(layout => {
-      if (layout.closest("[data-glass-no-mobile]") ||
+      if (layout.closest("[data-glass-no-mobile],[data-sg-material=plain]") ||
           !["closed","close"].includes(layout.dataset.openMobile)) return;
       const instance = sidebar.getInstance(layout);
       if (!instance || typeof instance.toggle !== "function") return;
@@ -454,6 +454,8 @@
     // navigation and host application gestures are left alone.
     if (!config) selector = "body > nav.navbar .navbar-nav";
     options = config ? config.dataset : {navigation:"auto",sidebar:"sheet"};
+    root.classList.toggle("sg-sidebar-sheets",options.sidebar === "sheet" &&
+      typeof HTMLElement.prototype.showPopover === "function");
     refresh();
     // A fresh 576–767px window uses bslib's desktop defaults, even though
     // the page has already adopted a compact navigation bar.

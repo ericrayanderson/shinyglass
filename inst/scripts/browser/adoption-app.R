@@ -124,6 +124,19 @@ ui <- function(request) {
       tabPanel("Filters", filters(), icon = icon("sliders"))
     ))
   }
+  if (host %in% c("right", "stay", "optout")) {
+    content <- page_sidebar(
+      lang = "en", title = "Air quality",
+      sidebar = sidebar(filters(), position = "right", open = list(desktop = "open", mobile = "closed")),
+      if (host == "stay") glass_mobile(sidebar = "inline"),
+      summary_view()
+    )
+    if (host == "optout") {
+      content <- htmltools::tagQuery(content)$find(".bslib-sidebar-layout")$
+        addAttrs("data-glass-no-mobile" = "")$allTags()
+    }
+    return(content)
+  }
   if (host == "sidebar") {
     return(page_sidebar(lang = "en", title = "Air quality", sidebar = sidebar(filters()), summary_view()))
   }
