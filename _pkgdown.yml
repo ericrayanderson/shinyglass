@@ -39,6 +39,8 @@ navbar:
     articles:
       text: Articles
       menu:
+        - text: Data displays and brand colors
+          href: articles/analytics.html
         - text: Theming and light/dark
           href: articles/theming.html
         - text: Migrating to 0.5.0
@@ -151,10 +153,28 @@ reference:
   - glass_timeline
   - glass_status_badge
 
+- title: Analytics
+  contents:
+  - glass_palette
+  - scale_color_glass
+  - scale_fill_glass
+  - glass_map_options
+  - reactable_theme_glass
+  - highcharter_glass
+  - echarts4r_glass
+  - ggiraph_glass
+
+- title: Brand
+  contents:
+  - glass_brand
+  - glass_export_tokens
+  - glass_import_tokens
+
 articles:
 - title: Guides
   contents:
   - theming
+  - analytics
   - migrating
   - compatibility
   - shinyreact

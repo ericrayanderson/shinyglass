@@ -1,0 +1,74 @@
+---
+title: "Data displays and brand colors"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Data displays and brand colors}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+Use an opaque chart surface when marks must look the same over photographs,
+gradients and plain backgrounds. Keep a separate input for data filters.
+Inside a render expression, pass `input = input` so a change of light or dark
+appearance invalidates the chart. Changing glass intensity alone should
+leave the visualization intact.
+
+```{r}
+library(shinyglass)
+glass_palette(5)
+glass_palette(5, "diverging", "dark")
+glass_brand("#006747")
+```
+
+Use the same series order across panels. Add labels, symbols or line
+patterns for people who cannot distinguish the colors. For a diverging
+chart, center the limits on the meaningful reference value.
+
+```{r, eval=FALSE}
+output$chart <- shiny::renderPlot({
+  ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg, color = factor(cyl),
+                                       shape = factor(cyl))) +
+    ggplot2::geom_point(size = 3) +
+    scale_color_glass(input = input) +
+    theme_glass(input = input, surface = "opaque")
+})
+```
+
+## Interactive outputs
+
+| Library | Usage |
+|---|---|
+| Plotly | `plotly_glass(p, input = input, surface = "opaque")` |
+| Highcharts | `highcharter_glass(hc, input = input)` |
+| ECharts | `echarts4r_glass(e, input = input)` |
+| Interactive SVG | `ggiraph_glass(g, input = input)` |
+| Tables | `gt_theme_glass(tbl, input = input, surface = "opaque")` |
+| React tables | `reactable::reactable(df, theme = reactable_theme_glass(input = input))` |
+| DataTables | `DT::datatable(df, options = dt_options_glass(scroll_x = TRUE))` |
+| Leaflet | `do.call(leaflet::popupOptions, glass_map_options("leaflet"))` |
+| MapLibre | `do.call(mapgl::popup_style, glass_map_options("mapgl", input = input))` |
+
+Map settings apply to the popup. Choose the tile provider, attribution
+and data layer colors separately. Each adapter uses the optional package
+for that output. No network request is needed to calculate the colors.
+
+## Branding
+
+Supply a local PNG path to `glass_brand()` to extract a candidate accent,
+or start from a hex value. Use the original for large marks, the adjusted
+text on the measured background and the matching ink on solid buttons.
+Contrast depends on the final rendered backdrop.
+
+```{r}
+brand <- glass_brand("#007AFF", background = "#FFFFFF")
+brand$ratio
+tokens <- list(primary = brand$primary, "on-primary" = brand$on_primary)
+json <- glass_export_tokens(tokens, format = "figma")
+glass_import_tokens(json)
+```
+
+The design exchange uses flat Tokens Studio values. Pass the JSON text
+to the importer directly. Custom properties containing URLs are excluded
+from import. To print the page, use `glass_flatten()` or the browser print
+stylesheet. Export plots with an opaque theme, explicit dimensions and
+a legend that remains understandable without hover.

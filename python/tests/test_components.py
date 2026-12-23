@@ -43,3 +43,11 @@ def test_component_bounds():
         g.glass_legend(["R"], ["#bad;position:absolute"])
     with pytest.raises(ValueError):
         g.glass_sparkline([0, float("nan")])
+
+
+def test_chart_palette():
+    assert g.glass_palette(3, "diverging")[1] == "#F0F1F3"
+    assert g.glass_palette(2, "sequential", reverse=True) == ["#142654", "#E6F5FA"]
+    assert len(set(g.glass_palette(8))) == 8
+    with pytest.raises(ValueError):
+        g.glass_palette(9)

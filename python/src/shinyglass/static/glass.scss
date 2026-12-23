@@ -7815,3 +7815,42 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 @media print {
   .sg-toolbar,.sg-dock,.sg-tabbar,.sg-toast,.sg-dialog-host,.sg-filters { display: none !important; }
 }
+
+// Widget data, selection and attribution remain under the widget's control.
+:root[data-glass-preset] {
+  :is(.maplibregl-popup-content,.mapboxgl-popup-content,.sg-map-popup .leaflet-popup-content-wrapper,
+      .leaflet-tooltip,.highcharts-tooltip-box,.maplibregl-ctrl-group,.mapboxgl-ctrl-group) {
+    background: var(--sg-paper);
+    color: var(--sg-ink);
+    border: 1px solid var(--sg-line);
+    border-radius: var(--sg-inner);
+    box-shadow: var(--sg-float);
+  }
+  :is(.maplibregl-popup-close-button,.mapboxgl-popup-close-button) {
+    min-width: var(--sg-touch);
+    min-height: var(--sg-touch);
+    color: var(--sg-ink);
+  }
+  .sg-map-popup .leaflet-popup-tip { background: var(--sg-paper); }
+  .js-plotly-plot .modebar-group { background: var(--sg-paper) !important; }
+  .js-plotly-plot .modebar-btn path { fill: var(--sg-muted); }
+  .js-plotly-plot .modebar-btn:is(:hover,:focus-visible,.active) path { fill: var(--sg-ink); }
+  :is(.rt-table,.gt_table,.dt-container,.dataTables_wrapper) {
+    font-variant-numeric: tabular-nums;
+    max-width: 100%;
+  }
+  :is(.dt-scroll-body,.dataTables_scrollBody,.rt-table,.gt_table):focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: -3px;
+  }
+}
+@media print {
+  :is(.modebar,.dt-paging,.dt-search,.rt-pagination,.leaflet-control-zoom) { display: none !important; }
+  :is(.gt_table,.rt-table,.dataTable) {
+    color: black !important;
+    background: white !important;
+    print-color-adjust: exact;
+    tr { break-inside: avoid; }
+    thead { display: table-header-group; }
+  }
+}
