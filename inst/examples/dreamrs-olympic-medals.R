@@ -1,5 +1,5 @@
 # dreamRs Olympic medals explorer with shinyglass.
-# Source: https://github.com/dreamRs/shinyapps/tree/main/olympic-medals
+# Source: https://github.com/dreamRs/shinyapps/tree/master/olympic-medals
 #
 # Run:
 #   Rscript inst/examples/dreamrs-olympic-medals.R

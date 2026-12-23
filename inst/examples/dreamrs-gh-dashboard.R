@@ -1,5 +1,5 @@
 # dreamRs GitHub dashboard with shinyglass.
-# Source: https://github.com/dreamRs/shinyapps/tree/main/gh-dashboard
+# Source: https://github.com/dreamRs/shinyapps/tree/master/gh-dashboard
 #
 # Run:
 #   Rscript inst/examples/dreamrs-gh-dashboard.R

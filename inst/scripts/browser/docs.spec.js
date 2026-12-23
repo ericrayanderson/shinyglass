@@ -173,9 +173,19 @@ test('designer changes the running app and generates both launchers',async({page
   await expect(page.locator('#code')).toContainText('motion=False');
   await expect(page.locator('#code')).toContainText('intensity=0.59');
   await page.keyboard.press('Escape');
+  // Switching the mobile runtime reloads the frame. An empty document also
+  // has zero tabs, so wait for the new preview before checking its controls.
+  const readyWithMobile=enabled=>expect.poll(()=>page.locator('#app').evaluate(frame=>{
+    const doc=frame.contentDocument;
+    if(doc?.readyState==='complete' && frame.contentWindow.shinyglass?.getState) {
+      return doc.documentElement.dataset.glassMobile;
+    }
+  })).toBe(String(enabled));
   await page.locator('#mobile').uncheck();
+  await readyWithMobile(false);
   await expect(tabs).toHaveCount(0);
   await page.locator('#reset').click();
+  await readyWithMobile(true);
   await expect(tabs).toHaveCount(3);
   expect(errors).toEqual([]);
 });
@@ -295,3 +305,54 @@ test('design downloads reflect the preview and include the local component kit',
     expect(kit).toContain(file);
   }
 });
+
+for (const scheme of ['light','dark']) {
+  test('community examples use the published profiles in '+scheme,async({page},info)=>{
+    const errors=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.clip=text;}}});
+    });
+    await page.emulateMedia({colorScheme:scheme});
+    await page.goto(base+'community/#ratp-traffic');
+    await expect(page.locator('#ratp-traffic')).toBeInViewport();
+    await expect(page.getByRole('radio',{name:scheme})).toBeChecked();
+    const folder=path.join(__dirname,'../../../pkgdown/assets/community');
+    const cases=require(path.join(folder,'examples.json'));
+    await expect(page.getByRole('article')).toHaveCount(cases.length);
+    for(const item of cases) {
+      const name=item.profile+'.json';
+      const original=fs.readFileSync(path.join(folder,'presets',name),'utf8');
+      const hash=await page.locator('#'+item.app+' .customize').evaluate(n=>n.hash);
+      expect(JSON.parse(decodeURIComponent(hash.split('=')[1]))).toEqual(JSON.parse(original));
+      expect(await download(page,'#'+item.app+' .save',name)).toBe(original);
+      await expect(page.locator('#profile')).toHaveValue(name);
+      await expect(page.locator('#example')).toContainText('file = "'+name+'"');
+      for (const [device,size] of [['desktop',1280],['phone',390]]) {
+        const picture=page.locator('#'+item.app+' .'+device+' img');
+        await expect(picture).toHaveAttribute('src',base+'community/images/'+item.app+'-'+size+'-'+scheme+'.png');
+        await expect.poll(()=>picture.evaluate(n=>n.naturalWidth)).toBe(size);
+      }
+    }
+    await page.locator('#profile').selectOption('ink.json');
+    await page.getByRole('radio',{name:'Python'}).check();
+    await expect(page.locator('#example')).toContainText('glass_import_profile(file="ink.json")');
+    await page.locator('#copy').click();
+    await expect.poll(()=>page.evaluate(()=>window.clip)).toBe(await page.locator('#example').textContent());
+    for (const width of [1280,960,390,320]) {
+      await fit(page,width);
+      await page.evaluate(()=>window.scrollTo(0,0));
+      if (width===1280 || width===390) {
+        await page.screenshot({path:info.outputPath('community-'+width+'.png'),animations:'disabled'});
+        await audit(page,info,'community-'+scheme+'-'+width);
+      }
+    }
+    const appearance=scheme==='light'?'dark':'light';
+    await page.getByRole('radio',{name:appearance}).check();
+    await expect(page.locator('#ratp-traffic .phone img')).toHaveAttribute('src',new RegExp(appearance+'[.]png$'));
+    await page.locator('#ratp-traffic .customize').click();
+    const preview=page.frameLocator('#app');
+    await expect(preview.locator('html')).toHaveAttribute('data-glass-primary',/#007763/i);
+    expect(errors).toEqual([]);
+  });
+}

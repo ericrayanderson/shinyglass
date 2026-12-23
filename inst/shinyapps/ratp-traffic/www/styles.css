@@ -1,5 +1,5 @@
 
-/* Styles for metro map app */
+/* Styles for metro map app. Adapted by shinyglass on 2026-12-23. */
 
 .map-container {
   position: fixed;
@@ -31,12 +31,12 @@ h3 {
   text-overflow: ellipsis;
 }
 
-.navbar-header {
-  margin-left: 8.33% !important;
+@media (min-width: 992px) {
+  body > nav.navbar > .container-fluid { width: 83.333%; }
 }
 
 .bg-navy {
-  background-color: #18bc9c !important;
+  background-color: #007763 !important;
 }
 
 .small-box .icon-large {
@@ -44,33 +44,33 @@ h3 {
 }
 
 .box.box-primary {
-    border-top-color: #18bc9c !important;
+    border-top-color: #007763 !important;
 }
 
 .box.box-solid.box-primary {
-  border: 1px solid #18bc9c !important;
+  border: 1px solid #007763 !important;
 }
 
 .box.box-solid.box-primary>.box-header {
   color: #fff; 
-  background: #18bc9c !important; 
-  background-color: #18bc9c !important;
+  background: #007763 !important;
+  background-color: #007763 !important;
 }
 
 .nav-tabs-custom>.nav-tabs>li.active {
-  border-top-color: #18bc9c !important;
+  border-top-color: #007763 !important;
 }
 
 .box.box-solid.box-success>.box-header {
     color: #fff;
-    background: #18bc9c !important;
-    background-color: #18bc9c !important;
+    background: #007763 !important;
+    background-color: #007763 !important;
 }
 
 
 .checkbox-bs-success input[type="checkbox"]:checked + label::before, .checkbox-bs-success input[type="radio"]:checked + label::before {
-    background-color: #18bc9c !important;
-    border-color: #18bc9c !important;
+    background-color: #007763 !important;
+    border-color: #007763 !important;
 }
 
 
@@ -81,3 +81,38 @@ h3 {
   background-size: 156px 100px;
 }
 
+
+/* Keep the route colors intact over the light schematic background. */
+#carte.leaflet-container { background: #f7f7fa; color: #182626; }
+#carte.leaflet-container .leaflet-control-attribution a[href] { color: #005a4a; }
+#carte .leaflet-control-search { color-scheme: light; }
+#carte .leaflet-control-search .search-input { color: #182626; }
+#carte .leaflet-control-search a { color: #005a4a; }
+#carte .leaflet-control-search a:focus-visible {
+  outline: 3px solid #005a4a;
+  outline-offset: 2px;
+}
+.metro-layers {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: .6rem 1rem;
+  margin-block: .6rem;
+}
+.metro-layers .form-group { flex: 1 1 12rem; margin: 0; }
+.metro-layers #map_note { flex: 2 1 12rem; font-size: .9rem; margin-bottom: .3rem; }
+:root[data-glass-design="adaptive"] .small-box.bg-navy {
+  border-radius: 1.25rem;
+  padding: .5rem;
+  color: white;
+}
+:root[data-glass-design="adaptive"] .small-box h3 {
+  font-size: clamp(1.25rem, 2.1vw, 1.9rem);
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+:root[data-glass-design="adaptive"] .small-box .icon-large { opacity: .38; }
+:root[data-glass-design="adaptive"] .box.box-solid.box-primary > .box-header {
+  border-radius: 1.25rem 1.25rem 0 0;
+}
+:root[data-glass-design="adaptive"] .bootstrap-select .btn-success { background: #007763; }

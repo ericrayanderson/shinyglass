@@ -1,0 +1,26 @@
+[
+  {
+    "app": "tdb-naissances",
+    "title": "Births in France",
+    "profile": "ink",
+    "color": "Ink blue",
+    "summary": "The original bslib theme keeps its Poppins type and deep blue accent. A sidebar list becomes a compact row of tabs on a phone.",
+    "alt": "French dashboard showing birth counts, a time series and a chart by year"
+  },
+  {
+    "app": "olympic-medals",
+    "title": "Summer medals",
+    "profile": "bronze",
+    "color": "Bronze",
+    "summary": "This adaptation adds a responsive chart, filter controls and a desktop phone preview. The preset keeps the plot on a solid background over a warm sky.",
+    "alt": "Medals by country with sport and edition filters above a horizontal bar chart"
+  },
+  {
+    "app": "ratp-traffic",
+    "title": "Paris metro",
+    "profile": "transit",
+    "color": "Transit green",
+    "summary": "The launcher adds navigation to this Bootstrap 3 app. The map now draws the original routes from local data. Street layers are optional.",
+    "alt": "Interactive metro map with route filters and station traffic totals"
+  }
+]

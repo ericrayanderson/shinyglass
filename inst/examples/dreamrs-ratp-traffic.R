@@ -1,5 +1,5 @@
 # dreamRs Paris metro traffic dashboard with shinyglass.
-# Source: https://github.com/dreamRs/shinyapps/tree/main/ratp-traffic
+# Source: https://github.com/dreamRs/shinyapps/tree/master/ratp-traffic
 #
 # Run:
 #   Rscript inst/examples/dreamrs-ratp-traffic.R

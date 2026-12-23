@@ -53,7 +53,7 @@ graph_profil_hor <- function(data,
     bb_barchart(mapping = bbaes(x = TRNC_HORR, y = VALD), color = col) %>% 
     bb_y_grid(show = TRUE) %>%
     bb_grid(front = TRUE) %>% 
-    bb_x_axis(tick = list(multiline = FALSE)) %>% 
+    bb_x_axis(tick = list(multiline = FALSE, culling = list(max = 6))) %>%
     bb_y_axis(
       show = jour == "vacances",
       inner = TRUE,
@@ -73,7 +73,6 @@ graph_profil_hor <- function(data,
         paste0(
           "function(d, defaultTitleFormat, defaultValueFormat, color) { 
           var lib = ['0h - 2h','2h-  4h','4h - 6h','6h - 8h','8h - 10h','10h - 12h','12h - 14h','14h - 16h','16h - 18h','18h - 20h','20h - 22h','22h - 0h'];
-          //console.log(d); 
           d3.formatDefaultLocale({'decimal': ',',
           'thousands': '\u00a0',
           'grouping': [3],
@@ -84,7 +83,7 @@ graph_profil_hor <- function(data,
         )
       ),
       position = htmlwidgets::JS(
-        "function(data, width, height, element) {console.log(element) ; return {top: 0, right: 100};}"
+        "function() { return {top: 0, right: 100}; }"
       )
     ) %>% 
     bb_legend(show = FALSE) %>% 

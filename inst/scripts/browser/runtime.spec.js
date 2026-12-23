@@ -504,3 +504,38 @@ test('body ink clears 4.5 over extreme photo and mesh brightness settings',async
   }
   expect(Math.min(...Object.values(limits)),JSON.stringify(limits)).toBeGreaterThanOrEqual(4.5);
 });
+
+test('mixed Bootstrap 3 widgets keep readable labels and original series colors',async({page})=>{
+  await page.setContent(`<!doctype html>
+    <html data-sg-bootstrap="3" data-glass-design="adaptive" data-glass-preset="light">
+      <style>
+        .box-header{color:#444} .list-group-item{background-color:white}
+        .list-group-item-success{color:#184e1f;background-color:#cfefdd}
+        .bb .bb-axis text,.bb .bb-title{fill:black}
+      </style>
+      <div class="box"><div class="box-header">Departures</div>
+        <div class="list-group">
+          <div class="list-group-item">Arrival</div>
+          <div class="list-group-item list-group-item-success">On time</div>
+        </div>
+      </div>
+      <div class="billboarder bb"><svg>
+        <text class="bb-title">Passengers</text>
+        <g class="bb-axis"><text>11 am</text></g>
+        <path class="bb-bar" fill="#007763" d="M0 0h20v20h-20z"/>
+      </svg></div>
+    </html>`);
+  await page.addStyleTag({path:path.resolve(__dirname,'../../css-overlay/overlay.css')});
+  for (const mode of ['light','dark','light']) {
+    await page.evaluate(m=>document.documentElement.dataset.glassPreset=m,mode);
+    const ink=mode==='dark'?'rgb(247, 247, 250)':'rgb(22, 22, 24)';
+    await expect(page.locator('.box-header')).toHaveCSS('color',ink);
+    const item=page.locator('.list-group-item').first();
+    await expect(item).toHaveCSS('background-color',mode==='dark'?'rgb(28, 28, 30)':'rgb(255, 255, 255)');
+    await expect(item).toHaveCSS('color',ink);
+    await expect(page.locator('.list-group-item-success')).toHaveCSS('background-color','rgb(207, 239, 221)');
+    await expect(page.locator('.bb-title')).toHaveCSS('fill',ink);
+    await expect(page.locator('.bb-axis text')).toHaveCSS('fill',ink);
+    await expect(page.locator('.bb-bar')).toHaveCSS('fill','rgb(0, 119, 99)');
+  }
+});

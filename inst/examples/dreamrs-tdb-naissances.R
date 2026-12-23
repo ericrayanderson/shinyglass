@@ -1,5 +1,5 @@
 # dreamRs French births dashboard with shinyglass.
-# Source: https://github.com/dreamRs/shinyapps/tree/main/tdb-naissances
+# Source: https://github.com/dreamRs/shinyapps/tree/master/tdb-naissances
 #
 # Run:
 #   Rscript inst/examples/dreamrs-tdb-naissances.R

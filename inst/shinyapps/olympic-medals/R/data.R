@@ -38,7 +38,7 @@ filter_medal_type <- function(data, medal_type_v) {
 medal_calc <- function(data) {
   rtn_x <- data %>%
     group_by(country_name, medal_type) %>%
-    summarise(n_medal = n()) %>%
+    summarise(n_medal = n(), .groups = "drop_last") %>%
     mutate(n_tot = sum(n_medal)) %>%
     arrange(-n_tot) %>%
     ungroup()

@@ -10436,3 +10436,34 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .vscomp-search-container input { background: transparent; color: inherit; }
   }
 }
+
+// Standalone AdminLTE boxes can appear in a plain navbarPage(), outside
+// .content-wrapper. Preserve deliberately colored headers and list items.
+:root[data-sg-bootstrap][data-glass-preset] {
+  .box:not(.box-solid,[class*="bg-"]) > .box-header:not([class*="bg-"]) {
+    color: var(--sg-ink);
+  }
+  .list-group > .list-group-item:not(.active,[class*="bg-"],
+    .list-group-item-primary,.list-group-item-secondary,.list-group-item-info,
+    .list-group-item-success,.list-group-item-warning,.list-group-item-danger,
+    .list-group-item-dark,.list-group-item-light) {
+    background: var(--sg-paper);
+    border-color: var(--sg-line);
+    color: var(--sg-ink);
+    &.disabled { color: var(--sg-muted); }
+    &:is(a,button):hover { background: var(--sg-track); }
+  }
+}
+
+// Billboard renders axes as SVG. Keep series, data labels and annotations
+// in the author's palette while the surrounding chart follows the page.
+:root:is([data-glass-design="adaptive"],[data-glass-design="minimal"]) .billboarder {
+  :is(.bb-title,.bb-axis text,.bb-legend-item text) { fill: var(--sg-ink); }
+  .bb-axis :is(path,line) { stroke: var(--sg-muted); }
+  .bb-grid line { stroke: var(--sg-line); }
+  .bb-tooltip-container, .bb-tooltip td {
+    color: var(--sg-ink);
+    background: var(--sg-paper);
+    border-color: var(--sg-line);
+  }
+}

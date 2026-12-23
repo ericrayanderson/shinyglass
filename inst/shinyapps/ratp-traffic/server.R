@@ -4,6 +4,7 @@
 # Title : RATP validations - Server
 #    By : Philippine
 #  Date : 2018-08-07
+#  Adapted by shinyglass on 2026-12-23 for local routes, optional street layers and filtered stops.
 #    
 #  ------------------------------------------------------------------------
 
@@ -11,199 +12,101 @@
 
 function(input, output) {
   
-  type_jour_r <- reactiveValues(x = c("Jour ouvre", "weekend", "vacances"))
-  observeEvent(input$type_jour, {
-    if (is.null(input$type_jour)) {
-      type_jour_r$x <- c("Jour ouvre", "weekend", "vacances")
-    } else {
-      type_jour_r$x <- input$type_jour
-    }
-  }, ignoreNULL = FALSE)
-  
-  
-  # reactive fct for n_validation value_box  ------------------------------------------------------------------
-  
-  nvald_lign_catj <- reactive({
-    ss_tbl <- NVALDTOT_STAT_CATJOUR_LIGNE %>%
-      filter(LIGNE == input$choix_ligne & CAT_JOUR2 %in% type_jour_r$x) %>%
-      select(NB_VALD_STAT_CATJ_2017)
-    return(ss_tbl)
+  daily <- reactive({
+    line <- req(input$choix_ligne)
+    days <- input$type_jour
+    if (!length(days)) days <- unique(validation$CAT_JOUR2)
+    records <- validation[validation$CAT_JOUR2 %in% days, ]
+    if (line == "ALL") return(records)
+    selected <- lignes_metro$ID_ARRET[lignes_metro$LIGNE == line]
+    records[records$ID_ARRET %in% selected, ]
   })
-  
-  
-  
-  # reactive fct for indic_validation value_box nvald_lign_jour_catj pour value_box   ------------------------------------------------------------------
-  nvald_lign_jour_catj <- reactive({
-    vald_ligne <- validation_ligne %>% 
-      filter(LIGNE == input$choix_ligne & CAT_JOUR2 %in% type_jour_r$x) %>% 
-      select(NB_VALD)
-    return(vald_ligne)
+
+  totals <- reactive({
+    daily() %>%
+      group_by(ID_ARRET) %>%
+      summarise(NOM_ARRET = first(NOM_ARRET), total = sum(NB_VALD), .groups = "drop") %>%
+      inner_join(station_locations, by = "ID_ARRET") %>%
+      arrange(desc(total))
   })
-  
-  
-  
-  
-  # valueBox 1 - bigger_station -------------------------------------------------
-  
-  output$bigger_station<- renderValueBox({
-    req(input$choix_ligne)
-    if(input$choix_ligne == "ALL"){
-      titre <- NVALDTOT_STAT_CATJOUR_LIGNE %>% 
-        filter(CAT_JOUR2 %in% type_jour_r$x)
-    } else {
-      titre <- NVALDTOT_STAT_CATJOUR_LIGNE %>% 
-        filter(LIGNE == input$choix_ligne & CAT_JOUR2 %in% type_jour_r$x)
-    }
-    titre %>% 
-      filter(NB_VALD_STAT_CATJ_2017 == max(NB_VALD_STAT_CATJ_2017)) %>% 
-      pull(NOM_ARRET) %>% 
-      str_to_title %>% 
-      valueBox(
-        subtitle = "station la plus fr\u00e9quent\u00e9e",
-        icon = icon("map-marker"),
-        color = "navy"
-      )
+
+  number <- function(x) format(round(x), big.mark = " ", scientific = FALSE)
+
+  output$bigger_station <- renderValueBox({
+    valueBox(str_to_title(totals()$NOM_ARRET[[1]]),
+             "station la plus fréquentée", icon("map-marker"), color = "navy")
   })
-  
-  
-  
-  
-  # valueBox2 - n_validation -------------------------------------------------
-  
   output$n_validation <- renderValueBox({
-    nvald_lign_jour <- nvald_lign_catj()
-    if(input$choix_ligne == "ALL"){
-      titre <- format(sum(validation$NB_VALD[validation$CAT_JOUR2 %in% type_jour_r$x]), 
-                      big.mark = " ", 
-                      scientific = FALSE)
-    } else {
-      titre <-   format(sum(nvald_lign_jour), 
-                        big.mark = " ", 
-                        scientific = FALSE)
-    }
-    valueBox(
-      value = titre,
-      subtitle = " validations",
-      icon = icon("ticket"), 
-      color = "navy", 
-      width = 3
-    )
+    valueBox(number(sum(totals()$total)), "validations", icon("ticket"), color = "navy")
   })
-  
-  # valueBox3 - indic_validation ---------------------------------------------
-  
   output$indic_validation <- renderValueBox({
-    vald_ligne <- nvald_lign_jour_catj()
-    if(input$choix_ligne == "ALL"){
-      titre <- format(round(mean(validation$NB_VALD[validation$CAT_JOUR2 %in% type_jour_r$x]), 0), 
-                      big.mark = " ", 
-                      scientific = FALSE)
-    } else {
-      titre <- format(round(mean(vald_ligne$NB_VALD), 0), 
-                      big.mark = " ", 
-                      scientific = FALSE)
-    }
-    valueBox(
-      value = titre,
-      subtitle = " validations en moyenne /jour sur une station", 
-      icon = icon("sun-o"), 
-      color = "navy", 
-      width = 3
-    )
+    valueBox(number(mean(daily()$NB_VALD)), "validations par jour et par station",
+             icon("sun"), color = "navy")
   })
-  # valueBox4 - indic_validation ---------------------------------------------
-  
   output$indic_validation2 <- renderValueBox({
-    vald_ligne <- nvald_lign_jour_catj()
-    if(input$choix_ligne == "ALL"){
-      titre <- format(round(mean(validation$NB_VALD[validation$CAT_JOUR2 %in% type_jour_r$x])/1440,0), 
-                      big.mark = " ", 
-                      scientific = FALSE)
-    } else {
-      titre <- format(round(mean(vald_ligne$NB_VALD)/1440,0), 
-                      big.mark = " ", 
-                      scientific = FALSE)
-    }
-    titre %>% 
-      valueBox(
-        subtitle = " validations en moyenne /min sur une station : ", 
-        icon = icon("clock-o"), 
-        color = "navy", 
-        width = 3)
+    valueBox(number(mean(daily()$NB_VALD) / 1440), "validations par minute et par station",
+             icon("clock"), color = "navy")
   })
-  
-  
-  
-  # carte leaflet -----------------------------------------------------------
+
+  output$map_note <- renderUI({
+    route <- req(input$choix_ligne)
+    if (route == "ALL") {
+      "La taille des stations indique le nombre de validations. Les correspondances sont en vert foncé."
+    } else if (!route %in% plan_metro$indice_lig) {
+      "Le tracé de cette ligne est indisponible. Seules les stations sont affichées."
+    } else {
+      "Les chiffres incluent toutes les entrées dans les stations de cette ligne."
+    }
+  })
+
+  # Show local routes immediately. The historic CARTO provider now returns
+  # an API key notice. Only contact a tile provider on explicit selection.
+  streets <- function(map, provider) {
+    if (identical(provider, "osm")) {
+      addTiles(map, group = "streets")
+    } else if (identical(provider, "esri")) {
+      addProviderTiles(map, providers$Esri.WorldStreetMap, group = "streets")
+    } else map
+  }
+
+  observeEvent(input$basemap, {
+    leafletProxy("carte") %>%
+      clearGroup("streets") %>%
+      streets(input$basemap)
+  }, ignoreInit = TRUE)
+
   output$carte <- renderLeaflet({
-    if(input$choix_ligne == "ALL") {
-      NVALDTOT_STAT_CATJOUR_LIGNE %>% 
-        filter(CAT_JOUR2 %in% type_jour_r$x) %>%
-        group_by(ID_ARRET, NOM_ARRET, LIGNE, stop_lat, stop_lon, Code_hexa) %>% 
-        summarise(NB_VALD_STAT_CATJ_2017 = sum(NB_VALD_STAT_CATJ_2017)) %>% 
-        as.data.frame() %>% 
-        ungroup() %>%
-        mutate(rad = rescale(NB_VALD_STAT_CATJ_2017, to = c(2, 20))) %>% 
-        arrange(stop_lon, stop_lat) %>% 
-        leaflet(options = leafletOptions(zoomControl = FALSE)) %>%
-        addProviderTiles("CartoDB", group = "Carto") %>% 
-        addTiles(group = "OSM") %>% 
-        addProviderTiles("Esri", group = "Esri")  %>%
-        setView(lng = 2.352222, lat = 48.8566, zoom = 12) %>%
-        addCircleMarkers( lng = ~stop_lon, 
-                          lat = ~stop_lat, 
-                          popup = ~paste0(NOM_ARRET, "<br/>", "<i>", "Nombre de validation : ", 
-                                          format(NB_VALD_STAT_CATJ_2017, big.mark = " ", scientific = FALSE),  
-                                          "</i>", "<br/>", 
-                                          "Ligne ", LIGNE), 
-                          radius = ~rad, 
-                          color = ~pal(LIGNE),
-                          stroke = TRUE, 
-                          opacity = 1, 
-                          fillColor = ~pal(LIGNE), 
-                          fillOpacity = 1) %>% 
-        addPolylines(data = plan_metro, 
-                     color = ~hexcolor, 
-                     weight = 2, 
-                     opacity = 1) %>%
-        addSearchOSM(options = searchFeaturesOptions(position = 'topright')) %>% 
-        addResetMapButton() %>% 
-        addLayersControl(baseGroups = c("Carto","OSM", "Esri"))
-    } else {
-      NVALDTOT_STAT_CATJOUR_LIGNE %>% 
-        filter(LIGNE == input$choix_ligne & 
-                 CAT_JOUR2 %in% type_jour_r$x) %>%
-        group_by(ID_ARRET, NOM_ARRET, LIGNE, stop_lat, stop_lon, Code_hexa) %>% 
-        summarise(NB_VALD_STAT_CATJ_2017 = sum(NB_VALD_STAT_CATJ_2017)) %>% 
-        as.data.frame() %>% 
-        ungroup() %>%
-        mutate(rad = rescale(NB_VALD_STAT_CATJ_2017, to = c(2, 20))) %>% 
-        arrange(stop_lon, stop_lat) %>% 
-        leaflet(options = leafletOptions(zoomControl = FALSE)) %>% 
-        addProviderTiles("CartoDB", group = "Carto") %>% 
-        setView(lng = 2.352222, lat = 48.8566, zoom = 12) %>%
-        addCircleMarkers( lng = ~stop_lon,
-                          lat = ~stop_lat,
-                          popup = ~paste0(NOM_ARRET, "<br/>", "<i>", "Nombre de validation : ",
-                                          format(NB_VALD_STAT_CATJ_2017, big.mark = " ", scientific = FALSE),  "</i>", "<br/>",
-                                          "Ligne ", LIGNE),
-                          radius = ~rad,
-                          stroke = TRUE, 
-                          opacity = 1,
-                          color = ~pal(LIGNE),
-                          fillColor = ~pal(LIGNE),
-                          fillOpacity = 1) %>%
-        addPolylines(data = plan_metro %>% filter(indice_lig == input$choix_ligne), 
-                     color = ~hexcolor, 
-                     weight = 2, 
-                     opacity = 1) %>%
-        addSearchOSM(options = searchFeaturesOptions(position = 'topright')) %>% 
-        addResetMapButton() %>% 
-        addLayersControl(baseGroups = c("Carto","OSM", "Esri"))
+    line <- req(input$choix_ligne)
+    stations <- totals()
+    tracks <- plan_metro
+    if (line != "ALL") {
+      tracks <- filter(tracks, indice_lig == line)
+      stations$fill <- colligne()
     }
+    stations$rad <- rescale(stations$total, to = c(2, 17))
+    map <- leaflet(stations, options = leafletOptions(zoomControl = FALSE)) %>%
+      streets(isolate(input$basemap)) %>%
+      fitBounds(min(stations$stop_lon), min(stations$stop_lat),
+                max(stations$stop_lon), max(stations$stop_lat))
+    if (nrow(tracks)) {
+      map <- addPolylines(map, data = tracks, color = ~hexcolor, weight = 2, opacity = 1)
+    }
+    map %>%
+      addCircleMarkers(
+        lng = ~stop_lon, lat = ~stop_lat, label = ~NOM_ARRET, group = "stations",
+        popup = ~paste0(htmltools::htmlEscape(NOM_ARRET), "<br/>", "Validations en 2017 ",
+                        format(total, big.mark = " ", scientific = FALSE),
+                        "<br/>", "Ligne(s) ", routes),
+        radius = ~rad, color = "white", weight = 1, opacity = 1,
+        fillColor = ~fill, fillOpacity = 1
+      ) %>%
+      addSearchFeatures("stations", searchFeaturesOptions(
+        position = "topright", textPlaceholder = "Station", textErr = "Station introuvable",
+        textCancel = "Annuler", openPopup = TRUE, zoom = 15
+      )) %>%
+      addResetMapButton()
   })
-  
-  
+
   # couleur graphique reactive et icone de section infoligne -------------------------
   colligne <- reactive({
     if (input$choix_ligne == "ALL"){
@@ -220,37 +123,37 @@ function(input, output) {
     if(input$choix_ligne == "ALL"){
       tags$div(
         box_icon(
-          list(icon = "calendar-o", col = colligne(),
+          list(icon = "calendar", col = colligne(),
                text = paste("Ouverture de la premi\u00e8re ligne en ", info_ligne$annee_ouv[info_ligne$LIGNE == input$choix_ligne])
           ),
-          list(icon = "code-fork", col = colligne(), 
+          list(icon = "code-fork", col = colligne(),
                text = paste("16 lignes")
           ), 
-          list(icon = "map-marker", col = colligne(),  
+          list(icon = "map-marker", col = colligne(),
                text = paste(info_ligne$n_station[info_ligne$LIGNE == input$choix_ligne], " stations")
           ),
-          list(icon = "clock-o", col = colligne(),
+          list(icon = "clock", col = colligne(),
                text = paste("Temps de parcours moyen d\'une ligne : ", info_ligne$tps_parcours[info_ligne$LIGNE == input$choix_ligne], "minutes" )
           ),
-          list(icon = "long-arrow-right", col = colligne(),  
+          list(icon = "long-arrow-right", col = colligne(),
                text = paste(info_ligne$longueur[info_ligne$LIGNE == input$choix_ligne], "km de longueur")
           ),
           list(icon = "arrows-h", col = colligne(),
                text = paste("Distance moyenne entre 2 stations : ", info_ligne$dist_moy_arret[info_ligne$LIGNE == input$choix_ligne], "m\u00e8tres" )
           ),
-          list(icon = "male", col = colligne(),  
+          list(icon = "male", col = colligne(),
                text = paste("Temps de marche moyen entre 2 arr\u00eats : ", info_ligne$tps_marche_2_arret[info_ligne$LIGNE == input$choix_ligne], " minutes")
           ),
           list(icon = "subway", col = colligne(),
                text = paste("M\u00e9tro automatique : ", info_ligne$auto[info_ligne$LIGNE == input$choix_ligne])
           ),
-          list(icon = "subway", col = colligne(),  
+          list(icon = "subway", col = colligne(),
                text = paste(info_ligne$nb_rames[info_ligne$LIGNE == input$choix_ligne], "rames de m\u00e9tro")
           ),                   
-          list(icon = "home", col = colligne(),  
+          list(icon = "home", col = colligne(),
                text = paste(info_ligne$nb_commune_desservi[info_ligne$LIGNE == input$choix_ligne], "communes desservies")
           ),
-          list(icon = "hand-pointer-o", col = colligne(),  
+          list(icon = "hand-pointer", col = colligne(),
                text = paste("Arrondissement majoritairement desservi : ", info_ligne$arrdsmt_pcpal[info_ligne$LIGNE == input$choix_ligne])
           )
         )
@@ -258,37 +161,37 @@ function(input, output) {
     } else {
       tags$div(
         box_icon(
-          list(icon = "map-marker", col = colligne(),  
+          list(icon = "map-marker", col = colligne(),
                text = paste(info_ligne$n_station[info_ligne$LIGNE == input$choix_ligne], " stations")
           ),
           list(icon = "subway", col = colligne(),
                text = paste("M\u00e9tro automatique : ", info_ligne$auto[info_ligne$LIGNE == input$choix_ligne])
           ),
-          list(icon = "calendar-o", col = colligne(),
+          list(icon = "calendar", col = colligne(),
                text = paste("Ouverture de la ligne en ", info_ligne$annee_ouv[info_ligne$LIGNE == input$choix_ligne])
           ),
-          list(icon = "clock-o", col = colligne(),
+          list(icon = "clock", col = colligne(),
                text = paste("Ligne parcouru en ", info_ligne$tps_parcours[info_ligne$LIGNE == input$choix_ligne], "minutes" )
           ),
           list(icon = "arrows-h", col = colligne(),
                text = paste("Distance moyenne entre 2 stations : ", info_ligne$dist_moy_arret[info_ligne$LIGNE == input$choix_ligne], "m\u00e8tres" )
           ),
-          list(icon = "long-arrow-right", col = colligne(),  
+          list(icon = "long-arrow-right", col = colligne(),
                text = paste(info_ligne$longueur[info_ligne$LIGNE == input$choix_ligne], "km de longueur")
           ),
-          list(icon = "arrows-alt", col = colligne(), 
+          list(icon = "arrows-alt", col = colligne(),
                text = paste(info_ligne$n_corresp[info_ligne$LIGNE == input$choix_ligne], "correspondances sur la ligne")
           ), 
-          list(icon = "subway", col = colligne(),  
+          list(icon = "subway", col = colligne(),
                text = paste(info_ligne$nb_rames[info_ligne$LIGNE == input$choix_ligne], "rames de m\u00e9tro")
           ),                   
-          list(icon = "male", col = colligne(),  
+          list(icon = "male", col = colligne(),
                text = paste(info_ligne$tps_marche_2_arret[info_ligne$LIGNE == input$choix_ligne], " minutes de temps de marche moyen entre 2 arr\u00eats")
           ),
-          list(icon = "home", col = colligne(),  
+          list(icon = "home", col = colligne(),
                text = paste(info_ligne$nb_commune_desservi[info_ligne$LIGNE == input$choix_ligne], "communes desservies")
           ),
-          list(icon = "hand-pointer-o", col = colligne(),  
+          list(icon = "hand-pointer", col = colligne(),
                text = paste("Arrondissement(s) majoritairement desservi : ", info_ligne$arrdsmt_pcpal[info_ligne$LIGNE == input$choix_ligne])
           )
         )

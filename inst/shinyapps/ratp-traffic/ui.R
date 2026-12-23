@@ -4,16 +4,28 @@
 # Title : RATP validations - UI
 #    By : Philippine
 #  Date : 2018-08-07
+#  Adapted by shinyglass on 2026-12-23 for street layer selector.
 #    
 #  ------------------------------------------------------------------------
 
 
 library("shiny")
 
+# Use the dashboard styles for the value boxes inside navbarPage().
+# Keep Shiny's existing Bootstrap dependency and navbar behavior.
+box_styles <- htmltools::findDependencies(
+  dashboardPage(dashboardHeader(), dashboardSidebar(), dashboardBody())
+)
+box_styles <- Filter(function(dep) dep$name %in% c("AdminLTE", "shinydashboard"), box_styles)
+box_styles <- lapply(box_styles, function(dep) {
+  dep$script <- NULL
+  dep
+})
+
 navbarPage(
   title = "Le M\u00e9tro parisien en 2017",
   header = tagList(
-    useShinydashboard(),
+    htmltools::attachDependencies(tags$div(), box_styles),
     setBackgroundColor(color = c("ghostwhite")),
     tags$link(rel="stylesheet", type="text/css", href="styles.css")
   ), 
@@ -46,7 +58,7 @@ navbarPage(
                               metrolines, metrolines)
                     )
                   ), 
-                  selected = "Choisissez une ligne"
+                  selected = "ALL"
                 )
             ),
             
@@ -68,11 +80,16 @@ navbarPage(
           column( width = 9,
                   
                   # Carte des stations ------------------------------------------------------
-                  box(title = "Paris - Carte Metro",
+                  box(title = "Plan du métro",
                       status = "primary",
                       solidHeader = TRUE,
                       width = NULL,
-                      leafletOutput("carte", height = 410))
+                      leafletOutput("carte", height = 410),
+                      div(class = "metro-layers",
+                          selectInput("basemap", "Fond de carte",
+                            choices = c("Réseau seul" = "none", "OpenStreetMap" = "osm",
+                                        "Esri" = "esri"), selectize = FALSE, width = "100%"),
+                          uiOutput("map_note", container = tags$small)))
           ),
           
           column( width = 3,
