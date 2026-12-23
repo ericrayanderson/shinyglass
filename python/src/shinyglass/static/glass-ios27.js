@@ -22,6 +22,8 @@
 
   var REFRACT_SELECTOR = [
     ".navbar",
+    ".sg-phone-nav",
+    ".navbar-nav",
     ".bslib-sidebar-layout > .sidebar",
     ".glass-sidebar",
     ".glass-surface",
@@ -445,7 +447,7 @@
   }
 
   function refractRank(el) {
-    if (el.matches(".navbar, .bslib-sidebar-layout > .sidebar, .glass-sidebar, .nav-pills, .glass-tabbar, .tabbable > .nav-tabs, .offcanvas, .shiny-chat-page-header, .shiny-chat-page-sidebar, .shiny-chat-input .tiptap")) {
+    if (el.matches(".sg-phone-nav, .navbar-nav, .navbar, .bslib-sidebar-layout > .sidebar, .glass-sidebar, .nav-pills, .glass-tabbar, .tabbable > .nav-tabs, .offcanvas, .shiny-chat-page-header, .shiny-chat-page-sidebar, .shiny-chat-input .tiptap")) {
       return 3;
     }
     if (el.matches(".modal-content, .dropdown-menu, .popover, .shiny-chat-slash-palette")) return 2;
@@ -464,10 +466,12 @@
       var el = nodes[i];
       if (el.closest("[data-glass-no-refract], [data-sg-image]")) continue;
       if (rootEl().dataset.glassDesign === "adaptive" &&
-          el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well,.sg-nav-host")) continue;
+          el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well,.sg-nav-host,body > nav.navbar,body.bslib-page-sidebar > div.navbar")) continue;
       if (el.parentElement) {
         var parentHit = el.parentElement.closest(REFRACT_SELECTOR);
-        if (parentHit && !el.matches(".sg-dialog[open]")) continue;
+        if (parentHit && !el.matches(".sg-dialog[open]") &&
+            !(rootEl().dataset.glassDesign === "adaptive" && el.matches(".navbar-nav") &&
+              parentHit.matches("body > nav.navbar"))) continue;
       }
       var rect = el.getBoundingClientRect();
       if (rect.width < 72 || rect.height < 32) continue;

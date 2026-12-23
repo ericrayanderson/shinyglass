@@ -39,7 +39,8 @@ glass_theme(
   design = c("classic", "adaptive", "minimal"),
   controls = FALSE,
   density = c("auto", "compact", "comfortable"),
-  performance = c("auto", "full", "light")
+  performance = c("auto", "full", "light"),
+  mobile = design == "adaptive"
 )
 }
 \arguments{
@@ -172,6 +173,10 @@ choices are saved per app in the current browser.}
 \item{density}{Component spacing. Auto keeps touch targets comfortable.}
 
 \item{performance}{Choose automatic, full or light rendering.}
+
+\item{mobile}{At phone widths, adapt simple navigation and collapsible
+sidebars. Enabled by default with the adaptive design. Set to \code{FALSE} to
+retain the original layout or use \code{\link[=glass_mobile]{glass_mobile()}} to customize it.}
 }
 \value{
 A \code{\link[bslib:bs_theme]{bslib::bs_theme()}} object suitable for 'shiny' page functions.

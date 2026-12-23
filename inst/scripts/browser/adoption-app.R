@@ -1,0 +1,138 @@
+# Native Shiny and bslib UI on purpose. The launcher is the only design choice.
+pkgload::load_all("../../..", quiet = TRUE)
+library(shiny)
+library(bslib)
+
+filters <- function() {
+  tagList(
+    selectInput("metric", "Measure", c("Temperature" = "Temp", "Wind" = "Wind")),
+    sliderInput("month", "Month", 5, 9, 7, step = 1, ticks = FALSE),
+    radioButtons("range", "Period", c("Full month", "First half"), inline = TRUE),
+    checkboxInput("avg", "Show average", TRUE),
+    textInput("station", "Station", "LaGuardia"),
+    actionButton("detail", "Station details"),
+    actionButton("refresh", "Update", class = "btn-primary")
+  )
+}
+
+summary_view <- function() {
+  tagList(
+    layout_columns(
+      value_box("Average", textOutput("mean", inline = TRUE)),
+      value_box("Highest", textOutput("peak", inline = TRUE)),
+      value_box("Observations", textOutput("total", inline = TRUE)),
+      col_widths = c(4, 4, 4)
+    ),
+    card(full_screen = TRUE,
+         card_header(textOutput("heading", inline = TRUE)),
+         plotOutput("trend", height = 295)),
+    card(card_header("Recent readings"), tableOutput("rows"))
+  )
+}
+
+ui <- function(request) {
+  query <- parseQueryString(request$QUERY_STRING)
+  host <- query$host
+  if (is.null(host)) host <- "bslib"
+  if (host == "shiny") {
+    return(fluidPage(
+      titlePanel("Air quality"),
+      sidebarLayout(
+        sidebarPanel(filters()),
+        mainPanel(h3(textOutput("heading", inline = TRUE)),
+                  plotOutput("trend", height = 290),
+                  h4("Recent readings"), tableOutput("rows"))
+      )
+    ))
+  }
+  if (host == "navbar") {
+    return(navbarPage(
+      "Air quality", id = "pages", collapsible = TRUE,
+      tabPanel("Overview", summary_view(), icon = icon("chart-line")),
+      tabPanel("Readings", tableOutput("all"), icon = icon("table")),
+      tabPanel("Filters", filters(), icon = icon("sliders"))
+    ))
+  }
+  if (host == "sidebar") {
+    return(page_sidebar(title = "Air quality", sidebar = sidebar(filters()), summary_view()))
+  }
+  if (host %in% c("shinydashboard", "shinydashboardPlus", "bs4Dash")) {
+    build <- function(name, ...) {
+      pkg <- if (name %in% getNamespaceExports(host)) host else "shinydashboard"
+      getExportedValue(pkg, name)(...)
+    }
+    return(build("dashboardPage",
+      build("dashboardHeader", title = "Air quality"),
+      build("dashboardSidebar", filters()),
+      build("dashboardBody",
+        build("box", title = textOutput("heading", inline = TRUE),
+              plotOutput("trend", height = 310), width = 12),
+        build("box", title = "Recent readings", tableOutput("rows"), width = 12))))
+  }
+  page_navbar(
+    title = "Air quality", id = "pages", fillable = FALSE,
+    nav_panel("Overview", layout_sidebar(sidebar = sidebar(filters()), summary_view()),
+              icon = icon("chart-line")),
+    nav_panel("Readings", card(card_header("Daily observations"), tableOutput("all")),
+              icon = icon("table")),
+    nav_panel("About", card(card_header("About the station"),
+              "Measurements from the New York air quality study, May to September, 1973."),
+              icon = icon("circle-info"))
+  )
+}
+
+server <- function(input, output, session) {
+  series <- reactive({
+    req(input$month, input$metric, input$range)
+    d <- subset(datasets::airquality, Month == input$month)
+    if (input$range == "First half") d <- head(d, 15)
+    d
+  })
+  values <- reactive(series()[[input$metric]])
+  unit <- reactive(if (input$metric == "Temp") "\u00b0F" else " mph")
+  output$mean <- renderText(paste0(round(mean(values()), 1), unit()))
+  output$peak <- renderText(paste0(max(values()), unit()))
+  output$total <- renderText(length(values()))
+  output$heading <- renderText(paste(input$station, month.name[input$month], "1973"))
+  output$trend <- renderPlot({
+    y <- values()
+    par(mar = c(2, 2.5, .7, .5), las = 1, mgp = c(1.6, .4, 0), tcl = 0,
+        col.axis = "#60646d", cex.axis = .95, bty = "n")
+    plot(y, type = "n", axes = FALSE, xlab = "", ylab = "", xaxs = "i",
+         ylim = range(y) + c(-1, 1))
+    axis(2, col = NA)
+    axis(1, col = NA)
+    abline(h = axTicks(2), col = "#e7e8eb", lty = 1)
+    for (i in seq_len(48)) {
+      r <- par("usr")[3:4]
+      clip(0, length(y), r[1] + diff(r) * (i - 1) / 48, r[1] + diff(r) * i / 48)
+      polygon(c(1, seq_along(y), length(y)), c(r[1], y, r[1]), border = NA,
+              col = grDevices::rgb(0, .48, 1, .015 + .27 * i / 48))
+    }
+    clip(0, length(y), r[1], r[2])
+    if (isTRUE(input$avg)) abline(h = mean(y), col = "#ef6300", lty = 2, lwd = 2)
+    lines(y, lwd = 3, col = "#007aff")
+  }, bg = "white")
+  output$rows <- renderTable(tail(series()[c("Day", "Temp", "Wind", "Ozone")], 5),
+                             digits = 1, na = "\u2014")
+  output$all <- renderTable(series(), digits = 1, na = "\u2014")
+  observeEvent(input$detail, showModal(modalDialog(title = "Station details",
+      textInput("alias", "Display name", input$station),
+      selectInput("region", "Region", c("New York", "New Jersey")),
+      footer = tagList(modalButton("Cancel"),
+                       actionButton("save", "Save", class = "btn-primary")))))
+  observeEvent(input$save, {
+    updateTextInput(session, "station", value = input$alias)
+    removeModal()
+  })
+  observeEvent(input$refresh, showNotification("Readings updated", type = "message"))
+}
+
+app <- shinyglass::glass_app(ui, server)
+plain <- shinyApp(ui, server)
+handler <- app$httpHandler
+app$httpHandler <- function(req) {
+  if (identical(parseQueryString(req$QUERY_STRING)$plain, "1")) plain$httpHandler(req)
+  else handler(req)
+}
+runApp(app, host = "127.0.0.1", port = 3955, launch.browser = FALSE)

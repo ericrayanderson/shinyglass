@@ -8442,3 +8442,356 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 @media (forced-colors: active) {
   .sg-phone-selection { border: 2px solid Highlight; }
 }
+
+// The page has two planes. Content uses solid grouped surfaces. The
+// navigation bar itself is a clear layout container, with one lens per
+// group of actions. No filter runs across the width of the page.
+@mixin sg-reading {
+  background: var(--sg-paper) !important;
+  color: var(--sg-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  &::before, &::after { content: none; }
+}
+
+@mixin sg-floating {
+  background: var(--sg-chrome) !important;
+  border: 1px solid var(--sg-outline) !important;
+  box-shadow: var(--sg-lip), var(--sg-raised) !important;
+  color: var(--sg-ink);
+  -webkit-backdrop-filter: var(--sg-lens-filter);
+  backdrop-filter: var(--sg-lens-filter);
+  &::before, &::after { content: none; }
+}
+
+:root[data-glass-design="adaptive"] {
+  --sg-chrome: var(--sg-paper);
+  --sg-lens-filter: none;
+  --sg-lip: inset 0 0 transparent;
+  --sg-outline: var(--sg-rim);
+  --sg-section: calc(var(--sg-step) * 2);
+  --sg-inset: calc(var(--sg-step) * 2.5);
+  --sg-subtle: rgba(118,118,128,.105);
+  --sg-key: #808087;
+  --sg-rule: #d8d8de;
+  --sg-chrome-ink: var(--sg-ink);
+  --sg-label: .875rem;
+  --sg-bar: 2.75rem;
+  --sg-small: .8125rem;
+  --sg-title: clamp(1.625rem, 2.1vw, 2.125rem);
+  &[data-glass-preset="dark"] {
+    --sg-rule: #38383d;
+    --sg-key: #99999f;
+    --sg-subtle: rgba(158,158,168,.17);
+  }
+  // A static plate is the fallback and is always used when transparency
+  // or processing is limited. Blur and gradients sit behind the glyphs.
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    &:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]):not([data-glass-forced-colors]) {
+      --sg-chrome: color-mix(in srgb, var(--sg-paper) 48%, var(--glass-bg));
+      --sg-lens-filter: saturate(165%) blur(clamp(10px, var(--glass-blur), 32px));
+      --sg-outline: color-mix(in srgb, var(--sg-ink) 6%, transparent);
+      --sg-lip: inset .6px 1px .9px var(--sg-glint), inset -.5px -.7px .9px var(--sg-glint),
+        inset 0 0 2.5px rgba(22,25,36,.08);
+      &[data-glass-specular="false"] { --sg-lip: inset 0 0 transparent; }
+    }
+  }
+  :is(.sg-phone-nav,.navbar-nav,.sidebar).glass-refract {
+    -webkit-backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
+    backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
+  }
+  body {
+    color: var(--sg-ink);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body > .container-fluid > h2:first-child,
+  body > .container > h2:first-child {
+    font-size: var(--sg-title);
+    font-weight: 710;
+    letter-spacing: -.035em;
+    margin: var(--sg-inset) var(--sg-step);
+  }
+  :is(.container-fluid,.container) .row h3 {
+    font-weight: 660;
+    font-size: 1.375rem;
+    letter-spacing: -.025em;
+  }
+  :is(.container-fluid,.container) .row h4 {
+    font-size: 1.125rem;
+    font-weight: 620;
+    margin-block: var(--sg-inset) var(--sg-step);
+  }
+  form.well, .col-sm-4.well, .bslib-card.card:not([class*="bg-"]) {
+    @include sg-reading;
+    border-radius: var(--sg-radius);
+  }
+  form.well, .col-sm-4.well { padding: var(--sg-inset); }
+  .card.bslib-card:not([class*="bg-"]) {
+    --bs-card-border-radius: var(--sg-radius);
+    > .card-header {
+      padding: var(--sg-inset) var(--sg-inset) 0;
+      font-size: 1.125rem;
+      font-weight: 650;
+      letter-spacing: -.018em;
+    }
+    > .card-header + .card-body { padding-top: var(--sg-step); }
+    .card-body { gap: var(--sg-step); }
+    .card-body > :is(.shiny-plot-output,.shiny-image-output,.shiny-html-output) {
+      border-radius: var(--sg-inner);
+    }
+  }
+  // Shiny textOutput() uses a span inside value_box(), while literal
+  // values use a heading. Both carry the semantic value-box-value class.
+  .bslib-value-box.card > .card-body {
+    padding: var(--sg-inset);
+    .value-box-area { padding: 0; gap: .22rem; }
+    .value-box-title, .value-box-value { margin: 0; line-height: 1.24; }
+    .value-box-title { font-size: .9375rem; font-weight: 540; letter-spacing: -.015em; }
+    .value-box-value {
+      font-size: clamp(1.675rem, 2.65vw, 2.325rem);
+      font-weight: 690;
+      letter-spacing: -.038em;
+    }
+  }
+  .bslib-value-box.default .value-box-title { color: var(--sg-muted); }
+  body > .navbar ~ :is(.container,.container-fluid) > .tab-content > .tab-pane {
+    margin-top: 0;
+  }
+  .bslib-grid > .bslib-grid-item > .bslib-value-box.card,
+  .bslib-sidebar-layout > .main > .bslib-card.card {
+    margin: 0;
+  }
+  .bslib-sidebar-layout, .bslib-sidebar-layout > .main {
+    background: transparent;
+    border: 0;
+  }
+  .bslib-sidebar-layout > .main {
+    gap: var(--sg-section);
+    > .bslib-grid:first-child { padding-top: 0; margin-top: 0; }
+    > .bslib-mb-spacing { margin-bottom: 0; }
+  }
+  .bslib-sidebar-layout > .sidebar:not(.sg-drawer) {
+    @include sg-floating;
+    border-radius: var(--sg-radius);
+    .sidebar-content {
+      padding-inline: var(--sg-section);
+      gap: var(--sg-section);
+    }
+  }
+  body.bslib-page-sidebar > div.navbar:has(.bslib-page-title) {
+    @include sg-reading;
+    margin: 0;
+    padding-inline: .875rem;
+    background: transparent !important;
+    .bslib-page-title {
+      font-size: var(--sg-title);
+      font-weight: 700;
+      letter-spacing: -.035em;
+      white-space: normal;
+      overflow-wrap: anywhere;
+      max-width: calc(100% - 3.5rem);
+      color: var(--sg-ink) !important;
+    }
+  }
+  .bslib-sidebar-layout > button.collapse-toggle {
+    @include sg-floating;
+    border-radius: 50%;
+    color: var(--sg-ink) !important;
+  }
+  .shiny-html-output:has(> table.table.shiny-table), .shiny-plot-output, .shiny-image-output {
+    border-radius: var(--sg-radius);
+    box-shadow: none;
+    border: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    &::before, &::after { content: none; }
+  }
+  .shiny-html-output > table.table.shiny-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--sg-ink);
+    --bs-table-border-color: var(--sg-line);
+    width: 100%;
+    margin-bottom: 0;
+    &[style*="width:auto"], &[style*="width: auto"] { width: 100% !important; }
+    > :is(thead,tbody) > tr > :is(th,td) {
+      color: var(--sg-ink);
+      background: transparent;
+      padding: calc(1.35 * var(--sg-step)) var(--sg-pad);
+      border-color: var(--sg-line);
+      box-shadow: none;
+    }
+    > tbody > tr:nth-child(odd) > td,
+    > tbody > tr:nth-child(even) > td {
+      background-color: transparent !important;
+    }
+    > thead > tr > th {
+      font-size: var(--sg-label);
+      font-weight: 580;
+      color: var(--sg-muted);
+      border-width: 0 0 1px;
+    }
+    > tbody > tr:last-child > td { border-bottom-width: 0; }
+  }
+}
+
+@media (min-width: 768px) {
+  :root[data-glass-design="adaptive"] body > nav.navbar:not(.fixed-bottom) {
+    margin: 0;
+    padding: .85rem var(--sg-inset) !important;
+    position: sticky;
+    top: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    &::before, &::after { content: none; }
+    > :is(.container,.container-fluid) {
+      gap: var(--sg-inset);
+      padding-inline: var(--sg-step);
+    }
+    .navbar-brand, .bslib-page-title {
+      font-weight: 700;
+      font-size: var(--sg-title);
+      letter-spacing: -.034em;
+      line-height: 1.25;
+      padding-block: .25rem;
+      margin: 0;
+      color: var(--sg-ink) !important;
+    }
+    .navbar-collapse { gap: .5rem; }
+    .navbar-nav {
+      @include sg-floating;
+      border-radius: 2rem;
+      margin-block: 0;
+      padding: .215rem;
+      flex: 0 1 auto;
+      column-gap: 0;
+      width: fit-content;
+      max-width: 100%;
+      flex-wrap: wrap;
+      align-items: center;
+      row-gap: .125rem;
+      > li > a, > .nav-item > .nav-link {
+        padding: .59rem .95rem;
+        border: 0 !important;
+        border-radius: 2rem !important;
+        font-size: .935rem;
+        font-weight: 535;
+        text-decoration: none;
+        line-height: 1.35;
+        opacity: 1;
+        color: var(--sg-ink) !important;
+        background: transparent;
+        box-shadow: none;
+        &::before, &::after { box-shadow: none; }
+        &:not(.dropdown-toggle)::after { display: none; }
+        &:hover { background: var(--sg-subtle); }
+      }
+      > li.active > a, > li > a.active, > .nav-item > .nav-link.active {
+        color: var(--sg-tint-ink) !important;
+        font-weight: 660;
+        background: var(--sg-plate);
+        box-shadow: var(--sg-selection);
+      }
+      &.glass-morph-group:has(> .glass-morph-indicator[data-ready="1"]) {
+        > li.active > a, > li > a.active {
+          box-shadow: none;
+          background: transparent;
+        }
+      }
+      .glass-morph-indicator {
+        background: var(--sg-plate);
+        box-shadow: var(--sg-selection);
+        border-radius: 2rem;
+      }
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  :root[data-glass-design="adaptive"] {
+    --sg-inset: 1rem;
+    .bslib-sidebar-layout > .main { gap: var(--sg-pad); }
+    // Keep the existing, keyboard-operable bslib button in the tab order.
+    // A top-level sidebar can share the title row on phones.
+    &.sg-mobile {
+      body:has(> nav.sg-nav-host) > :is(.container-fluid,.container) > .tab-content >
+        .tab-pane > .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"],
+      body.bslib-page-sidebar:has(> div.navbar .bslib-page-title) > .bslib-sidebar-layout[data-collapsible-mobile="true"] {
+        grid-template-rows: 0 1fr;
+        > .collapse-toggle {
+          position: fixed;
+          top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;
+          left: auto !important;
+          right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
+          z-index: 1031;
+          margin: 0;
+          width: 44px;
+          height: 44px;
+          padding: 0;
+          // bslib finalizes the sidebar on transitionend of this exact
+          // SVG. It must stay mounted and rendered, even under a new glyph.
+          > svg.collapse-icon { position: absolute; opacity: 0; pointer-events: none; }
+          &::before {
+            display: block;
+            content: "";
+            width: 1.3rem;
+            height: 1rem;
+            border-radius: .25rem;
+            border: 1.8px solid currentColor;
+            background: linear-gradient(to right,transparent 28%,currentColor 28% 37%,transparent 37%);
+          }
+        }
+      }
+      &[data-glass-controls="true"] body:has(> .sg-nav-host) {
+        > .navbar .navbar-header { max-width: calc(100% - 6.5rem); }
+        .bslib-sidebar-layout:first-child > .collapse-toggle {
+          right: calc(4.4rem + env(safe-area-inset-right, 0px)) !important;
+        }
+      }
+    }
+    // A short row of numeric value boxes is a single group. Leave
+    // complicated cards, custom narrow layouts, maps and charts untouched.
+    .bslib-grid:not([col-widths-xs]):has(> .bslib-grid-item:nth-child(2) > .bslib-value-box):not(:has(> :nth-child(4), > .bslib-grid-item > :not(.bslib-value-box,script), .value-box-showcase, .bslib-value-box .html-widget)) {
+      gap: .55rem;
+      grid-template-columns: repeat(2,minmax(0,1fr)) !important;
+      &:has(> .bslib-grid-item:nth-child(3)) { grid-template-columns: repeat(3,minmax(0,1fr)) !important; }
+      @media (max-width: 22.49em) {
+        &:has(> .bslib-grid-item:nth-child(3)) {
+          grid-template-columns: minmax(0,1fr) !important;
+          .bslib-value-box > .card-body {
+            padding: .66rem .95rem;
+            .value-box-area {
+              flex-direction: row;
+              flex-wrap: wrap;
+              align-items: center;
+              justify-content: space-between;
+              gap: .2rem;
+              > .value-box-title { font-size: .925rem; }
+            }
+          }
+        }
+      }
+      > .bslib-grid-item {
+        grid-column: auto;
+        min-width: 0;
+        .bslib-value-box {
+          border-radius: 1.15rem;
+          > .card-body {
+            padding: .8rem .65rem;
+            .value-box-area { gap: .18rem; }
+            .value-box-title { font-size: .7875rem; }
+            .value-box-value { font-size: clamp(1.05rem, 5vw, 1.5rem); }
+          }
+        }
+      }
+    }
+    .shiny-html-output > table.table.shiny-table > :is(thead,tbody) > tr > :is(th,td) {
+      padding-inline: .6rem;
+    }
+  }
+}

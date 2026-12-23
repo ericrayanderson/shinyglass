@@ -22,6 +22,8 @@
 
   var REFRACT_SELECTOR = [
     ".navbar",
+    ".sg-phone-nav",
+    ".navbar-nav",
     ".bslib-sidebar-layout > .sidebar",
     ".glass-sidebar",
     ".glass-surface",

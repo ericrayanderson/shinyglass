@@ -107,6 +107,9 @@
 #'   choices are saved per app in the current browser.
 #' @param density Component spacing. Auto keeps touch targets comfortable.
 #' @param performance Choose automatic, full or light rendering.
+#' @param mobile At phone widths, adapt simple navigation and collapsible
+#'   sidebars. Enabled by default with the adaptive design. Set to `FALSE` to
+#'   retain the original layout or use [glass_mobile()] to customize it.
 #' @param .base An existing Bootstrap 5 theme. Prefer [glass()] for composition.
 #' @param ... Additional arguments forwarded to [bslib::bs_theme()].
 #'
@@ -176,11 +179,12 @@ glass_theme <- function(
     ..., .base = NULL,
     design = c("classic", "adaptive", "minimal"),
     controls = FALSE, density = c("auto", "compact", "comfortable"),
-    performance = c("auto", "full", "light")) {
+    performance = c("auto", "full", "light"), mobile = design == "adaptive") {
   design <- match.arg(design)
   density <- match.arg(density)
   performance <- match.arg(performance)
   .glass_assert_flag(controls, "controls")
+  .glass_assert_flag(mobile, "mobile")
   if (design != "classic" && missing(plot_surface)) plot_surface <- "opaque"
   overrides <- .glass_merge(list(), list(...))
   if (!is.null(overrides$version) && !identical(as.character(overrides$version), "5")) {
@@ -423,6 +427,9 @@ glass_theme <- function(
     sass::sass_layer(html = preset_dep),
     sass::sass_layer(html = glass_js)
   )
+  if (mobile) {
+    layers <- c(layers, list(sass::sass_layer(html = .glass_mobile_dependency())))
+  }
   if (identical(font, "matched")) {
     layers <- c(layers, list(sass::sass_layer(html = .glass_font_dependency())))
   }
