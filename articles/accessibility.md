@@ -76,6 +76,14 @@ judgment. The checks cover native Shiny and bslib examples as well as
 the component gallery. A clean automated scan cannot certify an
 application.
 
+The live accent test samples the painted background on each side of nine
+controls, including links, selected pages, and primary actions. It
+compares both samples to the text color in light and dark appearances
+across nine accents and Bootstrap 3, 4 and 5. Brand colors remain
+available to charts. The text and action colors can differ from the raw
+accent to preserve contrast. These samples cannot guarantee readability
+against every photo, custom style, or user-supplied plot.
+
 ## Manual checks before deployment
 
 1.  Follow the main task using only the keyboard. Move into and out of
