@@ -2316,6 +2316,33 @@
   const path = location.pathname.replace(/\/$/, "") || "/";
   const key = "shinyglass:preferences:" + path;
   const save = data.glassPersist === "true";
+  let bottleneck = false;
+  // Sample only real interaction and at most once every 30 seconds.
+  // Sustained missed frames request cheaper effects for this page only.
+  let lastSample = -Infinity;
+  function profile() {
+    const now = performance.now();
+    if (prefs.performance !== "auto" || prefs.design !== "adaptive" || docHidden() ||
+        data.sgLight === "true" || now - lastSample < 30000) return;
+    lastSample = now;
+    let previous = 0, count = 0, slow = 0;
+    function measure(time) {
+      if (docHidden() || prefs.performance !== "auto" || prefs.design !== "adaptive") return;
+      if (previous && time - previous > 48) slow++;
+      previous = time;
+      if (++count < 22) requestAnimationFrame(measure);
+      else if (slow >= 12) {
+        bottleneck = true;
+        apply({},false);
+        api.setIntensity(api.getIntensity());
+        window.dispatchEvent(new CustomEvent("shinyglass:preferences",{detail:api.preferences()}));
+      }
+    }
+    requestAnimationFrame(measure);
+  }
+  function docHidden() { return document.hidden || matchMedia("(prefers-reduced-motion: reduce)").matches; }
+  window.addEventListener("scroll",profile,{passive:true});
+  window.addEventListener("pointerdown",profile,{passive:true});
   function apply(input, store) {
     for (const [name, choices] of Object.entries(dimensions)) {
       if (choices.includes(input[name])) prefs[name] = input[name];
@@ -2329,7 +2356,8 @@
     const constrained = (navigator.connection && navigator.connection.saveData) ||
       navigator.deviceMemory <= 2 || navigator.hardwareConcurrency <= 2;
     data.sgLight = String(prefs.performance === "light" ||
-      (prefs.performance === "auto" && !!constrained) || prefs.design === "minimal");
+      (prefs.performance === "auto" && (!!constrained || bottleneck)) || prefs.design === "minimal");
+    data.sgMotionLimited = String(data.sgLight === "true" && prefs.design !== "classic");
     if (typeof input.motion === "boolean" && api.setMotion) {
       prefs.motion = input.motion;
       api.setMotion(input.motion);

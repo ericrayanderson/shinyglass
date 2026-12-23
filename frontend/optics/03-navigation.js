@@ -27,9 +27,9 @@
         ind.style.transform !== transform && ind.animate) {
       // Stretch along the travel direction, then settle (spring feel).
       try {
-        ind.animate(
+        transition(ind,
           [{ scale: "1 1" }, { scale: "1.14 0.92", offset: 0.4 }, { scale: "1 1" }],
-          { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" }
+          360
         );
       } catch (e) { /* ignore */ }
     }
@@ -72,8 +72,6 @@
 
   function morphFromTrigger(panel, trigger) {
     if (!panel || !morphEnabled() || reducedMotion()) return;
-    if (panel.dataset.glassMorphed === "1") return;
-    panel.dataset.glassMorphed = "1";
     var origin = "50% 0%";
     try {
       if (trigger && panel.getBoundingClientRect) {
@@ -90,22 +88,19 @@
     } catch (e) { /* ignore */ }
     panel.style.transformOrigin = origin;
     try {
-      panel.animate(
+      transition(panel,
         [
           { scale: "0.84", opacity: 0.42, filter: "blur(2px)" },
           { scale: "1", opacity: 1, filter: "blur(0px)" }
         ],
-        { duration: 480, easing: "cubic-bezier(0.16, 1.18, 0.3, 1)" }
+        320
       );
     } catch (err) { /* ignore */ }
-    window.setTimeout(function () {
-      delete panel.dataset.glassMorphed;
-    }, 520);
   }
 
   function bindMenuMorph() {
     document.addEventListener("shown.bs.dropdown", function (e) {
-      var root = e.target;
+      var root = e.target.closest(".dropdown,.btn-group,.dropup") || e.target;
       if (!root || !root.querySelector) return;
       var menu = root.querySelector(".dropdown-menu");
       var trigger = root.querySelector("[data-bs-toggle='dropdown'], .dropdown-toggle") || root;

@@ -528,6 +528,79 @@
     ) || group.querySelector(".active, [aria-selected='true'], [aria-pressed='true'].btn");
   }
 
+  // Only cancel animations owned by shinyglass. The same spring drives release,
+  // the selection pill and anchored panels. Interrupted presses stay responsive.
+  var transitions = new Map();
+  var spring = "cubic-bezier(.2,.88,.26,1.11)";
+  var easeOut = "cubic-bezier(.2,.75,.2,1)";
+
+  function stopTransition(el) {
+    var current = transitions.get(el);
+    if (current) current.cancel();
+    transitions.delete(el);
+  }
+
+  function transition(el, frames, duration, easing) {
+    stopTransition(el);
+    if (!el || !el.animate || reducedMotion() || document.hidden) return;
+    try {
+      var anim = el.animate(frames, { duration: duration, easing: easing || spring });
+      transitions.set(el,anim);
+      anim.onfinish = anim.oncancel = function () {
+        if (transitions.get(el) === anim) transitions.delete(el);
+      };
+    } catch (e) { /* unsupported individual transform properties */ }
+  }
+
+  function stopTransitions() {
+    transitions.forEach(function (anim) { anim.cancel(); });
+    transitions.clear();
+    if (pressedEl) {
+      pressedEl.style.scale = pressedEl.style.rotate = "";
+      pressedEl = null;
+    }
+  }
+
+  function bindTransitions() {
+    var media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    function sync() {
+      if (document.hidden || reducedMotion()) {
+        stopTransitions();
+        clearPointerLit();
+      }
+    }
+    if (media.addEventListener) media.addEventListener("change",sync);
+    document.addEventListener("visibilitychange",sync);
+    window.addEventListener("shinyglass:preferences",sync);
+    window.addEventListener("blur",stopTransitions);
+    // Leave the panel and its scroll position under Bootstrap's ownership.
+    // A small directional entrance conveys context without replacing nodes.
+    document.addEventListener("shown.bs.tab",function (e) {
+      if (rootEl().dataset.glassDesign === "classic" && !e.target.closest(".sg-stack")) return;
+      var hash = e.target.hash || e.target.getAttribute("data-bs-target") || "";
+      if (hash.charAt(0) !== "#") return;
+      var pane = document.getElementById(hash.slice(1));
+      if (!pane || !pane.matches(".tab-pane")) return;
+      var before = e.relatedTarget;
+      var sign = (before && before.compareDocumentPosition(e.target) & 2) ? -1 : 1;
+      if (getComputedStyle(pane).direction === "rtl") sign *= -1;
+      transition(pane, [{ translate: (8*sign) + "px 0", opacity:.83 },
+                        { translate:"0 0", opacity:1 }], 200, easeOut);
+    });
+    // Announce the actual new value just once. Only the visual position of
+    // changed digits animates. Continuous server streams suppress the effect.
+    var updates = new WeakMap();
+    if (window.jQuery) window.jQuery(document).on("shiny:value.sgMotion", function (e) {
+      var el = e.target;
+      if (!el.closest || !el.closest(".sg-metric,.value-box-value,.sg-numeric")) return;
+      var now = performance.now();
+      var last = updates.get(el);
+      updates.set(el, now);
+      if (!last || now - last < 400 || reducedMotion()) return;
+      transition(el, [{ translate:"0 .15em", opacity:.7 },{ translate:"0 0",opacity:1 }],220,easeOut);
+    });
+  }
+
   function placeIndicator(group, active) {
     if (!active) return;
     var ind = group.querySelector(":scope > .glass-morph-indicator");
@@ -556,9 +629,9 @@
         ind.style.transform !== transform && ind.animate) {
       // Stretch along the travel direction, then settle (spring feel).
       try {
-        ind.animate(
+        transition(ind,
           [{ scale: "1 1" }, { scale: "1.14 0.92", offset: 0.4 }, { scale: "1 1" }],
-          { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)", composite: "add" }
+          360
         );
       } catch (e) { /* ignore */ }
     }
@@ -601,8 +674,6 @@
 
   function morphFromTrigger(panel, trigger) {
     if (!panel || !morphEnabled() || reducedMotion()) return;
-    if (panel.dataset.glassMorphed === "1") return;
-    panel.dataset.glassMorphed = "1";
     var origin = "50% 0%";
     try {
       if (trigger && panel.getBoundingClientRect) {
@@ -619,22 +690,19 @@
     } catch (e) { /* ignore */ }
     panel.style.transformOrigin = origin;
     try {
-      panel.animate(
+      transition(panel,
         [
           { scale: "0.84", opacity: 0.42, filter: "blur(2px)" },
           { scale: "1", opacity: 1, filter: "blur(0px)" }
         ],
-        { duration: 480, easing: "cubic-bezier(0.16, 1.18, 0.3, 1)" }
+        320
       );
     } catch (err) { /* ignore */ }
-    window.setTimeout(function () {
-      delete panel.dataset.glassMorphed;
-    }, 520);
   }
 
   function bindMenuMorph() {
     document.addEventListener("shown.bs.dropdown", function (e) {
-      var root = e.target;
+      var root = e.target.closest(".dropdown,.btn-group,.dropup") || e.target;
       if (!root || !root.querySelector) return;
       var menu = root.querySelector(".dropdown-menu");
       var trigger = root.querySelector("[data-bs-toggle='dropdown'], .dropdown-toggle") || root;
@@ -741,13 +809,13 @@
     el.style.rotate = "";
     if (reducedMotion() || !pressEnabled()) return;
     try {
-      el.animate(
+      transition(el,
         [
           { scale: "0.965", rotate: rot },
           { scale: "1.018", rotate: "0deg", offset: 0.62 },
           { scale: "1", rotate: "0deg" }
         ],
-        { duration: 460, easing: "cubic-bezier(0.2, 0.85, 0.25, 1.12)" }
+        360
       );
     } catch (err) { /* ignore */ }
   }
@@ -1037,6 +1105,8 @@
       var rect = el.getBoundingClientRect();
       var ox = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width || 1));
       ox = Math.max(-1, Math.min(1, ox));
+      if (pressedEl) releasePress();
+      stopTransition(el);
       pressedEl = el;
       el.style.scale = "0.965";
       el.style.rotate = (ox * -1.35).toFixed(3) + "deg";
@@ -1089,6 +1159,7 @@
       return;
     }
     ios27Started = true;
+    bindTransitions();
     bindPressPhysics();
     bindOverlayDismiss();
     ensureOverlayClose();
@@ -1224,6 +1295,7 @@
     ["glassMorph", "glassPress", "glassNavMorph", "glassMinimizeTabs",
       "glassAmbientMotion", "glassPointerSpecular"].forEach(function (k) { r[k] = v; });
     if (!on) {
+      stopTransitions();
       clearPointerLit();
       if (document.body) document.body.classList.remove("glass-nav-compact", "glass-nav-expanded", "glass-tabs-min");
     }
@@ -1251,6 +1323,7 @@
   window.addEventListener("shinyglass:preferences", scheduleIos27Motion);
   document.addEventListener("visibilitychange", scheduleIos27Motion);
   api.setMotion = setMotion;
+  api._transition = transition;
   api.setStyle = setStyle;
   api._pointerSpecularEnabled = pointerSpecularEnabled;
   api.supportsRefraction = supportsDisplacementBackdrop;

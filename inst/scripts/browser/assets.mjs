@@ -13,7 +13,7 @@ function write(name, code, budget) {
   report[name] = {gzip: bytes, budget};
   fs.writeFileSync(out + '/' + name, code + '\n');
 }
-for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['shinyglass-react',9000]]) {
+for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['shinyglass-react',9000]]) {
   const code = fs.readFileSync('../../js/' + name + '.js','utf8');
   const bundle = await minify(code,{module:name==='shinyglass-react', compress:{passes:2}});
   write(name+'.min.js',bundle.code,budget);

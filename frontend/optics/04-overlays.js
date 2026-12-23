@@ -66,13 +66,13 @@
     el.style.rotate = "";
     if (reducedMotion() || !pressEnabled()) return;
     try {
-      el.animate(
+      transition(el,
         [
           { scale: "0.965", rotate: rot },
           { scale: "1.018", rotate: "0deg", offset: 0.62 },
           { scale: "1", rotate: "0deg" }
         ],
-        { duration: 460, easing: "cubic-bezier(0.2, 0.85, 0.25, 1.12)" }
+        360
       );
     } catch (err) { /* ignore */ }
   }

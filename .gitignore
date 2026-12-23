@@ -31,3 +31,4 @@ test-results/
 playwright-report/
 Rplots.pdf
 frontend/dist/
+device-results/

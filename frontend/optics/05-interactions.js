@@ -18,6 +18,8 @@
       var rect = el.getBoundingClientRect();
       var ox = ((e.clientX - (rect.left + rect.width / 2)) / (rect.width || 1));
       ox = Math.max(-1, Math.min(1, ox));
+      if (pressedEl) releasePress();
+      stopTransition(el);
       pressedEl = el;
       el.style.scale = "0.965";
       el.style.rotate = (ox * -1.35).toFixed(3) + "deg";
@@ -70,6 +72,7 @@
       return;
     }
     ios27Started = true;
+    bindTransitions();
     bindPressPhysics();
     bindOverlayDismiss();
     ensureOverlayClose();
