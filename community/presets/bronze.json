@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "settings": {
+    "primary": "#97532C",
+    "scene": "dusk",
+    "intensity": 0.6,
+    "plot_surface": "opaque"
+  }
+}

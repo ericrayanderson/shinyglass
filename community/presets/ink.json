@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "settings": {
+    "primary": "#112446",
+    "intensity": 0.56,
+    "motion": false,
+    "plot_surface": "opaque"
+  }
+}
