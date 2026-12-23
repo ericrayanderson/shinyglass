@@ -17,7 +17,7 @@
         if (top && root.style.getPropertyValue("--sg-header-height") !== top) {
           root.style.setProperty("--sg-header-height",top);
         }
-        const height = Math.ceil(bar.offsetHeight + 20)+"px";
+        const height = bar.offsetHeight+"px";
         if (root.style.getPropertyValue("--sg-nav-height") !== height) {
           root.style.setProperty("--sg-nav-height",height);
         }

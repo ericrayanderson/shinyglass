@@ -108,7 +108,7 @@
 .sg-review .sg-review-body input[type=search]::placeholder { color:var(--sr-note); opacity:1 }
 :root body .sg-sampling {
   display:flex; align-items:center; gap:.85rem; padding:.5rem 1rem;
-  position:fixed; bottom:calc(.75rem + var(--sg-nav-height,0px)); left:50%; transform:translateX(-50%);
+  position:fixed; bottom:calc(.75rem + var(--sg-bottom-clearance,env(safe-area-inset-bottom,0px))); left:50%; transform:translateX(-50%);
   width:max-content; max-width:94vw; z-index:1080; font-size:.91rem;
 }
 @media (max-width:470px) {

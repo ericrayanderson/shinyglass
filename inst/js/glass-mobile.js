@@ -18,6 +18,7 @@
   // Late fonts and wrapping translations change tab geometry without
   // resizing the viewport. Never observe the animated selection itself.
   const tabSize = window.ResizeObserver && new ResizeObserver(viewport);
+  const tabContent = new MutationObserver(schedule);
   const safe = el => !(el.hidden || el.matches(".disabled,.d-none,.hidden,[aria-disabled='true']") ||
     el.style.display === "none");
   function current(el) {
@@ -56,6 +57,7 @@
     }
     if (bar) {
       if (tabSize) tabSize.disconnect();
+      tabContent.disconnect();
       bar.remove();
     }
     bar = pill = null;
@@ -69,6 +71,40 @@
     root.classList.remove("sg-bottom-nav");
     root.style.removeProperty("--sg-nav-height");
     root.style.removeProperty("--sg-header-height");
+  }
+  // SVG titles, descriptions and hidden glyphs belong to the icon. In
+  // particular, a title alone does not make an icon-only tab a text tab.
+  function label(tab) {
+    let value = "";
+    const walker = doc.createTreeWalker(tab,NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const text = walker.currentNode;
+      if (!text.parentElement.closest("svg,script,style,[aria-hidden='true']")) value += text.data;
+    }
+    return value.trim().replace(/\s+/g," ");
+  }
+  const captions = new WeakMap();
+  function caption(button,tab,text) {
+    const icon = tab.querySelector("svg, i.fa, i.bi, i.fas, i.fa-solid, i.fa-regular, i.far");
+    const name = tab.getAttribute("aria-label");
+    const key = JSON.stringify([text,name,tab.hash,icon && icon.outerHTML]);
+    if (captions.get(button) === key) return;
+    captions.set(button,key);
+    button.textContent = text;
+    if (name) button.setAttribute("aria-label",name);
+    else button.removeAttribute("aria-label");
+    if (tab.hash) button.setAttribute("aria-controls",tab.hash.slice(1));
+    else button.removeAttribute("aria-controls");
+    // Leave complex widgets, interactive SVGs and local ID references alone.
+    if (icon && !icon.querySelector("[id],a,script,style,foreignObject,[tabindex]")) {
+      const copy = icon.cloneNode(true);
+      copy.removeAttribute("id");
+      copy.removeAttribute("tabindex");
+      copy.removeAttribute("aria-labelledby");
+      copy.setAttribute("aria-hidden","true");
+      copy.querySelectorAll("title,desc").forEach(el => el.remove());
+      button.prepend(copy);
+    }
   }
   function navigation() {
     if (options.navigation === "inline") return resetBar();
@@ -85,7 +121,9 @@
     const tabs = items.map(li => li.querySelector(":scope > a[data-bs-toggle=tab],:scope > a[data-toggle=tab],:scope > button[role=tab]"));
     // Keep the normal navbar for menus, icon-only tabs and unsupported items.
     if (items.length < 2 || (items.length > 5 && options.navigation === "auto") ||
-        tabs.some(el => !el || !safe(el) || !el.textContent.trim())) return resetBar();
+        tabs.some(el => !el || !safe(el))) return resetBar();
+    const names = tabs.map(label);
+    if (names.some(name => !name)) return resetBar();
     if (!phone.matches) {
       // A short tab list fits on an iPad in portrait. Keep the original
       // Bootstrap controls and let CSS wrap them for long translations.
@@ -97,9 +135,10 @@
       }
       return;
     }
-    const label = el => el.textContent.trim().replace(/\s+/g," ");
-    if (source === list && tabs.length === links.length &&
-        tabs.every((el,i) => links[i] === el && label(el) === bar.children[i].dataset.sgLabel)) return sync();
+    if (source === list && tabs.length === links.length && tabs.every((el,i) => links[i] === el)) {
+      tabs.forEach((tab,i) => caption(bar.children[i],tab,names[i]));
+      return sync();
+    }
     resetBar();
     source = list;
     links = tabs;
@@ -109,16 +148,7 @@
     tabs.forEach((tab,i) => {
       const button = doc.createElement("button");
       button.type = "button";
-      button.textContent = label(tab);
-      button.dataset.sgLabel = label(tab);
-      const icon = tab.querySelector("svg.sg-icon, svg.bi, i.fa, i.bi, i.fas, i.fa-solid, i.fa-regular, i.far");
-      if (icon && !icon.querySelector("[id]")) {
-        const copy = icon.cloneNode(true);
-        copy.removeAttribute("id");
-        copy.setAttribute("aria-hidden","true");
-        button.prepend(copy);
-      }
-      if (tab.hash) button.setAttribute("aria-controls",tab.hash.slice(1));
+      caption(button,tab,names[i]);
       button.addEventListener("click", () => activate(i));
       bar.append(button);
     });
@@ -127,6 +157,8 @@
     pill.setAttribute("aria-hidden","true");
     bar.append(pill);
     source.classList.add("sg-nav-source");
+    tabContent.observe(source,{subtree:true,characterData:true,attributes:true,
+      attributeFilter:["aria-label","aria-disabled","href","d"]});
     if (host) host.classList.add("sg-nav-host");
     doc.body.append(bar);
     if (tabSize) {
@@ -435,7 +467,7 @@
         if (top && root.style.getPropertyValue("--sg-header-height") !== top) {
           root.style.setProperty("--sg-header-height",top);
         }
-        const height = Math.ceil(bar.offsetHeight + 20)+"px";
+        const height = bar.offsetHeight+"px";
         if (root.style.getPropertyValue("--sg-nav-height") !== height) {
           root.style.setProperty("--sg-nav-height",height);
         }

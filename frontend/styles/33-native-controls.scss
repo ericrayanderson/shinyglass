@@ -640,7 +640,7 @@
       :is(.option,.dropdown-item) { min-height: 44px; }
     }
     &.sg-bottom-nav #shiny-notification-panel {
-      bottom: calc(var(--sg-nav-height) + env(safe-area-inset-bottom,0px));
+      bottom: var(--sg-bottom-clearance);
     }
   }
 }

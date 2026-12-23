@@ -255,7 +255,7 @@ test('tall display cutouts keep the top edge and last row clear',async({page,bro
   await expect(page.locator('#log')).toContainText('River');
   const title=page.locator('.navbar.sg-nav-host');
   await expect(title).toHaveCSS('top','59px');
-  await expect(tabs).toHaveCSS('bottom','42px');
+  await expect(tabs).toHaveCSS('bottom','34px');
   await page.evaluate(()=>window.scrollTo(0,165));
   await expect(page.locator('.sg-edge-top')).toBeVisible();
   await expect.poll(async()=> (await title.boundingBox()).y).toBeGreaterThanOrEqual(59);
@@ -266,4 +266,81 @@ test('tall display cutouts keep the top edge and last row clear',async({page,bro
     return (await tabs.boundingBox()).y-last.y-last.height;
   }).toBeGreaterThan(0);
   await page.screenshot({path:info.outputPath('last-row.png')});
+});
+
+test('the tab bar floats inside the phone and keeps the last row reachable',async({page},info)=>{
+  const nav=page.locator('.sg-phone-nav');
+  await expect(nav).toBeVisible();
+  for(const [width,height,inset] of [[390,844,26],[320,568,21],[740,368,8]]) {
+    await page.setViewportSize({width,height});
+    await expect.poll(()=>nav.evaluate((bar,inset)=>{
+      const box=bar.getBoundingClientRect();
+      const gap=innerHeight-box.bottom;
+      return Math.abs(gap-inset)<1 && box.x>=20 && innerWidth-box.right>=20 &&
+        Math.abs(innerWidth-box.right-box.x)<1 &&
+        parseFloat(getComputedStyle(document.body).paddingBottom)>=bar.offsetHeight+gap+10 &&
+        [...bar.querySelectorAll('button')].every(el=>el.offsetHeight>=44 && el.offsetWidth>=44);
+    },inset)).toBe(true);
+    await page.screenshot({path:info.outputPath('bar-'+width+'.png')});
+  }
+});
+
+test('custom tab icons keep one visible label and live changes preserve focus',async({page})=>{
+  const tab=page.locator('.sg-nav-source > li a').first();
+  const proxy=page.locator('.sg-phone-nav > button').first();
+  await expect(proxy).toHaveText('Today');
+  await proxy.focus();
+  await tab.evaluate(el=>{
+    el.innerHTML='<svg id="route-pin" viewBox="0 0 24 24" fill="currentColor"><title>Map pin</title><path d="M1 1H18V18Z"/></svg>Route';
+    el.setAttribute('aria-label','Route today');
+  });
+  await expect(proxy).toHaveText('Route');
+  await expect(proxy).toHaveAccessibleName('Route today');
+  await expect(proxy.locator('svg')).toHaveAttribute('aria-hidden','true');
+  await expect(page.locator('#route-pin')).toHaveCount(1);
+  await expect(proxy).toBeFocused();
+  await tab.evaluate(el=>{
+    el.lastChild.data='Walk';
+    el.removeAttribute('aria-label');
+    el.querySelector('path').setAttribute('d','M0 0H18V20Z');
+  });
+  await expect(proxy).toHaveAccessibleName('Walk');
+  await expect(proxy.locator('path')).toHaveAttribute('d','M0 0H18V20Z');
+  await expect(proxy).toBeFocused();
+  await tab.evaluate(el=>el.lastChild.remove());
+  await expect(page.locator('.sg-phone-nav')).toHaveCount(0);
+  await expect(page.getByRole('button',{name:'Toggle navigation'})).toBeVisible();
+});
+
+test('five common destinations remain visible at phone width in either writing direction',async({page},info)=>{
+  await page.setViewportSize({width:375,height:812});
+  await page.locator('.sg-nav-source').evaluate(list=>{
+    const item=list.querySelector('li');
+    for(const name of ['Saved','Places']) {
+      const next=item.cloneNode(true);
+      next.classList.remove('active');
+      const tab=next.querySelector('a');
+      tab.classList.remove('active');
+      tab.removeAttribute('id');
+      tab.setAttribute('aria-selected','false');
+      tab.href='#'+name;
+      tab.replaceChildren(tab.querySelector('svg'),name);
+      list.append(next);
+    }
+  });
+  const bar=page.locator('.sg-phone-nav');
+  await expect(bar.locator('button')).toHaveCount(5);
+  for(const direction of ['ltr','rtl']) {
+    await page.evaluate(dir=>document.documentElement.dir=dir,direction);
+    await expect.poll(()=>bar.evaluate(nav=>nav.scrollWidth-nav.clientWidth)).toBeLessThanOrEqual(1);
+    await bar.getByText('About').tap();
+    await expect(bar.getByText('About')).toHaveAttribute('aria-current','page');
+    await expect.poll(()=>bar.evaluate(nav=>{
+      const selected=nav.querySelector('[aria-current]').getBoundingClientRect();
+      const pill=nav.querySelector('.sg-phone-selection').getBoundingClientRect();
+      return Math.abs(selected.x-pill.x);
+    })).toBeLessThan(1.5);
+    await page.screenshot({path:info.outputPath('five-'+direction+'.png')});
+    await bar.getByText('Today').tap();
+  }
 });

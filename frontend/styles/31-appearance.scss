@@ -115,6 +115,13 @@
       border-radius: 2.5rem;
       border-color: var(--sg-rim);
       scrollbar-width: none;
+      // Give four and five destinations room on narrow screens. Long
+      // translations can still scroll without shrinking the touch targets.
+      &:has(> button:nth-child(4)) > button {
+        padding-inline: .3rem;
+        flex-basis: 44px;
+        min-width: max-content;
+      }
       .sg-phone-selection {
         position: absolute;
         left: 0;
