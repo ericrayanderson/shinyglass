@@ -23,6 +23,36 @@ to [`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) /
 [`navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html) /
 [`bslib::page_sidebar()`](https://rstudio.github.io/bslib/reference/page_sidebar.html).
 
+## Share a look
+
+Keep a team default in one place. Set `config` on the launcher or page.
+Choosing a profile is optional. With no settings the app follows system
+appearance and honors an existing Bootstrap 5 theme.
+
+``` r
+
+glass_profiles()
+look <- glass_profile("studio", primary = "#006747")
+glass_app(ui, server, config = look)
+```
+
+For example, `studio` keeps tables compact, `calm` reduces effects and
+gives controls more room, and `forest` pairs a green accent with a soft
+backdrop. Use a profile **or** individual settings. Explicit arguments
+always win.
+
+``` r
+
+glass_export_profile(look, file = "studio.json")
+glass_app(ui, server, config = glass_import_profile(file = "studio.json"),
+          density = "comfortable")
+```
+
+A Python app can use the same file with
+`glass_app(ui, server, config=glass_import_profile(file="studio.json"))`.
+Only known appearance options are imported. Store app-specific wallpaper
+URLs, persistence choices and extra CSS separately.
+
 ## Presets
 
 | `preset`  | Behavior                                 |

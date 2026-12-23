@@ -528,6 +528,14 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 - [`glass_demo()`](https://ericrayanderson.github.io/shinyglass/reference/glass_demo.md)
   : Try a starter app or save its source
 
+## Profiles
+
+- [`glass_profiles()`](https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.md)
+  [`glass_profile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.md)
+  [`glass_export_profile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.md)
+  [`glass_import_profile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.md)
+  : Reuse appearance settings across Shiny apps
+
 # Articles
 
 ### Guides
