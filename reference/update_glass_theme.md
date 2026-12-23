@@ -34,7 +34,12 @@ update_glass_theme(
   motion = NULL,
   design = NULL,
   density = NULL,
-  performance = NULL
+  performance = NULL,
+  specular = NULL,
+  nav_morph = NULL,
+  contrast = NULL,
+  transparency = NULL,
+  text_size = NULL
 )
 ```
 
@@ -115,6 +120,24 @@ update_glass_theme(
 
   Optional display settings as in
   [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
+
+- specular, nav_morph:
+
+  Optional logicals for highlights and compact navigation. See
+  [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
+
+- contrast:
+
+  Increase contrast with `"more"` or follow `"system"`.
+
+- transparency:
+
+  Choose `"reduce"` or `"system"`. System accessibility settings still
+  take priority.
+
+- text_size:
+
+  Reading size, one of `"system"`, `"large"`, or `"larger"`.
 
 ## Value
 
