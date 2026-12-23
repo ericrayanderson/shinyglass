@@ -26,29 +26,26 @@
     rootEl().dataset.glassDispersion = dispersionEnabled() ? "true" : "false";
   }
 
-  // Rounded-rect SDF with a superellipse (n = 4) warp so corners read as a
-  // squircle. dist < 0 is inside.
+  // Keep the center flat. Apply the superellipse only at the corners
+  // (warping the entire coordinate system bends long straight edges).
+  var profiles = {
+    thin: { depth: .62, rim: .78, dispersion: 0 },
+    regular: { depth: 1, rim: 1, dispersion: .65 },
+    deep: { depth: 1.34, rim: 1.22, dispersion: 1 },
+    crystal: { depth: 1.16, rim: .86, dispersion: 1.45 }
+  };
+
   function squircleSdf(px, py, hw, hh, rad) {
-    var nx = hw > 0 ? px / hw : 0;
-    var ny = hh > 0 ? py / hh : 0;
-    var ax = Math.abs(nx);
-    var ay = Math.abs(ny);
-    var circ = Math.hypot(nx, ny);
-    var k = 1;
-    if (circ > 1e-4) {
-      var superR = Math.pow(Math.pow(ax, 4) + Math.pow(ay, 4), 0.25);
-      k = superR / circ;
-    }
-    var sx = px * k;
-    var sy = py * k;
-    var qx = Math.abs(sx) - (hw - rad);
-    var qy = Math.abs(sy) - (hh - rad);
-    var ox = Math.max(qx, 0);
-    var oy = Math.max(qy, 0);
-    return Math.min(Math.max(qx, qy), 0) + Math.hypot(ox, oy) - rad;
+    var qx = Math.abs(px) - (hw - rad);
+    var qy = Math.abs(py) - (hh - rad);
+    if (qx <= 0 || qy <= 0) return Math.max(qx, qy) - rad;
+    // A continuous blend of a circular CSS corner and a fourth-order curve.
+    return .75 * Math.hypot(qx, qy) +
+      .25 * Math.sqrt(Math.sqrt(qx*qx*qx*qx + qy*qy*qy*qy)) - rad;
   }
 
-  function buildDisplacementMap(width, height, radius) {
+  function buildDisplacementMap(width, height, radius, profile) {
+    var lens = Object.prototype.hasOwnProperty.call(profiles, profile) ? profiles[profile] : profiles.regular;
     width = Math.max(8, Math.round(width));
     height = Math.max(8, Math.round(height));
     radius = Math.max(0, radius || 0);
@@ -65,9 +62,10 @@
     var hh = height / 2;
     var rad = Math.max(0, Math.min(radius, Math.min(hw, hh) - 0.5));
     var rimWidth = Math.max(6, Math.min(rad > 1 ? rad * 1.15 : Math.min(width, height) * 0.18, Math.min(width, height) * 0.28));
-    var gain = 1 - 1 / IOR_DESIGN;
-    var magPx = Math.min(width, height) * 0.012;
-    var rimPx = rimWidth * 0.9 * gain / (1 - 1 / IOR_DESIGN);
+    rimWidth *= lens.rim;
+    var f0 = Math.pow((IOR_DESIGN - 1) / (IOR_DESIGN + 1), 2);
+    var magPx = Math.min(2, Math.min(width, height) * 0.009) * lens.depth;
+    var rimPx = Math.min(36, rimWidth * .94 * lens.depth);
     var scale = 42;
     var cSum = 0;
     var cN = 0;
@@ -96,7 +94,11 @@
           dx = -nx * magPx * plateau;
           dy = -ny * magPx * plateau;
           // Rim-concentrated bend along the outward surface normal.
-          var rim = Math.exp(-distIn / (rimWidth * 0.42));
+          // Schlick approximation. At grazing incidence the reflection
+          // increases and less of the transmitted image is visible.
+          var cosine = Math.sqrt(plateau * (2 - plateau));
+          var fresnel = f0 + (1 - f0) * Math.pow(1 - cosine, 5);
+          var rim = Math.exp(-distIn / (rimWidth * .42)) * (1 - fresnel);
           dx += gx * rim * rimPx;
           dy += gy * rim * rimPx;
           var mag = Math.hypot(dx, dy);
@@ -128,11 +130,11 @@
     };
   }
 
-  function cachedMap(width, height, radius) {
+  function cachedMap(width, height, radius, profile) {
     var key = [
       Math.round(width / 4) * 4,
       Math.round(height / 4) * 4,
-      Math.round(radius)
+      Math.round(radius), profile
     ].join("x");
     if (mapCache.has(key)) {
       var hit = mapCache.get(key);
@@ -143,7 +145,7 @@
     var built = buildDisplacementMap(
       Math.round(width / 4) * 4 || width,
       Math.round(height / 4) * 4 || height,
-      radius
+      Math.round(radius), profile
     );
     built.key = key;
     mapCache.set(key, built);

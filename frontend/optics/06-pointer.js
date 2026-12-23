@@ -7,10 +7,11 @@
     }
   }
 
-  function pointerSpecularEnabled() {
+  function pointerSpecularEnabled(touch) {
     return flagEnabled("glassPointerSpecular", true) &&
       flagEnabled("glassSpecular", true) &&
-      !reducedMotion() && finePointer() && !document.hidden;
+      !reducedMotion() && (touch || finePointer()) && !document.hidden &&
+      rootEl().dataset.sgLight !== "true";
   }
 
   function clearPointerLit() {
@@ -33,7 +34,7 @@
     }
     pointerLast = now;
     pointerEvt = null;
-    if (!pointerSpecularEnabled()) { clearPointerLit(); return; }
+    if (!pointerSpecularEnabled(e.pointerType === "touch")) { clearPointerLit(); return; }
     var t = e.target && e.target.closest ? e.target.closest(POINTER_SELECTOR) : null;
     if (t && t.closest("[data-glass-no-pointer-specular]")) t = null;
     if (t !== pointerLit) {
@@ -60,6 +61,19 @@
       pointerEvt = e;
       if (!pointerFrame) pointerFrame = window.requestAnimationFrame(paintPointer);
     }, { passive: true });
+    // One touch highlight, no tracking the finger during scroll.
+    document.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch" || !e.target.closest(".sg-lens") || !pointerSpecularEnabled(true)) return;
+      pointerEvt = e;
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(paintPointer);
+    }, { passive: true });
+    ["pointerup","pointercancel"].forEach(function (name) {
+      document.addEventListener(name, function (e) {
+        if (e.pointerType !== "touch") return;
+        pointerEvt = null;
+        clearPointerLit();
+      }, { passive: true });
+    });
     document.addEventListener("pointerleave", clearPointerLit, { passive: true });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {

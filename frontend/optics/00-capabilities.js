@@ -25,6 +25,9 @@
     ".bslib-sidebar-layout > .sidebar",
     ".glass-sidebar",
     ".glass-surface",
+    ".sg-surface:is([data-sg-material='clear'],[data-sg-material='regular'],[data-sg-material='elevated'])",
+    ".sg-toolbar",
+    ".sg-dialog",
     ".glass-card",
     ".card",
     ".modal-content",
@@ -74,7 +77,7 @@
   }
 
   function reducedMotion() {
-    if (motionOff()) return true;
+    if (motionOff() || rootEl().dataset.sgMotionLimited === "true") return true;
     try {
       return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch (e) {
@@ -109,7 +112,11 @@
     if (window.__shinyglassForceRefractionSupport === false) return false;
     if (window.__shinyglassForceRefractionSupport === true) return true;
     try {
-      return !!(window.CSS && CSS.supports && (
+      // Both Gecko and WebKit currently parse url() on backdrop-filter
+      // without painting the displaced backdrop. Preserve the native blur.
+      return !!(window.CSS && CSS.supports &&
+        !CSS.supports("selector(:-moz-any(*))") &&
+        !CSS.supports("-webkit-nbsp-mode", "space") && (
         CSS.supports("backdrop-filter", "url(#shinyglass-refract)") ||
         CSS.supports("-webkit-backdrop-filter", "url(#shinyglass-refract)")
       ));

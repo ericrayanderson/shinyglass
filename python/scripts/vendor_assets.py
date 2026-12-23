@@ -127,6 +127,7 @@ def vendor(*, quiet: bool = False) -> Path:
 
     shutil.copy2(scss_src, STATIC / "glass.scss")
     shutil.copy2(js_src, STATIC / "shiny-glass.js")
+    shutil.copy2(root / "inst" / "js" / "glass-lens.js", STATIC / "glass-lens.js")
     ios_src = root / "inst" / "js" / "glass-ios27.js"
     if ios_src.is_file():
         shutil.copy2(ios_src, STATIC / "glass-ios27.js")
@@ -165,8 +166,8 @@ def vendor(*, quiet: bool = False) -> Path:
         "\n".join(
             [
                 "shinyglass static assets",
-                f"source={root}",
-                "files=glass.scss,shiny-glass.js,glass-ios27.js,glass-intensity-head.js,theme-light.css,theme-dark.css,"
+                "source=inst",
+                "files=glass.scss,shiny-glass.js,glass-ios27.js,glass-lens.js,glass-intensity-head.js,theme-light.css,theme-dark.css,"
                 "glass-rules-light.css,glass-rules-dark.css",
             ]
         )

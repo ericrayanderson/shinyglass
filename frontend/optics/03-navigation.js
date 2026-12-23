@@ -65,7 +65,7 @@
       }
       var active = activeInGroup(group);
       if (!active) return;
-      group.classList.add("glass-morph-group");
+      if (!group.classList.contains("glass-morph-group")) group.classList.add("glass-morph-group");
       placeIndicator(group, active);
     });
   }

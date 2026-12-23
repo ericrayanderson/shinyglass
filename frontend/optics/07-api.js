@@ -67,8 +67,18 @@
   onReady(function () {
     if (!window.MutationObserver || !document.body) return;
     var pending = false;
-    var obs = new MutationObserver(function () {
-      if (pending) return;
+    var relevant = [REFRACT_SELECTOR, MORPH_SELECTOR, ".glass-refract", ".modal", ".offcanvas"].join(",");
+    function changed(node) {
+      return node.nodeType === 1 && (node.matches(relevant) || node.querySelector(relevant));
+    }
+    var obs = new MutationObserver(function (records) {
+      if (pending || !records.some(function (m) {
+        if (m.target.closest("#shinyglass-refract-svg")) return false;
+        if (m.target.closest(MORPH_SELECTOR)) return true;
+        if (m.type === "attributes") return m.target.matches(relevant + ",.tab-pane,.collapse");
+        return Array.prototype.some.call(m.addedNodes, changed) ||
+          Array.prototype.some.call(m.removedNodes, changed);
+      })) return;
       pending = true;
       window.requestAnimationFrame(function () {
         pending = false;
@@ -80,7 +90,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["class", "aria-selected", "aria-pressed"]
+      attributeFilter: ["class", "aria-selected", "aria-pressed", "open", "data-sg-lens"]
     });
     document.addEventListener("click", function (e) {
       if (!e.target || !e.target.closest) return;

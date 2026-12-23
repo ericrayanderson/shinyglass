@@ -25,6 +25,9 @@
     ".bslib-sidebar-layout > .sidebar",
     ".glass-sidebar",
     ".glass-surface",
+    ".sg-surface:is([data-sg-material='clear'],[data-sg-material='regular'],[data-sg-material='elevated'])",
+    ".sg-toolbar",
+    ".sg-dialog",
     ".glass-card",
     ".card",
     ".modal-content",
@@ -74,7 +77,7 @@
   }
 
   function reducedMotion() {
-    if (motionOff()) return true;
+    if (motionOff() || rootEl().dataset.sgMotionLimited === "true") return true;
     try {
       return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     } catch (e) {
@@ -109,7 +112,11 @@
     if (window.__shinyglassForceRefractionSupport === false) return false;
     if (window.__shinyglassForceRefractionSupport === true) return true;
     try {
-      return !!(window.CSS && CSS.supports && (
+      // Both Gecko and WebKit currently parse url() on backdrop-filter
+      // without painting the displaced backdrop. Preserve the native blur.
+      return !!(window.CSS && CSS.supports &&
+        !CSS.supports("selector(:-moz-any(*))") &&
+        !CSS.supports("-webkit-nbsp-mode", "space") && (
         CSS.supports("backdrop-filter", "url(#shinyglass-refract)") ||
         CSS.supports("-webkit-backdrop-filter", "url(#shinyglass-refract)")
       ));
@@ -159,29 +166,26 @@
     rootEl().dataset.glassDispersion = dispersionEnabled() ? "true" : "false";
   }
 
-  // Rounded-rect SDF with a superellipse (n = 4) warp so corners read as a
-  // squircle. dist < 0 is inside.
+  // Keep the center flat. Apply the superellipse only at the corners
+  // (warping the entire coordinate system bends long straight edges).
+  var profiles = {
+    thin: { depth: .62, rim: .78, dispersion: 0 },
+    regular: { depth: 1, rim: 1, dispersion: .65 },
+    deep: { depth: 1.34, rim: 1.22, dispersion: 1 },
+    crystal: { depth: 1.16, rim: .86, dispersion: 1.45 }
+  };
+
   function squircleSdf(px, py, hw, hh, rad) {
-    var nx = hw > 0 ? px / hw : 0;
-    var ny = hh > 0 ? py / hh : 0;
-    var ax = Math.abs(nx);
-    var ay = Math.abs(ny);
-    var circ = Math.hypot(nx, ny);
-    var k = 1;
-    if (circ > 1e-4) {
-      var superR = Math.pow(Math.pow(ax, 4) + Math.pow(ay, 4), 0.25);
-      k = superR / circ;
-    }
-    var sx = px * k;
-    var sy = py * k;
-    var qx = Math.abs(sx) - (hw - rad);
-    var qy = Math.abs(sy) - (hh - rad);
-    var ox = Math.max(qx, 0);
-    var oy = Math.max(qy, 0);
-    return Math.min(Math.max(qx, qy), 0) + Math.hypot(ox, oy) - rad;
+    var qx = Math.abs(px) - (hw - rad);
+    var qy = Math.abs(py) - (hh - rad);
+    if (qx <= 0 || qy <= 0) return Math.max(qx, qy) - rad;
+    // A continuous blend of a circular CSS corner and a fourth-order curve.
+    return .75 * Math.hypot(qx, qy) +
+      .25 * Math.sqrt(Math.sqrt(qx*qx*qx*qx + qy*qy*qy*qy)) - rad;
   }
 
-  function buildDisplacementMap(width, height, radius) {
+  function buildDisplacementMap(width, height, radius, profile) {
+    var lens = Object.prototype.hasOwnProperty.call(profiles, profile) ? profiles[profile] : profiles.regular;
     width = Math.max(8, Math.round(width));
     height = Math.max(8, Math.round(height));
     radius = Math.max(0, radius || 0);
@@ -198,9 +202,10 @@
     var hh = height / 2;
     var rad = Math.max(0, Math.min(radius, Math.min(hw, hh) - 0.5));
     var rimWidth = Math.max(6, Math.min(rad > 1 ? rad * 1.15 : Math.min(width, height) * 0.18, Math.min(width, height) * 0.28));
-    var gain = 1 - 1 / IOR_DESIGN;
-    var magPx = Math.min(width, height) * 0.012;
-    var rimPx = rimWidth * 0.9 * gain / (1 - 1 / IOR_DESIGN);
+    rimWidth *= lens.rim;
+    var f0 = Math.pow((IOR_DESIGN - 1) / (IOR_DESIGN + 1), 2);
+    var magPx = Math.min(2, Math.min(width, height) * 0.009) * lens.depth;
+    var rimPx = Math.min(36, rimWidth * .94 * lens.depth);
     var scale = 42;
     var cSum = 0;
     var cN = 0;
@@ -229,7 +234,11 @@
           dx = -nx * magPx * plateau;
           dy = -ny * magPx * plateau;
           // Rim-concentrated bend along the outward surface normal.
-          var rim = Math.exp(-distIn / (rimWidth * 0.42));
+          // Schlick approximation. At grazing incidence the reflection
+          // increases and less of the transmitted image is visible.
+          var cosine = Math.sqrt(plateau * (2 - plateau));
+          var fresnel = f0 + (1 - f0) * Math.pow(1 - cosine, 5);
+          var rim = Math.exp(-distIn / (rimWidth * .42)) * (1 - fresnel);
           dx += gx * rim * rimPx;
           dy += gy * rim * rimPx;
           var mag = Math.hypot(dx, dy);
@@ -261,11 +270,11 @@
     };
   }
 
-  function cachedMap(width, height, radius) {
+  function cachedMap(width, height, radius, profile) {
     var key = [
       Math.round(width / 4) * 4,
       Math.round(height / 4) * 4,
-      Math.round(radius)
+      Math.round(radius), profile
     ].join("x");
     if (mapCache.has(key)) {
       var hit = mapCache.get(key);
@@ -276,7 +285,7 @@
     var built = buildDisplacementMap(
       Math.round(width / 4) * 4 || width,
       Math.round(height / 4) * 4 || height,
-      radius
+      Math.round(radius), profile
     );
     built.key = key;
     mapCache.set(key, built);
@@ -399,17 +408,35 @@
     return filter;
   }
 
+  var watchedLenses = new Set();
+  var lensObserver = window.ResizeObserver && new ResizeObserver(scheduleIos27Motion);
+
+  function watchLenses(keep) {
+    if (!lensObserver) return;
+    watchedLenses.forEach(function (el) {
+      if (!keep.has(el)) lensObserver.unobserve(el);
+    });
+    keep.forEach(function (el) {
+      if (!watchedLenses.has(el)) lensObserver.observe(el);
+    });
+    watchedLenses = keep;
+  }
+
   function clearRefraction() {
+    watchLenses(new Set());
     document.querySelectorAll(".glass-refract").forEach(function (el) {
+      delete el.dataset.glassRefractKey;
       el.classList.remove("glass-refract");
       el.style.removeProperty("--glass-refract-filter");
     });
   }
 
-  function readRadius(el) {
+  function readRadius(el, rect) {
     var v = 16;
     try {
-      v = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      var value = getComputedStyle(el).borderTopLeftRadius;
+      v = parseFloat(value);
+      if (/%/.test(value)) v *= Math.min(rect.width, rect.height) / 100;
     } catch (e) {
       v = 16;
     }
@@ -427,7 +454,7 @@
 
   function syncRefraction() {
     markRefractionSupport();
-    if (refractionBlocked() || !document.body || rootEl().dataset.sgLight === "true" || document.hidden) {
+    if (refractionBlocked() || !document.body) {
       clearRefraction();
       return;
     }
@@ -435,12 +462,12 @@
     var candidates = [];
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (el.closest("[data-glass-no-refract]")) continue;
+      if (el.closest("[data-glass-no-refract], [data-sg-image]")) continue;
       if (rootEl().dataset.glassDesign === "adaptive" &&
           el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well")) continue;
       if (el.parentElement) {
         var parentHit = el.parentElement.closest(REFRACT_SELECTOR);
-        if (parentHit) continue;
+        if (parentHit && !el.matches(".sg-dialog[open]")) continue;
       }
       var rect = el.getBoundingClientRect();
       if (rect.width < 72 || rect.height < 32) continue;
@@ -461,16 +488,21 @@
     if (baseScale <= 0) baseScale = 42;
     var dispersion = readNumber("--glass-dispersion", 0.06);
     var disperse = dispersionEnabled() && dispersion > 0.001;
+    // Read all geometry before writing filter or class changes.
+    candidates.forEach(function (item) { item.radius = readRadius(item.el, item.rect); });
     candidates.forEach(function (item, index) {
       var el = item.el;
       keep.add(el);
-      var radius = readRadius(el);
-      var map = cachedMap(item.rect.width, item.rect.height, radius);
+      var profile = el.dataset.sgLens;
+      if (!Object.prototype.hasOwnProperty.call(profiles, profile)) profile = "regular";
+      var spread = Math.min(.16, dispersion * (el.dataset.sgLens ? profiles[profile].dispersion : 1));
+      var useRgb = disperse && spread > .001;
+      var map = cachedMap(item.rect.width, item.rect.height, item.radius, profile);
       var filter = ensureFilter(index);
       var scale = baseScale * snell * (map.scale / 42);
-      var signature = [map.key, scale.toFixed(2), disperse ? dispersion : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
+      var signature = [map.key, scale.toFixed(2), useRgb ? spread : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
       if (filter.dataset.lens !== signature) {
-        writeFilter(filter, map.url, scale, disperse, dispersion, item.rect.width, item.rect.height);
+        writeFilter(filter, map.url, scale, useRgb, spread, item.rect.width, item.rect.height);
         filter.dataset.lens = signature;
       }
       if (el.dataset.glassRefractKey !== signature) el.dataset.glassRefractKey = signature;
@@ -478,8 +510,9 @@
       if (el.style.getPropertyValue("--glass-refract-filter") !== url) {
         el.style.setProperty("--glass-refract-filter", url);
       }
-      el.classList.add("glass-refract");
+      if (!el.classList.contains("glass-refract")) el.classList.add("glass-refract");
     });
+    watchLenses(keep);
     document.querySelectorAll(".glass-refract").forEach(function (el) {
       if (!keep.has(el)) {
         el.classList.remove("glass-refract");
@@ -561,7 +594,7 @@
       }
       var active = activeInGroup(group);
       if (!active) return;
-      group.classList.add("glass-morph-group");
+      if (!group.classList.contains("glass-morph-group")) group.classList.add("glass-morph-group");
       placeIndicator(group, active);
     });
   }
@@ -1106,10 +1139,11 @@
     }
   }
 
-  function pointerSpecularEnabled() {
+  function pointerSpecularEnabled(touch) {
     return flagEnabled("glassPointerSpecular", true) &&
       flagEnabled("glassSpecular", true) &&
-      !reducedMotion() && finePointer() && !document.hidden;
+      !reducedMotion() && (touch || finePointer()) && !document.hidden &&
+      rootEl().dataset.sgLight !== "true";
   }
 
   function clearPointerLit() {
@@ -1132,7 +1166,7 @@
     }
     pointerLast = now;
     pointerEvt = null;
-    if (!pointerSpecularEnabled()) { clearPointerLit(); return; }
+    if (!pointerSpecularEnabled(e.pointerType === "touch")) { clearPointerLit(); return; }
     var t = e.target && e.target.closest ? e.target.closest(POINTER_SELECTOR) : null;
     if (t && t.closest("[data-glass-no-pointer-specular]")) t = null;
     if (t !== pointerLit) {
@@ -1159,6 +1193,19 @@
       pointerEvt = e;
       if (!pointerFrame) pointerFrame = window.requestAnimationFrame(paintPointer);
     }, { passive: true });
+    // One touch highlight, no tracking the finger during scroll.
+    document.addEventListener("pointerdown", function (e) {
+      if (e.pointerType !== "touch" || !e.target.closest(".sg-lens") || !pointerSpecularEnabled(true)) return;
+      pointerEvt = e;
+      if (!pointerFrame) pointerFrame = window.requestAnimationFrame(paintPointer);
+    }, { passive: true });
+    ["pointerup","pointercancel"].forEach(function (name) {
+      document.addEventListener(name, function (e) {
+        if (e.pointerType !== "touch") return;
+        pointerEvt = null;
+        clearPointerLit();
+      }, { passive: true });
+    });
     document.addEventListener("pointerleave", clearPointerLit, { passive: true });
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
@@ -1238,8 +1285,18 @@
   onReady(function () {
     if (!window.MutationObserver || !document.body) return;
     var pending = false;
-    var obs = new MutationObserver(function () {
-      if (pending) return;
+    var relevant = [REFRACT_SELECTOR, MORPH_SELECTOR, ".glass-refract", ".modal", ".offcanvas"].join(",");
+    function changed(node) {
+      return node.nodeType === 1 && (node.matches(relevant) || node.querySelector(relevant));
+    }
+    var obs = new MutationObserver(function (records) {
+      if (pending || !records.some(function (m) {
+        if (m.target.closest("#shinyglass-refract-svg")) return false;
+        if (m.target.closest(MORPH_SELECTOR)) return true;
+        if (m.type === "attributes") return m.target.matches(relevant + ",.tab-pane,.collapse");
+        return Array.prototype.some.call(m.addedNodes, changed) ||
+          Array.prototype.some.call(m.removedNodes, changed);
+      })) return;
       pending = true;
       window.requestAnimationFrame(function () {
         pending = false;
@@ -1251,7 +1308,7 @@
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["class", "aria-selected", "aria-pressed"]
+      attributeFilter: ["class", "aria-selected", "aria-pressed", "open", "data-sg-lens"]
     });
     document.addEventListener("click", function (e) {
       if (!e.target || !e.target.closest) return;

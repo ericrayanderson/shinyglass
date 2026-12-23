@@ -1,0 +1,66 @@
+
+// Texture, refraction, and highlights belong to the back layer. The actual
+// controls keep their normal layout and native text rendering.
+.sg-lens {
+  position: relative;
+  isolation: isolate;
+  --sg-edge: .65;
+  --sg-thickness: 2px;
+  &[data-sg-lens="thin"] { --sg-edge: .38; --sg-thickness: 1px; }
+  &[data-sg-lens="deep"] { --sg-edge: .76; --sg-thickness: 4px; }
+  &[data-sg-lens="crystal"] { --sg-edge: .9; --sg-thickness: 2.5px; }
+  > :is(.sg-environment,.sg-reflection) {
+    display: none;
+    pointer-events: none;
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    object-fit: cover;
+    opacity: var(--sg-image-alpha, .1);
+  }
+}
+:root:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-forced-colors]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]) {
+  .sg-lens:not(.sg-lens .sg-lens):not([data-sg-material="plain"] .sg-lens) {
+    &::before {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+      inset: 0;
+      border-radius: inherit;
+      z-index: -1;
+      opacity: var(--sg-edge);
+      box-shadow:
+        inset 0 1px 1px rgba(255,255,255,.82),
+        inset 1px 0 1px rgba(255,255,255,.38),
+        inset 0 -1px 1px rgba(12,30,60,.2),
+        inset 0 var(--sg-thickness) 6px rgba(255,255,255,.19);
+      background: radial-gradient(ellipse at var(--glass-specular-x,15%) var(--glass-specular-y,0%),
+        rgba(255,255,255,.13), transparent 58%);
+    }
+    &[data-sg-image] {
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+      background: var(--sg-paper);
+      border-color: color-mix(in srgb, var(--sg-environment, var(--sg-paper)) 30%, var(--sg-paper));
+    }
+    &[data-sg-rendered="css"] > .sg-environment,
+    &[data-sg-rendered="webgl"] > .sg-reflection { display: block; }
+  }
+  // A page-level lens consumes a single backdrop. Avoid filtering a second
+  // surface through it and avoid applying a second displacement to its text.
+  .sg-surface.glass-refract:is([data-sg-material="regular"],[data-sg-material="clear"],[data-sg-material="elevated"]) {
+    backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) var(--glass-refract-filter);
+  }
+  .sg-lens .sg-surface.sg-lens[data-sg-material] {
+    background: color-mix(in srgb, var(--sg-paper) 30%, transparent);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: none;
+  }
+}
+@media print {
+  .sg-lens > :is(.sg-reflection,.sg-environment), .sg-lens::before { display: none !important; }
+}
