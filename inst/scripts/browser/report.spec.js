@@ -7,7 +7,7 @@ test('public results show the recorded audits and local images', async({page},in
   page.setDefaultTimeout(7000);
   const base='http://127.0.0.1:3999/';
   const {audits,revision}=await (await page.request.get(base+'evidence.json')).json();
-  expect(audits.length).toBe(57);
+  expect(audits.length).toBe(63);
   const remote=[];
   page.on('request',request=>{
     if (!request.url().startsWith(base)) remote.push(request.url());
@@ -25,7 +25,7 @@ test('public results show the recorded audits and local images', async({page},in
     await page.keyboard.press('Space');
     const manual=audits.filter(r=>r.browser==='firefox'&&r.review.length).length;
     await expect(visible).toHaveCount(manual);
-    await expect(page.locator('#count')).toHaveText(manual+' of 57 audits');
+    await expect(page.locator('#count')).toHaveText(manual+' of 63 audits');
     const next=colorScheme==='light'?'dark':'light';
     await page.getByRole('combobox',{name:'Appearance',exact:true}).selectOption(next);
     const photo=page.locator('.screens img').first();

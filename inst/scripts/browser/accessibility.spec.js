@@ -171,3 +171,54 @@ test('a fresh small tablet has visible data and respects the mobile sidebar sett
   await expect(page.locator('#mean')).toContainText('83.9');
   await expect(page.locator('.shiny-output-error')).toHaveCount(0);
 });
+
+test.describe('native choices',()=>{
+  test.use({hasTouch:true,viewport:{width:390,height:844}});
+  for(const scheme of ['light','dark']) {
+    test('labels, selection and keyboard in '+scheme,async({page},info)=>{
+      test.setTimeout(75000);
+      await page.emulateMedia({colorScheme:scheme,reducedMotion:'reduce'});
+      await page.goto(adoptionUrl('choices'));
+      const summary=page.locator('#journey');
+      await expect(summary).toContainText('Market Street',{timeout:20000});
+      const choices=page.locator('.shiny-options-group label');
+      await expect(choices).toHaveCount(21);
+      const ticket=page.locator('#ticket label.radio-inline');
+      const lines=()=>ticket.evaluateAll(labels=>new Set(labels.map(el=>el.getBoundingClientRect().top)).size);
+      await expect.poll(lines).toBe(1);
+      const short=await choices.evaluateAll(labels=>labels.filter(label=>{
+        const rect=label.getBoundingClientRect();
+        return rect.height<44 || rect.width<44;
+      }).map(label=>label.textContent.trim()));
+      expect(short).toEqual([]);
+      await expect(page.locator('#regions input:checked')).toHaveCount(0);
+      const empty=await page.locator('#regions input').evaluateAll(nodes=>nodes.every(el=>
+        getComputedStyle(el).backgroundColor==='rgba(0, 0, 0, 0)' &&
+        getComputedStyle(el,'::before').content==='none'));
+      expect(empty).toBeTruthy();
+      await audit(page,info,'choices');
+      await page.locator('#transit label').filter({hasText:'Bike'}).locator('span').tap();
+      await expect(summary).toContainText('Tram, Bike');
+      await page.locator('#ticket input:checked').focus();
+      await page.keyboard.press('ArrowRight');
+      await expect(summary).toContainText('Weekly');
+      await expect(page.locator('#ticket input:checked')).toBeFocused();
+      await page.locator('#activities input').first().focus();
+      await page.keyboard.press('Space');
+      await expect(summary).toContainText('Walking');
+      await page.locator('#change').tap();
+      const next=page.locator('#regions input');
+      await expect(next).toHaveCount(2);
+      await next.last().tap();
+      await expect(summary).toContainText('Lake');
+      await page.setViewportSize({width:320,height:720});
+      await page.evaluate(()=>document.documentElement.setAttribute('data-sg-text','larger'));
+      await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      await expect.poll(lines).toBe(3);
+      const rtl=await page.locator('#ar label.checkbox-inline').first().evaluate(el=>
+        el.querySelector('input').getBoundingClientRect().left>el.querySelector('span').getBoundingClientRect().left);
+      expect(rtl).toBeTruthy();
+      await page.screenshot({path:info.outputPath('choices.png'),fullPage:true,animations:'disabled'});
+    });
+  }
+});

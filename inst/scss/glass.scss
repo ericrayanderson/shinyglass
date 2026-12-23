@@ -1596,7 +1596,7 @@ a.shiny-download-link {
   }
 
   &:checked,
-  &:indeterminate {
+  &[type=checkbox]:indeterminate {
     // background shorthand beats Bootstrap longhands that bake $primary hex
     background-color: #{$glass-accent} !important;
     border-color: #{$glass-accent} !important;
@@ -8666,11 +8666,16 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     font-weight: 620;
     margin-block: var(--sg-inset) var(--sg-step);
   }
-  form.well, .col-sm-4.well, .bslib-card.card:not([class*="bg-"]) {
+  form.well, div.well:not([class*="bg-"], .sg-surface), .bslib-card.card:not([class*="bg-"]) {
     @include sg-reading;
     border-radius: var(--sg-radius);
   }
-  form.well, .col-sm-4.well { padding: var(--sg-inset); }
+  form.well, div.well:not([class*="bg-"], .sg-surface) { padding: var(--sg-inset); }
+  :is(.well,.card-body) div.well:not([class*="bg-"],.sg-surface) {
+    background: transparent !important;
+    border-radius: 0;
+    padding: 0;
+  }
   .card.bslib-card:not([class*="bg-"]) {
     --bs-card-border-radius: var(--sg-radius);
     > .card-header {
@@ -9219,6 +9224,106 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       }
     }
   }
+
+  // Shiny wraps stacked options in a div and renders inline ones as sibling
+  // labels. Give the complete label a target and wrap between choices.
+  .shiny-input-container:is(.shiny-input-radiogroup,.shiny-input-checkboxgroup):not(.sg-choices *) {
+    > .shiny-options-group {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: .95rem;
+      align-items: center;
+      margin: 0;
+      > :is(.radio,.checkbox) {
+        width: 100%;
+        padding: 0;
+        margin: 0;
+      }
+      > :is(.radio,.checkbox) > label,
+      > :is(.radio-inline,.checkbox-inline) {
+        display: flex;
+        gap: .5rem;
+        max-width: 100%;
+        min-height: var(--sg-touch);
+        align-items: center;
+        line-height: 1.3;
+        margin: 0;
+        padding: .2rem 0;
+        cursor: pointer;
+        > span { min-width: 0; overflow-wrap: anywhere; }
+        > input:is([type=checkbox],[type=radio]) {
+          -webkit-appearance: none;
+          appearance: none;
+          flex: none;
+          position: static;
+          float: none;
+          display: grid;
+          place-items: center;
+          width: 1.15em;
+          height: 1.15em;
+          padding: 0;
+          margin: 0;
+          cursor: inherit;
+          background-color: transparent;
+          border: 1.25px solid var(--sg-key);
+          border-radius: 50%;
+          box-shadow: none;
+          &[type="checkbox"] { border-radius: var(--sg-check-radius,.33em); }
+          &:is(:checked,[type=checkbox]:indeterminate) {
+            background-image: none !important;
+            background-color: var(--sg-action-fill,var(--glass-accent)) !important;
+            border-color: var(--sg-action-fill,var(--glass-accent)) !important;
+            box-shadow: none;
+            &::before {
+              content: "";
+              background-color: var(--sg-action-label,var(--glass-on-primary,#fff));
+              width: 72%;
+              height: 72%;
+              clip-path: polygon(0 47%, 13% 33%, 39% 59%, 86% 9%, 100% 22%, 39% 87%);
+            }
+          }
+          &[type=radio]:checked::before {
+            width: 45%;
+            height: 45%;
+            border-radius: 50%;
+            clip-path: none;
+          }
+          &[type=checkbox]:indeterminate::before {
+            width: 65%;
+            height: 16%;
+            clip-path: none;
+          }
+          &:focus-visible { outline: 3px solid var(--sg-tint-ink); outline-offset: 2px; }
+        }
+        &:has(> input:disabled) {
+          cursor: not-allowed;
+          color: var(--sg-muted);
+        }
+      }
+    }
+    @media (pointer: coarse), (max-width: 640px) {
+      --sg-check-radius: 50%;
+      > .shiny-options-group > :is(.radio,.checkbox) > label,
+      > .shiny-options-group > :is(.checkbox-inline,.radio-inline) {
+        min-height: Max(44px,var(--sg-touch));
+        min-width: Min(44px,100%);
+        > input:is([type=checkbox],[type=radio]) {
+          width: 1.28em;
+          height: 1.28em;
+        }
+      }
+    }
+    @media (forced-colors: active) {
+      > .shiny-options-group > :is(.radio,.checkbox) > label,
+      > .shiny-options-group > :is(.checkbox-inline,.radio-inline) {
+        > input:is([type=checkbox],[type=radio]) {
+          -webkit-appearance: auto;
+          appearance: auto;
+          &::before { display: none; }
+        }
+      }
+    }
+  }
   // Give a short mutually exclusive group a single track. Keep each native
   // radio as the full-size hit target, including its keyboard focus ring.
   .shiny-input-radiogroup.shiny-input-container-inline:not(.sg-choices *)
@@ -9229,10 +9334,16 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     padding: .175rem;
     border-radius: 1.6rem;
     background: var(--sg-track);
+    // Below the combined minimum size, every label takes a full row.
+    // Use the actual available width, including in fixed-width sidebars.
+    --sg-segment-row: 8.75rem;
+    &:has(> :nth-child(3)) { --sg-segment-row: 14rem; }
+    &:has(> :nth-child(4)) { --sg-segment-row: 17.5rem; }
     > label.radio-inline {
       position: relative;
       display: flex;
-      flex: 1 0 auto;
+      flex: 1 1 calc((var(--sg-segment-row) - 100%) * 999);
+      min-width: 0;
       align-items: stretch;
       margin: 0;
       padding: 0;
@@ -9273,13 +9384,6 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       > input:disabled + span { color: var(--sg-muted); }
       > input:focus-visible + span { outline: 3px solid var(--sg-tint-ink); outline-offset: -2px; }
     }
-  }
-  .shiny-input-container .shiny-options-group {
-    :is(.checkbox,.radio,.checkbox-inline,.radio-inline) input:not(:checked) {
-      border-color: var(--sg-key);
-      box-shadow: none;
-    }
-    :is(.checkbox,.checkbox-inline) input { border-radius: .4rem; }
   }
   // The slider library owns left, top and width for every drag. The
   // optical thumb overhangs the existing handle without changing its math.

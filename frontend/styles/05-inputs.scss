@@ -58,7 +58,7 @@
   }
 
   &:checked,
-  &:indeterminate {
+  &[type=checkbox]:indeterminate {
     // background shorthand beats Bootstrap longhands that bake $primary hex
     background-color: #{$glass-accent} !important;
     border-color: #{$glass-accent} !important;

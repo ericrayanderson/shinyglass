@@ -22,11 +22,16 @@
     font-weight: 620;
     margin-block: var(--sg-inset) var(--sg-step);
   }
-  form.well, .col-sm-4.well, .bslib-card.card:not([class*="bg-"]) {
+  form.well, div.well:not([class*="bg-"], .sg-surface), .bslib-card.card:not([class*="bg-"]) {
     @include sg-reading;
     border-radius: var(--sg-radius);
   }
-  form.well, .col-sm-4.well { padding: var(--sg-inset); }
+  form.well, div.well:not([class*="bg-"], .sg-surface) { padding: var(--sg-inset); }
+  :is(.well,.card-body) div.well:not([class*="bg-"],.sg-surface) {
+    background: transparent !important;
+    border-radius: 0;
+    padding: 0;
+  }
   .card.bslib-card:not([class*="bg-"]) {
     --bs-card-border-radius: var(--sg-radius);
     > .card-header {
