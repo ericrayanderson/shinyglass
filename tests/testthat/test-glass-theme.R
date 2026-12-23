@@ -587,6 +587,8 @@ test_that("glass_plot_colors and theme_glass follow preset", {
   p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
     ggplot2::geom_point() +
     theme_glass("light")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
   expect_silent(ggplot2::ggplotGrob(p))
   p_opaque <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
     ggplot2::geom_point() +

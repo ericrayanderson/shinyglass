@@ -34,11 +34,14 @@ test_that("ggplot marks follow the theme and user choices are respected", {
 test_that("opaque exports cover a contrasting canvas while clear exports preserve it", {
   skip_if_not_installed("ggplot2")
   skip_if_not_installed("png")
-  skip_if_not(capabilities("png") && capabilities("cairo"))
+  skip_if_not(capabilities("png"))
+  # Exercise the default PNG backend, including Quartz on macOS, using
+  # the same device selection as an ordinary PNG download.
+  before <- grDevices::dev.list()
   path <- tempfile(fileext = ".png")
   on.exit(unlink(path), add = TRUE)
   render <- function(preset, surface) {
-    grDevices::png(path, width = 340, height = 250, bg = "#FF00FF", type = "cairo")
+    grDevices::png(path, width = 340, height = 250, bg = "#FF00FF")
     on.exit(grDevices::dev.off())
     p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
       ggplot2::geom_point() + theme_glass(preset, surface = surface)
@@ -53,6 +56,7 @@ test_that("opaque exports cover a contrasting canvas while clear exports preserv
   }
   render("dark", "clear")
   expect_equal(png::readPNG(path)[1, 1, 1:3], c(1, 0, 1))
+  expect_identical(grDevices::dev.list(), before)
 })
 
 test_that("plot surface control starts on the adaptive page default", {
