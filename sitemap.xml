@@ -1,6 +1,7 @@
 <urlset xmlns = 'http://www.sitemaps.org/schemas/sitemap/0.9'>
 <url><loc>https://ericrayanderson.github.io/shinyglass/404.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/CONTRIBUTING.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/articles/analytics.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/articles/compatibility.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/articles/index.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/articles/migrating.html</loc></url>
@@ -16,13 +17,17 @@
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_accent_input.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_add_tokens.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_brand.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_config.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_export_tokens.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_flatten.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_intensity_slider.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_map_options.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_metric.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_page.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.html</loc></url>
+<url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_palette.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_plot_colors.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.html</loc></url>
 <url><loc>https://ericrayanderson.github.io/shinyglass/reference/glass_preset_input.html</loc></url>

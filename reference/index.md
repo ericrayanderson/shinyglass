@@ -181,3 +181,24 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
   [`glass_timeline()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
   [`glass_status_badge()`](https://ericrayanderson.github.io/shinyglass/reference/glass_metric.md)
   : Analytical displays
+
+## Analytics
+
+- [`glass_palette()`](https://ericrayanderson.github.io/shinyglass/reference/glass_palette.md)
+  [`scale_color_glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass_palette.md)
+  [`scale_fill_glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass_palette.md)
+  : Data palettes and chart scales
+- [`glass_map_options()`](https://ericrayanderson.github.io/shinyglass/reference/glass_map_options.md)
+  [`reactable_theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass_map_options.md)
+  [`highcharter_glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass_map_options.md)
+  [`echarts4r_glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass_map_options.md)
+  [`ggiraph_glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass_map_options.md)
+  : Coordinate interactive charts, tables and maps
+
+## Brand
+
+- [`glass_brand()`](https://ericrayanderson.github.io/shinyglass/reference/glass_brand.md)
+  : Derive an accent and check text contrast
+- [`glass_export_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_export_tokens.md)
+  [`glass_import_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_export_tokens.md)
+  : Exchange design tokens as JSON
