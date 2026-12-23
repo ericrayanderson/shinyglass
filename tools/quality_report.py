@@ -10,6 +10,7 @@ args = parser.parse_args()
 root = args.results
 reports = sorted(root.glob("*/axe-*.json"))
 ratios = sorted(root.glob("*/contrast.json"))
+brands = sorted(root.glob("*/contrast-*.json"))
 stress = sorted(root.glob("*/stress.json"))
 photos = sorted(root.glob("*/gallery.png"))
 
@@ -30,7 +31,7 @@ for path in reports:
                 f'{path.stem[4:]}</a></td><td>{len(report["passes"])}</td>'
                 f'<td>{len(report["violations"])}</td><td>{html.escape(unresolved)}</td></tr>')
 sections = []
-for path in ratios:
+for path in ratios + brands:
     data = read(path)
     sections.append(f'<p><a href="{link(path)}">{html.escape(path.parent.name)}</a> · '
                     f'{len(data)} labels · minimum {min(x["ratio"] for x in data):.2f} to 1</p>')
@@ -47,7 +48,8 @@ report = f"""<!doctype html><html lang="en"><meta charset="utf-8">
 a{{color:#035b9a}}img{{width:23%;vertical-align:top;margin:1%}}section{{overflow:auto}}
 table{{border-collapse:collapse;width:100%;background:white}}td,th{{text-align:left;padding:.6rem;border-bottom:1px solid #ccd5dc}}
 </style><main><h1>Glass gallery quality report</h1>
-<p>Collected {len(rows)} of 18 browser audits, {len(ratios)} of 3 contrast samples,
+<p>Collected {len(rows)} of 18 browser audits, {len(ratios)} of 3 basic contrast reports,
+{len(brands)} of 18 live accent reports,
 {len(photos)} of 4 screenshots and {len(stress)} of 1 Chromium stress reports.
 Missing results require investigation. Inspect incomplete items manually.</p>
 <h2>Rendered text and performance</h2>{''.join(sections)}

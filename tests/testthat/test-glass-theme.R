@@ -210,11 +210,15 @@ test_that("classic design retains the legacy light active ink", {
   expect_match(css, "bslib-value-box\\.bg-primary|bslib-value-box.bg-primary")
 })
 
-test_that("glass_on_color matches luminance threshold", {
-  # Saturated blue → white ink; light gold → dark ink
-  expect_equal(tolower(.glass_on_color("#007AFF")), "#ffffff")
-  expect_equal(tolower(.glass_on_color("#AF52DE")), "#ffffff")
-  expect_equal(tolower(.glass_on_color("#FFCC00")), "#1d1d1f")
+test_that("solid fills use the higher contrast ink over the sRGB gamut", {
+  levels <- seq(0, 255, length.out = 8)
+  grid <- expand.grid(red = levels, green = levels, blue = levels)
+  fills <- c("#007AFF", "#AF52DE", "#FFCC00", "#757575", "#767676",
+             grDevices::rgb(grid$red, grid$green, grid$blue, maxColorValue = 255))
+  for (color in fills) {
+    actual <- .glass_on_color(color)
+    expect_identical(toupper(actual), glass_brand(color)$on_primary, info = color)
+  }
 })
 
 test_that("head script sets glass-on-primary for solid fills", {
@@ -225,7 +229,7 @@ test_that("head script sets glass-on-primary for solid fills", {
   expect_length(preset_deps, 1)
   head <- preset_deps[[1]]$head
   expect_match(head, "--glass-on-primary")
-  expect_match(head, "#ffffff|#FFFFFF")
+  expect_match(head, "#000000")
 })
 
 test_that("update_glass_theme sends shinyglass custom message", {

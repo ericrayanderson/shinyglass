@@ -2,6 +2,7 @@
 // System-style grouped content. Reserve luminous materials for controls
 // and navigation, with flat reading surfaces and no ambient drift by default.
 :root {
+  --sg-link-rgb: var(--sg-link-light-rgb,0,93,191);
   --sg-tint-ink: var(--sg-accent-light,#005dbf);
   --sg-track: rgba(100,100,110,.13);
   --sg-plate: rgba(255,255,255,.88);
@@ -11,6 +12,7 @@
   --sg-selection: inset 0 1px .5px var(--sg-glint), 0 1px 5px rgba(29,33,43,.1);
 }
 :root[data-glass-preset="dark"] {
+  --sg-link-rgb: var(--sg-link-dark-rgb,131,198,255);
   --sg-tint-ink: var(--sg-accent-dark,#83c6ff);
   --sg-track: rgba(185,185,200,.17);
   --sg-plate: rgba(54,54,59,.96);

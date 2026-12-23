@@ -1,19 +1,16 @@
 
-// Readable ink on a solid UI fill (value chips, tinted buttons, value boxes).
-// Intentionally NOT Bootstrap color-contrast(): that uses a 4.5:1 WCAG AA
-// gate and returns black for brand blues like #007AFF (white is ~4.02:1).
-// glass_theme() also lowers $min-contrast-ratio to 3 so Bootstrap's own
-// color-contrast() prefers white on those brands; this luminance helper is
-// the CSS/runtime path for solid .bg-* fills and short chrome labels.
-@function glass-on($fill, $light: #ffffff, $dark: #1d1d1f) {
-  @if type-of($fill) != color {
-    @return $light;
-  }
-  // Approx sRGB relative luminance (0–255 channel weights).
-  $y: (0.2126 * red($fill) + 0.7152 * green($fill) + 0.0722 * blue($fill)) / 255;
-  @if $y >= 0.55 {
-    @return $dark;
-  }
+// WCAG relative luminance without rounding at the black/white crossover.
+// tools/frontend.py emits a linear sRGB table, including standalone builds.
+// At the crossing of the two contrast curves either ink exceeds 4.5:1.
+$sg-srgb: (
+  /* SG_SRGB_TABLE */
+);
+@function glass-on($fill, $light: #fff, $dark: #000) {
+  @if type-of($fill) != color { @return $light; }
+  $l: .2126 * nth($sg-srgb, red($fill) + 1) +
+      .7152 * nth($sg-srgb, green($fill) + 1) +
+      .0722 * nth($sg-srgb, blue($fill) + 1);
+  @if $l > .1791287847 { @return $dark; }
   @return $light;
 }
 

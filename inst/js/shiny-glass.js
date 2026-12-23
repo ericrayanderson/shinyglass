@@ -343,12 +343,18 @@
     return null;
   }
 
-  // Match glass-on() in glass.scss: light labels on saturated fills.
-  function onColorForFill(r, g, b) {
-    var y = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
-    return y >= 0.55 ? "#1d1d1f" : "#ffffff";
+  function relativeLuminance(r,g,b) {
+    function channel(value) {
+      value /= 255;
+      return value <= .04045 ? value / 12.92 : Math.pow((value + .055) / 1.055, 2.4);
+    }
+    return .2126 * channel(r) + .7152 * channel(g) + .0722 * channel(b);
   }
 
+  function onColorForFill(r,g,b) {
+    var y = relativeLuminance(r,g,b);
+    return (y + .05) / .05 > 1.05 / (y + .05) ? "#000000" : "#ffffff";
+  }
 
   // iOS 27 Liquid Glass intensity: 0 = Ultra Clear, 1 = Tinted.
   // 0.5 is Apple's midpoint. material "clear" maps to the low value.
@@ -683,16 +689,12 @@
   // hue while moving toward the nearest endpoint that clears 5.5:1.
   function accentInk(parsed, dark, target) {
     target = target || 5.5;
-    function channel(v) {
-      v /= 255;
-      return v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4);
-    }
     var rgb;
     for (var step = 0; step <= 40; step++) {
       rgb = [parsed.r,parsed.g,parsed.b].map(function (x) {
         return blend(x,dark ? 255 : 0,step / 40);
       });
-      var l = .2126*channel(rgb[0]) + .7152*channel(rgb[1]) + .0722*channel(rgb[2]);
+      var l = relativeLuminance(rgb[0],rgb[1],rgb[2]);
       if (dark ? (l+.05)/.079 >= target : 1.05/(l+.05) >= target) break;
     }
     return "rgb(" + rgb.join(",") + ")";
@@ -703,22 +705,20 @@
     if (!parsed) return;
     var root = rootEl();
     root.dataset.glassPrimary = parsed.hex;
-    root.style.setProperty("--sg-accent-light",accentInk(parsed,false));
-    root.style.setProperty("--sg-accent-dark",accentInk(parsed,true));
+    var lightInk = accentInk(parsed,false);
+    var darkInk = accentInk(parsed,true,6.25);
+    root.style.setProperty("--sg-accent-light", lightInk);
+    root.style.setProperty("--sg-accent-dark", darkInk);
+    root.style.setProperty("--sg-link-light-rgb", lightInk.slice(4,-1));
+    root.style.setProperty("--sg-link-dark-rgb", darkInk.slice(4,-1));
     // Keep a white label on medium blues and purples. On pale brand
     // colors use the original hue and dark ink rather than darkening a
     // yellow or mint action until it no longer resembles the brand.
     var lightLabel = parsed.b >= parsed.r && parsed.g <= 153;
     root.style.setProperty("--sg-action-fill",lightLabel ? accentInk(parsed,false,4.65) : parsed.hex);
     root.style.setProperty("--sg-action-label",lightLabel ? "#fff" : "var(--sg-on-accent)");
-    // Pick the higher contrast of pure black and white for opaque accents.
-    var linear = [parsed.r, parsed.g, parsed.b].map(function (value) {
-      var c = value / 255;
-      return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
-    });
-    var luminance = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
-    root.style.setProperty("--sg-on-accent", luminance > .1791287847 ? "#000" : "#fff");
-    var onPrimary = onColorForFill(parsed.r, parsed.g, parsed.b);
+    var onPrimary = onColorForFill(parsed.r,parsed.g,parsed.b);
+    root.style.setProperty("--sg-on-accent",onPrimary);
     // Own accent token (Bootstrap also maps --bs-primary; some builds
     // re-declare --bs-primary on :root later — --glass-accent stays ours.)
     // Set on both html and body so [data-bs-theme] packs can't shadow accent.
@@ -742,11 +742,10 @@
         "--bs-primary-border-subtle",
         "rgba(" + parsed.r + ", " + parsed.g + ", " + parsed.b + ", 0.42)"
       );
-      el.style.setProperty("--bs-link-color", parsed.hex);
-      el.style.setProperty(
-        "--bs-link-color-rgb",
-        parsed.r + ", " + parsed.g + ", " + parsed.b
-      );
+      el.style.setProperty("--bs-link-color", "var(--sg-tint-ink)");
+      el.style.setProperty("--bs-link-color-rgb", "var(--sg-link-rgb)");
+      el.style.setProperty("--bs-link-hover-color", "var(--sg-tint-ink)");
+      el.style.setProperty("--bs-link-hover-color-rgb", "var(--sg-link-rgb)");
       el.style.setProperty(
         "--bs-focus-ring-color",
         "rgba(" + parsed.r + ", " + parsed.g + ", " + parsed.b + ", 0.25)"

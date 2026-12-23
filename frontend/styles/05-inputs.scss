@@ -142,11 +142,11 @@ html[data-glass-preset] .material-switch > input[type="checkbox"]:checked + labe
   accent-color: #{$glass-accent};
 }
 
-// Solid primary keeps light ink. Outline segments (shinyWidgets
+// Solid primary keeps its paired ink. Outline segments (shinyWidgets
 // radioGroupButtons) sit on light glass, so white ink disappears.
 .btn-check:checked + .btn-primary,
 .btn-check:active + .btn-primary {
-  color: #fff !important;
+  color: var(--sg-action-label,var(--glass-on-primary)) !important;
 }
 
 .btn-check:checked + .btn-outline-primary,
@@ -162,16 +162,17 @@ html[data-glass-preset] .material-switch > input[type="checkbox"]:checked + labe
   opacity: 1 !important;
 }
 
-// Active list/nav/pagination text on primary fill should stay light
+// Use the same accessible fill as the primary action. The raw brand
+// color remains available for larger shapes and non-text indicators.
 .page-item.active .page-link,
 .list-group-item.active,
 .nav-pills .nav-link.active,
 .nav-pills .show > .nav-link,
 .dropdown-item.active,
 .dropdown-item:active {
-  color: #fff !important;
-  background-color: #{$glass-accent} !important;
-  border-color: #{$glass-accent} !important;
+  color: var(--sg-action-label,var(--glass-on-primary)) !important;
+  background-color: var(--sg-action-fill,#{$glass-accent}) !important;
+  border-color: var(--sg-action-fill,#{$glass-accent}) !important;
 }
 
 .form-select {
