@@ -1,0 +1,54 @@
+h1 { font-size:clamp(2.2rem,5.1vw,4.1rem); letter-spacing:-.048em }
+.intro { font-size:clamp(1.04rem,1.5vw,1.25rem); max-width:69ch; margin-top:.9rem; color:var(--muted) }
+.tour {
+  margin-block:clamp(1.4rem,3vw,2.45rem) 0;
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(23.5rem,34%);
+  gap:clamp(1.2rem,3vw,2.4rem); align-items:start;
+}
+video,#play,figure img { display:block; width:100%; height:auto; border-radius:var(--radius); background:var(--control) }
+figure { min-width:0 }
+figcaption {
+  display:flex; align-items:baseline; gap:6px 18px; margin:.8rem .25rem 0;
+  font-size:.94rem; color:var(--muted); flex-wrap:wrap;
+}
+figcaption span { margin-inline-end:auto }
+#try { background:var(--paper); padding:clamp(1.2rem,2vw,1.72rem); border-radius:var(--radius) }
+h2 { font-size:clamp(1.45rem,2.2vw,1.85rem) }
+p,.copy-row { margin-block:.88rem }
+pre {
+  padding:1rem; white-space:pre-wrap;
+  background:var(--bg); border-radius:14px; user-select:all;
+}
+.copy-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+#feedback { font-size:.9rem; color:var(--muted) }
+main > section {
+  max-width:70ch; margin-block:2.2rem;
+  padding-top:1.75rem; border-top:1px solid var(--hair);
+}
+.example pre { margin-block:1rem; background:var(--paper) }
+#transcript .credit { color:var(--muted); font-size:.95rem }
+@media(max-width:62rem) {
+  .tour { grid-template-columns:minmax(0,1fr) }
+  pre { font-size:1rem }
+  #try { min-width:0 }
+  figcaption span { flex-basis:100% }
+  figcaption a { padding-block:.38rem }
+  h1 { max-width:18ch }
+}
+@media(max-width:28rem) {
+  #try { padding:1rem }
+  pre { padding:.85rem; overflow-wrap:anywhere; font-size:.95rem }
+}
+#play { position:relative; padding:0; overflow:hidden }
+#play span {
+  position:absolute; bottom:8%; left:7%;
+  display:flex; align-items:center; gap:.5rem; padding:.62rem 1rem;
+  color:white; background:#192334; border-radius:99px;
+  box-shadow:0 4px 15px #00214224;
+}
+#play svg { fill:currentColor; stroke:none; width:1rem; height:1rem }
+#play:hover span { background:#005fc7 }
+#transcript .scene { padding-inline-start:1rem; border-inline-start:3px solid var(--blue); color:var(--muted) }
+@media(max-width:36rem) {
+  #play span { font-size:.81rem; padding:.4rem .75rem; bottom:5% }
+}

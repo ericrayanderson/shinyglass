@@ -19,6 +19,8 @@ home:
       links:
         title: Resources
         text: |
+          [45-second walkthrough](walkthrough/index.html)
+
           [Gallery](gallery/index.html)
 
           [Community examples](community/index.html)
@@ -56,6 +58,8 @@ navbar:
           href: articles/interface.html
         - text: Accessibility and verification
           href: articles/accessibility.html
+        - text: Watch the one-line change
+          href: walkthrough/index.html
         - text: Browser quality report
           href: quality/index.html
         - text: Startup and rendering performance
