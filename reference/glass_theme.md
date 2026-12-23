@@ -51,7 +51,8 @@ glass_theme(
   design = c("classic", "adaptive", "minimal"),
   controls = FALSE,
   density = c("auto", "compact", "comfortable"),
-  performance = c("auto", "full", "light")
+  performance = c("auto", "full", "light"),
+  mobile = design == "adaptive"
 )
 ```
 
@@ -266,6 +267,14 @@ glass_theme(
 - performance:
 
   Choose automatic, full or light rendering.
+
+- mobile:
+
+  At phone widths, adapt simple navigation and collapsible sidebars.
+  Enabled by default with the adaptive design. Set to `FALSE` to retain
+  the original layout or use
+  [`glass_mobile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_mobile.md)
+  to customize it.
 
 ## Value
 

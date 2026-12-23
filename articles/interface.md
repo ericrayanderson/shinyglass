@@ -1,5 +1,9 @@
 # Designing a glass interface
 
+For an existing app, replace `shinyApp(ui, server)` with
+`shinyglass::glass_app(ui, server)`. Run the unchanged UI at both
+desktop and phone widths before choosing which parts to customize.
+
 Build a page in layers. Start with a neutral background. Place charts,
 tables and long passages on stable surfaces. Float the small number of
 controls that a person needs while reading. Changing the data should
@@ -15,7 +19,6 @@ library(shinyglass)
 
 ui <- page_navbar(
   title = "Routes",
-  header = glass_mobile(),
   nav_panel("Today", icon = glass_icon("chart"),
     layout_sidebar(
       sidebar = sidebar(selectInput("trail", "Trail", c("River", "Marsh"))),
@@ -32,7 +35,11 @@ input bindings and simulated trail counts. Resize the page to try the
 sidebar sheet, three destinations and a compact heading. By default a
 short, simple navbar becomes a bottom bar on phones. Prefer two to five
 frequent destinations with clear labels. Put actions inside the
-appropriate page. Keep menus or complex custom navigation inline.
+appropriate page. Menus, custom controls and complex navigation keep
+their original layout. Use `mobile = FALSE` in the launcher to keep an
+existing mobile layout. Use `header = glass_mobile(swipe = TRUE)` to opt
+into gestures. No additional widget is needed for automatic navigation
+or sheets.
 
 ## Materials
 
@@ -100,6 +107,11 @@ without a design keep the classic look.
 
 ## Further reading
 
+- Apple’s [Liquid Glass
+  overview](https://developer.apple.com/documentation/technologyoverviews/liquid-glass)
+  illustrates how to group actions above edge-to-edge content. A Shiny
+  navigation bar follows the same principle. The group receives the
+  material and individual labels stay sharp.
 - Apple’s
   [materials](https://developer.apple.com/design/human-interface-guidelines/materials),
   [tab

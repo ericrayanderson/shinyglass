@@ -72,6 +72,10 @@
 
     
     
+<p>For an existing app, replace <code>shinyApp(ui, server)</code> with
+<code>shinyglass::glass_app(ui, server)</code>. Run the unchanged UI at
+both desktop and phone widths before choosing which parts to
+customize.</p>
 <p>Build a page in layers. Start with a neutral background. Place
 charts, tables and long passages on stable surfaces. Float the small
 number of controls that a person needs while reading. Changing the data
@@ -86,7 +90,6 @@ should leave the controls in place.</p>
 <span></span>
 <span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/page_navbar.html" class="external-link">page_navbar</a></span><span class="op">(</span></span>
 <span>  title <span class="op">=</span> <span class="st">"Routes"</span>,</span>
-<span>  header <span class="op">=</span> <span class="fu"><a href="../reference/glass_mobile.html">glass_mobile</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  <span class="fu"><a href="https://rstudio.github.io/bslib/reference/nav-items.html" class="external-link">nav_panel</a></span><span class="op">(</span><span class="st">"Today"</span>, icon <span class="op">=</span> <span class="fu"><a href="../reference/glass_icon.html">glass_icon</a></span><span class="op">(</span><span class="st">"chart"</span><span class="op">)</span>,</span>
 <span>    <span class="fu"><a href="https://rstudio.github.io/bslib/reference/sidebar.html" class="external-link">layout_sidebar</a></span><span class="op">(</span></span>
 <span>      sidebar <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/sidebar.html" class="external-link">sidebar</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/selectInput.html" class="external-link">selectInput</a></span><span class="op">(</span><span class="st">"trail"</span>, <span class="st">"Trail"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"River"</span>, <span class="st">"Marsh"</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -101,8 +104,11 @@ includes real input bindings and simulated trail counts. Resize the page
 to try the sidebar sheet, three destinations and a compact heading. By
 default a short, simple navbar becomes a bottom bar on phones. Prefer
 two to five frequent destinations with clear labels. Put actions inside
-the appropriate page. Keep menus or complex custom navigation
-inline.</p>
+the appropriate page. Menus, custom controls and complex navigation keep
+their original layout. Use <code>mobile = FALSE</code> in the launcher
+to keep an existing mobile layout. Use
+<code>header = glass_mobile(swipe = TRUE)</code> to opt into gestures.
+No additional widget is needed for automatic navigation or sheets.</p>
 </div>
 <div class="section level2">
 <h2 id="materials">Materials<a class="anchor" aria-label="anchor" href="#materials"></a>
@@ -261,6 +267,10 @@ look.</p>
 <h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
 </h2>
 <ul>
+<li>Apple’s <a href="https://developer.apple.com/documentation/technologyoverviews/liquid-glass" class="external-link">Liquid
+Glass overview</a> illustrates how to group actions above edge-to-edge
+content. A Shiny navigation bar follows the same principle. The group
+receives the material and individual labels stay sharp.</li>
 <li>Apple’s <a href="https://developer.apple.com/design/human-interface-guidelines/materials" class="external-link">materials</a>,
 <a href="https://developer.apple.com/design/human-interface-guidelines/tab-bars" class="external-link">tab
 bars</a> and <a href="https://developer.apple.com/design/human-interface-guidelines/toolbars" class="external-link">toolbars</a>
