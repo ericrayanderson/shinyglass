@@ -123,9 +123,14 @@ includes real input bindings and simulated trail counts. Resize the page
 to try the sidebar sheet, three destinations and a compact heading. By
 default a short, simple navbar becomes a bottom bar on phones. Prefer
 two to five frequent destinations with clear labels. Put actions inside
-the appropriate page. Menus, custom controls and complex navigation keep
-their original layout. Use <code>mobile = FALSE</code> in the launcher
-to keep an existing mobile layout. Use
+the appropriate page.</p>
+<p>When you scroll, the title contracts and moves to the center if space
+permits. Each top-level phone tab remembers its page position while you
+move between tabs. Tap the active tab again to return to the top. Nested
+panels keep their own scrolling behavior.</p>
+<p>Menus, custom controls and complex navigation keep their original
+layout. Use <code>mobile = FALSE</code> in the launcher to keep an
+existing mobile layout. Use
 <code>header = glass_mobile(swipe = TRUE)</code> to opt into gestures.
 No additional widget is needed for automatic navigation or sheets.</p>
 </div>
