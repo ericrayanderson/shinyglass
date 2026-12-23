@@ -189,9 +189,9 @@ plugins</td>
 <td>Host wrapper glass; chart internals set in R</td>
 </tr>
 <tr class="odd">
-<td>Bootstrap 3-only apps</td>
-<td>Limited</td>
-<td>Theme is BS5 via bslib</td>
+<td>Explicit Bootstrap 3 or 4</td>
+<td>Overlay</td>
+<td>Retains the host grid and scripts</td>
 </tr>
 <tr class="even">
 <td><strong>shinyreact</strong></td>
@@ -222,6 +222,21 @@ Bootstrap still owns the slide.</td>
 </tr>
 </tbody>
 </table>
+<div class="section level3">
+<h3 id="serving-different-dashboard-stacks">Serving different dashboard stacks<a class="anchor" aria-label="anchor" href="#serving-different-dashboard-stacks"></a>
+</h3>
+<p>Use one Bootstrap family for a running app. Shiny registers a local
+resource path for each dependency name and version across the whole R
+process. Two pages can request the same version of Selectize from
+different directories, for example when one uses static Bootstrap 3
+assets and the other uses a bslib theme. Opening the pages concurrently
+can then cause missing scripts and empty inputs even if the selected
+option looks right.</p>
+<p>If you need both stacks, start the applications in separate R
+processes. Light and dark modes, modules and multiple sessions of one
+app share the same assets and can stay together. The browser tests
+exercise the stacks on independent local servers.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="layout-contract">Layout contract<a class="anchor" aria-label="anchor" href="#layout-contract"></a>

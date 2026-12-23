@@ -27,10 +27,25 @@ to see which path will be used.
 | **shinyalert** / SweetAlert2 | Good | Popup uses glass menu surface |
 | rhandsontable | Partial | Frame + cell ink; core grid still third-party |
 | echarts4r / highcharter / apex | Partial | Host wrapper glass; chart internals set in R |
-| Bootstrap 3-only apps | Limited | Theme is BS5 via bslib |
+| Explicit Bootstrap 3 or 4 | Overlay | Retains the host grid and scripts |
 | **shinyreact** | Supported | [`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md) loads the React components and `useGlassTheme()` ([`vignette("shinyreact")`](https://ericrayanderson.github.io/shinyglass/articles/shinyreact.md)). `page_react(theme = glass_theme())` gets the CSS without the component module. `page_react_html()` takes [`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md) as `extra_deps`. Do not hard-code panel colors. Shadow roots need `window.shinyglass.adoptShadow()`. |
 | **shinychat** | Supported | `page_chat(theme = glass_theme())` and embedded `chat_ui()`. See [`vignette("shinychat")`](https://ericrayanderson.github.io/shinyglass/articles/shinychat.md) and [`vignette("migrating")`](https://ericrayanderson.github.io/shinyglass/articles/migrating.md). |
 | bslib [`offcanvas()`](https://rstudio.github.io/bslib/reference/offcanvas.html) | Supported | Glass material, scale from the trigger, scroll edge on the header. Bootstrap still owns the slide. |
+
+### Serving different dashboard stacks
+
+Use one Bootstrap family for a running app. Shiny registers a local
+resource path for each dependency name and version across the whole R
+process. Two pages can request the same version of Selectize from
+different directories, for example when one uses static Bootstrap 3
+assets and the other uses a bslib theme. Opening the pages concurrently
+can then cause missing scripts and empty inputs even if the selected
+option looks right.
+
+If you need both stacks, start the applications in separate R processes.
+Light and dark modes, modules and multiple sessions of one app share the
+same assets and can stay together. The browser tests exercise the stacks
+on independent local servers.
 
 ## Layout contract
 
