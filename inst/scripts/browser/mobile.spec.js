@@ -117,12 +117,17 @@ for (const scheme of ['light','dark']) {
     await page.evaluate(() => window.scrollTo(0,150));
     await expect(page.locator('.sg-edge-top')).toBeVisible();
     await page.screenshot({path:info.outputPath('soft-edge-'+scheme+'.png')});
+    const navbar=page.locator('.navbar.sg-nav-host');
+    const transparent='rgba(0, 0, 0, 0)';
+    await expect(navbar).toHaveCSS('background-color',transparent);
     await page.evaluate(() => shinyglass.setScrollEdge(false));
     await expect(page.locator('.sg-scroll-boundary:visible')).toHaveCount(0);
+    await expect(navbar).not.toHaveCSS('background-color',transparent);
     await page.evaluate(() => shinyglass.setScrollEdge(true));
     await expect(page.locator('.sg-edge-bottom')).toBeVisible();
     await page.evaluate(() => shinyglass.configure({transparency:'reduce'}));
     await expect(page.locator('.sg-scroll-boundary:visible')).toHaveCount(0);
+    await expect(navbar).not.toHaveCSS('background-color',transparent);
   });
 }
 
@@ -221,4 +226,44 @@ test('appearance reading area stays stable as content changes behind it', async 
     }
   }
   expect(max).toBeLessThanOrEqual(2);
+});
+
+test('late label sizing realigns the selected tab without a viewport resize',async({page})=>{
+  await page.emulateMedia({reducedMotion:'reduce'});
+  const nav=page.locator('.sg-phone-nav');
+  await nav.getByText('Log').tap();
+  await expect(nav.getByText('Log')).toHaveAttribute('aria-current','page');
+  const before=await nav.boundingBox();
+  await page.addStyleTag({content:'.sg-phone-nav button:first-child{min-width:160px!important;min-height:74px!important}'});
+  await expect.poll(async()=> (await nav.boundingBox()).height).toBeGreaterThan(before.height);
+  await expect.poll(()=>nav.evaluate(el=>{
+    const pill=el.querySelector('.sg-phone-selection').getBoundingClientRect();
+    const selected=el.querySelector('[aria-current]').getBoundingClientRect();
+    return Math.abs(pill.x-selected.x)+Math.abs(pill.width-selected.width);
+  })).toBeLessThan(2);
+  await expect.poll(()=>nav.evaluate(el=>
+    parseFloat(getComputedStyle(document.body).paddingBottom)-el.offsetHeight)).toBeGreaterThanOrEqual(20);
+});
+
+test('tall display cutouts keep the top edge and last row clear',async({page,browserName},info)=>{
+  test.skip(browserName!=='chromium','The safe area override is part of the Chromium protocol');
+  const session=await page.context().newCDPSession(page);
+  await session.send('Emulation.setSafeAreaInsetsOverride',{insets:{top:59,bottom:34,left:0,right:0}});
+  await page.setViewportSize({width:393,height:660});
+  const tabs=page.locator('.sg-phone-nav');
+  await tabs.getByText('Log').tap();
+  await expect(page.locator('#log')).toContainText('River');
+  const title=page.locator('.navbar.sg-nav-host');
+  await expect(title).toHaveCSS('top','59px');
+  await expect(tabs).toHaveCSS('bottom','42px');
+  await page.evaluate(()=>window.scrollTo(0,165));
+  await expect(page.locator('.sg-edge-top')).toBeVisible();
+  await expect.poll(async()=> (await title.boundingBox()).y).toBeGreaterThanOrEqual(59);
+  await page.screenshot({path:info.outputPath('tall-cutout.png')});
+  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+  await expect.poll(async()=>{
+    const last=await page.locator('#log tbody tr').last().boundingBox();
+    return (await tabs.boundingBox()).y-last.y-last.height;
+  }).toBeGreaterThan(0);
+  await page.screenshot({path:info.outputPath('last-row.png')});
 });

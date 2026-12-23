@@ -8027,7 +8027,8 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 @media (max-width: 767.98px) {
   :root.sg-mobile {
     &[data-glass-density="auto"] { --sg-step: .425rem; --sg-touch: Max(44px, 2.75rem); }
-    scroll-padding-block: 4rem calc(var(--sg-nav-height) + var(--sg-keyboard-inset));
+    scroll-padding-block: calc(var(--sg-header-height,4.25rem) + env(safe-area-inset-top,0px))
+      calc(var(--sg-nav-height) + var(--sg-keyboard-inset) + env(safe-area-inset-bottom,0px));
     :is(.btn,.nav-link,.sg-open,.sg-close,button.collapse-toggle,.sg-menu > summary) {
       min-height: 44px;
       min-width: 44px;
@@ -8044,9 +8045,10 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     }
     .sg-nav-host :is(.navbar-toggler,.navbar-toggle,.navbar-collapse), .sg-nav-source { display: none !important; }
     &.sg-bottom-nav {
-      body { padding-bottom: var(--sg-nav-height) !important; }
-      .sg-appearance { bottom: calc(var(--sg-nav-height) + .5rem); }
-      .sg-dock { bottom: var(--sg-nav-height); }
+      --sg-bottom-clearance: calc(var(--sg-nav-height) + env(safe-area-inset-bottom,0px));
+      body { padding-bottom: var(--sg-bottom-clearance) !important; }
+      .sg-appearance { bottom: calc(var(--sg-bottom-clearance) + .5rem); }
+      .sg-dock { bottom: var(--sg-bottom-clearance); }
     }
     .sg-phone-nav {
       display: flex;
@@ -8471,13 +8473,24 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   mask-image: linear-gradient(var(--sg-shade),#000 0%,rgba(0,0,0,.9) 35%,rgba(0,0,0,.35) 70%,transparent);
   -webkit-mask-image: linear-gradient(var(--sg-shade),#000 0%,rgba(0,0,0,.9) 35%,rgba(0,0,0,.35) 70%,transparent);
   &[hidden] { display: none; }
-  &.sg-edge-top { top: 0; z-index: 1029; --sg-shade: to bottom; }
+  &.sg-edge-top {
+    // Keep the full header legible, including below a large safe area.
+    // Only the last few lines of the boundary should taper into the page.
+    top: 0;
+    z-index: 1029;
+    background: color-mix(in srgb, var(--sg-canvas) 87%, transparent);
+    --sg-edge-mask: linear-gradient(to bottom, #000 0%, rgba(0,0,0,.98) calc(100% - 50px),
+      rgba(0,0,0,.87) calc(100% - 34px), rgba(0,0,0,.32) calc(100% - 14px), transparent);
+    mask-image: var(--sg-edge-mask);
+    -webkit-mask-image: var(--sg-edge-mask);
+  }
   &.sg-edge-bottom { bottom: 0; z-index: 1032; --sg-shade: to top; }
 }
 // Backdrop luminance is suggested by the edge gradient, never by filtering
 // controls or text. Fallback navigation uses a solid plate.
 :root[data-glass-design="adaptive"]:not([data-sg-light="true"]):not([data-glass-flatten="true"]):not([data-glass-reduced-transparency]):not([data-glass-contrast="more"]):not([data-glass-forced-colors]) {
   .sg-scroll-boundary { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+  .sg-edge-top { -webkit-backdrop-filter: blur(11px); backdrop-filter: blur(11px); }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :is(.sg-phone-nav,.sg-dock,.sg-tabbar,.sg-appearance,.sg-toolbar) {
       background: var(--sg-chrome);
@@ -8558,13 +8571,26 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   }
   :root.sg-mobile.sg-bottom-nav[data-glass-design="adaptive"] {
     body.bslib-page-navbar.bslib-flow-mobile { overflow-y: visible; }
+    // A title only needs to make space for actions on its current page.
+    // A hidden sidebar in a different tab must not narrow the title.
+    body:has(> .sg-nav-host) {
+      --sg-title-sidebar: 0px;
+      &:has(> :is(.container-fluid,.container) > .tab-content > .tab-pane.active >
+             .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"] > .collapse-toggle) {
+        --sg-title-sidebar: 56px;
+      }
+    }
     body > nav.navbar.sg-nav-host {
       position: sticky;
       top: env(safe-area-inset-top,0px);
       z-index: 1030;
       min-height: 4.25rem;
-      padding: .5rem .625rem !important;
+      padding: .5rem calc(.625rem + env(safe-area-inset-right,0px))
+               .5rem calc(.625rem + env(safe-area-inset-left,0px)) !important;
       margin: 0 !important;
+      @media (display-mode: browser) {
+        margin-top: env(safe-area-inset-top,0px) !important;
+      }
       border: 0 !important;
       border-radius: 0 !important;
       box-shadow: none !important;
@@ -8572,11 +8598,16 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       -webkit-backdrop-filter: none !important;
       backdrop-filter: none !important;
       &::before, &::after { display: none; }
-      .navbar-header { max-width: calc(100% - 3.5rem); }
+      .navbar-header {
+        min-width: 0;
+        max-width: calc(100% - var(--sg-title-sidebar,0px) - var(--sg-title-extra,0px));
+      }
       .navbar-brand {
         display: block;
-        font-size: 1.875rem;
-        font-weight: 690;
+        min-width: 0;
+        max-width: 100%;
+        font-size: clamp(1.875rem,8.6vw,2.125rem);
+        font-weight: 700;
         line-height: 1.16;
         letter-spacing: -.035em;
         transition: font-size var(--sg-speed) var(--sg-ease);
@@ -8586,12 +8617,17 @@ html[data-glass-preset] .offcanvas-backdrop.show {
         color: var(--sg-ink) !important;
       }
     }
-    &.sg-compact body > nav.navbar.sg-nav-host .navbar-brand { font-size: 1.25rem; }
+    &.sg-compact body > nav.navbar.sg-nav-host .navbar-brand {
+      font-size: 1.1875rem;
+      font-weight: 640;
+      letter-spacing: -.022em;
+    }
+    &[data-glass-controls="true"] body:has(> .sg-nav-host) { --sg-title-extra: 56px; }
     body:has(> .sg-nav-host) > .sg-appearance {
       top: calc(.68rem + env(safe-area-inset-top,0px));
       bottom: auto;
     }
-    .sg-sticky { top: calc(4.25rem + env(safe-area-inset-top,0px)); }
+    .sg-sticky { top: calc(var(--sg-header-height,4.25rem) + env(safe-area-inset-top,0px)); }
     &:is([data-sg-motion-limited="true"],[data-glass-motion="false"]) body > nav.navbar.sg-nav-host .navbar-brand {
       transition: none;
     }
@@ -8905,10 +8941,6 @@ html[data-glass-preset] .offcanvas-backdrop.show {
         }
       }
       &[data-glass-controls="true"] body:has(> .sg-nav-host) {
-        // Share the offset with the high-specificity host rule. Both
-        // buttons keep their own full-size target and hit-testing layer.
-        --sg-title-extra: 56px;
-        > .navbar .navbar-header { max-width: calc(100% - 3.5rem - var(--sg-title-extra)); }
         > .sg-appearance:dir(rtl) { inset-inline-end: calc(1rem + env(safe-area-inset-left, 0px)); }
       }
     }
@@ -9042,6 +9074,18 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .navbar-nav { flex-direction: row; }
     .navbar-nav > li { min-width: 0; max-width: 100%; }
     .navbar-nav > li > a { white-space: normal; overflow-wrap: anywhere; }
+  }
+}
+
+// A transparent pinned title still needs to obscure scrolled text if
+// accessibility, export or app preferences turn off the scroll boundary.
+:root[data-glass-design="adaptive"][data-glass-preset]:is([data-glass-scroll-edge="false"],
+    [data-glass-reduced-transparency],[data-glass-contrast="more"],
+    [data-glass-forced-colors],[data-glass-flatten="true"]) {
+  body > nav.navbar:is(.sg-nav-host,.navbar-static-top,.navbar-expand-md,.navbar-expand-lg),
+  body.bslib-page-navbar > nav.navbar:not(.fixed-bottom),
+  body.bslib-page-sidebar > div.navbar:has(.bslib-page-title) {
+    background: var(--sg-canvas) !important;
   }
 }
 

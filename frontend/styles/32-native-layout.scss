@@ -239,10 +239,6 @@
         }
       }
       &[data-glass-controls="true"] body:has(> .sg-nav-host) {
-        // Share the offset with the high-specificity host rule. Both
-        // buttons keep their own full-size target and hit-testing layer.
-        --sg-title-extra: 56px;
-        > .navbar .navbar-header { max-width: calc(100% - 3.5rem - var(--sg-title-extra)); }
         > .sg-appearance:dir(rtl) { inset-inline-end: calc(1rem + env(safe-area-inset-left, 0px)); }
       }
     }
