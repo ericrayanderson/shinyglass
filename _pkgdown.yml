@@ -43,6 +43,8 @@ navbar:
           href: articles/interface.html
         - text: Accessibility and verification
           href: articles/accessibility.html
+        - text: Browser quality report
+          href: quality/index.html
         - text: Startup and rendering performance
           href: articles/performance.html
         - text: Data displays and brand colors
