@@ -60,7 +60,7 @@
   }
 
   function tintEnabled() {
-    if (window.__shinyglassDisableTint) return false;
+    if (rootEl().dataset.sgLight === "true" || window.__shinyglassDisableTint) return false;
     return flagEnabled("glassTint", true);
   }
 

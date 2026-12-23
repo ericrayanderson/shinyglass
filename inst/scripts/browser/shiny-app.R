@@ -22,6 +22,15 @@ ui <- function(request) {
   args <- parseQueryString(request$QUERY_STRING)
   variant <- args$variant
   if (is.null(variant)) variant <- "glass"
+  if (variant == "adopt") {
+    return(glass(bslib::page_sidebar(
+      title = "Revenue",
+      sidebar = bslib::sidebar(textInput("region", "Region", "South")),
+      bslib::card(bslib::card_header("Activity"), textOutput("region_echo")),
+      glass_surface("Further reading", material = "regular"),
+      theme = bslib::bs_theme(version = 5, primary = "#006747")
+    ), controls = TRUE, persist = TRUE))
+  }
   theme <- switch(variant,
     plain = bslib::bs_theme(version = 5, primary = "#007AFF"),
     static = glass_theme(preset = "auto", tint = FALSE, specular = FALSE,
@@ -49,6 +58,7 @@ ui <- function(request) {
   )
 }
 server <- function(input, output, session) {
+  output$region_echo <- renderText(input$region)
   # Standalone runApp has no hosting proxy advertising reconnect support.
   # Force a real new-session reconnect while retaining the browser's inputs.
   session$allowReconnect("force")

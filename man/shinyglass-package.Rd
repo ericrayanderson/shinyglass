@@ -183,4 +183,9 @@ Authors:
   \item Eric Anderson \email{eric.ray.anderson@gmail.com} [copyright holder]
 }
 
+Other contributors:
+\itemize{
+  \item The Inter Project Authors (Inter font in inst/fonts/inter, SIL Open Font License 1.1) [contributor, copyright holder]
+}
+
 }

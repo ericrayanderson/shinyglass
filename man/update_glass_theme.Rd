@@ -26,7 +26,10 @@ update_glass_theme(
   pointer_specular = NULL,
   nav_pill = NULL,
   style = NULL,
-  motion = NULL
+  motion = NULL,
+  design = NULL,
+  density = NULL,
+  performance = NULL
 )
 }
 \arguments{
@@ -65,6 +68,8 @@ when \code{intensity} is omitted it is sent as intensity \code{0.12}.}
 
 \item{style}{Optional \code{"default"}, \code{"clear"}, or \code{"tinted"}. Also sets
 intensity when \code{intensity} is not given.}
+
+\item{design, density, performance}{Optional display settings as in \code{\link[=glass_theme]{glass_theme()}}.}
 }
 \value{
 \code{session}, invisibly.

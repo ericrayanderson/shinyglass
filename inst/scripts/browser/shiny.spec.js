@@ -78,3 +78,31 @@ test('ambient motion opt-out and OS preferences update live', async ({ page }) =
   await cdp.send('Emulation.setEmulatedMedia', { features: [] });
   await expect.poll(fill).toBe(original);
 });
+
+test('adopted dashboard keeps bindings, appearance preferences and focus', async ({ page }) => {
+  test.skip(!process.env.RUN_SHINY_TESTS);
+  await page.goto('http://127.0.0.1:3941/?variant=adopt');
+  await expect(page.locator('#region_echo')).toHaveText('South');
+  await page.locator('#region').fill('West');
+  await expect(page.locator('#region_echo')).toHaveText('West');
+  const trigger = page.getByRole('button', { name: 'Appearance', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Appearance' });
+  await expect(page.locator('html')).toHaveAttribute('data-glass-design', 'adaptive');
+  await expect(page.locator('.card').first()).toHaveCSS('backdrop-filter', 'none');
+  await trigger.click();
+  await expect(dialog.getByLabel('Accent')).toHaveValue('#006747');
+  await dialog.getByRole('combobox', { name: 'Mode', exact: true }).selectOption('dark');
+  await dialog.getByLabel('Design').selectOption('minimal');
+  await dialog.getByLabel('Contrast').selectOption('more');
+  await dialog.getByLabel('Transparency').selectOption('reduce');
+  await expect(page.locator('html')).toHaveAttribute('data-glass-reduced-transparency', 'reduce');
+  await expect(page.locator('html')).toHaveAttribute('data-glass-contrast', 'more');
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+  await expect(page.locator('#region_echo')).toHaveText('West');
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('shinyglass:/') || '{}').preset === 'dark');
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-glass-preset', 'dark');
+  await expect(page.locator('html')).toHaveAttribute('data-glass-design', 'minimal');
+  await expect(page.locator('html')).toHaveAttribute('data-glass-reduced-transparency', 'reduce');
+});

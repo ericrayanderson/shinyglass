@@ -187,6 +187,10 @@ def _preset_head(
     style: str = "default",
     motion: bool = True,
     font: str = "matched",
+    design: str = "classic",
+    controls: bool = False,
+    density: str = "auto",
+    performance: str = "auto",
 ) -> str:
     wall = "null" if not wallpaper else repr(wallpaper)
     scenes = ",".join(f"{s}:1" for s in GLASS_SCENES)
@@ -247,6 +251,8 @@ def _preset_head(
         f"root.dataset.glassNavPill='{_js_bool(nav_pill)}';"
         f"root.dataset.glassStyle={style!r};"
         f"root.dataset.glassMotion='{_js_bool(motion)}';"
+        f"root.dataset.glassDesign={design!r};root.dataset.glassControls='{_js_bool(controls)}';"
+        f"root.dataset.glassDensity={density!r};root.dataset.glassPerformance={performance!r};"
         f"root.dataset.glassFont={font!r};"
         "try{var ua=navigator.userAgentData&&navigator.userAgentData.platform||navigator.platform||'';"
         "if(/Mac|iPhone|iPad|iPod/i.test(ua))root.dataset.glassApple='true';}catch(e){}"
@@ -298,6 +304,10 @@ class GlassTheme(Theme):
         style: str = "default",
         motion: bool = True,
         font: str = "matched",
+        design: str = "classic",
+        controls: bool = False,
+        density: str = "auto",
+        performance: str = "auto",
         **kwargs,
     ):
         super().__init__(*args, **kwargs)
@@ -326,6 +336,8 @@ class GlassTheme(Theme):
         self._nav_pill = bool(nav_pill)
         self._style = style if style in ("default", "clear", "tinted") else "default"
         self._motion = bool(motion)
+        self._design, self._controls = design, controls
+        self._density, self._performance = density, performance
         self._font = "system" if font == "system" else "matched"
 
     def _html_dependencies(self) -> list[HTMLDependency]:
@@ -374,6 +386,8 @@ class GlassTheme(Theme):
                     style=self._style,
                     motion=self._motion,
                     font=self._font,
+                    design=self._design, controls=self._controls,
+                    density=self._density, performance=self._performance,
                 ),
             )
         )
@@ -438,7 +452,7 @@ def glass_theme(
     saturation: float | int = _DEFAULT_SATURATION,
     radius: str = _DEFAULT_RADIUS,
     intensity: float | None = None,
-    plot_surface: str = "clear",
+    plot_surface: str | None = None,
     material: str = "regular",
     scene: str = "default",
     wallpaper: str | None = None,
@@ -460,6 +474,10 @@ def glass_theme(
     style: str = "default",
     motion: bool = True,
     font: str = "matched",
+    design: str = "classic",
+    controls: bool = False,
+    density: str = "auto",
+    performance: str = "auto",
     *,
     tokens: Mapping[str, Any] | None = None,
     base: str | None = None,
@@ -530,6 +548,16 @@ def glass_theme(
         Shiny ``Theme`` preset base. Defaults to ``"bootstrap"`` (light) or
         ``"darkly"`` (dark). Ignored when loading precompiled CSS.
     """
+    if design not in ("classic", "adaptive", "minimal"):
+        raise ValueError("Unknown design")
+    if density not in ("auto", "compact", "comfortable"):
+        raise ValueError("Unknown density")
+    if performance not in ("auto", "full", "light"):
+        raise ValueError("Unknown performance")
+    if not isinstance(controls, bool):
+        raise TypeError("controls must be a boolean")
+    if plot_surface is None:
+        plot_surface = "clear" if design == "classic" else "opaque"
     if preset not in ("light", "dark", "auto"):
         raise ValueError('preset must be "light", "dark", or "auto"')
     if plot_surface not in ("clear", "opaque"):
@@ -594,6 +622,7 @@ def glass_theme(
         style=style,
         motion=motion,
         font=font,
+        design=design, controls=controls, density=density, performance=performance,
     )
 
     if use_precompiled:
@@ -703,9 +732,21 @@ def update_glass_theme(
     nav_pill: bool | None = None,
     style: str | None = None,
     motion: bool | None = None,
+    design: str | None = None,
+    density: str | None = None,
+    performance: str | None = None,
 ) -> None:
     """Send a ``shinyglass`` custom message (same payload as R)."""
     payload: dict[str, Any] = {}
+    for key, value, options in (
+        ("design", design, ("classic", "adaptive", "minimal")),
+        ("density", density, ("auto", "compact", "comfortable")),
+        ("performance", performance, ("auto", "full", "light")),
+    ):
+        if value is not None:
+            if value not in options:
+                raise ValueError(f"Unknown {key}")
+            payload[key] = value
     if preset is not None:
         if preset not in ("light", "dark", "auto"):
             raise ValueError('preset must be "light", "dark", or "auto"')

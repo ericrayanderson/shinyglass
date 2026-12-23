@@ -32,6 +32,13 @@
     if (!parsed) return;
     var root = rootEl();
     root.dataset.glassPrimary = parsed.hex;
+    // Pick the higher contrast of pure black and white for opaque accents.
+    var linear = [parsed.r, parsed.g, parsed.b].map(function (value) {
+      var c = value / 255;
+      return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4);
+    });
+    var luminance = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+    root.style.setProperty("--sg-on-accent", luminance > .1791287847 ? "#000" : "#fff");
     var onPrimary = onColorForFill(parsed.r, parsed.g, parsed.b);
     // Own accent token (Bootstrap also maps --bs-primary; some builds
     // re-declare --bs-primary on :root later — --glass-accent stays ours.)

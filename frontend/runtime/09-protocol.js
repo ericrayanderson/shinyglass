@@ -7,6 +7,10 @@
       return;
     }
     if (typeof msg === "object") {
+      if ((msg.design != null || msg.density != null || msg.performance != null) &&
+          window.shinyglass.configure) {
+        window.shinyglass.configure({ design: msg.design, density: msg.density, performance: msg.performance });
+      }
       if (msg.preset != null) applyPreset(msg.preset);
       if (msg.tint != null) setTintEnabled(!!msg.tint);
       if (msg.primary != null) setPrimary(msg.primary);

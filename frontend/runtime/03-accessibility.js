@@ -12,7 +12,8 @@
     try {
       forced = window.matchMedia("(forced-colors: active)").matches;
     } catch (e3) { /* ignore */ }
-    return { reduced: reduced, contrast: contrast, forced: forced };
+    return { reduced: reduced || rootEl().dataset.sgTransparency === "reduce",
+      contrast: contrast || rootEl().dataset.sgContrast === "more", forced: forced };
   }
 
   function syncA11yDataset(state) {

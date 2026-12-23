@@ -27,7 +27,7 @@
 
   function syncRefraction() {
     markRefractionSupport();
-    if (refractionBlocked() || !document.body) {
+    if (refractionBlocked() || !document.body || rootEl().dataset.sgLight === "true" || document.hidden) {
       clearRefraction();
       return;
     }
@@ -36,6 +36,8 @@
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
       if (el.closest("[data-glass-no-refract]")) continue;
+      if (rootEl().dataset.glassDesign === "adaptive" &&
+          el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well")) continue;
       if (el.parentElement) {
         var parentHit = el.parentElement.closest(REFRACT_SELECTOR);
         if (parentHit) continue;
@@ -66,11 +68,12 @@
       var map = cachedMap(item.rect.width, item.rect.height, radius);
       var filter = ensureFilter(index);
       var scale = baseScale * snell * (map.scale / 42);
-      var signature = [map.key, scale.toFixed(2), disperse ? "d" : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
-      if (el.dataset.glassRefractKey !== signature) {
+      var signature = [map.key, scale.toFixed(2), disperse ? dispersion : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
+      if (filter.dataset.lens !== signature) {
         writeFilter(filter, map.url, scale, disperse, dispersion, item.rect.width, item.rect.height);
-        el.dataset.glassRefractKey = signature;
+        filter.dataset.lens = signature;
       }
+      if (el.dataset.glassRefractKey !== signature) el.dataset.glassRefractKey = signature;
       var url = "url(#shinyglass-refract-" + index + ")";
       if (el.style.getPropertyValue("--glass-refract-filter") !== url) {
         el.style.setProperty("--glass-refract-filter", url);

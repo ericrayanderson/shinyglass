@@ -217,3 +217,16 @@ def test_custom_primary_requires_libsass_or_works_with_it():
     else:
         with pytest.raises(ImportError, match="libsass"):
             glass_theme(primary="#FF0000")
+
+
+def test_adaptive_appearance():
+    import pytest
+    from shinyglass import glass_theme
+    deps = glass_theme(design="adaptive", controls=True)._html_dependencies()
+    head = str(next(d for d in deps if d.name == "shinyglass-preset").head)
+    assert "glassDesign='adaptive'" in head
+    assert "glassControls='true'" in head
+    assert "opaque" in head
+    for opt in ("design", "density", "performance"):
+        with pytest.raises(ValueError):
+            glass_theme(**{opt: "invalid"})

@@ -35,7 +35,11 @@ glass_theme(
   motion = TRUE,
   font = c("matched", "system"),
   ...,
-  .base = NULL
+  .base = NULL,
+  design = c("classic", "adaptive", "minimal"),
+  controls = FALSE,
+  density = c("auto", "compact", "comfortable"),
+  performance = c("auto", "full", "light")
 )
 }
 \arguments{
@@ -159,6 +163,15 @@ bundled font.}
 \item{...}{Additional arguments forwarded to \code{\link[bslib:bs_theme]{bslib::bs_theme()}}.}
 
 \item{.base}{An existing Bootstrap 5 theme. Prefer \code{\link[=glass]{glass()}} for composition.}
+
+\item{design}{Use classic glass, adaptive content surfaces or minimal styling.}
+
+\item{controls}{Add a client-side appearance button. With \code{persist = TRUE}
+choices are saved per app in the current browser.}
+
+\item{density}{Component spacing. Auto keeps touch targets comfortable.}
+
+\item{performance}{Choose automatic, full or light rendering.}
 }
 \value{
 A \code{\link[bslib:bs_theme]{bslib::bs_theme()}} object suitable for 'shiny' page functions.
@@ -212,10 +225,10 @@ if (interactive()) {
 \code{\link[=glass_intensity_slider]{glass_intensity_slider()}}, \code{\link[=glass_flatten]{glass_flatten()}}
 
 Other glass themes:
-\code{\link{glass_flatten}()},
-\code{\link{glass_page}()},
-\code{\link{glass_page_react}()},
-\code{\link{glass_theme_dependencies}()},
-\code{\link{update_glass_theme}()}
+\code{\link[=glass_flatten]{glass_flatten()}},
+\code{\link[=glass_page]{glass_page()}},
+\code{\link[=glass_page_react]{glass_page_react()}},
+\code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}},
+\code{\link[=update_glass_theme]{update_glass_theme()}}
 }
 \concept{glass themes}

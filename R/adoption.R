@@ -43,6 +43,7 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
     stop("Expected a Shiny page or bslib theme. For a custom page use strategy = 'overlay'.",
          call. = FALSE)
   }
+  if (is.null(args$design)) args$design <- "adaptive"
   if (is.null(args$preset)) args$preset <- "auto"
   if (bslib::is_bs_theme(x)) {
     if (info$bootstrap != "5" || strategy == "overlay") {
