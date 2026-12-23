@@ -1,0 +1,12 @@
+test_that("only image lenses request a renderer dependency", {
+  regular <- glass_lens("Hello", profile = "thin")
+  expect_length(htmltools::findDependencies(regular), 0)
+  expect_match(as.character(regular), 'data-sg-lens="thin"')
+  expect_error(glass_lens(renderer = "webgl"), "requires an image")
+  expect_error(glass_lens(image = ""), "nonempty")
+  image <- glass_lens("Hello", image = "studio.png", renderer = "webgl")
+  deps <- htmltools::findDependencies(image)
+  expect_length(deps, 1)
+  expect_identical(deps[[1]]$script, "glass-lens.js")
+  expect_match(as.character(image), 'alt=""')
+})

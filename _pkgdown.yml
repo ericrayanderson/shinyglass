@@ -170,6 +170,10 @@ reference:
   - glass_export_tokens
   - glass_import_tokens
 
+- title: Optics
+  contents:
+  - glass_lens
+
 articles:
 - title: Guides
   contents:

@@ -839,15 +839,23 @@
 
   function collectSamples() {
     var samples = [];
+    function visible(el) {
+      if (samples.length >= 8 || el.closest("[data-sg-image],[data-sg-material='plain']")) return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0 && r.bottom > 0 && r.right > 0 &&
+        r.top < innerHeight && r.left < innerWidth;
+    }
 
     document
       .querySelectorAll(".shiny-plot-output img, .shiny-image-output img, .glass-content-hero img")
       .forEach(function (img) {
+        if (!visible(img)) return;
         var s = sampleImage(img);
         if (s) samples.push(s);
       });
 
     document.querySelectorAll("canvas").forEach(function (canvas) {
+      if (!visible(canvas)) return;
       var s = sampleCanvas(canvas);
       if (s) samples.push(s);
     });
@@ -1020,7 +1028,7 @@
   }
 
   function updateContentTint() {
-    if (!tintEnabled()) return;
+    if (!tintEnabled() || document.hidden) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     var a11y = readA11yMedia();
     if (a11y.forced || a11y.reduced || a11y.contrast) return;

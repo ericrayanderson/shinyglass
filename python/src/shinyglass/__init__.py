@@ -79,7 +79,12 @@ from .components import (
     glass_status_badge,
 )
 
+from .optics import (
+    glass_lens,
+)
+
 __all__ = [
+    "glass_lens",
     "glass_surface",
     "glass_toolbar",
     "glass_tabbar",

@@ -1,15 +1,33 @@
 
+  var watchedLenses = new Set();
+  var lensObserver = window.ResizeObserver && new ResizeObserver(scheduleIos27Motion);
+
+  function watchLenses(keep) {
+    if (!lensObserver) return;
+    watchedLenses.forEach(function (el) {
+      if (!keep.has(el)) lensObserver.unobserve(el);
+    });
+    keep.forEach(function (el) {
+      if (!watchedLenses.has(el)) lensObserver.observe(el);
+    });
+    watchedLenses = keep;
+  }
+
   function clearRefraction() {
+    watchLenses(new Set());
     document.querySelectorAll(".glass-refract").forEach(function (el) {
+      delete el.dataset.glassRefractKey;
       el.classList.remove("glass-refract");
       el.style.removeProperty("--glass-refract-filter");
     });
   }
 
-  function readRadius(el) {
+  function readRadius(el, rect) {
     var v = 16;
     try {
-      v = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+      var value = getComputedStyle(el).borderTopLeftRadius;
+      v = parseFloat(value);
+      if (/%/.test(value)) v *= Math.min(rect.width, rect.height) / 100;
     } catch (e) {
       v = 16;
     }
@@ -27,7 +45,7 @@
 
   function syncRefraction() {
     markRefractionSupport();
-    if (refractionBlocked() || !document.body || rootEl().dataset.sgLight === "true" || document.hidden) {
+    if (refractionBlocked() || !document.body) {
       clearRefraction();
       return;
     }
@@ -35,12 +53,12 @@
     var candidates = [];
     for (var i = 0; i < nodes.length; i++) {
       var el = nodes[i];
-      if (el.closest("[data-glass-no-refract]")) continue;
+      if (el.closest("[data-glass-no-refract], [data-sg-image]")) continue;
       if (rootEl().dataset.glassDesign === "adaptive" &&
           el.matches(".card,.glass-card,.bslib-card,.bslib-value-box,form.well")) continue;
       if (el.parentElement) {
         var parentHit = el.parentElement.closest(REFRACT_SELECTOR);
-        if (parentHit) continue;
+        if (parentHit && !el.matches(".sg-dialog[open]")) continue;
       }
       var rect = el.getBoundingClientRect();
       if (rect.width < 72 || rect.height < 32) continue;
@@ -61,16 +79,21 @@
     if (baseScale <= 0) baseScale = 42;
     var dispersion = readNumber("--glass-dispersion", 0.06);
     var disperse = dispersionEnabled() && dispersion > 0.001;
+    // Read all geometry before writing filter or class changes.
+    candidates.forEach(function (item) { item.radius = readRadius(item.el, item.rect); });
     candidates.forEach(function (item, index) {
       var el = item.el;
       keep.add(el);
-      var radius = readRadius(el);
-      var map = cachedMap(item.rect.width, item.rect.height, radius);
+      var profile = el.dataset.sgLens;
+      if (!Object.prototype.hasOwnProperty.call(profiles, profile)) profile = "regular";
+      var spread = Math.min(.16, dispersion * (el.dataset.sgLens ? profiles[profile].dispersion : 1));
+      var useRgb = disperse && spread > .001;
+      var map = cachedMap(item.rect.width, item.rect.height, item.radius, profile);
       var filter = ensureFilter(index);
       var scale = baseScale * snell * (map.scale / 42);
-      var signature = [map.key, scale.toFixed(2), disperse ? dispersion : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
+      var signature = [map.key, scale.toFixed(2), useRgb ? spread : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
       if (filter.dataset.lens !== signature) {
-        writeFilter(filter, map.url, scale, disperse, dispersion, item.rect.width, item.rect.height);
+        writeFilter(filter, map.url, scale, useRgb, spread, item.rect.width, item.rect.height);
         filter.dataset.lens = signature;
       }
       if (el.dataset.glassRefractKey !== signature) el.dataset.glassRefractKey = signature;
@@ -78,8 +101,9 @@
       if (el.style.getPropertyValue("--glass-refract-filter") !== url) {
         el.style.setProperty("--glass-refract-filter", url);
       }
-      el.classList.add("glass-refract");
+      if (!el.classList.contains("glass-refract")) el.classList.add("glass-refract");
     });
+    watchLenses(keep);
     document.querySelectorAll(".glass-refract").forEach(function (el) {
       if (!keep.has(el)) {
         el.classList.remove("glass-refract");

@@ -178,3 +178,6 @@ Figma
 ECharts
 Highcharts
 MapLibre
+renderer
+shader
+WebGL

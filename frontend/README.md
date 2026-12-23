@@ -80,3 +80,24 @@ open the gallery and dashboard on physical iOS and Android devices. Exercise
 the software keyboard, rotation, safe areas, voice navigation, increased
 text size and reduced motion. Record OS and browser versions with
 screenshots and any differences from automation.
+
+### Local optics
+
+`glass_lens()` uses CSS plus a cached SVG displacement map on supported
+backdrops. The cache key covers width, height, corner radius and profile.
+The top eight visible surfaces share a pool of SVG filters. Only those
+surfaces are resize-observed. Nested lenses combine their fills and reuse the
+outer blur. The displacement is deliberately small in the center.
+
+Image lenses load a separate dependency. The luminance and standard deviation
+of a 16 by 16 sample drive opacity. The experimental renderer accepts a
+decorative image, draws it once on a shared WebGL context and copies a frame
+to the lens. The image is displayed under its original controls. Per-frame
+screen capture, device tilt and remote sampling services are unnecessary.
+No sample leaves the page. Cross-origin restrictions or GPU failure leave
+the CSS image path usable. Light mode and accessibility overrides disable
+both texture and displacement.
+
+Use `GLASS_BROWSERS=chromium,firefox,webkit npx playwright test lens.spec.js`
+from `inst/scripts/browser` to check corner geometry, optical symmetry,
+resize invalidation, fallback, luminance adaptation and reduced transparency.
