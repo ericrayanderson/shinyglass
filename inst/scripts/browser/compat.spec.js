@@ -22,8 +22,8 @@ async function gotoCompat(page, query) {
   await expect(page.locator('.shiny-input-container:has(#sel) .selectize-input')).toBeVisible();
 }
 
-async function contrastOf(locator) {
-  return locator.evaluate((el) => {
+async function contrastOf(locator, sample = false) {
+  return locator.evaluate((el, sample) => {
     function parse(c) {
       const m = String(c).match(/rgba?\(([^)]+)\)/);
       if (!m) return null;
@@ -35,22 +35,33 @@ async function contrastOf(locator) {
       });
       return { L: 0.2126 * ch[0] + 0.7152 * ch[1] + 0.0722 * ch[2], a };
     }
-    let node = el;
-    let bg = null;
-    while (node) {
-      const parsed = parse(getComputedStyle(node).backgroundColor);
-      if (parsed && parsed.a >= 0.45) {
-        bg = parsed;
-        break;
+    function readContrast() {
+      let node = el;
+      let bg = null;
+      while (node) {
+        const parsed = parse(getComputedStyle(node).backgroundColor);
+        if (parsed && parsed.a >= 0.45) {
+          bg = parsed;
+          break;
+        }
+        node = node.parentElement;
       }
-      node = node.parentElement;
+      const fg = parse(getComputedStyle(el).color);
+      if (!fg || !bg) return 0;
+      const L1 = Math.max(fg.L, bg.L);
+      const L2 = Math.min(fg.L, bg.L);
+      return (L1 + 0.05) / (L2 + 0.05);
     }
-    const fg = parse(getComputedStyle(el).color);
-    if (!fg || !bg) return 0;
-    const L1 = Math.max(fg.L, bg.L);
-    const L2 = Math.min(fg.L, bg.L);
-    return (L1 + 0.05) / (L2 + 0.05);
-  });
+    if (!sample) return readContrast();
+    window.__contrastFrames = [];
+    window.__recordContrast = true;
+    const paint = () => {
+      if (!window.__recordContrast || !el.isConnected) return;
+      window.__contrastFrames.push(readContrast());
+      requestAnimationFrame(paint);
+    };
+    paint();
+  },sample);
 }
 
 test.describe.configure({ mode: 'serial', timeout: 90000 });
@@ -366,10 +377,18 @@ test('dark mode toggle switches the glass pack', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-glass-preset', 'light');
   const toggle = page.locator('bslib-input-dark-mode');
   await expect(toggle).toBeVisible();
+  await contrastOf(page.locator('#sel-label'), true);
   await toggle.click();
   await expect(page.locator('html')).toHaveAttribute('data-glass-preset', 'dark');
   await expect(page.locator('#mode_out')).toContainText('dark');
-  expect(await contrastOf(page.locator('#sel-label'))).toBeGreaterThan(3);
+  // Capture every rendered frame including the former 280 ms card fade.
+  const samples = await page.evaluate(async () => {
+    await new Promise(resolve=>setTimeout(resolve,350));
+    window.__recordContrast = false;
+    return window.__contrastFrames;
+  });
+  expect(samples.length).toBeGreaterThan(1);
+  expect(Math.min(...samples)).toBeGreaterThanOrEqual(4.5);
   await page.locator('#ping').click();
   await expect(page.locator('#ping_out')).toHaveText('pings 1');
 });

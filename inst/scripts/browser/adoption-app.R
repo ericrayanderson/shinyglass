@@ -45,8 +45,9 @@ ui <- function(request) {
       uiOutput("inserted")
     ))
   }
-  if (host == "shiny") {
+  if (host %in% c("shiny", "bs3", "bs4")) {
     return(fluidPage(
+      theme = if (host != "shiny") bs_theme(version = if (host == "bs3") 3 else 4),
       lang = "en", titlePanel("Air quality"),
       sidebarLayout(
         sidebarPanel(filters()),

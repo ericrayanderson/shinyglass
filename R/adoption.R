@@ -62,7 +62,7 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
   }
   if (!inherits(x, c("shiny.tag", "shiny.tag.list"))) stop("Expected an HTML page.")
   if (strategy == "overlay") {
-    x <- htmltools::attachDependencies(x, .glass_overlay(args), append = TRUE)
+    x <- htmltools::attachDependencies(x, .glass_overlay(args, info$bootstrap), append = TRUE)
   } else {
     loc <- .glass_bootstrap(x)
     if (is.null(loc)) stop("No replaceable Bootstrap dependency. Use strategy = 'overlay'.")
@@ -198,7 +198,7 @@ glass_inspect <- function(x) {
       strategy <- "overlay"
       classes <- paste(shell$attribs$class, collapse = " ")
       if (grepl("(^| )skin-", classes)) version <- "3"
-      if (grepl("(^| )sidebar-mini( |$)", classes)) version <- "4"
+      else if (grepl("(^| )sidebar-mini( |$)", classes)) version <- "4"
     }
   }
   if (bslib::is_bs_theme(theme)) {
@@ -214,14 +214,17 @@ glass_inspect <- function(x) {
          "Use theme = glass_theme() at page creation or explicitly choose an overlay."))
 }
 
-.glass_overlay <- function(args) {
+.glass_overlay <- function(args, bootstrap = NA_character_) {
   # Keep the host Bootstrap and load only the appearance dependencies.
   theme <- do.call(glass_theme, args)
-  deps <- bslib::bs_theme_dependencies(theme)
+  # Keep deferred dependencies, but never compile the replacement Bootstrap.
+  deps <- sass::as_sass_layer(theme)$html_deps
   deps <- Filter(function(d) startsWith(d$name, "shinyglass"), deps)
   deps[[length(deps) + 1L]] <- htmltools::htmlDependency(
     name = "shinyglass-overlay", version = as.character(utils::packageVersion("shinyglass")),
     src = system.file("css-overlay", package = "shinyglass"),
-    stylesheet = "overlay.css", all_files = FALSE)
+    stylesheet = "overlay.css",
+    head = sprintf("<script>document.documentElement.dataset.sgBootstrap='%s';</script>",
+                   if (bootstrap %in% c("3", "4")) bootstrap else "host"), all_files = FALSE)
   deps
 }

@@ -83,3 +83,24 @@ test_that("live design updates send only validated changes", {
   expect_identical(sent, list(design = "adaptive", density = "compact"))
   expect_error(update_glass_theme(session, performance = "bogus"))
 })
+
+test_that("overlays keep one host Bootstrap and carry the shared controls", {
+  for (version in c("3", "4")) {
+    host <- shiny::fluidPage(theme = bslib::bs_theme(version = version),
+                             shiny::textInput("project", "Project"))
+    page <- glass(host, controls = TRUE, primary = "#00492c")
+    deps <- htmltools::renderTags(page)$dependencies
+    names <- vapply(deps, function(d) d$name, character(1))
+    expect_equal(sum(names == "bootstrap"), 1L)
+    expect_equal(sum(names == "shinyglass"), 1L)
+    expect_true("shinyglass-mobile" %in% names)
+    expect_match(deps[[which(names == "shinyglass-preset")]]$head, "glassControls='true'", fixed = TRUE)
+    overlay <- deps[[which(names == "shinyglass-overlay")]]
+    expect_match(overlay$head, paste0("sgBootstrap='", version, "'"), fixed = TRUE)
+    expect_identical(glass(page), page)
+  }
+  # AdminLTE 2 can also use the sidebar-mini layout.
+  body <- htmltools::tags$body(class = "skin-blue sidebar-mini")
+  expect_identical(glass_inspect(body)$bootstrap, "3")
+  expect_identical(glass_inspect(htmltools::tags$body(class = "sidebar-mini"))$bootstrap, "4")
+})

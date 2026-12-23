@@ -1,0 +1,332 @@
+// Scope the bridge to the installed overlay. Host JS and grid sizing stay
+// in control. Supply only the primitives normally provided by Bootstrap 5.
+:root[data-sg-bootstrap="3"][data-glass-preset] { font-size: 100%; }
+:root[data-glass-preset] {
+  --glass-bg: rgba(255,255,255,.76);
+  --glass-blur: 24px;
+  --glass-accent: #007aff;
+  --glass-radius: 1.45rem;
+  --sg-spring: cubic-bezier(.2,.85,.25,1.15);
+  --sg-report-rule: rgba(60,60,67,.13);
+  --sg-legacy-panel: rgba(255,255,255,.84);
+  --sg-legacy-row: rgba(90,90,100,.08);
+  color-scheme: light;
+  &[data-glass-preset="dark"] {
+    --glass-bg: rgba(29,29,31,.84);
+    --sg-report-rule: rgba(235,235,245,.15);
+    --sg-legacy-row: rgba(160,160,170,.11);
+    --sg-legacy-panel: rgba(36,36,39,.9);
+    color-scheme: dark;
+  }
+  body, body > .wrapper, .content-wrapper, .right-side, .main-footer {
+    background: var(--sg-canvas);
+    color: var(--sg-ink);
+  }
+  .main-footer { border-color: var(--sg-line); }
+  .well, .panel:not([class*="panel-"]), .panel-default, .box:not(.box-widget), .card:not([class*="bg-"]) {
+    background-color: var(--sg-paper);
+    border-radius: var(--sg-radius);
+    color: var(--sg-ink);
+    border: 0;
+    box-shadow: none;
+  }
+  .table:not(.dataTable) {
+    color: var(--sg-ink);
+    font-variant-numeric: tabular-nums;
+    th, td { border-color: var(--sg-report-rule); }
+    &.table-striped > tbody > tr:nth-of-type(odd) { background: var(--sg-legacy-row); }
+  }
+  .well, .panel-body { padding: var(--sg-pad); }
+  .navbar, .dropdown-menu, .modal-content, .popover {
+    background: var(--sg-chrome,var(--sg-legacy-panel));
+    border-color: var(--sg-rim);
+    color: var(--sg-ink);
+    border-radius: 1.5rem;
+  }
+  .navbar-nav > li > a, .dropdown-menu > li > a, .nav-tabs > li > a,
+  .navbar-brand, .modal-title, button.close {
+    color: var(--sg-ink);
+    text-shadow: none;
+  }
+  .navbar-nav > li.active > a, .nav-tabs > li.active > a, .dropdown-menu > li > a:hover {
+    color: var(--sg-tint-ink);
+    background: var(--sg-plate);
+    border-color: transparent;
+    border-radius: 2rem;
+  }
+  .nav-tabs, .modal-header, .modal-footer { border-color: var(--sg-line); }
+  .form-group.shiny-input-container .irs--shiny {
+    .irs-bar { background: var(--glass-accent); }
+    .irs-handle { width: 22px; height: 22px; top: 17px; }
+    .irs-handle::before {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 44px;
+      height: 44px;
+      transform: translate(-50%,-50%);
+    }
+  }
+  .shiny-plot-output > img { max-width: 100%; border-radius: .9rem; }
+  .shiny-html-output:has(> table) { overflow-x: auto; }
+  .shiny-input-container :is(.form-control, .selectize-input) { height: auto; }
+  .shiny-input-container label { color: var(--sg-ink); }
+  .selectize-dropdown { color: var(--sg-ink); background: var(--sg-paper); }
+  .selectize-dropdown .active { color: var(--sg-tint-ink); background: var(--sg-track); }
+  .btn.action-button { padding-inline: 1rem; font-weight: 580; }
+  .modal-body, .modal-header, .modal-footer { background-color: transparent; }
+  .modal-content { overflow: visible; }
+  .modal-dialog { width: auto; max-width: Min(35rem, calc(100% - 2rem)); margin-inline: auto; }
+  .modal-dialog > .modal-content { width: 100%; }
+
+  // AdminLTE uses a fixed 50px header and 230px or 250px sidebar.
+  // Keep those offsets and the original menu hit targets, including the
+  // placeholders used by the fullscreen and sidebar-collapse plugins.
+  .wrapper > .main-header, .wrapper > .main-header > nav.navbar {
+    background: var(--sg-canvas) !important;
+    color: var(--sg-ink) !important;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .wrapper > .main-header .logo,
+  .wrapper > .main-sidebar .brand-link {
+    background: var(--sg-canvas);
+    color: var(--sg-ink);
+    border-color: transparent;
+    font-family: inherit;
+    text-align: start;
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -.035em;
+    padding-inline-start: 1.25rem;
+  }
+  .wrapper > .main-header :is(.sidebar-toggle,.navbar-nav > li > a,.nav-link) {
+    color: var(--sg-ink);
+    border: none;
+    border-radius: 2rem;
+    background: var(--sg-legacy-panel);
+    box-shadow: var(--sg-lip),var(--sg-raised);
+    &:hover, &:focus-visible { background: var(--sg-plate); color: var(--sg-tint-ink); }
+  }
+  .wrapper > .main-header .sidebar-toggle {
+    margin-block: 4px;
+    padding: 11px 15px;
+    text-align: center;
+  }
+  .wrapper > aside.main-sidebar {
+    color: var(--sg-ink);
+    background: var(--sg-chrome,var(--sg-legacy-panel));
+    -webkit-backdrop-filter: var(--sg-lens-filter);
+    backdrop-filter: var(--sg-lens-filter);
+    box-shadow: var(--sg-lip, inset 0 0 0 1px var(--sg-line)),var(--sg-raised) !important;
+    border-radius: 0 0 1.5rem 0;
+    .sidebar {
+      color: inherit;
+      background: transparent;
+      box-shadow: none;
+    }
+    .sidebar .shiny-input-container {
+      padding: 0;
+      margin: 0 0 .84rem;
+      color: var(--sg-ink);
+      width: 100%;
+    }
+    .sidebar .shiny-input-container label { color: var(--sg-ink); }
+    .sidebar .shiny-input-container .control-label { color: var(--sg-muted); }
+    .sidebar > .shiny-input-container,
+    .sidebar > .btn.action-button {
+      margin-inline: 1rem;
+      width: calc(100% - 2rem);
+    }
+    .sidebar > .shiny-input-container:first-child { margin-top: 1rem; }
+    .sidebar :is(.os-content,nav.mt-2) > .shiny-input-container {
+      width: calc(100% - 1rem);
+      margin-inline: .5rem;
+    }
+    .sidebar .btn.action-button { display: block; margin-block: .65rem; }
+    .sidebar :is(.os-content,nav.mt-2) > .btn.action-button {
+      width: calc(100% - 1rem);
+      margin-inline: .5rem;
+    }
+    .sidebar-menu > li > a, .treeview-menu > li > a,
+    .nav-sidebar .nav-link, .user-panel .info, .user-panel a {
+      color: var(--sg-ink);
+      border-radius: 1.5rem;
+    }
+    .sidebar-menu > .active > a, .nav-sidebar .nav-link.active,
+    .sidebar-menu > li > a:hover, .nav-sidebar .nav-link:hover {
+      background: var(--sg-plate);
+      color: var(--sg-tint-ink);
+      box-shadow: var(--sg-selection);
+      border-color: transparent;
+    }
+    .sidebar-menu .treeview-menu { background: var(--sg-paper); }
+  }
+  .content-wrapper > .content {
+    padding: 1rem;
+    :is(.box,.card):not([class*="bg-"]) {
+      border: none !important;
+      margin-bottom: 1rem;
+      box-shadow: none;
+      :is(.box-title,.card-title) {
+        line-height: 1.4;
+        font-size: 1.075rem;
+        font-weight: 650;
+        letter-spacing: -.02em;
+        color: inherit;
+      }
+      :is(.btn-tool,.btn-box-tool) { color: var(--sg-ink); }
+      > .box-header, > .card-header {
+        padding: .875rem 1.125rem .625rem;
+        background-color: transparent;
+        border-bottom: 1px solid var(--sg-report-rule);
+        color: var(--sg-ink);
+      }
+      > .box-body, > .card-body { padding: .85rem 1rem; }
+    }
+  }
+}
+@media (pointer: coarse) {
+  :root[data-glass-preset] {
+    .main-header .nav-link, .main-header .sidebar-toggle, .btn.action-button {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .wrapper > .main-header .sidebar-toggle { margin-block: 3px; }
+  }
+}
+@media print {
+  :root[data-glass-preset] {
+    .main-header, .main-sidebar { display: none !important; }
+    .content-wrapper { margin: 0 !important; }
+    .content-wrapper, .content, .card, .box, .table { background: #fff !important; color: #000 !important; }
+  }
+}
+
+:root[data-glass-preset] {
+  .main-header .custom-switch .custom-control-label > i { color: var(--sg-ink) !important; }
+  .main-header .custom-switch .custom-control-input:checked + label::before {
+    background: var(--sg-switch-on);
+    border-color: transparent;
+  }
+  .main-header .custom-switch .custom-control-input:focus-visible + label {
+    outline: 2px solid var(--sg-ink);
+    outline-offset: 2px;
+  }
+  .main-header .custom-switch input:focus-visible { outline: 0 !important; }
+  .main-header .navbar-nav > li > a.nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    padding: .6rem;
+  }
+  .modal-backdrop.in { opacity: 1; background-color: rgba(0,0,15,.28); }
+  .modal-header, .modal-footer { border-color: var(--sg-report-rule); }
+}
+@media (max-width: 767.98px) {
+  // A minimal AdminLTE 2 header only needs a single compact title row.
+  :root[data-sg-bootstrap="3"] .wrapper:has(> .main-header > .logo + nav > .sidebar-toggle):not(:has(> .main-header :is(.navbar-nav > li > :not([style*="display: none"]),input,form,button))) {
+    > .main-header {
+      min-height: 60px;
+      > .logo {
+        text-align: start;
+        padding-inline: 1rem 4.25rem;
+        line-height: 60px;
+        height: 60px;
+        width: 100%;
+      }
+      > nav.navbar {
+        position: absolute;
+        top: 4px;
+        inset-inline-end: .875rem;
+        width: auto;
+        background: transparent !important;
+      }
+    }
+    > .main-sidebar { padding-top: 60px; }
+  }
+}
+
+.sg-dashboard-title { display: none; }
+@media (max-width: 991.98px) {
+  :root.sg-mobile .wrapper > nav.main-header .sg-dashboard-title {
+    display: block;
+    min-width: 0;
+    margin-inline: .625rem;
+    font-size: 1.21rem;
+    line-height: 1.4;
+    letter-spacing: -.03em;
+    font-weight: 680;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--sg-ink);
+  }
+}
+
+// Value boxes become grouped readings. Preserve category hues in the
+// pictogram so small numbers never sit on saturated status backgrounds.
+:root[data-glass-design="adaptive"] .content-wrapper .row .small-box {
+  --sg-legacy-mark: var(--sg-tint-ink);
+  background: var(--sg-paper) !important;
+  color: var(--sg-ink) !important;
+  border-radius: var(--sg-radius);
+  border: 0;
+  box-shadow: none;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 1rem;
+  &:is(.bg-success,.bg-green,.bg-olive) { --sg-legacy-mark: #198544; }
+  &:is(.bg-warning,.bg-yellow,.bg-orange) { --sg-legacy-mark: #ac6100; }
+  &:is(.bg-danger,.bg-red) { --sg-legacy-mark: #d8382e; }
+  &:is(.bg-aqua,.bg-info) { --sg-legacy-mark: #08769c; }
+  > .inner {
+    position: relative;
+    padding: 1.05rem 4rem 1.05rem 1.125rem;
+    font-size: clamp(1.5rem, 2.35vw, 2.125rem);
+    font-weight: 680;
+    line-height: 1.25;
+    letter-spacing: -.035em;
+    overflow-wrap: anywhere;
+    z-index: 1;
+    text-align: start;
+  }
+  > .inner h3 { font: inherit; color: inherit; margin: 0; padding: 0; }
+  > .inner p {
+    color: var(--sg-muted);
+    font-size: .925rem;
+    font-weight: 500;
+    letter-spacing: -.012em;
+    margin: .25rem 0 0;
+  }
+  > :is(.icon,.icon-large) {
+    display: grid;
+    place-content: center;
+    opacity: 1;
+    position: absolute;
+    pointer-events: none;
+    inset: 1.125rem 1.125rem auto auto;
+    background: color-mix(in srgb,var(--sg-legacy-mark) 11%,transparent);
+    color: var(--sg-legacy-mark);
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    font-size: 1.125rem;
+    > i, > svg { position: static; font-size: inherit; transition: none; transform: none; }
+  }
+  > .small-box-footer { color: var(--sg-tint-ink) !important; background: var(--sg-track); }
+  > .small-box-footer:empty { display: none; }
+}
+:root[data-glass-preset="dark"][data-glass-design="adaptive"] .content-wrapper .row .small-box :is(.icon,.icon-large) {
+  color: color-mix(in srgb,var(--sg-legacy-mark) 60%,white);
+}
+:root[data-glass-design="adaptive"] .content-wrapper .text-muted { color: var(--sg-muted) !important; }
+:root[data-glass-design="adaptive"] .content-wrapper :is(.card-tools,.box-tools) .btn:is(.btn-tool,.btn-box-tool) {
+  color: var(--sg-ink) !important;
+  background: var(--sg-track) !important;
+  border-color: transparent;
+}
