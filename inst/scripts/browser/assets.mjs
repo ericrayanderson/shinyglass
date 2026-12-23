@@ -1,5 +1,6 @@
 // Size budgets and minified, framework-independent browser artifacts.
 import { minify } from 'terser';
+import LZString from 'lz-string';
 import CleanCSS from 'clean-css';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
@@ -16,6 +17,14 @@ function serve(path,code) {
   }
 }
 if (!check) fs.mkdirSync(prod + '/lens', {recursive:true});
+// Posit's editor accepts a URL fragment of LZ-string compressed text
+// files. Always encode the actual app and its versioned local stylesheet.
+const orchard = ['app.R','www/glass.css'].map(name=>({
+  name, content:fs.readFileSync('../../examples/shinylive-glass/'+name,'utf8')
+}));
+serve('../../examples/shinylive-editor.txt','https://shinylive.io/r/editor/#code='+
+      LZString.compressToEncodedURIComponent(JSON.stringify(orchard)));
+
 const out = '../../../frontend/dist';
 fs.mkdirSync(out, {recursive:true});
 const report = {};
