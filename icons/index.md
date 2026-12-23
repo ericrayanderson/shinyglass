@@ -1,7 +1,5 @@
 # Icon library
 
-# Icon library
-
 Choose an icon for a tab or button. Copy the R or Python code, or
 download the SVG.
 

@@ -1,7 +1,5 @@
 # Community examples
 
-# Community examples
-
 Three open source apps by
 [dreamRs](https://github.com/dreamRs/shinyapps), adapted by the
 shinyglass project. Try a profile in the designer or download it for

@@ -1,7 +1,5 @@
 # Theme designer
 
-# Theme designer
-
 Reset
 
 ![](data:image/svg+xml;base64,PHN2ZyB2aWV3Ym94PSIwIDAgMjQgMjQiIGFyaWEtaGlkZGVuPSJ0cnVlIj48cGF0aCBkPSJtOCA2IDQtNCA0IDRtLTQtNHYxM20tNS01SDVxLTIgMC0yIDJ2N3EwIDMgMyAzaDEycTMgMCAzLTN2LTdxMC0yLTItMmgtMiIgLz48L3N2Zz4=)Copy

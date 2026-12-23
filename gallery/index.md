@@ -1,7 +1,5 @@
 # Shiny app gallery
 
-# Shiny app gallery
-
 Turn on JavaScript to compare screenshots, or use the [starter
 guide](https://ericrayanderson.github.io/shinyglass/articles/starters.md)
 to run every example locally.

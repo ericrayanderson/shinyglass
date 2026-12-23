@@ -8,8 +8,6 @@
 
 ![](data:image/svg+xml;base64,PHN2ZyBjbGFzcz0ic2ctaWNvbiIgdmlld2JveD0iMCAwIDI0IDI0IiBhcmlhLWhpZGRlbj0idHJ1ZSI+PHBhdGggZD0iTTEyIDIwQzEwIDE4IDMgMTQgMyA4LjkgMyA0IDkgMi40IDEyIDYuNyAxNSAyLjQgMjEgNCAyMSA4LjkgMjEgMTQgMTQgMTggMTIgMjBaIiAvPjwvc3ZnPg==)Save
 
-# Mirror marsh
-
 4.2 km · 65 min
 
 Follow the boardwalk to the reeds. Look for herons at dusk.

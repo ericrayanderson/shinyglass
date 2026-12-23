@@ -1,7 +1,5 @@
 # Change one line in a Shiny app
 
-# Change one line in a Shiny app
-
 See what happens to a bslib page when you change the launch call. The
 same R code still moves the marker and calculates the walking time.
 
