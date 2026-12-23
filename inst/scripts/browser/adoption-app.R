@@ -119,7 +119,9 @@ ui <- function(request) {
       textOutput("percent_value"),
       actionButton("reset", "Set range"),
       actionButton("append", "Add a slider"),
-      uiOutput("inserted")
+      uiOutput("inserted"),
+      sliderInput("budget", "Maximum price", 250000, 700000, 500000,
+                  step = 5000, pre = "$", width = "100%")
     ))
   }
   if (host %in% c("inline", "fr", "custom", "nested", "ar")) {

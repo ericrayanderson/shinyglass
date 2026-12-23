@@ -53,6 +53,46 @@ test('slider focus preserves value and arrows step exactly once after a resize',
   }
 });
 
+test('a resized slider fits its price labels before the next frame without changing the input',async({page})=>{
+  await page.setViewportSize({width:900,height:840});
+  await visit(page,'ranges');
+  const thumb=page.getByRole('slider',{name:'Maximum price'});
+  await expect(thumb).toHaveAttribute('aria-valuenow','500000');
+  await thumb.focus();
+  const result=await page.locator('#budget').evaluate(async input=>{
+    const host=input.previousElementSibling;
+    const control=input.closest('.shiny-input-container');
+    const changed=[];
+    window.jQuery(input).on('input change',e=>changed.push(e.type));
+    const measurements=[];
+    for(const width of [640,300,600,280]){
+      // Resize just the card, not the viewport. Read the frame following
+      // the resize, before the slider's idle timer gets another chance.
+      await new Promise(done=>requestAnimationFrame(()=>{
+        control.style.width=width+'px';
+        requestAnimationFrame(done);
+      }));
+      const labels=[...host.querySelectorAll('.irs-grid-text')]
+        .filter(node=>getComputedStyle(node).visibility==='visible')
+        .map(node=>node.getBoundingClientRect()).sort((a,b)=>a.left-b.left);
+      const gap=Math.min(...labels.slice(1).map((box,i)=>box.left-labels[i].right));
+      measurements.push({width,actual:host.offsetWidth,labels:labels.length,gap});
+    }
+    return {changed,measurements};
+  });
+  expect(result.changed).toEqual([]);
+  for(const m of result.measurements){
+    expect(m.actual).toBe(m.width);
+    expect(m.labels).toBeGreaterThan(1);
+    expect(m.gap,JSON.stringify(m)).toBeGreaterThanOrEqual(0);
+  }
+  expect(result.measurements[0].labels).toBeGreaterThan(result.measurements[1].labels);
+  await expect(thumb).toBeFocused();
+  await expect(thumb).toHaveAttribute('aria-valuenow','500000');
+  await page.keyboard.press('ArrowRight');
+  await expect(thumb).toHaveAttribute('aria-valuenow','505000');
+});
+
 test('keyboard access to single and double sliders survives reactive changes',async({page},info)=>{
   await visit(page,'ranges');
   const slider=name=>page.getByRole('slider',{name,exact:true});
