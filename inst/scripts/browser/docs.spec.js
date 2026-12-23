@@ -118,3 +118,127 @@ for(const scheme of ['light','dark']){
     await audit(page,info,'source-'+scheme);
   });
 }
+
+
+const studio=base+'designer/';
+async function designer(page,params=''){
+  page.setDefaultTimeout(12000);
+  await page.goto(studio+params);
+  const preview=page.frameLocator('#app');
+  await expect(preview.locator('#name')).toHaveText('Mirror marsh');
+  await expect.poll(()=>page.locator('#app').evaluate(f=>!!f.contentWindow.shinyglass?.getState)).toBe(true);
+  return preview;
+}
+
+test('designer changes the running app and generates both launchers',async({page},info)=>{
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const preview=await designer(page);
+  const html=preview.locator('html');
+  await expect(html).toHaveAttribute('data-glass-design','adaptive');
+  await page.locator('#get-code').click();
+  await expect(page.locator('#code')).toHaveText('shinyglass::glass_app(ui, server)');
+  await page.keyboard.press('Escape');
+  await preview.getByRole('button',{name:'Next place',exact:true}).last().click();
+  await expect(preview.locator('#name')).toHaveText('Red canyon');
+  await page.locator('#profile').selectOption('ocean');
+  await expect(html).toHaveAttribute('data-glass-scene','harbor');
+  await expect(html).toHaveAttribute('data-glass-intensity','0.58');
+  await page.getByRole('radio',{name:'Dark'}).check();
+  await expect(html).toHaveAttribute('data-glass-preset','dark');
+  await page.locator('#intensity').focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(page.locator('#percent')).toHaveText('59%');
+  await expect(html).toHaveAttribute('data-glass-intensity','0.59');
+  await page.getByRole('radio',{name:'Phone'}).check();
+  await expect(preview.locator('#name')).toHaveText('Red canyon');
+  const tabs=preview.locator('.sg-phone-nav button');
+  await tabs.nth(1).click();
+  await preview.locator('#material').selectOption('elevated');
+  await expect(preview.locator('#material-code')).toContainText('"elevated"');
+  await page.screenshot({path:info.outputPath('studio-materials.png')});
+  await tabs.nth(2).click();
+  await expect(preview.locator('#metrics')).toContainText('weight');
+  await page.locator('#expand').click();
+  await expect(page.locator('#preview')).toHaveClass(/wide/);
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#preview')).not.toHaveClass(/wide/);
+  await page.getByText('Layout and motion',{exact:true}).click();
+  await page.locator('#motion').uncheck();
+  await expect(html).toHaveAttribute('data-glass-motion','false');
+  await expect(page.locator('#press')).toBeDisabled();
+  await page.locator('#code-bottom').click();
+  await expect(page.locator('#code')).toContainText('motion = FALSE');
+  await page.getByRole('radio',{name:'Python'}).check();
+  await expect(page.locator('#code')).toContainText('motion=False');
+  await expect(page.locator('#code')).toContainText('intensity=0.59');
+  await page.keyboard.press('Escape');
+  await page.locator('#mobile').uncheck();
+  await expect(tabs).toHaveCount(0);
+  await page.locator('#reset').click();
+  await expect(tabs).toHaveCount(3);
+  expect(errors).toEqual([]);
+});
+
+test('designer respects portable profile boundaries and local logo colors',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.clip=text}}}));
+  await designer(page,'?profile=orchid');
+  await expect(page.locator('#profile')).toHaveValue('orchid');
+  const PNG=require('pngjs').PNG;
+  const png=new PNG({width:4,height:4});
+  png.data.fill(255);
+  for (let i=0; i<12;i+=4) png.data.set([142,69,15,255],i);
+  const external=[];
+  page.on('request',request=>{if (!request.url().startsWith(base)&&!request.url().startsWith('blob:')) external.push(request.url());});
+  await page.locator('#logo').setInputFiles({name:'private.png',mimeType:'image/png',buffer:PNG.sync.write(png)});
+  await expect(page.locator('#hex')).toHaveValue('#8E450F');
+  await expect(page.locator('#profile')).toHaveValue('custom');
+  await page.locator('#share').click();
+  const link=await page.evaluate(()=>window.clip);
+  expect(link).not.toContain('private.png');
+  expect(link).not.toContain('data:');
+  expect(link).toContain('#theme=');
+  await page.locator('#reset').click();
+  await page.goto(link);
+  await expect(page.locator('#hex')).toHaveValue('#8E450F');
+  await page.locator('#exchange summary').click();
+  const saved=JSON.parse(await download(page,'#download','shinyglass.json'));
+  expect(saved).toEqual({version:1,settings:{primary:'#8E450F',scene:'dusk',intensity:.44}});
+  const upload=text=>page.locator('#import').setInputFiles({name:'profile.json',mimeType:'application/json',buffer:Buffer.from(text)});
+  await page.locator('#reset').click();
+  await upload(JSON.stringify(saved));
+  await expect(page.locator('#hex')).toHaveValue('#8E450F');
+  for (const bad of [
+    '{"version":1,"settings":{"density":"compact","density":"auto"}}',
+    '{"version":1,"settings":{"scene":"dusk","__proto__":{"motion":true}}}',
+    '{"version":1,"settings":{"intensity":"1"}}',
+    '{"version":1,"settings":{"primary":"url(https://example.com/"}}',
+    '{"version":1,"settings":{"wallpaper":"https://example.com/"}}',
+    '{"version":1,"settings":{"motion":true}}'+' '.repeat(16384)
+  ]){
+    await upload(bad);
+    await expect(page.locator('#error')).toBeVisible();
+    expect(JSON.parse(await download(page,'#download','shinyglass.json'))).toEqual(saved);
+    await upload(JSON.stringify(saved));
+    await expect(page.locator('#error')).toBeHidden();
+  }
+  expect(external).toEqual([]);
+});
+
+for(const scheme of ['light','dark']){
+  test('theme designer remains accessible in '+scheme,async({page},info)=>{
+    await page.emulateMedia({colorScheme:scheme});
+    const preview=await designer(page);
+    await expect(preview.locator('html')).toHaveAttribute('data-glass-preset',scheme);
+    for(const width of [320,390,768,991,1366]){
+      await fit(page,width);
+      await expect.poll(()=>preview.locator('html').evaluate(node=>node.scrollWidth-node.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:info.outputPath('designer-'+width+'.png')});
+    }
+    await audit(page,info,'designer-'+scheme);
+    await fit(page,390);
+    await page.getByText('Layout and motion',{exact:true}).click();
+    await page.locator('#exchange summary').click();
+    await audit(page,info,'controls-'+scheme);
+  });
+}

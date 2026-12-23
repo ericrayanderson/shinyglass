@@ -31,12 +31,15 @@ home:
 
 navbar:
   structure:
-    left:  [intro, gallery, articles, reference, news]
+    left:  [intro, gallery, designer, articles, reference, news]
     right: [search, github, lightswitch]
   components:
     intro:
       text: Get started
       href: index.html
+    designer:
+      text: Designer
+      href: designer/index.html
     gallery:
       text: Gallery
       href: gallery/index.html

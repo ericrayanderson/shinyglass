@@ -30,7 +30,7 @@ module.exports = defineConfig({
   webServer: (() => {
     const servers = [];
     if (process.env.RUN_DOCS) servers.push({
-      command:'python -m http.server 4199 --bind 127.0.0.1 --directory ../../../pkgdown/assets',
+      command:'python ../../../tools/studio.py && python -m http.server 4199 --bind 127.0.0.1 --directory ../../../pkgdown/assets',
       url:'http://127.0.0.1:4199/gallery/',timeout:30000,stdout:'ignore',stderr:'ignore'
     });
     if (process.env.RUN_PROJECTS) {
