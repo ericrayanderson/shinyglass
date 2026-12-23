@@ -17,7 +17,9 @@ following the dark system
 appearance](reference/figures/guide-glass-390-dark.png)
 
 **Trail guide** runs the same map, form and server in all three
-screenshots. [Compare 20 apps and download their
+screenshots. [Watch the 45-second
+walkthrough](https://ericrayanderson.github.io/shinyglass/walkthrough/index.html)
+· [Compare 20 apps and download their
 source](https://ericrayanderson.github.io/shinyglass/gallery/index.html?app=maps)
 · [Try the browser
 editor](https://ericrayanderson.github.io/shinyglass/playground/index.html)

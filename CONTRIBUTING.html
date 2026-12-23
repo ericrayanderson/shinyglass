@@ -24,6 +24,7 @@
     <li><a class="dropdown-item" href="community/index.html">Community examples</a></li>
     <li><a class="dropdown-item" href="articles/interface.html">Designing a glass interface</a></li>
     <li><a class="dropdown-item" href="articles/accessibility.html">Accessibility and verification</a></li>
+    <li><a class="dropdown-item" href="walkthrough/index.html">Watch the one-line change</a></li>
     <li><a class="dropdown-item" href="quality/index.html">Browser quality report</a></li>
     <li><a class="dropdown-item" href="articles/performance.html">Startup and rendering performance</a></li>
     <li><a class="dropdown-item" href="articles/analytics.html">Data displays and brand colors</a></li>
@@ -104,6 +105,14 @@
 <span id="cb4-2"><a href="#cb4-2" tabindex="-1"></a><span class="kw">(</span><span class="bu">cd</span> inst/scripts/browser <span class="kw">&amp;&amp;</span> <span class="ex">npx</span> playwright install chromium<span class="kw">)</span></span>
 <span id="cb4-3"><a href="#cb4-3" tabindex="-1"></a><span class="ex">Rscript</span> inst/scripts/capture-dreamrs-screenshots.R</span></code></pre></div>
 <p>The results go to <code>pkgdown/assets/community/images</code>. Keep <code>examples.json</code>, the profiles under <code>presets</code> and the assertions in <code>inst/scripts/browser/community.spec.js</code> in sync. Compare each image with the running app. Keep all controls visible and use the original app configuration apart from the documented profile. The GitHub dashboard requires a live service and stays out of the captures.</p>
+</div>
+<div class="section level2">
+<h2 id="trail-guide-walkthrough">Trail guide walkthrough<a class="anchor" aria-label="anchor" href="#trail-guide-walkthrough"></a></h2>
+<p>The <a href="../pkgdown/assets/walkthrough/index.html">walkthrough</a> records two live R apps in Chromium. To review the composition, install FFmpeg, the R development dependencies and Playwright as above. From <code>inst/scripts/browser</code>, run the following commands.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="ex">node</span> walkthrough.mjs test-results/proof</span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="ex">node</span> walkthrough.mjs test-results/film ../../../pkgdown/assets/walkthrough/trail-guide.mp4</span>
+<span id="cb5-3"><a href="#cb5-3" tabindex="-1"></a><span class="va">RUN_DOCS</span><span class="op">=</span>1 <span class="ex">npx</span> playwright test docs.spec.js <span class="at">-g</span> walkthrough</span></code></pre></div>
+<p>The first call captures sample frames. The second records the complete 45 seconds, using the existing narration as its soundtrack. You can also supply a new audio file with the same timing. Review both video formats and the poster in <code>test-results/film</code> before copying them to <code>pkgdown/assets/walkthrough</code>. Update the transcript, captions and test if you change the timing or what the viewer sees.</p>
 </div>
 </div>
 
