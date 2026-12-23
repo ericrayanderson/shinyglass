@@ -44,11 +44,22 @@
       }
     });
   }
+  // Only remember the page scroll for a top-level phone tab. Nested
+  // navsets and scrollable panels retain the host's own behavior.
+  const positions = new WeakMap();
   function activate(i) {
     const link = links[i];
     if (!link || !link.isConnected || !phone.matches) return;
+    const page = source.closest(".sg-nav-host");
+    const previous = links.find(current);
+    if (page && previous) positions.set(previous,scrollY);
     link.click();
-    requestAnimationFrame(sync);
+    requestAnimationFrame(() => {
+      sync();
+      if (page && current(link) && link.isConnected && phone.matches) {
+        window.scrollTo({top: previous === link ? 0 : positions.get(link) || 0, behavior:"instant"});
+      }
+    });
   }
   function resetBar() {
     if (inlineHost) {
@@ -64,7 +75,10 @@
     if (source) {
       source.classList.remove("sg-nav-source");
       const host = source.closest(".navbar");
-      if (host) host.classList.remove("sg-nav-host");
+      if (host) {
+        host.classList.remove("sg-nav-host","sg-wrapped");
+        host.style.removeProperty("--sg-title-gap");
+      }
     }
     links = [];
     source = null;

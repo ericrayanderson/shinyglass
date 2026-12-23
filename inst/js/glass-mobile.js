@@ -44,11 +44,22 @@
       }
     });
   }
+  // Only remember the page scroll for a top-level phone tab. Nested
+  // navsets and scrollable panels retain the host's own behavior.
+  const positions = new WeakMap();
   function activate(i) {
     const link = links[i];
     if (!link || !link.isConnected || !phone.matches) return;
+    const page = source.closest(".sg-nav-host");
+    const previous = links.find(current);
+    if (page && previous) positions.set(previous,scrollY);
     link.click();
-    requestAnimationFrame(sync);
+    requestAnimationFrame(() => {
+      sync();
+      if (page && current(link) && link.isConnected && phone.matches) {
+        window.scrollTo({top: previous === link ? 0 : positions.get(link) || 0, behavior:"instant"});
+      }
+    });
   }
   function resetBar() {
     if (inlineHost) {
@@ -64,7 +75,10 @@
     if (source) {
       source.classList.remove("sg-nav-source");
       const host = source.closest(".navbar");
-      if (host) host.classList.remove("sg-nav-host");
+      if (host) {
+        host.classList.remove("sg-nav-host","sg-wrapped");
+        host.style.removeProperty("--sg-title-gap");
+      }
     }
     links = [];
     source = null;
@@ -478,8 +492,18 @@
     if (!heading && !toolbar && !bar) return;
     const target = e.target === doc ? doc.scrollingElement : e.target;
     if (!target || (target !== doc.scrollingElement && !target.matches(".main,.tab-pane,.bslib-page-fill"))) return;
-    if (target.scrollTop > 56) root.classList.add("sg-compact");
-    if (target.scrollTop < 12) root.classList.remove("sg-compact");
+    // A wrapped title may lose several lines when the bar compacts. Size
+    // its spacer once at the threshold, before the browser anchors scroll.
+    const y = target.scrollTop;
+    if (y > 56 && !root.classList.contains("sg-compact")) {
+      const h = source && source.closest(".sg-nav-host");
+      const full = h && h.offsetHeight;
+      // 68 CSS pixels at standard type size, plus rounding allowance.
+      const wrapped = full > 70;
+      if (h) h.classList.toggle("sg-wrapped",wrapped);
+      root.classList.add("sg-compact");
+      if (wrapped) h.style.setProperty("--sg-title-gap",Math.max(0,full-h.offsetHeight)+"px");
+    } else if (y < 12) root.classList.remove("sg-compact");
   }
   function refresh() {
     pending = 0;
@@ -520,6 +544,8 @@
     doc.addEventListener("focusin",viewport);
     doc.addEventListener("focusout",viewport);
     doc.addEventListener("scroll",compact,{capture:true,passive:true});
+    // Changing direction can reset the document position without a scroll event.
+    new MutationObserver(() => compact({target:doc})).observe(root,{attributeFilter:["dir"]});
     doc.addEventListener("touchstart",begin,{passive:true});
     doc.addEventListener("touchend",end,{passive:true});
     doc.addEventListener("touchcancel",() => {swipe=null;},{passive:true});
