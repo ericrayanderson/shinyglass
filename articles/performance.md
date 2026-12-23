@@ -79,3 +79,10 @@ ones. The browser runtime releases the document and window listeners of
 discarded Shiny Selectize and range slider inputs. Controls that remain
 connected, are rebound or are held with `$(element).detach()` keep their
 state. Destroy any plugins you create yourself when your module closes.
+
+In one hour of the paired test, 1,520 UI replacements followed the
+warmup. The glass app ended with the same number of event listeners as
+at warmup. Its JavaScript heap grew by about 2 MB. The plain app added
+5,130 listeners and about 25 MB. These observations apply to the
+specific plugin versions and interaction sequence in that test. Check
+the benchmark report for the raw counts and follow-up tests.
