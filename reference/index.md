@@ -207,3 +207,8 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 
 - [`glass_lens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_lens.md)
   : Add a local lens with optional image lighting
+
+## Mobile
+
+- [`glass_mobile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_mobile.md)
+  : Adapt a page to touch and small screens
