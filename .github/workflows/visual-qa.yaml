@@ -50,6 +50,11 @@ jobs:
           GLASS_BROWSERS: chromium,firefox,webkit
       - run: python tools/quality_report.py
         if: always()
+      - name: Save browser dependency versions
+        if: always()
+        run: |
+          mkdir -p inst/scripts/browser/test-results
+          Rscript tools/host_versions.R > inst/scripts/browser/test-results/packages.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -57,6 +62,55 @@ jobs:
           path: |
             inst/scripts/browser/test-results/
             frontend/dist/
+
+
+  frameworks:
+    name: Installed framework starters
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::duckdb
+            any::DT
+            any::golem
+            any::querychat
+            any::rhino
+            any::shinybusy
+            any::shinycssloaders
+            any::shinyFeedback
+            any::shinyreact
+            any::teal
+            local::.
+          needs: install
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: inst/scripts/browser
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: inst/scripts/browser
+      - run: npx playwright test frameworks.spec.js --workers=2
+        working-directory: inst/scripts/browser
+        env:
+          RUN_FRAMEWORKS: '1'
+          SG_USE_INSTALLED: 'true'
+          GLASS_BROWSERS: chromium,firefox,webkit
+      - name: Save browser dependency versions
+        if: always()
+        run: |
+          mkdir -p inst/scripts/browser/test-results
+          Rscript tools/host_versions.R > inst/scripts/browser/test-results/packages.csv
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: framework-screenshots
+          path: inst/scripts/browser/test-results/
 
   shiny-integration:
     runs-on: ubuntu-latest
@@ -82,6 +136,11 @@ jobs:
         env:
           RUN_SHINY_TESTS: '1'
           RUN_BENCHMARK: '1'
+      - name: Save browser dependency versions
+        if: always()
+        run: |
+          mkdir -p inst/scripts/browser/test-results
+          Rscript tools/host_versions.R > inst/scripts/browser/test-results/packages.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -125,6 +184,11 @@ jobs:
         working-directory: inst/scripts/browser
         env:
           RUN_PHONE_TESTS: '1'
+      - name: Save browser dependency versions
+        if: always()
+        run: |
+          mkdir -p inst/scripts/browser/test-results
+          Rscript tools/host_versions.R > inst/scripts/browser/test-results/packages.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -168,6 +232,11 @@ jobs:
         working-directory: inst/scripts/browser
         env:
           RUN_COMPAT_TESTS: '1'
+      - name: Save browser dependency versions
+        if: always()
+        run: |
+          mkdir -p inst/scripts/browser/test-results
+          Rscript tools/host_versions.R > inst/scripts/browser/test-results/packages.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -203,6 +272,11 @@ jobs:
         env:
           RUN_CHAT_TESTS: '1'
           SHINYGLASS_CHAT_PACE: '0'
+      - name: Save browser dependency versions
+        if: always()
+        run: |
+          mkdir -p inst/scripts/browser/test-results
+          Rscript tools/host_versions.R > inst/scripts/browser/test-results/packages.csv
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -2076,6 +2076,32 @@
   var nativeFrame = 0;
   var rangeTargets = new WeakMap();
 
+  // shinyFeedback adds and removes a sibling named <input id>-text.
+  // Associate only that node. A warning or a success is not a validity
+  // decision, and other descriptions belong to the application.
+  var feedbackLinks = new WeakMap();
+  function updateFeedback(group) {
+    var link = feedbackLinks.get(group);
+    var active = group.classList.contains("has-feedback");
+    if (!link && !active) return;
+    var input = active && group.querySelector("input[id],select[id],textarea[id]");
+    var message = input && document.getElementById(input.id + "-text");
+    if (link && (!active || message !== link.message || input !== link.input)) {
+      var ids = (link.input.getAttribute("aria-describedby") || "").split(/\s+/);
+      var next = ids.filter(function (id) { return id && id !== link.message.id; });
+      if (next.length) link.input.setAttribute("aria-describedby",next.join(" "));
+      else link.input.removeAttribute("aria-describedby");
+      feedbackLinks.delete(group);
+    }
+    if (!message || !group.contains(message)) return;
+    if (!message.hasAttribute("role")) message.setAttribute("role","status");
+    var prior = input.getAttribute("aria-describedby") || "";
+    if (!prior.split(/\s+/).includes(message.id)) {
+      input.setAttribute("aria-describedby",(prior + " " + message.id).trim());
+      feedbackLinks.set(group,{input:input,message:message});
+    }
+  }
+
   function nativeRange(input) {
     var range = $(input).data("ionRangeSlider");
     var host = input.previousElementSibling;
@@ -2456,6 +2482,9 @@
             }
             if (target.matches(widgets) || target.closest(widgets)) needsWidgetGlass = true;
             return;
+          }
+          if (target.nodeType === 1 && (feedbackLinks.has(target) || target.classList.contains("has-feedback"))) {
+            updateFeedback(target);
           }
           // Inspect only changed subtrees, not the entire mutation target.
           Array.prototype.forEach.call(mutation.addedNodes, function (node) {
