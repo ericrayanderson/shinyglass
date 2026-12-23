@@ -35,3 +35,5 @@ device-results/
 
 # Staged from existing package assets with tools/studio.py
 pkgdown/assets/designer/engine/
+
+figma/dist/

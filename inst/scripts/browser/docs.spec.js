@@ -258,3 +258,40 @@ test('designer inspector shows effective values and restores focus across the fr
   await expect(dialog).toHaveCount(0);
   await expect(inspect).toBeFocused();
 });
+
+test('design downloads reflect the preview and include the local component kit',async({page},info)=>{
+  const preview=await designer(page,'?profile=ocean');
+  await page.locator('#exchange summary').click();
+  for (const mode of ['light','dark']) {
+    await page.locator('[name="preset"][value="'+mode+'"]').check({force:true});
+    const root=preview.locator('html');
+    await expect(root).toHaveAttribute('data-glass-preset',mode);
+    const samples=await root.evaluate(n=>{
+      const css=n.ownerDocument.defaultView.getComputedStyle(n);
+      return ['--glass-bg','--glass-blur','--glass-intensity','--glass-accent'].map(k=>[k,css.getPropertyValue(k).trim()]);
+    });
+    for (const type of ['css','figma']) {
+      const name='shinyglass-'+mode+'-'+type+'.json';
+      const raw=await download(page,'#tokens-'+type,name);
+      fs.writeFileSync(info.outputPath(name),raw);
+      const tokens=JSON.parse(raw);
+      expect(Object.keys(tokens).length).toBeGreaterThan(50);
+      for (const [key,value] of samples) {
+        expect(type==='css'?tokens[key]:tokens[key].value).toEqual(value);
+      }
+      if (type==='figma') {
+        expect(tokens['--glass-bg'].type).toBe('color');
+        expect(tokens['--glass-accent'].value.toLowerCase()).toBe('#0063b2');
+        expect(tokens['--glass-radius'].type).toBe('dimension');
+      }
+    }
+  }
+  await page.locator('#kit').scrollIntoViewIfNeeded();
+  for (const img of await page.locator('.design-pair img').all()) await img.evaluate(el=>el.decode());
+  await page.locator('#exchange').screenshot({path:info.outputPath('downloads.png')});
+  const kit=await download(page,'#kit','shinyglass-figma.zip');
+  expect(kit.slice(0,2)).toBe('PK');
+  for (const file of ['code.js','README.md','LICENSE','field-guide-light.svg','tokens-dark.json']) {
+    expect(kit).toContain(file);
+  }
+});

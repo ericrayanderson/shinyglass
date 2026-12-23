@@ -41,3 +41,4 @@
 ^_extensions$
 ^pkgdown$
 ^man/figures/guide-(glass|plain)-390-(dark|light)\.png$
+^figma$

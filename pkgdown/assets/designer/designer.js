@@ -1,5 +1,5 @@
 import {announce,byId as el,copy,fileLink} from '../studio.js';
-import {effective,hex,launcher,logoAccent,palette,profileName,readProfile,serialize} from './profiles.js';
+import {effective,hex,launcher,logoAccent,palette,profileName,readProfile,serialize,tokensForFigma} from './profiles.js';
 
 const read = name => document.querySelector('input[name="'+name+'"]:checked').value;
 const title = name => name[0].toUpperCase()+name.slice(1).replaceAll('_',' ');
@@ -73,7 +73,7 @@ function colors(primary) {
   holder.append(note);
 }
 
-function start({profiles:catalog,scenes}) {
+function start({profiles:catalog,scenes,packs}) {
   const frame=el('app');
   const profiles=catalog.profiles;
   const profile=el('profile');
@@ -241,6 +241,30 @@ function start({profiles:catalog,scenes}) {
   el('copy').addEventListener('click',()=>copy(el('code').textContent,'Copied code',el('copy-status')));
   for (const id of ['get-code','code-bottom']) el(id).addEventListener('click',()=>el('output').showModal());
   el('output').addEventListener('change',code);
+
+  function snapshot(format) {
+    if (!ready) return announce('The preview is still loading');
+    const root=frame.contentDocument.documentElement;
+    const mode=root.dataset.glassPreset==='dark'?'dark':'light';
+    const style=frame.contentWindow.getComputedStyle(root);
+    const values={};
+    // Only read names from the theme pack and the public accent variables.
+    // Imported snapshots must pass the same URL-free grammar in R and Python.
+    for (const name of [...Object.keys(packs[mode]),'--glass-primary','--glass-on-primary','--glass-accent']) {
+      const value=style.getPropertyValue(name).trim();
+      if (/^[a-zA-Z0-9 ,./%#()*+_-]+$/.test(value) &&
+          !/(url|image|image-set|expression)\s*\(|\/\*/i.test(value)) values[name]=value;
+    }
+    if (!Object.keys(values).length) return warn('No theme values found. Reload the preview.');
+    const tokens=format==='figma'?tokensForFigma(values):values;
+    const link=document.createElement('a');
+    fileLink(link,JSON.stringify(tokens,null,2)+'\n','shinyglass-'+mode+'-'+format+'.json','application/json');
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+  }
+  for (const format of ['css','figma']) {
+    el('tokens-'+format).addEventListener('click',()=>snapshot(format));
+  }
 
   el('inspect').addEventListener('click',()=>{
     const diagnostics=frame.contentWindow.shinyglassDiagnostics;
