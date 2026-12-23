@@ -9,11 +9,18 @@ section <- function(title, ...) {
   card(card_header(title), card_body(...))
 }
 ui <- page_fluid(
-  title = "Glass gallery",
+  title = "Glass gallery", lang = "en",
   theme = glass_theme(design = "adaptive", preset = "auto", controls = TRUE),
   tags$style("main.sg-gallery{max-width:72rem;margin:auto;padding:clamp(.75rem,2vw,2rem)}
     .sg-gallery .card{margin:0 0 1.25rem}.sg-gallery h1{font-size:2rem;margin:1.5rem 0}
-    .sg-gallery .sg-group{margin-block:.75rem}.sg-gallery .sg-toast{bottom:4rem}"),
+    .sg-gallery .sg-group{margin-block:.75rem}.sg-gallery .sg-toast{bottom:4rem}
+    .sg-gallery .sg-tabbar{position:static;margin:0}
+    .sg-gallery .sg-dock{margin-top:1.25rem}
+    .sg-gallery .sg-data-band{display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
+    .sg-gallery .sg-data-band .sg-legend{margin-inline-end:auto}
+    .sg-gallery a[href='#gallery']{color:var(--sg-ink)}
+    .sg-gallery .card-body{display:grid;gap:.65rem;align-content:start}
+    .sg-gallery .card-header{padding-bottom:0!important}"),
   tags$main(class = "sg-gallery",
     glass_breadcrumbs(tags$a(href = "#gallery", "Library"), "Components"),
     tags$h1(id = "gallery", "Glass gallery"),
@@ -40,18 +47,19 @@ ui <- page_fluid(
             glass_filter_bar(glass_segmented_control("period", "Period", periods),
                              glass_switch("forecast", "Include forecast")),
             textOutput("selection"),
+            div(class = "sg-data-band",
             glass_sparkline(c(17, 22, 13, 25, 21, 32, 37), "Revenue"),
             glass_legend(c("Actual", "Forecast"), c("#006BCE", "#7E55B1")),
             glass_trend(37, 32, "k"),
-            glass_status_badge("Reconciled", "success")
+            glass_status_badge("Reconciled", "success")),
+            glass_tabbar("report", "Report", c("Revenue", "Orders", "Delivery"))
           )
         ),
         layout_columns(
           section("Recent activity", glass_activity_feed(c("Sasha shared a report", "Lee added a note"))),
           section("Milestones", glass_timeline(c("Draft", "Review", "Publication")))
         ),
-        glass_summary("Summary", "All regional reports are current."),
-        glass_tabbar("report", "Report", c("Revenue", "Orders", "Delivery"))
+        glass_summary("Summary", "All regional reports are current.")
       ),
       nav_panel("Inputs",
         section("Adjust the view",

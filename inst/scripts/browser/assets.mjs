@@ -1,0 +1,26 @@
+// Size budgets and minified, framework-independent browser artifacts.
+import { minify } from 'terser';
+import CleanCSS from 'clean-css';
+import fs from 'node:fs';
+import { gzipSync } from 'node:zlib';
+
+const out = '../../../frontend/dist';
+fs.mkdirSync(out, {recursive:true});
+const report = {};
+function write(name, code, budget) {
+  const bytes = gzipSync(code).length;
+  if (bytes > budget) throw Error(name + ' exceeds gzip budget ' + budget);
+  report[name] = {gzip: bytes, budget};
+  fs.writeFileSync(out + '/' + name, code + '\n');
+}
+for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['shinyglass-react',9000]]) {
+  const code = fs.readFileSync('../../js/' + name + '.js','utf8');
+  const bundle = await minify(code,{module:name==='shinyglass-react', compress:{passes:2}});
+  write(name+'.min.js',bundle.code,budget);
+}
+const path = '../../../python/src/shinyglass/static/glass-rules-light.css';
+const result = new CleanCSS({level:1, rebase:false}).minify(fs.readFileSync(path,'utf8'));
+if (result.errors.length) throw Error(result.errors.join('\n'));
+write('shinyglass.min.css', result.styles, 60000);
+fs.writeFileSync(out + '/sizes.json', JSON.stringify(report,null,2)+'\n');
+console.log(report);

@@ -67,7 +67,17 @@
     launch.title = "Appearance";
     launch.setAttribute("aria-label", "Appearance");
     launch.setAttribute("aria-haspopup", "dialog");
-    launch.textContent = "◐";
+    const glyph = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    glyph.setAttribute("viewBox", "0 0 24 24");
+    glyph.setAttribute("width", "22");
+    glyph.setAttribute("height", "22");
+    glyph.setAttribute("aria-hidden", "true");
+    const disc = document.createElementNS(glyph.namespaceURI, "path");
+    disc.setAttribute("fill", "currentColor");
+    disc.setAttribute("fill-rule", "evenodd");
+    disc.setAttribute("d", "M12 2a10 10 0 1 1 0 20a10 10 0 0 1 0-20M12 4a8 8 0 0 1 0 16Z");
+    glyph.append(disc);
+    launch.append(glyph);
     const dialog = document.createElement("dialog");
     dialog.className = "sg-preferences";
     dialog.setAttribute("aria-label", "Appearance");
