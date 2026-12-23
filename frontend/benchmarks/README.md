@@ -70,3 +70,47 @@ and modal in the test fixture. The runtime cleans up discarded plugins
 that keep global listeners. It cannot do this for an arbitrary widget.
 Both sessions ran in Chromium 156 on Linux with R 4.5.0, Shiny 1.16.1
 and bslib 0.12.0.
+
+### One-hour comparison
+
+[Full time series](session-hour.json) from revision `f1c8cc2` used the same
+software versions as the 120-cycle run. Each app ran on its own loopback
+port in a separate R process. The browser had a 1200 by 960 CSS pixel
+viewport with reduced motion. Other browser tests ran on the host during
+this session. Use this run to compare retained browser state.
+
+After 10 warmup cycles, the same two pages ran 1,520 more cycles in 3,603
+seconds. Each cycle replaced the card. Every fifth cycle also edited the
+module's title, and every eighth cycle opened and closed a modal and
+switched appearance. Measurements used Chromium's DOM counters and
+JavaScript heap usage after garbage collection.
+
+| Browser counter | Glass at warmup | Glass at end | Change | Plain at warmup | Plain at end | Change |
+|---|---:|---:|---:|---:|---:|---:|
+| Nodes | 1,888 | 2,192 | +304 | 3,460 | 275,844 | +272,384 |
+| Event listeners | 317 | 317 | 0 | 260 | 5,390 | +5,130 |
+| JS heap in bytes | 5,628,540 | 7,657,832 | +2,029,292 | 5,280,956 | 30,595,316 | +25,314,360 |
+
+The glass app began with more event listeners. Its sampled count ranged
+from 317 to 320. The two final samples have the same cycle number because
+a regular sample fell at the end of the run, just before the final settling
+period. Heap measurements vary even when a page is idle.
+
+Chromium's node count includes objects outside the visible document. To
+check which interactions change this count, run the controls and typing
+separately. Each command replaces the previous test output unless you use
+a different output directory.
+
+```sh
+RUN_SOAK=1 SOAK_ROUNDS=80 SOAK_ACTIVITY=controls npx playwright test soak.spec.js --output=results-controls
+RUN_SOAK=1 SOAK_ROUNDS=80 SOAK_ACTIVITY=text npx playwright test soak.spec.js --output=results-text
+```
+
+In follow-up runs at revision `954ba00`, [80 replacements without typing](session-controls.json)
+added zero nodes, elements or listeners to the glass app. The plain app
+added 14,320 nodes, 80 elements and 270 listeners. In a separate run,
+[80 edits to the same text field](session-text.json) added 80 counted nodes
+in each app and zero attached elements or listeners. This is consistent
+with the 304 title edits in the long run. The counts alone do not tell us
+what retained each node. These results describe this fixture and do not
+guarantee the same behavior for other inputs or plugins.
