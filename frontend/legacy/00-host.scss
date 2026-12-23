@@ -333,7 +333,7 @@
 
 // Bootstrap 3 and 4 predate live link and action colors.
 :root[data-sg-bootstrap][data-glass-preset] {
-  a[href]:not([class]), .btn-link { color: var(--sg-tint-ink); text-decoration: underline; }
+  a[href]:not([class]):not(:where(.nav a,.dropdown-menu a,.pagination a,[role="button"],[role="tab"])), .btn-link { color: var(--sg-tint-ink); text-decoration: underline; }
   .btn-outline-primary {
     background: var(--sg-paper);
     color: var(--sg-tint-ink);
@@ -376,5 +376,34 @@
   :root.sg-mobile.sg-bottom-nav[data-sg-bootstrap="3"][data-glass-design="adaptive"] body > nav.navbar.sg-nav-host {
     .navbar-header { max-width: 100%; margin: 0; }
     .navbar-brand { float: none; padding: .35rem 0; height: auto; }
+  }
+}
+
+// Bootstrap 3 floats both the title and the tab list. Only change the
+// top-level Shiny navbar. AdminLTE owns the offsets in .main-header.
+@media (min-width: 768px) {
+  :root[data-sg-bootstrap="3"][data-glass-design="adaptive"] body > nav.navbar.navbar-static-top {
+    > :is(.container,.container-fluid) {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      &::before, &::after { content: none; }
+    }
+    .navbar-header { float: none; min-width: 0; }
+    .navbar-brand {
+      float: none;
+      display: block;
+      height: auto;
+      padding-inline: 0;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .navbar-collapse { padding-inline: 0; min-width: 0; max-width: 100%; }
+    .navbar-nav {
+      display: flex;
+      float: none;
+      > li { min-width: 0; float: none; }
+      > li > a { white-space: normal; overflow-wrap: anywhere; }
+    }
   }
 }

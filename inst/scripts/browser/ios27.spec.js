@@ -135,3 +135,35 @@ test('scroll edge and tab minimize follow scroll, and inputs keep working', asyn
   await page.locator('#name').fill('still here');
   await expect(page.locator('#name')).toHaveValue('still here');
 });
+
+test('the selected tab stays inside scaled, bordered and RTL previews', async ({page})=>{
+  await boot(page);
+  await page.addStyleTag({path:path.resolve(__dirname,'../../css-overlay/overlay.css')});
+  await page.addStyleTag({content:`
+    #pills {border:3px solid; padding:6px; display:flex; width:330px; gap:8px}
+    #pills a {padding:12px}
+    body {transform:scale(.61); transform-origin:left top}
+  `});
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const dir of ['ltr','rtl']) {
+    const difference=await page.evaluate(dir=>{
+      const pills=document.querySelector('#pills');
+      pills.dir=dir;
+      window.__shinyglassIos27.syncMorph();
+      const mark=pills.querySelector('.glass-morph-indicator').getBoundingClientRect();
+      const active=pills.querySelector('.active').getBoundingClientRect();
+      return Math.max(...['x','y','width','height'].map(k=>Math.abs(mark[k]-active[k])));
+    },dir);
+    expect(difference).toBeLessThan(1);
+  }
+});
+
+test('removing a selected tab clears the marker and leaves the other tabs usable',async({page})=>{
+  await boot(page);
+  const marker=page.locator('#pills .glass-morph-indicator');
+  await expect(marker).toHaveCount(1);
+  await page.locator('#tab-a').evaluate(el=>el.remove());
+  await expect(marker).toHaveCount(0);
+  await page.locator('#tab-b').click();
+  await expect(page).toHaveURL(/#b$/);
+});

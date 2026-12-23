@@ -526,12 +526,6 @@
     });
   }
 
-  function activeInGroup(group) {
-    return group.querySelector(
-      ":scope > .active, :scope > .nav-item.active, :scope > li.active, :scope > .btn.active, :scope > .btn-primary, :scope > [aria-selected='true'], :scope > [aria-pressed='true'], :scope > .nav-link.active"
-    ) || group.querySelector(".active, [aria-selected='true'], [aria-pressed='true'].btn");
-  }
-
   // Only cancel animations owned by shinyglass. The same spring drives release,
   // the selection pill and anchored panels. Interrupted presses stay responsive.
   var transitions = new Map();
@@ -605,6 +599,22 @@
     });
   }
 
+  function activeInGroup(group) {
+    return group.querySelector(":scope > .active, :scope > [aria-selected='true'], :scope > [aria-pressed='true']") ||
+      group.querySelector(".active, [aria-selected='true'], [aria-pressed='true'].btn") ||
+      group.querySelector(":scope > .btn-primary:not([aria-pressed])");
+  }
+
+  function clearIndicator(group) {
+    if (!group.classList.contains("glass-morph-group")) return;
+    group.classList.remove("glass-morph-group");
+    var stale = group.querySelector(":scope > .glass-morph-indicator");
+    if (stale) {
+      stopTransition(stale);
+      stale.remove();
+    }
+  }
+
   function placeIndicator(group, active) {
     if (!active) return;
     var ind = group.querySelector(":scope > .glass-morph-indicator");
@@ -619,14 +629,23 @@
     }
     var gr = group.getBoundingClientRect();
     var ar = active.getBoundingClientRect();
-    var left = ar.left - gr.left + group.scrollLeft;
-    var top = ar.top - gr.top + group.scrollTop;
-    var w = Math.max(0, ar.width);
-    var h = Math.max(0, ar.height);
+    // Absolute positioning starts inside the border. Convert the rendered
+    // distance back to CSS pixels in a scaled phone preview or dashboard.
+    if (!gr.width || !gr.height || !ar.width || !ar.height) {
+      delete ind.dataset.ready;
+      return;
+    }
+    var sx = Math.abs(group.offsetWidth - gr.width) > 1 ? group.offsetWidth / gr.width : 1;
+    var sy = Math.abs(group.offsetHeight - gr.height) > 1 ? group.offsetHeight / gr.height : 1;
+    var left = (ar.left - gr.left) * sx + group.scrollLeft - group.clientLeft;
+    var top = (ar.top - gr.top) * sy + group.scrollTop - group.clientTop;
+    var w = ar.width * sx;
+    var h = ar.height * sy;
     var transform = "translate(" + left.toFixed(2) + "px, " + top.toFixed(2) + "px)";
     var width = w.toFixed(2) + "px";
     var height = h.toFixed(2) + "px";
     if (reducedMotion() || ind.dataset.ready !== "1") {
+      stopTransition(ind);
       ind.style.transition = "none";
     }
     if (ind.dataset.ready === "1" && !reducedMotion() && ind.style.transform &&
@@ -658,19 +677,16 @@
     var groups = Array.prototype.slice.call(document.querySelectorAll(MORPH_SELECTOR));
     groups.forEach(function (group) {
       if (!morphEnabled() || group.closest("[data-glass-no-morph]")) {
-        group.classList.remove("glass-morph-group");
-        var stale = group.querySelector(":scope > .glass-morph-indicator");
-        if (stale) stale.remove();
-        return;
+        return clearIndicator(group);
       }
       var parentGroup = group.parentElement && group.parentElement.closest(MORPH_SELECTOR);
-      if (parentGroup) return;
+      if (parentGroup) return clearIndicator(group);
       var buttons = group.querySelectorAll(":scope > .btn, :scope > .nav-link, :scope > .nav-item, :scope > li, :scope > [role='tab']");
       if (buttons.length < 2 && !group.querySelector(".nav-link, .btn")) {
-        return;
+        return clearIndicator(group);
       }
       var active = activeInGroup(group);
-      if (!active) return;
+      if (!active) return clearIndicator(group);
       if (!group.classList.contains("glass-morph-group")) group.classList.add("glass-morph-group");
       placeIndicator(group, active);
     });
