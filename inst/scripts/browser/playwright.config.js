@@ -34,6 +34,8 @@ module.exports = defineConfig({
     if (process.env.RUN_PREVIEW) {
       servers.push({command:'Rscript -e "shinyglass::glass_preview(\'preview\', port=4264, launch.browser=FALSE)"',
         url:'http://127.0.0.1:4264',timeout:90000});
+      servers.push({command:'Rscript -e "shinyglass::glass_preview(\'preview-split\', port=4267, launch.browser=FALSE)"',
+        url:'http://127.0.0.1:4267',timeout:90000});
       servers.push({command:'python -m shinyglass preview --port 4265',
         url:'http://127.0.0.1:4265',timeout:90000});
     }

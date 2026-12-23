@@ -12,16 +12,18 @@
 #'
 #' `glass_migrate()` previews a single top-level `shinyApp(...)` or
 #' `shiny::shinyApp(...)` call, optionally assigned to a name. It only
-#' changes the function name. For a framework or a split app with no direct
-#' launcher, wrap the completed UI in [glass()] instead. An existing glass
-#' launcher needs no migration. To run a trusted single-file app with the
-#' proposed change in memory, use [glass_preview()].
+#' changes the function name. In a split app, it wraps the page returned
+#' by `ui.R` in [glass()]. It recognizes standard Shiny, bslib and dashboard
+#' constructors, UI functions and a final `ui` name, including an outer
+#' `shinyUI()`. Custom launchers and already decorated pages need no
+#' automated edit. Use [glass_preview()] to run a trusted app with the
+#' proposed change in memory.
 #'
 #' @param x A Shiny page, UI function, bslib theme, UTF-8 R file, or app
 #'   directory containing `app.R`, `ui.R`, `server.R` or `global.R`. Defaults
 #'   to the current directory.
-#' @param path A UTF-8 R script, or a directory containing `app.R`. Defaults
-#'   to the current directory.
+#' @param path A UTF-8 R script, or a directory containing `app.R` or
+#'   `ui.R`. Defaults to the current directory.
 #' @param output Optional path to a new R file. An existing file is never
 #'   overwritten. The default only previews the proposed change.
 #' @return A data frame with review notes or proposed source lines.
@@ -88,12 +90,15 @@ glass_audit <- function(x = ".") {
   .sg_source_path(path)
   if (dir.exists(path)) {
     files <- .sg_app_sources(path)
-    path <- files[tolower(basename(files)) == "app.r"]
-    if (!length(path)) {
-      stop("Choose a folder containing app.R. In a split app, use shinyglass::glass() in ui.R.",
-           call. = FALSE)
+    names <- tolower(basename(files))
+    app <- files[names == "app.r"]
+    ui <- files[names == "ui.r"]
+    if (length(app) && length(ui) && "server.r" %in% names) {
+      stop("Both app.R and a split app are present. Supply app.R or ui.R directly.", call. = FALSE)
     }
-    if (length(path) > 1L) stop("Multiple app.R files. Supply the intended script.", call. = FALSE)
+    path <- if (length(app)) app else ui
+    if (!length(path)) stop("Choose a folder containing app.R or ui.R.", call. = FALSE)
+    if (length(path) > 1L) stop("Multiple matching files. Supply the intended script.", call. = FALSE)
   }
   if (!grepl("[.][rR]$", path) || !utils::file_test("-f", path)) {
     stop("Supply an R source file.", call. = FALSE)
@@ -107,9 +112,12 @@ glass_audit <- function(x = ".") {
   # Keep the original line endings and any final newline in the copy. Tabs
   # expand in parse data, so use a same-length space for locating tokens.
   lines <- strsplit(paste0(text, "\n"), "\n", fixed = TRUE)[[1L]]
-  tokens <- utils::getParseData(parse(text = chartr("\t", " ", sub("\r$", "", lines)),
-                                     keep.source = TRUE, encoding = "UTF-8"))
-  list(tokens = tokens, lines = lines, bom = bom, path = path)
+  list(tokens = .sg_script_tokens(lines), lines = lines, bom = bom, path = path)
+}
+
+.sg_script_tokens <- function(lines) {
+  utils::getParseData(parse(text = chartr("\t", " ", sub("\r$", "", lines)),
+                            keep.source = TRUE, encoding = "UTF-8"))
 }
 
 .sg_launchers <- function(tokens) {
@@ -212,6 +220,7 @@ glass_audit <- function(x = ".") {
 
 .sg_migration <- function(path) {
   source <- .sg_read_script(path)
+  if (tolower(basename(source$path)) == "ui.r") return(.sg_ui_migration(source))
   matches <- .sg_launchers(source$tokens)
   if (!length(matches)) {
     return(NULL)
@@ -227,9 +236,7 @@ glass_audit <- function(x = ".") {
   after <- paste0(substr(before, 1L, hit$col1 - 1L), "shinyglass::glass_app",
                   substring(before, hit$col2 + 1L))
   source$lines[line] <- after
-  lines <- sub("\r$", "", source$lines)
-  parsed <- parse(text = lines, keep.source = FALSE, encoding = "UTF-8",
-                  srcfile = srcfilecopy(source$path, lines, isFile = TRUE))
+  parsed <- .sg_script_expr(source)
   change <- data.frame(line = line, before = sub("\r$", "", before), after = sub("\r$", "", after),
                        stringsAsFactors = FALSE)
   list(source = source, parsed = parsed, change = change)
@@ -240,7 +247,9 @@ glass_audit <- function(x = ".") {
 glass_migrate <- function(path = ".", output = NULL) {
   edit <- .sg_migration(path)
   if (is.null(edit)) {
-    if (!is.null(output)) stop("No direct Shiny launcher to migrate. Use glass(ui).", call. = FALSE)
+    if (!is.null(output)) {
+      stop("No direct Shiny launcher or standard ui.R page to migrate. Use glass(ui).", call. = FALSE)
+    }
     return(data.frame(line = integer(), before = character(), after = character()))
   }
   if (!is.null(output)) {
