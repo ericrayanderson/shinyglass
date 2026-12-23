@@ -75,14 +75,17 @@ server update functions stay the same when you apply the theme.
 | `checkboxGroupInput()` | Multiple independent check marks |
 | Two to four inline `radioButtons()` choices | A segmented control |
 | Standard `sliderInput()` | A labeled track with a thumb that catches light when dragged |
-| `actionButton()` | A rounded action with a quiet fill |
+| `actionButton()` or `downloadButton()` | A rounded action with a quiet fill |
 | `actionButton(class = "btn-primary")` | A tinted primary action with contrasting text |
 | `selectInput()` | A field with the selected option marked in the menu |
 
 Use short labels for inline choices. Keep longer lists vertical. Give a single
 action visual priority in a group. Use a button group or a toolbar when
 related controls operate on the same content. An explicit `btn-danger`
-continues to signal a destructive action.
+continues to signal a destructive action. If exporting is the main task,
+use `downloadButton("report", "Save PDF", class = "btn-primary")`. A
+`downloadLink()` stays a text link. Filled and outlined buttons use paired
+text and background colors so the label stays readable over a changing plot.
 
 ## Typography, rhythm and color
 

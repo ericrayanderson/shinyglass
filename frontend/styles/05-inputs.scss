@@ -142,16 +142,14 @@ html[data-glass-preset] .material-switch > input[type="checkbox"]:checked + labe
   accent-color: #{$glass-accent};
 }
 
-// Solid primary keeps its paired ink. Outline segments (shinyWidgets
-// radioGroupButtons) sit on light glass, so white ink disappears.
+// Keep the selected label visible. Explicit outline and semantic roles
+// get their own paired ink and fill in 33-native-actions.
 .btn-check:checked + .btn-primary,
 .btn-check:active + .btn-primary {
   color: var(--sg-action-label,var(--glass-on-primary)) !important;
 }
 
-.btn-check:checked + .btn-outline-primary,
-.btn-check:active + .btn-outline-primary,
-.radio-group-buttons .btn-check:checked + .btn {
+.radio-group-buttons .btn-check:checked + .btn:where(:not(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,[class*="btn-outline-"])) {
   color: var(--glass-body-color) !important;
   background: color-mix(in srgb, var(--glass-accent, #{$primary}) 22%, var(--glass-bg)) !important;
   border-color: color-mix(in srgb, var(--glass-accent, #{$primary}) 55%, var(--glass-border)) !important;

@@ -477,7 +477,7 @@
     line-height: 1.3;
     letter-spacing: -.012em;
   }
-  .btn.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-file,.shiny-download-link,.btn-secondary)),
+  .btn.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-file,.btn-link,[class*="btn-outline-"],.btn-secondary)),
   .btn.btn-light, .btn.btn-secondary, .sg-open:not(.sg-prominent) {
     background: var(--sg-track) !important;
     color: var(--sg-ink) !important;
@@ -494,7 +494,7 @@
     color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;
     border: 1px solid transparent !important;
     box-shadow: inset 0 .75px 1px rgba(255,255,255,.26);
-    &:hover:not(:disabled) { filter: brightness(.94); }
+    &:hover:not(:disabled) { box-shadow: inset 0 1px 1px rgba(255,255,255,.4), var(--sg-rise); }
   }
   .btn-group:not(.btn-group-vertical), .btn-toolbar {
     align-items: center;
@@ -509,7 +509,7 @@
     width: fit-content;
     max-width: 100%;
   }
-  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.shiny-download-link)) {
+  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.btn-link,[class*="btn-outline-"])) {
     background: transparent !important;
     box-shadow: none;
     // Mix from the reading surface. A white highlight over a light image
@@ -523,7 +523,7 @@
       background: color-mix(in srgb, var(--sg-tool) 80%, transparent) !important;
     }
   }
-  .btn-group .btn.btn-default:is(.active,[aria-pressed="true"]) {
+  .btn-group .btn.btn-default:is(.active,[aria-pressed="true"]):not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,[class*="btn-outline-"])) {
     background: var(--sg-plate) !important;
     box-shadow: var(--sg-selection);
     font-weight: 670;

@@ -1,19 +1,4 @@
 
-// WCAG relative luminance without rounding at the black/white crossover.
-// tools/frontend.py emits a linear sRGB table, including standalone builds.
-// At the crossing of the two contrast curves either ink exceeds 4.5:1.
-$sg-srgb: (
-  /* SG_SRGB_TABLE */
-);
-@function glass-on($fill, $light: #fff, $dark: #000) {
-  @if type-of($fill) != color { @return $light; }
-  $l: .2126 * nth($sg-srgb, red($fill) + 1) +
-      .7152 * nth($sg-srgb, green($fill) + 1) +
-      .0722 * nth($sg-srgb, blue($fill) + 1);
-  @if $l > .1791287847 { @return $dark; }
-  @return $light;
-}
-
 // Solid value chip (slider bubbles / range tooltips only — not general .bg-*)
 // $fill may be a Sass color or a CSS value string (e.g. $glass-accent).
 @mixin glass-value-chip($fill: $primary) {
