@@ -214,6 +214,14 @@
 <p>Built for Bootstrap 5 and bslib. See <a href="https://ericrayanderson.github.io/shinyglass/articles/compatibility.html">compatibility</a> for supported widgets and older layouts.</p>
 <p>More: <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/examples" class="external-link">examples</a> · <a href="https://github.com/ericrayanderson/shinyglass/tree/main/python" class="external-link">experimental Python package</a> · <a href="https://github.com/ericrayanderson/shinyglass/blob/main/inst/scripts/VISUAL-QA.md" class="external-link">testing</a> · <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/scripts" class="external-link">deployment</a></p>
 </div>
+<div class="section level2">
+<h2 id="choose-a-material-hierarchy">Choose a material hierarchy<a class="anchor" aria-label="anchor" href="#choose-a-material-hierarchy"></a>
+</h2>
+<p>The development version keeps <code><a href="reference/glass_theme.html">glass_theme()</a></code> on the classic design. <code>glass(ui)</code> starts in adaptive mode with OS color mode, opaque chart panels and quiet content cards. Minimal mode removes background effects. To add an appearance dialog and save preferences locally for this app, use</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass.html">glass</a></span><span class="op">(</span><span class="va">ui</span>, controls <span class="op">=</span> <span class="cn">TRUE</span>, persist <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<p>Keyboard users can press Escape to dismiss the dialog. OS accessibility preferences take precedence. For a single group try <code>glass_surface(..., material = "solid")</code>. For low-powered devices use <code>performance = "light"</code>. Call <code>update_glass_theme(session, design = "minimal")</code> to change the design during a session.</p>
+</div>
 </div>
   </main><aside class="col-md-3"><div class="links">
 <h2 data-toc-skip>Links</h2>

@@ -99,7 +99,11 @@ is not enough: shinyreact would suppress Bootstrap and drop this CSS).</p>
 <span>  motion <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  font <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"matched"</span>, <span class="st">"system"</span><span class="op">)</span>,</span>
 <span>  <span class="va">...</span>,</span>
-<span>  .base <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  .base <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  design <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"classic"</span>, <span class="st">"adaptive"</span>, <span class="st">"minimal"</span><span class="op">)</span>,</span>
+<span>  controls <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  density <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"compact"</span>, <span class="st">"comfortable"</span><span class="op">)</span>,</span>
+<span>  performance <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"full"</span>, <span class="st">"light"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -288,6 +292,23 @@ bundled font.</p></dd>
 
 <dt id="arg--base">.base<a class="anchor" aria-label="anchor" href="#arg--base"></a></dt>
 <dd><p>An existing Bootstrap 5 theme. Prefer <code><a href="glass.html">glass()</a></code> for composition.</p></dd>
+
+
+<dt id="arg-design">design<a class="anchor" aria-label="anchor" href="#arg-design"></a></dt>
+<dd><p>Use classic glass, adaptive content surfaces or minimal styling.</p></dd>
+
+
+<dt id="arg-controls">controls<a class="anchor" aria-label="anchor" href="#arg-controls"></a></dt>
+<dd><p>Add a client-side appearance button. With <code>persist = TRUE</code>
+choices are saved per app in the current browser.</p></dd>
+
+
+<dt id="arg-density">density<a class="anchor" aria-label="anchor" href="#arg-density"></a></dt>
+<dd><p>Component spacing. Auto keeps touch targets comfortable.</p></dd>
+
+
+<dt id="arg-performance">performance<a class="anchor" aria-label="anchor" href="#arg-performance"></a></dt>
+<dd><p>Choose automatic, full or light rendering.</p></dd>
 
 </dl></div>
     <div class="section level2">

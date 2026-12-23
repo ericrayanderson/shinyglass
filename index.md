@@ -231,3 +231,24 @@ package](https://github.com/ericrayanderson/shinyglass/tree/main/python)
 [testing](https://github.com/ericrayanderson/shinyglass/blob/main/inst/scripts/VISUAL-QA.md)
 ·
 [deployment](https://github.com/ericrayanderson/shinyglass/tree/main/inst/scripts)
+
+## Choose a material hierarchy
+
+The development version keeps
+[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
+on the classic design. `glass(ui)` starts in adaptive mode with OS color
+mode, opaque chart panels and quiet content cards. Minimal mode removes
+background effects. To add an appearance dialog and save preferences
+locally for this app, use
+
+``` r
+
+ui <- shinyglass::glass(ui, controls = TRUE, persist = TRUE)
+```
+
+Keyboard users can press Escape to dismiss the dialog. OS accessibility
+preferences take precedence. For a single group try
+`glass_surface(..., material = "solid")`. For low-powered devices use
+`performance = "light"`. Call
+`update_glass_theme(session, design = "minimal")` to change the design
+during a session.

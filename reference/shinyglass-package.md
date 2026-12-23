@@ -204,6 +204,11 @@ Authors:
 
 - Eric Anderson <eric.ray.anderson@gmail.com> \[copyright holder\]
 
+Other contributors:
+
+- The Inter Project Authors (Inter font in inst/fonts/inter, SIL Open
+  Font License 1.1) \[contributor, copyright holder\]
+
 ## Examples
 
 ``` r

@@ -31,7 +31,10 @@ update_glass_theme(
   pointer_specular = NULL,
   nav_pill = NULL,
   style = NULL,
-  motion = NULL
+  motion = NULL,
+  design = NULL,
+  density = NULL,
+  performance = NULL
 )
 ```
 
@@ -107,6 +110,11 @@ update_glass_theme(
 
   Optional `"default"`, `"clear"`, or `"tinted"`. Also sets intensity
   when `intensity` is not given.
+
+- design, density, performance:
+
+  Optional display settings as in
+  [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
 
 ## Value
 

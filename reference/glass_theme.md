@@ -47,7 +47,11 @@ glass_theme(
   motion = TRUE,
   font = c("matched", "system"),
   ...,
-  .base = NULL
+  .base = NULL,
+  design = c("classic", "adaptive", "minimal"),
+  controls = FALSE,
+  density = c("auto", "compact", "comfortable"),
+  performance = c("auto", "full", "light")
 )
 ```
 
@@ -245,6 +249,23 @@ glass_theme(
   An existing Bootstrap 5 theme. Prefer
   [`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
   for composition.
+
+- design:
+
+  Use classic glass, adaptive content surfaces or minimal styling.
+
+- controls:
+
+  Add a client-side appearance button. With `persist = TRUE` choices are
+  saved per app in the current browser.
+
+- density:
+
+  Component spacing. Auto keeps touch targets comfortable.
+
+- performance:
+
+  Choose automatic, full or light rendering.
 
 ## Value
 
