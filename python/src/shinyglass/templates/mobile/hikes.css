@@ -1,0 +1,19 @@
+.hikes {
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  display: grid;
+  gap: .75rem;
+}
+.hikes .coast {
+  width: 100%;
+  height: auto;
+  border-radius: 1.5rem;
+}
+.hikes .card { margin: 0; }
+.hikes .sg-choices .shiny-options-group { width: 100%; }
+.hikes .sg-choices label { flex: 1; }
+.hikes .sg-choices label > span { justify-content: center; width: 100%; }
+.hikes .sg-metric { flex-basis: 7rem; padding-block: .5rem 0; }
+#profile .sg-sparkline { width: 100%; margin-block: .5rem; }
+#profile polyline { fill: currentColor; fill-opacity: .12; vector-effect: non-scaling-stroke; stroke-width: 3; }

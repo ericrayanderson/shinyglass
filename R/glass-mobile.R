@@ -19,6 +19,9 @@
 #' @param swipe Enable horizontal navigation on unoccupied panel areas.
 #' @param haptics Request a short vibration for taps on supported devices.
 #' @param sticky Pin the first [glass_toolbar()] when scrolling.
+#' @param installable Link a web app manifest and icons created by
+#'   [glass_install_files()]. Requires those files in the app's public
+#'   directory. See [glass_project()] for a complete mobile starter.
 #' @return Page configuration and an optional heading. Include once per page.
 #' @examples
 #' bslib::page_fluid(
@@ -30,12 +33,20 @@
 #' @export
 glass_mobile <- function(title = NULL, navigation = c("auto", "bottom", "inline"),
                          sidebar = c("sheet", "inline"), swipe = FALSE,
-                         haptics = FALSE, sticky = TRUE) {
-  flags <- list(swipe, haptics, sticky)
+                         haptics = FALSE, sticky = TRUE, installable = FALSE) {
+  flags <- list(swipe, haptics, sticky, installable)
   if (!all(vapply(flags, function(x) is.logical(x) && length(x) == 1L && !is.na(x),
                   logical(1)))) stop("Mobile switches must be TRUE or FALSE.", call. = FALSE)
   htmltools::tagList(
     .glass_mobile_dependency(),
+    if (installable) htmltools::tags$head(
+      htmltools::tags$link(rel = "manifest", href = "./sg-manifest.webmanifest",
+                           crossorigin = "use-credentials"),
+      htmltools::tags$link(rel = "apple-touch-icon", href = "./sg-icon-180.png"),
+      htmltools::tags$link(rel = "icon", href = "./sg-icon-192.png"),
+      htmltools::tags$meta(name = "mobile-web-app-capable", content = "yes"),
+      htmltools::tags$script(src = "./sg-install.js", defer = NA)
+    ),
     htmltools::div(class = "sg-mobile-options", hidden = NA,
                    `data-navigation` = match.arg(navigation),
                    `data-sidebar` = match.arg(sidebar),

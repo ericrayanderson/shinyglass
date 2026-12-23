@@ -124,7 +124,14 @@ from .wallpaper import (
     glass_wallpaper,
 )
 
+from .project import (
+    glass_project,
+    glass_install_files,
+)
+
 __all__ = [
+    "glass_project",
+    "glass_install_files",
     "glass_wallpaper",
     "glass_brand",
     "glass_export_tokens",

@@ -1,0 +1,9 @@
+Binding: glass_project
+Title: Shiny app with shinyglass
+Subtitle: Start with an adaptive Shiny app or a home screen app
+OpenFiles: app.R
+
+Parameter: template
+Widget: SelectInput
+Label: App template
+Fields: starter, mobile

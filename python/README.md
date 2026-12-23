@@ -185,6 +185,29 @@ app = App(app_ui, server)
 | `glass_resolved_preset(input)` | `"light"` or `"dark"`, with Auto resolved to what the page shows |
 | `observe_glass(input, session)` | Wire the toggle, intensity slider, and accent observers at once |
 
+## Start from an example
+
+```python
+from shinyglass import glass_demo, glass_project
+
+print(glass_demo())
+glass_demo("maps", file="app.py")
+glass_project("hikes", "mobile")
+```
+
+Use `shiny run app.py` for the map or `shiny run hikes/app.py` for a
+home screen app with sample walks, a chart and a time calculator.
+The files are yours to edit. The helpers leave existing files in place.
+
+For installation on an existing app, run
+`glass_install_files("www", name="My app")` from shinyglass once.
+Serve that folder as the app's static assets. Include
+`glass_mobile(installable=True)` in the page header. Deploy to an HTTPS
+path with a trailing slash. Replace the supplied icons if desired.
+The service worker handles a failed visit with a reconnect link.
+It leaves an existing host worker in place and never caches app data.
+A running server is required.
+
 ## Demo
 
 ```bash
