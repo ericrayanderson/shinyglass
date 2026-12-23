@@ -53,7 +53,8 @@ theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia"
 
 For a new page, the same launcher works. For the original design, use
 `theme = shinyglass::glass_theme(preset = "auto")` at page creation.
-Use `glass_inspect(ui)` to preview migration. Classic pages without a theme move
+The [migration guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.html) covers dashboards, split apps and optional checks.
+Use `shinyglass::glass_migrate("app.R")` to preview the change without running or editing the app. Classic pages without a theme move
 to Bootstrap 5. Check older CSS and plugins, or use
 `glass(ui, strategy = "overlay")` for a lighter visual treatment that keeps
 the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay
