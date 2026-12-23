@@ -175,3 +175,166 @@ test('touch drag moves a card, and compact editing stays accessible',async({page
   ]).analyze();
   expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
 });
+
+for(const {kind,port} of mobile) {
+  const url='http://127.0.0.1:'+(port+8)+'/';
+
+  test(kind+' field guide preserves commands when customizing tools',async({page}, info)=>{
+    const errors=[];
+    page.on('pageerror',err=>errors.push(err.message));
+    await page.setViewportSize({width:1280,height:860});
+    await page.goto(url);
+    const heading=page.locator('#reader h1');
+    const customize=page.locator('.sg-arrange-toggle');
+    const dialog=page.locator('.sg-dialog');
+    const keys=()=>page.locator('#tools .sg-layout-item').evaluateAll(items=>items.map(el=>el.dataset.sgKey));
+    await expect(heading).toHaveText('West bluff',{timeout:15000});
+    await expect(page.locator('html')).toHaveAttribute('data-glass-density','compact');
+    await expect(page.locator('script[src*="glass-workspace"]')).toHaveCount(1);
+    await expect(page.locator('#count')).toHaveText('0 of 3 saved');
+    const mod=(await page.locator('#save').getAttribute('aria-keyshortcuts')).split('+')[0];
+    await customize.press(mod+'+Shift+Enter');
+    await expect(heading).toHaveText('Mirror marsh');
+    await page.locator('#next_page').press(mod+'+Enter');
+    await expect(page.locator('#count')).toHaveText('1 of 3 saved');
+    await expect(page.locator('#save')).toContainText('Remove');
+    await expect(page.locator('.guide-view')).toHaveJSProperty('naturalWidth',800);
+    await page.screenshot({path:info.outputPath('guide.png')});
+    await customize.click();
+    await page.getByRole('button',{name:'Move Save',exact:true}).press('Home');
+    expect(await keys()).toEqual(['Save','Previous','Next']);
+    await page.getByRole('button',{name:'Show Next'}).click();
+    await customize.click();
+    await expect(page.locator('#next_page')).toBeHidden();
+    await customize.press(mod+'+Shift+Enter');
+    await expect(heading).toHaveText('Mirror marsh');
+    await page.locator('.sg-open').click();
+    await expect(dialog).toBeVisible();
+    await page.locator('.sg-command-query').fill('Next');
+    await page.keyboard.press('Enter');
+    await expect(dialog).not.toBeVisible();
+    await expect(heading).toHaveText('Red canyon');
+    await page.locator('.sg-open').press(mod+'+/');
+    await expect(page.locator('#find')).toBeFocused();
+    await page.locator('#find').fill('marsh');
+    await expect(heading).toHaveText('Mirror marsh');
+    await page.locator('#find').fill('no such place');
+    await expect(page.locator('#reader')).toContainText('No matching places');
+    await page.locator('#find').fill('');
+    await page.getByRole('radio',{name:'Saved'}).click();
+    await expect(heading).toHaveText('Mirror marsh');
+    // Firefox may restore the native radio selection across a refresh.
+    // Check the empty Saved view and return to All before closing the session.
+    await page.locator('#save').click();
+    await expect(page.locator('#reader')).toContainText('No matching places');
+    await page.getByRole('radio',{name:'All',exact:true}).click();
+    await expect(heading).toHaveText('West bluff');
+    await page.locator('#save').click();
+    await expect(page.locator('#count')).toHaveText('1 of 3 saved');
+    await page.reload();
+    await expect(heading).toHaveText('West bluff');
+    await expect(page.locator('#count')).toHaveText('0 of 3 saved');
+    expect(await keys()).toEqual(['Save','Previous','Next']);
+    await expect(page.locator('#next_page')).toBeHidden();
+    await customize.click();
+    await page.locator('.sg-arrange-reset').click();
+    await customize.click();
+    expect(await keys()).toEqual(['Previous','Next','Save']);
+    await expect(page.locator('#next_page')).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+
+  test(kind+' field guide allows phone taps with a drawer and visible edit controls',async({page}, info)=>{
+    await page.emulateMedia({colorScheme:'dark'});
+    await page.goto(url);
+    await expect(page.locator('#reader h1')).toHaveText('West bluff',{timeout:15000});
+    for (const width of [320,390,687,768,920]) {
+      await page.setViewportSize({width,height:780});
+      await expect(page.locator('#next_page')).toBeVisible();
+      await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+      for (const selector of ['.collapse-toggle','#next_page','.sg-arrange-toggle','.sg-open']) {
+        const button=page.locator(selector);
+        await expect(button).toBeVisible();
+        await expect.poll(()=>button.evaluate(el=>{
+          const b=el.getBoundingClientRect();
+          return el.contains(document.elementFromPoint(b.x+b.width/2,b.y+b.height/2));
+        })).toBe(true);
+      }
+    }
+    await page.setViewportSize({width:390,height:844});
+    await page.locator('.collapse-toggle').tap();
+    await expect(page.locator('.sidebar.sg-drawer')).toBeVisible();
+    await page.locator('#find').fill('canyon');
+    await expect(page.locator('#reader h1')).toHaveText('Red canyon');
+    await page.locator('.sg-drawer-close').tap();
+    await expect(page.locator('.sidebar.sg-drawer')).toHaveCount(0);
+    await page.locator('.sg-arrange-toggle').tap();
+    await expect(page.locator('.sg-arrange-toggle')).toHaveText('Done');
+    await page.screenshot({path:info.outputPath('customize.png')});
+    const audit=await new AxeBuilder({page}).include('#guide').withTags([
+      'wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa'
+    ]).analyze();
+    expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+  });
+}
+
+for (const scheme of ['light','dark']) {
+  test('painted '+scheme+' toolbar text clears AA over bright and dark images', async({page},info)=>{
+    test.setTimeout(90000);
+    const {PNG}=require('pngjs');
+    const {contrast}=require('./pixel-contrast');
+    await page.emulateMedia({colorScheme:scheme,reducedMotion:'reduce'});
+    await page.setViewportSize({width:1240,height:810});
+    await page.goto('http://127.0.0.1:4193/');
+    await expect(page.locator('#reader h1')).toHaveText('West bluff',{timeout:20000});
+    // Hide glyphs without changing the layout, ink color, or material. Measure
+    // actual output behind the labels, including the hovered and pressed button.
+    await page.addStyleTag({content:
+      '.guide-actions button,.guide-actions button * {-webkit-text-fill-color:transparent!important;' +
+      'transition:none!important;animation:none!important}.guide-actions button svg{opacity:0!important}'});
+    const results=[];
+    for (const scene of ['West bluff','Mirror marsh','Red canyon','white','black']) {
+      if (scene==='white'||scene==='black') {
+        await page.addStyleTag({content:'.guide-view{visibility:hidden}article{background:'+scene+'}'});
+      } else {
+        await page.getByRole('radio',{name:scene}).click();
+        await expect(page.locator('#reader h1')).toHaveText(scene);
+        await page.locator('.guide-view').evaluate(el=>el.decode());
+      }
+      const box=await page.locator('#prev_page').boundingBox();
+      for (const state of ['normal','hover','press']) {
+        if (state==='normal') await page.mouse.move(2,800);
+        if (state==='hover') await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+        if (state==='press') await page.mouse.down();
+        const targets=await page.evaluate(async()=>{
+          await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+          const c=document.createElement('canvas').getContext('2d');
+          return ['.sg-arrange-toggle','#prev_page','#next_page','#save','.sg-open'].map(selector=>{
+            const el=document.querySelector(selector);
+            const {x,y,width,height}=el.getBoundingClientRect();
+            c.clearRect(0,0,1,1);
+            c.fillStyle=getComputedStyle(el).color;
+            c.fillRect(0,0,1,1);
+            return {selector,x,y,width,height,ink:[...c.getImageData(0,0,1,1).data]};
+          });
+        });
+        const image=PNG.sync.read(await page.screenshot({scale:'css'}));
+        for(const {selector,x,y,width,height,ink} of targets) {
+          let min=Infinity;
+          for(let i=x+12;i<x+width-12;i+=5) {
+            for(let j=y+height*.33;j<=y+height*.68;j+=3) {
+              const k=4*(Math.round(j)*image.width+Math.round(i));
+              min=Math.min(min,contrast(ink,Array.from(image.data.subarray(k,k+3))));
+            }
+          }
+          expect(Number.isFinite(min)).toBe(true);
+          results.push({scheme,scene,state,selector,ratio:min});
+        }
+      }
+      await page.mouse.move(3,802);
+      await page.mouse.up();
+    }
+    await info.attach('toolbar-contrast',{contentType:'application/json',body:JSON.stringify(results)});
+    expect(results.filter(r=>r.ratio<4.5)).toEqual([]);
+  });
+}

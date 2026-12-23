@@ -126,7 +126,8 @@
 }
 .sg-layout .sg-arrange .sg-arrange-step { font-size: 1.125rem; }
 .sg-layout .sg-arrange button:disabled { color: var(--sg-muted,GrayText); cursor: default; opacity: .6; }
-.sg-layout .sg-arrange .sg-arrange-visible { min-width: 3rem; background: var(--sg-canvas,Canvas); }
+.sg-layout .sg-arrange .sg-arrange-visible { min-width: 4rem; background: var(--sg-canvas,Canvas); }
+.sg-arrange-visible[aria-pressed=true]::before { content: "✓ "; }
 .sg-layout :is(.sg-layout-head,.sg-arrange) button:is([aria-pressed=true],[aria-expanded=true]) {
   background: var(--sg-action-fill,#0062c7);
   color: var(--sg-action-label,white);

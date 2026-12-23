@@ -31,7 +31,7 @@ module.exports = defineConfig({
     const servers = [];
     if (process.env.RUN_PROJECTS) {
       for (const [runner,port] of [['Rscript project-host.R',4185],['python project-host.py',4186]]) {
-        for (const [template,offset] of [['mobile',0],['dashboard',2]]) {
+        for (const [template,offset] of [['mobile',0],['dashboard',2],['desktop',8]]) {
           const address=port+offset;
           servers.push({command:runner+' '+template+' '+address,
             url:'http://127.0.0.1:'+address,timeout:90000});

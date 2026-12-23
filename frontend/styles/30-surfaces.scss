@@ -64,6 +64,8 @@
 
 @mixin sg-material-light {
   --sg-chrome: var(--sg-paper);
+  --sg-chrome-base: 53%;
+  --sg-tool: color-mix(in srgb, var(--sg-ink) 16%, var(--sg-paper));
   --sg-lens-filter: none;
   --sg-lip: inset 0 0 transparent;
   --sg-outline: var(--sg-rim);
@@ -80,13 +82,16 @@
 }
 
 @mixin sg-material-dark {
+  // White labels must stay readable when a bright area moves under the
+  // plate. The app's --glass-bg tint itself can be translucent white.
+  --sg-chrome-base: 68%;
   --sg-rule: #38383d;
   --sg-key: #99999f;
   --sg-subtle: rgba(158,158,168,.17);
 }
 
 @mixin sg-translucent {
-  --sg-chrome: color-mix(in srgb, var(--sg-paper) 48%, var(--glass-bg));
+  --sg-chrome: color-mix(in srgb, var(--sg-paper) var(--sg-chrome-base), var(--glass-bg));
   --sg-lens-filter: saturate(165%) blur(clamp(10px, var(--glass-blur), 32px));
   --sg-outline: color-mix(in srgb, var(--sg-ink) 6%, transparent);
   --sg-lip: inset .6px 1px .9px var(--sg-glint), inset -.5px -.7px .9px var(--sg-glint),

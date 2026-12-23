@@ -11,8 +11,8 @@ from .demo import glass_demo
 
 def glass_project(path: str | Path, template: str = "starter") -> Path:
     """Copy a new runnable app into a project folder without replacing files."""
-    if template not in ("starter", "mobile", "dashboard"):
-        raise ValueError("Choose starter, mobile or dashboard.")
+    if template not in ("starter", "mobile", "dashboard", "desktop"):
+        raise ValueError("Choose starter, mobile, dashboard or desktop.")
     if not str(path).strip():
         raise ValueError("Choose a project folder.")
     folder = Path(path)
@@ -24,12 +24,16 @@ def glass_project(path: str | Path, template: str = "starter") -> Path:
         glass_demo("weather", file=dest)
     else:
         source = Path(__file__).with_name("templates") / (template + ".py")
-        if template == "mobile":
+        if template in ("mobile", "desktop"):
             www = folder / "www"
             assets = [(f, www / f.name) for f in (source.parent / template).glob("*") if f.is_file()]
+            if template == "desktop":
+                assets.append((source.parent / "mobile" / "coast.svg", www / "coast.svg"))
             if any(target.exists() for _, target in assets):
                 raise FileExistsError("The project already contains template assets.")
-            glass_install_files(www, "Day hikes")
+            www.mkdir(exist_ok=True)
+            if template == "mobile":
+                glass_install_files(www, "Day hikes")
             for asset, target in assets:
                 with target.open("xb") as stream:
                     stream.write(asset.read_bytes())
