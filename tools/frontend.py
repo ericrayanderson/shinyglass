@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend"
 BUNDLES = {"styles": "inst/scss/glass.scss", "runtime": "inst/js/shiny-glass.js",
            "optics": "inst/js/glass-ios27.js", "workspace": "inst/js/glass-workspace.js",
+           "diagnostics": "inst/js/glass-diagnostics.js",
            "lens": "inst/js/glass-lens.js", "mobile": "inst/js/glass-mobile.js"}
 
 
@@ -155,6 +156,8 @@ def generate():
         if folder == "runtime":
             content = content.replace("/* SG_SCENES */", json.dumps(catalog["_SCENES"], indent=2))
             content = content.replace("/* SG_LIVE_FIELDS */", json.dumps(fields, indent=2))
+        if folder == "diagnostics":
+            content = content.replace("/* SG_TOKENS */", json.dumps(catalog["_TOKEN_ROWS"], indent=2))
         yield ROOT / target, content
     rows, scenes = catalog["_TOKEN_ROWS"], catalog["_SCENES"]
     if len({r[0] for r in rows}) != len(rows) or any(

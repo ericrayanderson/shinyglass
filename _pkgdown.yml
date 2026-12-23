@@ -228,6 +228,10 @@ reference:
   - glass_dashboard
   - glass_shortcut
 
+- title: Diagnostics
+  contents:
+  - glass_diagnostics
+
 articles:
 - title: Guides
   contents:

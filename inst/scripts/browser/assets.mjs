@@ -34,17 +34,22 @@ function write(name, code, budget) {
   report[name] = {gzip: bytes, budget};
   fs.writeFileSync(out + '/' + name, code + '\n');
 }
-for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['glass-workspace',5500],['shinyglass-react',9000]]) {
+for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['glass-workspace',5500],['glass-diagnostics',8500],['shinyglass-react',9000]]) {
   const code = fs.readFileSync('../../js/' + name + '.js','utf8');
   const bundle = await minify(code,{module:name==='shinyglass-react', compress:{passes:2}});
   write(name+'.min.js',bundle.code,budget);
   serve(prod + '/' + (name==='glass-lens' ? 'lens/render' : name) + '.js', bundle.code);
 }
-const workspaceStyle = new CleanCSS({level:1, rebase:false}).minify(
-  fs.readFileSync('../../../frontend/workspace/layout.css','utf8'));
-if (workspaceStyle.errors.length) throw Error(workspaceStyle.errors.join('\n'));
-write('glass-workspace.min.css',workspaceStyle.styles,2000);
-serve(prod+'/glass-workspace.css',workspaceStyle.styles);
+for (const [name,source,budget] of [
+  ['glass-workspace','workspace/layout.css',2000],
+  ['glass-diagnostics','diagnostics/panel.css',2300]
+]) {
+  const style = new CleanCSS({level:1, rebase:false}).minify(
+    fs.readFileSync('../../../frontend/'+source,'utf8'));
+  if (style.errors.length) throw Error(style.errors.join('\n'));
+  write(name+'.min.css',style.styles,budget);
+  serve(prod+'/'+name+'.css',style.styles);
+}
 const loader = await minify(fs.readFileSync('../../../frontend/delivery/lens-loader.js','utf8'));
 write('lens-loader.min.js',loader.code,1000);
 serve(prod + '/lens/glass-lens.js',loader.code);

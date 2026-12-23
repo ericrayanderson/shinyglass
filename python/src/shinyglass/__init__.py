@@ -134,7 +134,12 @@ from .workspace import (
     glass_shortcut,
 )
 
+from .diagnostics import (
+    glass_diagnostics,
+)
+
 __all__ = [
+    "glass_diagnostics",
     "glass_dashboard",
     "glass_shortcut",
     "glass_project",

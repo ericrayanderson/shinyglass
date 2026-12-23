@@ -242,6 +242,12 @@ function start({profiles:catalog,scenes}) {
   for (const id of ['get-code','code-bottom']) el(id).addEventListener('click',()=>el('output').showModal());
   el('output').addEventListener('change',code);
 
+  el('inspect').addEventListener('click',()=>{
+    const diagnostics=frame.contentWindow.shinyglassDiagnostics;
+    if (!ready || !diagnostics) return announce('The preview is still loading');
+    frame.scrollIntoView({block:'nearest'});
+    diagnostics.open(el('inspect'));
+  });
   const expand=el('expand');
   function toggle(wide) {
     el('preview').classList.toggle('wide',wide);

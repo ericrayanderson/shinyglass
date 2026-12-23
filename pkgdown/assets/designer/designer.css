@@ -102,7 +102,7 @@ body:has(.screen.wide) { overflow:hidden }
 }
 .wide #app { height:calc(100vh - 96px); height:calc(100dvh - 96px) }
 .wide .preview-foot { display:none }
-.wide #expand { transform:rotate(90deg) }
+.wide #expand { background:var(--control) }
 .wide #expand svg { display:none }
 .wide #expand::after { content:'×'; font-size:1.7rem; line-height:.7 }
 @media(max-height:705px) {

@@ -15,7 +15,7 @@ const js = new ESLint({ overrideConfigFile: true, overrideConfig: {
     'valid-typeof':'error', 'no-redeclare':'error', 'no-fallthrough':'error'
   }
 }});
-for (const name of ['../../frontend/delivery/lens-loader.js','shiny-glass.js', 'glass-ios27.js', 'glass-lens.js', 'glass-mobile.js', 'glass-workspace.js', 'glass-intensity-head.js', 'shinyglass-react.js']) {
+for (const name of ['../../frontend/delivery/lens-loader.js','shiny-glass.js', 'glass-ios27.js', 'glass-lens.js', 'glass-mobile.js', 'glass-workspace.js', 'glass-diagnostics.js', 'glass-intensity-head.js', 'shinyglass-react.js']) {
   const code = fs.readFileSync('../../js/' + name, 'utf8');
   const reports = await js.lintText(name === 'glass-intensity-head.js' ? '(function(root, intensity){\n' + code + '\n})' : code);
   if (reports.some(r => r.errorCount)) {
@@ -34,7 +34,7 @@ for (const path of webSources.filter(file => file.endsWith('.js'))) {
     process.exitCode = 1;
   }
 }
-for (const path of ['../../scss/glass.scss', ...webSources.filter(file => file.endsWith('.css'))]) {
+for (const path of ['../../scss/glass.scss','../../../frontend/diagnostics/panel.css', ...webSources.filter(file => file.endsWith('.css'))]) {
   const css = await stylelint.lint({
     code: fs.readFileSync(path, 'utf8'),
     customSyntax: require.resolve('postcss-scss'),

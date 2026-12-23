@@ -59,6 +59,35 @@ move by ten, and Home and End go to the current limits. The minimum cannot
 cross the maximum. Escape dismisses a phone sidebar sheet and restores focus
 to the original button. Swiping is optional.
 
+## Inspect an app while developing
+
+Add `shinyglass::glass_diagnostics()` as a child of the UI. In Python,
+use `glass_diagnostics()` from shinyglass. Leave the launcher and server
+as they are. You can also try **Inspect preview** in the
+[theme designer](https://ericrayanderson.github.io/shinyglass/designer/index.html).
+
+Choose **Inspect app** in a running session. Use the arrow keys to move
+between tabs. The **Appearance** tab shows the requested and resolved color
+modes. **Tokens** lets you search the CSS properties on the page root.
+**Checks** samples up to 250 controls in the current viewport. Choose a
+finding to focus its control. Check its name, target area and surrounding
+spacing. Review the color pairs with your own content, including hover
+and focus states. The tool skips uncertain pairs, including text on an
+image or translucent surface. Use the pixel tests below for those cases.
+
+Under **Timing**, choose **Measure frames** and interact with the app.
+The panel closes for the three-second sample. Choose **View results**
+to return. The report gives the median, ninety-fifth percentile and longest
+interval between browser animation callbacks. A 60 Hz display refreshes
+roughly every 16.7 ms. Compare the same interaction on the same browser
+and device. A slow interval can also be caused by the host or another tab.
+
+**Save report** downloads a local JSON file with the current appearance,
+the latest check counts and the latest timing sample. Missing results
+are marked `null`. The report excludes IDs, CSS values, URLs, input
+values and page text. Remove the diagnostics button before sharing an
+app if visitors don't need it.
+
 ## What is tested
 
 The target is [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). The
