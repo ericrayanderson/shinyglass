@@ -29,6 +29,11 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
+    if (process.env.RUN_PROJECTS) {
+      for (const [runner,port] of [['Rscript project-host.R',4185],['python project-host.py',4186]]) {
+        servers.push({command:runner+' mobile '+port,url:'http://127.0.0.1:'+port,timeout:90000});
+      }
+    }
     if (process.env.RUN_REPORT) {
       servers.push({command:'python -m http.server 3999 --bind 127.0.0.1 --directory ../../../frontend/dist/quality',
         url:'http://127.0.0.1:3999',timeout:30000,stdout:'ignore',stderr:'ignore'});

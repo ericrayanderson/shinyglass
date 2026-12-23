@@ -211,6 +211,11 @@ reference:
   contents:
   - glass_wallpaper
 
+- title: Project
+  contents:
+  - glass_project
+  - glass_install_files
+
 articles:
 - title: Guides
   contents:

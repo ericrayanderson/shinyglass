@@ -10,7 +10,8 @@ glass_mobile(
   sidebar = c("sheet", "inline"),
   swipe = FALSE,
   haptics = FALSE,
-  sticky = TRUE
+  sticky = TRUE,
+  installable = FALSE
 )
 }
 \arguments{
@@ -26,6 +27,10 @@ allow a scrollable bottom bar for longer lists, or keep tabs inline.}
 \item{haptics}{Request a short vibration for taps on supported devices.}
 
 \item{sticky}{Pin the first \code{\link[=glass_toolbar]{glass_toolbar()}} when scrolling.}
+
+\item{installable}{Link a web app manifest and icons created by
+\code{\link[=glass_install_files]{glass_install_files()}}. Requires those files in the app's public
+directory. See \code{\link[=glass_project]{glass_project()}} for a complete mobile starter.}
 }
 \value{
 Page configuration and an optional heading. Include once per page.
