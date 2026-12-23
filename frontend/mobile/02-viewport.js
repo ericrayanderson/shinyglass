@@ -51,6 +51,8 @@
     // navigation and host application gestures are left alone.
     if (!config) selector = "body > nav.navbar .navbar-nav";
     options = config ? config.dataset : {navigation:"auto",sidebar:"sheet"};
+    root.classList.toggle("sg-sidebar-sheets",options.sidebar === "sheet" &&
+      typeof HTMLElement.prototype.showPopover === "function");
     refresh();
     // A fresh 576–767px window uses bslib's desktop defaults, even though
     // the page has already adopted a compact navigation bar.

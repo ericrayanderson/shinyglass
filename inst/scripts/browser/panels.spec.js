@@ -101,3 +101,82 @@ test('the page language supplies default names and explicit inline layouts stay 
   await page.evaluate(()=>window.shinyglass.configure({design:'adaptive'}));
   await expect(page.locator('.sg-panel-toggle')).toHaveCount(1);
 });
+
+// Read the paint color through the canvas parser so sRGB, wide gamut and
+// rgb() strings from the different engines can be compared on one scale.
+async function sheetOpacity(sheet) {
+  return sheet.evaluate(el=>{
+    const ctx=document.createElement('canvas').getContext('2d');
+    ctx.fillStyle=getComputedStyle(el).backgroundColor;
+    ctx.fillRect(0,0,1,1);
+    return ctx.getImageData(0,0,1,1).data[3]/255;
+  });
+}
+
+for(const [host,width] of [['bslib',390],['bslib',612],['right',390],['right',650]]) {
+  test(host+' preserves the content behind its sheet at '+width,async({page},info)=>{
+    test.setTimeout(85000);
+    await page.setViewportSize({width,height:844});
+    await page.emulateMedia({reducedMotion:'reduce',colorScheme:host==='right'?'dark':'light'});
+    await open(page,host);
+    await expect(page.locator('#rows tbody tr')).toHaveCount(5);
+    const main=page.locator('.bslib-sidebar-layout > .main').first();
+    const plot=page.locator('#trend');
+    const toggle=page.locator('.collapse-toggle').first();
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await expect(page.locator('#trend img')).toBeVisible();
+    await page.evaluate(async()=>{
+      await document.fonts.ready;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    });
+    const before=await plot.boundingBox();
+    await toggle.tap();
+    const sheet=page.locator('aside.sg-drawer');
+    const grip=sheet.locator('.sg-grip');
+    await expect(grip).toBeVisible();
+    await expect(main).toHaveCSS('opacity','1');
+    await expect(sheet).toHaveCSS('transition-duration','0s');
+    const large=await sheetOpacity(sheet);
+    await grip.tap();
+    await expect(grip).toHaveAttribute('aria-expanded','false');
+    const half=await sheetOpacity(sheet);
+    const glass=await page.evaluate(()=>document.documentElement.dataset.sgLight!=='true' &&
+      CSS.supports('color','color-mix(in srgb, black, white)') &&
+      (CSS.supports('backdrop-filter','blur(1px)')||CSS.supports('-webkit-backdrop-filter','blur(1px)')));
+    if(glass) {
+      expect(half).toBeGreaterThan(.5);
+      expect(half).toBeLessThan(large-.01);
+    }
+    await expect(main).toHaveCSS('opacity','1');
+    const after=await plot.boundingBox();
+    for(const key of ['x','y','width','height']) expect(Math.abs(before[key]-after[key]),key).toBeLessThan(2);
+    await page.screenshot({path:info.outputPath('half.png')});
+    await page.evaluate(()=>window.shinyglass.configure({transparency:'reduce'}));
+    await expect.poll(()=>sheetOpacity(sheet)).toBe(1);
+    await expect(sheet).toHaveCSS('backdrop-filter','none');
+    await page.keyboard.press('Escape');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded','false');
+    await expect(main).toHaveCSS('opacity','1');
+  });
+}
+
+test('inline, excluded and always-open bslib sidebars retain their host behavior',async({page})=>{
+  test.setTimeout(80000);
+  for(const host of ['stay','optout','sidebar']) {
+    await open(page,host);
+    const layout=page.locator('.bslib-sidebar-layout');
+    if(host==='optout') await expect(layout).toHaveAttribute('data-glass-no-mobile','');
+    if(host==='stay') await expect(page.locator('.sg-mobile-options')).toHaveAttribute('data-sidebar','inline');
+    if(host!=='sidebar') {
+      const toggle=page.locator('.collapse-toggle');
+      await toggle.tap();
+      await expect(toggle).toHaveAttribute('aria-expanded','true');
+      await expect(layout).not.toHaveClass(/transitioning/);
+    } else {
+      await expect(layout).toHaveAttribute('data-collapsible-mobile','false');
+    }
+    await expect(page.locator('.sg-drawer'),host).toHaveCount(0);
+    await expect(page.locator('#station')).toBeVisible();
+  }
+});

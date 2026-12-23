@@ -8894,7 +8894,9 @@ html[data-glass-preset] .offcanvas-backdrop.show {
           top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;
           left: auto !important;
           right: calc(1rem + env(safe-area-inset-right, 0px)) !important;
-          z-index: 1031;
+          // The shared title button must clear the sticky navbar between
+          // Bootstrap sm and the phone breakpoint, but stay below modals.
+          z-index: 1031 !important;
           margin: 0;
           width: 44px;
           height: 44px;
@@ -9666,6 +9668,12 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 // current presentation changes. Print and unsupported browsers stay inline.
 .sg-panel-toggle { display: none; }
 @media screen and (max-width:767.98px) {
+  // bslib fades out the main column underneath a full-height overlay.
+  // A partial-height sheet already dims it with its own backdrop. Set this
+  // before bslib starts its transition to avoid briefly losing the content.
+  :root.sg-mobile.sg-sidebar-sheets .bslib-sidebar-layout[data-collapsible-mobile="true"]:not([data-glass-no-mobile],[data-glass-no-mobile] *,[data-sg-material="plain"],[data-sg-material="plain"] *) {
+    --bslib-sidebar-main-mobile-expanded-opacity: 1;
+  }
   :root.sg-mobile[data-glass-design="adaptive"] {
     .row > .sg-panel-column {
       padding: 0;
@@ -9732,12 +9740,43 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     // More room than inline controls and a continuous corner matching
     // the inner controls. Keep a thumb-sized margin below the sheet.
     :is(form.well.sg-panel,.bslib-sidebar-layout > .sidebar).sg-drawer:popover-open {
+      // The shorter sheet shows more of its surroundings. As the sheet
+      // grows, add a coat of the page color. In reduced transparency both
+      // layers already resolve to the opaque reading surface.
+      --sg-sheet-fill: color-mix(in srgb, var(--sg-paper) 74%, var(--sg-chrome));
+      &:is(.sg-half,:has(> .sg-drawer-header > .sg-grip[hidden])) {
+        --sg-sheet-fill: color-mix(in srgb, var(--sg-paper) 18%, var(--sg-chrome));
+      }
+      background: var(--sg-paper) !important;
+      @supports (background: color-mix(in srgb, white, black)) {
+        background-color: var(--sg-sheet-fill) !important;
+      }
+      border-color: var(--sg-outline) !important;
+      box-shadow: var(--sg-lip), var(--sg-raised) !important;
+      &:not(.glass-refract) {
+        -webkit-backdrop-filter: var(--sg-lens-filter);
+        backdrop-filter: var(--sg-lens-filter);
+      }
+      transition: background-color var(--sg-drawer-duration,.32s) var(--sg-ease);
       border-radius: 2.125rem !important;
       padding: .65rem .875rem 1rem !important;
       scroll-padding-top: 4.5rem;
-      > .sg-drawer-header { margin-block-end: .375rem; }
+      > .sg-drawer-header {
+        margin-block: -.65rem .375rem;
+        margin-inline: -.875rem;
+        padding-block-start: 1.3rem;
+        padding-inline: .925rem;
+        > .sg-grip { top: .15rem; }
+        background: linear-gradient(var(--sg-sheet-fill), var(--sg-sheet-fill) 80%, transparent);
+      }
       > .sidebar-content { padding: 0 .375rem .375rem !important; }
       > .form-group { width: 100%; max-width: none; }
+    }
+    &:is([data-glass-motion="false"],[data-sg-motion-limited="true"]) {
+      --sg-drawer-duration: 0s;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      --sg-drawer-duration: 0s;
     }
     form.well.sg-panel.sg-drawer:popover-open {
       display: block !important;
