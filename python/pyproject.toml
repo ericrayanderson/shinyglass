@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Runtime Sass for custom primary/blur/radius (defaults use precompiled CSS)
+# Optional Sass compilation for Bootstrap customization
 theme = ["libsass>=0.22"]
 dev = ["pytest>=7.0", "libsass>=0.22", "build", "matplotlib"]
 

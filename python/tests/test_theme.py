@@ -215,7 +215,7 @@ def test_auto_preset_uses_light_pack_and_marks_mode():
     assert "auto" in markup
 
 
-def test_custom_primary_requires_libsass_or_works_with_it():
+def test_custom_hex_primary_also_works_without_libsass():
     libsass = True
     try:
         import sass  # noqa: F401
@@ -228,8 +228,11 @@ def test_custom_primary_requires_libsass_or_works_with_it():
         css = theme.to_css()
         assert len(css) > 1000
     else:
+        theme = glass_theme(primary="#FF0000")
+        assert theme._precompiled_css is not None
+        assert theme._primary == "#FF0000"
         with pytest.raises(ImportError, match="libsass"):
-            glass_theme(primary="#FF0000")
+            glass_theme(blur=22)
 
 
 def test_adaptive_appearance():

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "choices": {
+    "design": ["adaptive", "minimal", "classic"],
+    "preset": ["auto", "light", "dark"],
+    "style": ["default", "clear", "tinted"],
+    "scene": ["default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"],
+    "density": ["auto", "compact", "comfortable"],
+    "performance": ["auto", "light", "full"],
+    "font": ["matched", "system"],
+    "icon_style": ["clear", "color", "all"],
+    "plot_surface": ["opaque", "clear"]
+  },
+  "flags": [
+    "motion", "mobile", "controls", "scroll_edge", "pointer_specular",
+    "ambient_motion", "refraction", "tint", "specular", "morph", "press",
+    "nav_morph", "minimize_tabs", "nav_pill", "floating_sidebar"
+  ],
+  "profiles": {
+    "system": {
+      "label": "System appearance with your app's accent",
+      "settings": {"design": "adaptive", "preset": "auto"}
+    },
+    "studio": {
+      "label": "Compact workspace for dense tables and charts",
+      "settings": {"density": "compact", "plot_surface": "opaque", "refraction": false, "ambient_motion": false}
+    },
+    "calm": {
+      "label": "Roomier controls with reduced effects and motion",
+      "settings": {"design": "minimal", "density": "comfortable", "intensity": 1, "motion": false, "performance": "light"}
+    },
+    "ocean": {
+      "label": "Coastal blue over harbor light",
+      "settings": {"primary": "#0063B2", "scene": "harbor", "intensity": 0.58}
+    },
+    "forest": {
+      "label": "Evergreen controls on a soft green canvas",
+      "settings": {"primary": "#006747", "scene": "grove", "intensity": 0.6}
+    },
+    "orchid": {
+      "label": "Violet controls over a dusk sky",
+      "settings": {"primary": "#8645BE", "scene": "dusk", "intensity": 0.44}
+    },
+    "midnight": {
+      "label": "Dark workspace with an ice blue accent",
+      "settings": {"preset": "dark", "primary": "#76CEFF", "scene": "aurora", "style": "tinted"}
+    }
+  }
+}

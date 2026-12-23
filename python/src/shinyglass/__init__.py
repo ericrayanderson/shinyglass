@@ -107,7 +107,18 @@ from .demo import (
     glass_demo,
 )
 
+from .profiles import (
+    glass_profiles,
+    glass_profile,
+    glass_export_profile,
+    glass_import_profile,
+)
+
 __all__ = [
+    "glass_profiles",
+    "glass_profile",
+    "glass_export_profile",
+    "glass_import_profile",
     "glass_demo",
     "glass_migrate",
     "glass_audit",

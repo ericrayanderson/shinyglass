@@ -200,6 +200,13 @@ reference:
   contents:
   - glass_demo
 
+- title: Profiles
+  contents:
+  - glass_profiles
+  - glass_profile
+  - glass_export_profile
+  - glass_import_profile
+
 articles:
 - title: Guides
   contents:
