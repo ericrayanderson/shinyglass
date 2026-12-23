@@ -67,11 +67,13 @@ glass_app(
 - strategy:
 
   `auto` preserves explicit older Bootstrap themes and AdminLTE pages
-  via a CSS overlay. `theme` installs a Bootstrap 5 theme. `overlay`
-  keeps the host framework and its layout in place. `static` adds an
-  external stylesheet only, with no shinyglass script, inline style or
-  Sass compilation. This path accepts a page and `preset` ("auto",
-  "light" or "dark"). The host app still has its own dependencies.
+  via a CSS overlay. A custom UI built from tags or a template also uses
+  this overlay if there is no Shiny Bootstrap dependency. `theme`
+  installs a Bootstrap 5 theme. `overlay` keeps the host framework and
+  its layout in place. `static` adds an external stylesheet only, with
+  no shinyglass script, inline style or Sass compilation. This path
+  accepts a page and `preset` ("auto", "light" or "dark"). The host app
+  still has its own dependencies.
 
 ## Value
 

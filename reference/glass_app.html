@@ -133,7 +133,9 @@ at application startup or supply a list inside a per-session UI function.</p></d
 
 <dt id="arg-strategy">strategy<a class="anchor" aria-label="anchor" href="#arg-strategy"></a></dt>
 <dd><p><code>auto</code> preserves explicit older Bootstrap themes and
-AdminLTE pages via a CSS overlay. <code>theme</code> installs a Bootstrap 5 theme.
+AdminLTE pages via a CSS overlay. A custom UI built from tags or a
+template also uses this overlay if there is no Shiny Bootstrap dependency.
+<code>theme</code> installs a Bootstrap 5 theme.
 <code>overlay</code> keeps the host framework and its layout in place.
 <code>static</code> adds an external stylesheet only, with no shinyglass script,
 inline style or Sass compilation. This path accepts a page and <code>preset</code>
