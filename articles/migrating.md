@@ -27,6 +27,18 @@ instructions that should always be visible, include
 `shinyglass::glass_mobile(sidebar = "inline")` in the page. Nested
 layouts and browsers without popover support keep the inline form.
 
+In bslib, the sidebar stays attached to its original layout. A
+collapsible mobile sidebar opens in a sheet on supported browsers.
+Values and plots remain visible behind it. An always-open sidebar stays
+in the page. To make the latter collapsible, set the bslib sidebar’s
+`open` argument when creating it, for example
+`open = list(desktop = "open", mobile = "closed")`. This is optional and
+changes the layout in bslib, too.
+
+Tap the handle or focus it and press Enter to switch between heights. A
+shorter sheet lets more of the underlying content show through. Choose
+Reduce Transparency for a solid surface at either height.
+
 A short navbar moves to the bottom on phones. More complex navigation
 with menus and custom links stays with its host. Use
 `shinyglass::glass_app(ui, server, mobile = FALSE)` if the app already
