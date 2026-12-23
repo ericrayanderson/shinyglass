@@ -49,6 +49,7 @@
     // The early head script already sets the preset; still initialize listeners.
     applyPreset(mode, { force: true });
     bindExternalColorMode();
+    bindNativeControls();
     bindPresetSelects(document);
     bindGlassOverlayMenus(document);
 
@@ -143,6 +144,7 @@
                 endThemeSettleSoon();
               }
             }
+            queueNative(node);
             if (contains(node, widgets)) needsWidgetGlass = true;
             if (contains(node, controls)) needsBindings = true;
             if (contains(node, menus)) needsMenus = true;

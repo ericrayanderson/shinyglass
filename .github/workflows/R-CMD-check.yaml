@@ -26,7 +26,9 @@ jobs:
           - {os: ubuntu-latest,  r: 'devel',    manual: false}
           - {os: ubuntu-latest,  r: 'release',  manual: true}
           - {os: ubuntu-latest,  r: 'oldrel-1', manual: false}
-          - {os: macos-latest,   r: '4.5',      manual: false}
+          # The hosted arm64 pool has repeatedly cancelled these runs
+          # before assigning a machine. Keep a full macOS check on Intel.
+          - {os: macos-26-intel, r: '4.5',      manual: false}
           - {os: windows-latest, r: '4.5',      manual: false}
 
     env:

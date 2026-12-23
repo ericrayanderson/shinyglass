@@ -1,0 +1,95 @@
+---
+title: "Accessibility and verification"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Accessibility and verification}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+## Start with the page
+
+Use real Shiny controls, unique IDs and visible labels. Set the language on the
+page itself. The launcher preserves that language and the server's original
+input bindings. A chart also needs an alternative description and, when the
+values matter, an accessible table.
+
+```{r, eval=FALSE}
+library(shiny)
+ui <- fluidPage(
+  lang = "en",
+  tags$main(
+    h1("Waiting times"),
+    sliderInput("bins", "Number of groups", 5, 40, 20),
+    plotOutput("distribution"),
+    h2("First ten observations"),
+    tableOutput("sample")
+  )
+)
+server <- function(input, output, session) {
+  output$distribution <- renderPlot({
+    hist(faithful$waiting, breaks = input$bins, main = "Wait between eruptions",
+         xlab = "Minutes", ylab = "Observations")
+  }, alt = "Most waits cluster around 55 or 80 minutes.")
+  output$sample <- renderTable(head(faithful, 10))
+}
+shinyglass::glass_app(ui, server, controls = TRUE)
+```
+
+## Visitor preferences
+
+The launcher follows system appearance. With `controls = TRUE`, a visitor
+can open Appearance, try larger type, choose higher contrast, reduce
+transparency, or use a lighter rendering mode. Set `persist = TRUE` to
+store those choices on the device. Operating system settings for reduced
+motion, reduced transparency, more contrast and forced colors take precedence.
+Browser support for individual preferences varies.
+
+Keep one obvious way to complete each action with a keyboard. In a sidebar,
+Tab moves between fields, arrow keys select an item in a radio group, and
+Space changes a checkbox. On a standard numeric range slider, Tab reaches
+each endpoint separately. Arrow keys move by one step, Page Up and Page Down
+move by ten, and Home and End go to the current limits. The minimum cannot
+cross the maximum. Escape dismisses a phone sidebar sheet and restores focus
+to the original button. Swiping is optional.
+
+## What is tested
+
+The target is [WCAG 2.2 Level AA](https://www.w3.org/TR/WCAG22/). The
+following table describes the scope of automated evidence. Full conformance
+depends on the application, its content and the technology people use.
+
+| Requirement | Evidence in the browser suite | Check in your app |
+|:--|:--|:--|
+| Text alternatives, 1.1.1 | Accessible names on native controls and decorative icons | Describe meaningful charts and images |
+| Relationships, 1.3.1 | Groups, labels, headings and widget roles | Check reading order and table headings |
+| Use of color, 1.4.1 | Checked states, weight and selected shape | Give series labels or distinct line styles |
+| Contrast, 1.4.3 and 1.4.11 | Automated color rules and sampled pixels on rendered content | Test custom accents, photographs, menus and focus at both extremes of intensity |
+| Resize and reflow, 1.4.4 and 1.4.10 | Larger text and layouts at 640 and 320 CSS pixels | Use actual browser zoom at 200% and 400% |
+| Keyboard, 2.1.1 and 2.1.2 | Input changes, dynamic sliders, dialogs, panels and escape routes | Test every custom widget without a mouse |
+| Focus, 2.4.3, 2.4.7 and 2.4.11 | Focus restoration, visible outlines, keyboard movement | Check both ends of a scrolling page with pinned controls |
+| Pointer targets, 2.5.8 | Touch layouts and checks of target dimensions | Check dense controls and adjacent actions |
+| Names and values, 4.1.2 | Range values, sidebar state, notifications and live updates | Listen for accurate names and avoid repeated announcements |
+
+The [visual quality workflow](https://github.com/ericrayanderson/shinyglass/actions/workflows/visual-qa.yaml)
+runs the fixtures in Chromium, Firefox and WebKit. Download the gallery
+artifact and open `index.html` to inspect the results. The report includes
+screenshots, automated failures and rules that need human judgment.
+The checks cover native Shiny and bslib examples as well as the component
+gallery. A clean automated scan cannot certify an application.
+
+## Manual checks before deployment
+
+1. Follow the main task using only the keyboard. Move into and out of
+   dialogs, popovers, menus and a full-screen card. Verify the focus ring
+   remains visible as data loads.
+2. Test VoiceOver with Safari and a second screen reader on the platforms
+   you support. Confirm input names, updates, table structure and errors.
+3. At 400% zoom, check that text wraps and that only genuinely
+   two-dimensional content such as maps or tables scrolls horizontally.
+4. Change the system appearance while the app is running. Check the
+   least legible part of a moving background, then turn on reduced
+   transparency and forced colors where available.
+5. Try the app on a real phone, including rotation, the on-screen keyboard
+   and the browser address bar. See the
+   [device test guide](https://github.com/ericrayanderson/shinyglass/blob/main/frontend/DEVICE-TESTS.md).

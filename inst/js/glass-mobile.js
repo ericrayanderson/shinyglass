@@ -198,6 +198,31 @@
     if (!drawer.aside.contains(e.target) && !drawer.toggle.contains(e.target) &&
         !e.target.closest(".dropdown-menu,.selectize-dropdown,.datepicker,.popover,.modal,dialog")) close(false);
   }
+
+  // Some bslib versions initialize a desktop sidebar once, then keep
+  // it expanded across a breakpoint. Respect the page's phone default
+  // on entry and restore the person's previous desktop choice on exit.
+  const desktopState = new WeakMap();
+  function adaptSidebars() {
+    const sidebar = window.bslib && window.bslib.Sidebar;
+    if (options.sidebar !== "sheet" || !sidebar || !sidebar.getInstance) return;
+    if (drawer && !phone.matches) release(false);
+    const selector = '.bslib-sidebar-layout[data-collapsible-mobile="true"][data-collapsible-desktop="true"]';
+    doc.querySelectorAll(selector).forEach(layout => {
+      if (layout.closest("[data-glass-no-mobile]") ||
+          !["closed","close"].includes(layout.dataset.openMobile)) return;
+      const instance = sidebar.getInstance(layout);
+      if (!instance || typeof instance.toggle !== "function") return;
+      const open = !layout.classList.contains("sidebar-collapsed");
+      if (phone.matches) desktopState.set(layout,open);
+      const next = phone.matches ? false :
+        (desktopState.get(layout) ?? layout.dataset.openDesktop === "open");
+      if (open === next) return;
+      const focused = layout.querySelector(":scope > .sidebar")?.contains(doc.activeElement);
+      instance.toggle(next ? "open" : "close",true);
+      if (!next && focused) layout.querySelector(":scope > .collapse-toggle")?.focus({preventScroll:true});
+    });
+  }
   let frame = 0;
   function viewport() {
     if (frame) return;
@@ -251,7 +276,10 @@
     options = config ? config.dataset : {navigation:"auto",sidebar:"sheet"};
     root.classList.add("sg-mobile");
     refresh();
-    const mediaChange = () => { schedule(); viewport(); };
+    // A fresh 576–767px window uses bslib's desktop defaults, even though
+    // the page has already adopted a compact navigation bar.
+    if (phone.matches && innerWidth >= 576) requestAnimationFrame(adaptSidebars);
+    const mediaChange = () => { adaptSidebars(); schedule(); viewport(); };
     if (phone.addEventListener) phone.addEventListener("change",mediaChange);
     else phone.addListener(mediaChange);
     if (window.visualViewport) window.visualViewport.addEventListener("resize",viewport);

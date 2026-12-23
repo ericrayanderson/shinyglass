@@ -51,7 +51,10 @@
     options = config ? config.dataset : {navigation:"auto",sidebar:"sheet"};
     root.classList.add("sg-mobile");
     refresh();
-    const mediaChange = () => { schedule(); viewport(); };
+    // A fresh 576–767px window uses bslib's desktop defaults, even though
+    // the page has already adopted a compact navigation bar.
+    if (phone.matches && innerWidth >= 576) requestAnimationFrame(adaptSidebars);
+    const mediaChange = () => { adaptSidebars(); schedule(); viewport(); };
     if (phone.addEventListener) phone.addEventListener("change",mediaChange);
     else phone.addListener(mediaChange);
     if (window.visualViewport) window.visualViewport.addEventListener("resize",viewport);

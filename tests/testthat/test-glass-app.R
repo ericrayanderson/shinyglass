@@ -73,3 +73,9 @@ test_that("automatic phone layout follows the design with an explicit opt-out", 
   expect_equal(sum(scripts(opt) == "shinyglass-mobile"), 1)
   expect_error(glass_theme(mobile = "FALSE"), "mobile")
 })
+
+test_that("the app preserves its author's page language", {
+  for (page in list(shiny::fluidPage(lang = "fr"), bslib::page_fluid(lang = "de"))) {
+    expect_identical(attr(glass(page), "lang"), attr(page, "lang"))
+  }
+})

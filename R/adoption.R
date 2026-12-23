@@ -92,7 +92,9 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
     # Shiny resolves a themed bootstrapLib before sibling components.
     deps <- htmltools::htmlDependencies(x)
     htmltools::htmlDependencies(x) <- deps[-loc$i]
+    lang <- attr(x, "lang", exact = TRUE)
     x <- htmltools::tagList(shiny::bootstrapLib(theme), x)
+    attr(x, "lang") <- lang
   } else {
     x[[loc$i]] <- shiny::bootstrapLib(theme)
   }

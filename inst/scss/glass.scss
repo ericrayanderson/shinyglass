@@ -8722,7 +8722,11 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       body:has(> nav.sg-nav-host) > :is(.container-fluid,.container) > .tab-content >
         .tab-pane > .bslib-sidebar-layout:first-child[data-collapsible-mobile="true"],
       body.bslib-page-sidebar:has(> div.navbar .bslib-page-title) > .bslib-sidebar-layout[data-collapsible-mobile="true"] {
-        grid-template-rows: 0 1fr;
+        // bslib creates a dedicated toggle row only below Bootstrap sm.
+        @media (max-width:575.98px) { grid-template-rows: 0 1fr; }
+        @media (min-width:576px) {
+          > .main { padding-inline: var(--sg-step) !important; }
+        }
         > .collapse-toggle {
           position: fixed;
           top: calc(.75rem + env(safe-area-inset-top, 0px)) !important;
@@ -9259,4 +9263,26 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   .irs .irs-handle::after { border-color: var(--sg-ink); }
   .irs.irs--shiny .irs-line { border: 1px solid var(--sg-ink); }
   .radio-inline input:checked + span { text-decoration: underline; }
+}
+
+:root[data-glass-design] .irs--shiny .irs-handle[role=slider]:focus-visible {
+  outline: 0 !important;
+  box-shadow: none !important;
+  &::after { outline: 3px solid var(--sg-tint-ink); outline-offset: 2px; }
+}
+:root:not([data-glass-design="adaptive"]) .irs--shiny .irs-handle[role=slider]:focus-visible {
+  outline: 3px solid var(--sg-tint-ink) !important;
+  outline-offset: 2px;
+}
+
+@media (forced-colors: active) {
+  :root[data-glass-design="adaptive"] .shiny-input-container input.shiny-input-checkbox {
+    inline-size: 1.25rem !important;
+    block-size: 1.25rem !important;
+    flex: none;
+  }
+  :root[data-glass-design] .sg-phone-nav { border: 1px solid ButtonText !important; }
+}
+:root[data-glass-design="adaptive"] .sidebar-content {
+  scroll-padding-block: 3.5rem 1rem;
 }

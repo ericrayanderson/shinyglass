@@ -34,9 +34,20 @@ ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
   host <- query$host
   if (is.null(host)) host <- "bslib"
+  if (host == "ranges") {
+    return(fluidPage(lang = "en",
+      titlePanel("Observations"), textOutput("heading"),
+      sliderInput("month", "Month", 5, 9, 7),
+      sliderInput("days", "Days", 1, 31, c(10, 20)),
+      textOutput("selection"),
+      actionButton("reset", "Set range"),
+      actionButton("append", "Add a slider"),
+      uiOutput("inserted")
+    ))
+  }
   if (host == "shiny") {
     return(fluidPage(
-      titlePanel("Air quality"),
+      lang = "en", titlePanel("Air quality"),
       sidebarLayout(
         sidebarPanel(filters()),
         mainPanel(h3(textOutput("heading", inline = TRUE)),
@@ -47,14 +58,14 @@ ui <- function(request) {
   }
   if (host == "navbar") {
     return(navbarPage(
-      "Air quality", id = "pages", collapsible = TRUE,
+      "Air quality", lang = "en", id = "pages", collapsible = TRUE,
       tabPanel("Overview", summary_view(), icon = icon("chart-line")),
       tabPanel("Readings", tableOutput("all"), icon = icon("table")),
       tabPanel("Filters", filters(), icon = icon("sliders"))
     ))
   }
   if (host == "sidebar") {
-    return(page_sidebar(title = "Air quality", sidebar = sidebar(filters()), summary_view()))
+    return(page_sidebar(lang = "en", title = "Air quality", sidebar = sidebar(filters()), summary_view()))
   }
   if (host %in% c("shinydashboard", "shinydashboardPlus", "bs4Dash")) {
     build <- function(name, ...) {
@@ -70,7 +81,7 @@ ui <- function(request) {
         build("box", title = "Recent readings", tableOutput("rows"), width = 12))))
   }
   page_navbar(
-    title = "Air quality", id = "pages", fillable = FALSE,
+    title = "Air quality", lang = "en", id = "pages", fillable = FALSE,
     nav_panel("Overview", layout_sidebar(sidebar = sidebar(filters()), summary_view()),
               icon = icon("chart-line")),
     nav_panel("Readings", card(card_header("Daily observations"), tableOutput("all")),
@@ -82,6 +93,12 @@ ui <- function(request) {
 }
 
 server <- function(input, output, session) {
+  output$selection <- renderText(paste(input$days, collapse = " to "))
+  observeEvent(input$reset, updateSliderInput(session, "days", value = c(2, 24)))
+  output$inserted <- renderUI({
+    req(input$append)
+    sliderInput("amount", "Amount", 0, 1, .3, step = .05)
+  })
   series <- reactive({
     req(input$month, input$metric, input$range)
     d <- subset(datasets::airquality, Month == input$month)
