@@ -2208,9 +2208,12 @@
     if (!line || !name || !options.keyboard || options.values && options.values.length) return;
     var both = options.type === "double";
     var disabled = options.disable || options.block || input.disabled;
-    if (both) line.tabIndex = -1;
+    // Ion treats focus on the track as a pointer click at the center of
+    // the floating label. Its cached width can be stale after a tab or
+    // viewport change. Put the tab stop on the actual thumb in both modes.
+    if (line.hasAttribute("role")) return;
     (both ? ["from","to"] : ["from"]).forEach(function (end, index) {
-      var handle = both ? host.querySelector(".irs-handle." + end) : line;
+      var handle = host.querySelector(both ? ".irs-handle." + end : ".irs-handle");
       if (!handle || (handle.hasAttribute("role") && !rangeTargets.has(handle))) return;
       var values = host.querySelector(both ? ".irs-" + end : ".irs-single");
       var min = options.min;
@@ -2233,6 +2236,7 @@
         de:["Minimum","Maximum"], es:["mínimo","máximo"], pt:["mínimo","máximo"],
         it:["minimo","massimo"], ja:["最小","最大"], zh:["最小值","最大值"]
       }[lang] || ["1","2"];
+      line.tabIndex = -1;
       handle.setAttribute("role","slider");
       handle.tabIndex = locked ? -1 : 0;
       handle.setAttribute("aria-label",name + (both ? ", " + suffix[index] : ""));
@@ -2241,7 +2245,10 @@
       handle.setAttribute("aria-valuemax",String(max));
       handle.setAttribute("aria-valuenow",String(now));
       handle.setAttribute("aria-valuetext",values && values.textContent || String(now));
-      rangeTargets.set(handle,{input:input,end:end,both:both,min:min,max:max,locked:locked});
+      var target = {input:input,end:end,both:both,min:min,max:max,locked:locked};
+      rangeTargets.set(handle,target);
+      // Pointer interaction may still move focus to the track.
+      if (!both) rangeTargets.set(line,target);
     });
   }
 
@@ -2301,7 +2308,6 @@
     var target = rangeTargets.get(e.target);
     if (!target || target.locked || e.altKey || e.ctrlKey || e.metaKey || e.defaultPrevented) return;
     var key = e.key;
-    if (!target.both && key.startsWith("Arrow")) return;
     var range = $(target.input).data("ionRangeSlider");
     if (!range || !range.options || !Number.isFinite(range.result[target.end])) return;
     var step = Number(range.options.step);
@@ -2324,7 +2330,7 @@
     $(target.input).trigger("change");
     nativeRange(target.input);
     var host = target.input.previousElementSibling;
-    var handle = host && host.querySelector(target.both ? ".irs-handle." + target.end : ".irs-line");
+    var handle = host && host.querySelector(target.both ? ".irs-handle." + target.end : ".irs-handle");
     if (handle) handle.focus({preventScroll:true});
   }
 
