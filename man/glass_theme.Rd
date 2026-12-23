@@ -34,7 +34,8 @@ glass_theme(
   style = c("default", "clear", "tinted"),
   motion = TRUE,
   font = c("matched", "system"),
-  ...
+  ...,
+  .base = NULL
 )
 }
 \arguments{
@@ -156,6 +157,8 @@ tuned with optical sizing and rounded punctuation. \code{"system"} skips the
 bundled font.}
 
 \item{...}{Additional arguments forwarded to \code{\link[bslib:bs_theme]{bslib::bs_theme()}}.}
+
+\item{.base}{An existing Bootstrap 5 theme. Prefer \code{\link[=glass]{glass()}} for composition.}
 }
 \value{
 A \code{\link[bslib:bs_theme]{bslib::bs_theme()}} object suitable for 'shiny' page functions.
@@ -209,10 +212,10 @@ if (interactive()) {
 \code{\link[=glass_intensity_slider]{glass_intensity_slider()}}, \code{\link[=glass_flatten]{glass_flatten()}}
 
 Other glass themes:
-\code{\link[=glass_flatten]{glass_flatten()}},
-\code{\link[=glass_page]{glass_page()}},
-\code{\link[=glass_page_react]{glass_page_react()}},
-\code{\link[=glass_theme_dependencies]{glass_theme_dependencies()}},
-\code{\link[=update_glass_theme]{update_glass_theme()}}
+\code{\link{glass_flatten}()},
+\code{\link{glass_page}()},
+\code{\link{glass_page_react}()},
+\code{\link{glass_theme_dependencies}()},
+\code{\link{update_glass_theme}()}
 }
 \concept{glass themes}

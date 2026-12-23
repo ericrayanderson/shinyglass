@@ -102,6 +102,7 @@
 #'   and Android get a close match instead of Segoe UI or Roboto. Inter is
 #'   tuned with optical sizing and rounded punctuation. `"system"` skips the
 #'   bundled font.
+#' @param .base An existing Bootstrap 5 theme. Prefer [glass()] for composition.
 #' @param ... Additional arguments forwarded to [bslib::bs_theme()].
 #'
 #' @return A [bslib::bs_theme()] object suitable for 'shiny' page functions.
@@ -167,7 +168,14 @@ glass_theme <- function(
     style = c("default", "clear", "tinted"),
     motion = TRUE,
     font = c("matched", "system"),
-    ...) {
+    ..., .base = NULL) {
+  if (!is.null(.base)) {
+    if (!bslib::is_bs_theme(.base) || bslib::theme_version(.base) != "5") {
+      stop(".base must be a Bootstrap 5 bslib theme.")
+    }
+    if (missing(primary)) primary <- unname(bslib::bs_get_variables(.base, "primary")[[1]])
+    if (missing(font)) font <- "system"
+  }
   preset <- match.arg(preset)
   style <- match.arg(style)
   font <- match.arg(font)
@@ -219,7 +227,9 @@ glass_theme <- function(
   # fight Bootswatch dark chrome.
   pack <- .glass_tokens("light", blur, saturation, radius)
 
-  theme <- bslib::bs_theme(
+  theme <- if (!is.null(.base)) {
+    bslib::bs_theme_update(.base, primary = primary, ...)
+  } else bslib::bs_theme(
     version = 5,
     preset = "bootstrap",
     primary = primary,
@@ -340,6 +350,7 @@ glass_theme <- function(
   if (length(user_tokens)) {
     theme <- glass_add_tokens(theme, user_tokens)
   }
+  attr(theme, "shinyglass") <- TRUE
   theme
 }
 

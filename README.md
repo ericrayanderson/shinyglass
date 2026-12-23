@@ -29,6 +29,29 @@ Development builds (GitHub):
 remotes::install_github("ericrayanderson/shinyglass")
 ```
 
+## Apply glass in one line
+
+On the development branch, add this just before `shinyApp(ui, server)` in a
+classic Shiny or bslib application. No observer or server edit is required.
+
+```r
+ui <- shinyglass::glass(ui)
+```
+
+To preserve a Bootstrap 5 brand theme, pass it directly.
+
+```r
+theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia") |>
+  shinyglass::glass()
+```
+
+For a new page use `theme = shinyglass::glass_theme(preset = "auto")`.
+Use `glass_inspect(ui)` to preview migration. Unthemed classic pages move
+to Bootstrap 5. Check older CSS and plugins, or use
+`glass(ui, strategy = "overlay")` for a lighter visual treatment that keeps
+the host Bootstrap. Explicit Bootstrap 3 and 4 themes use this overlay
+automatically. A second call leaves an already decorated page unchanged.
+
 ## Mobile support
 
 The same app works on desktop and phone with no extra code. Controls are sized for touch, sidebars and popovers open and close as expected on a phone, and pages do not scroll sideways. On a desktop, each live demo has a Phone view button that shows it in a phone-sized frame.
@@ -39,7 +62,7 @@ The same app works on desktop and phone with no extra code. Controls are sized f
 </p>
 <p align="center"><em>Harbor notes on desktop and on a phone, from the same code.</em></p>
 
-## Quick start
+## Optional appearance controls
 
 ```r
 library(shiny)

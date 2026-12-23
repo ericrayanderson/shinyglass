@@ -1,0 +1,30 @@
+/* Keep the host's grid, navigation, scrolling and Bootstrap scripts. */
+:root[data-glass-preset] {
+  --sg-legacy-canvas: #eef3fa;
+  --sg-legacy-ink: #171c26;
+  --sg-legacy-pane: rgba(255,255,255,.86);
+}
+:root[data-glass-preset="dark"] {
+  --sg-legacy-canvas: #10141b;
+  --sg-legacy-ink: #f5f6fb;
+  --sg-legacy-pane: rgba(33,40,51,.94);
+}
+[data-glass-preset] body, [data-glass-preset] .content-wrapper {
+  background: var(--sg-legacy-canvas);
+  color: var(--sg-legacy-ink);
+}
+[data-glass-preset] :is(.main-header .navbar,.main-sidebar,.box,.card,.well,.panel,.modal-content,.dropdown-menu) {
+  color: var(--sg-legacy-ink);
+  background: var(--sg-legacy-pane);
+  border: 1px solid rgba(128,132,143,.35);
+  box-shadow: 0 4px 16px rgba(0,0,0,.07);
+  border-radius: 14px;
+}
+[data-glass-preset] :is(.main-sidebar .sidebar-menu a,.main-header .navbar a,.dropdown-menu>li>a,.box-title,.panel-title) {
+  color: var(--sg-legacy-ink);
+}
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+  [data-glass-preset] :is(.main-header .navbar,.main-sidebar,.modal-content,.dropdown-menu) {
+    backdrop-filter: blur(18px) saturate(140%);
+  }
+}
