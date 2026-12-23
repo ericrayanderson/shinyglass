@@ -5,7 +5,10 @@ output bindings and server code stay in place. `glass()` also accepts a
 Bootstrap 5 theme (including custom rules and fonts), or a UI factory.
 Existing glass objects are returned unchanged. For a fresh
 configuration, start from the original page. Use `glass_inspect()`
-before migration.
+before migration. To adopt an existing application in place, change the
+function name `shinyApp` to
+[`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md)
+and keep its original arguments.
 
 ## Usage
 
