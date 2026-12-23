@@ -8032,7 +8032,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       bottom: var(--sg-keyboard-inset) !important;
       max-height: calc(96dvh - var(--sg-keyboard-inset)) !important;
     }
-    .bslib-sidebar-layout > .sidebar.sg-drawer:popover-open {
+    .bslib-sidebar-layout > .sidebar.sg-drawer:popover-open, form.well.sg-panel.sg-drawer:popover-open {
       position: fixed !important;
       inset: auto .5rem calc(.5rem + env(safe-area-inset-bottom,0px)) !important;
       width: auto !important;
@@ -8050,18 +8050,77 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       color: var(--sg-ink);
       overflow-y: auto !important;
       overscroll-behavior: contain;
-      &::backdrop { background: rgba(10,20,34,.28); }
+      &::backdrop { background: rgba(10,20,34,.18); }
       > .sidebar-content { height: auto; overflow: visible; }
-      > .sg-drawer-close {
-        display: block;
-        margin-inline-start: auto;
-        border-radius: 1.5rem;
-        min-height: 44px;
-        padding-inline: 1rem;
-        font-weight: 600;
-        background: var(--glass-accent);
-        color: var(--sg-on-accent,#fff);
-        border: 0;
+      translate: 0 var(--sg-pull,0);
+      &.sg-half {
+        max-height: 50vh !important;
+        max-height: 50dvh !important;
+      }
+      > .sg-drawer-header {
+        position: sticky;
+        top: -.65rem;
+        z-index: 2;
+        margin-inline: -.45rem;
+        padding: .65rem .5rem .15rem;
+        background: var(--sg-paper);
+        display: grid;
+        grid-template-columns: 44px minmax(0,1fr) 44px;
+        align-items: center;
+        touch-action: none;
+        user-select: none;
+        > span {
+          font-size: 1.08rem;
+          line-height: 1.2;
+          font-weight: 650;
+          text-align: center;
+          padding-inline: .375rem;
+          overflow-wrap: anywhere;
+        }
+        > button {
+          color: inherit;
+          appearance: none;
+          background: transparent;
+          padding: 0;
+          border: 0;
+          border-radius: 2rem;
+          min-height: 44px;
+        }
+        > .sg-grip {
+          position: absolute;
+          top: -.5rem;
+          left: calc(50% - 3rem);
+          width: 6rem;
+          cursor: ns-resize;
+          min-height: 28px;
+          &::before {
+            display: block;
+            content: "";
+            margin: auto;
+            width: 2.25rem;
+            height: .3125rem;
+            border-radius: 1rem;
+            background: color-mix(in srgb, currentColor 36%, transparent);
+          }
+        }
+        > .sg-drawer-close {
+          display: grid;
+          place-items: center;
+          width: 44px;
+          cursor: pointer;
+          background: var(--sg-track);
+          &::before, &::after {
+            content: "";
+            display: block;
+            grid-area: 1/1;
+            width: 1.25rem;
+            height: 2.25px;
+            border-radius: .5rem;
+            background: currentColor;
+            rotate: 45deg;
+          }
+          &::after { rotate: -45deg; }
+        }
       }
     }
   }
@@ -8118,8 +8177,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       .input-group-text { border: 0; padding: 0; color: inherit; background: transparent; }
     }
     .sg-phone-nav > button { max-width: 75vw; white-space: normal; overflow-wrap: anywhere; }
-    .sg-drawer > .sg-drawer-close { position: sticky; top: 0; z-index: 1; }
-    .sg-drawer .sidebar-title { margin-top: -2.625rem; padding-inline-end: 6rem; min-height: 44px; }
+    .sg-drawer .sidebar-title { margin-block-start: 0; }
     .sg-drawer .radio, .sg-drawer .checkbox { margin: 0; }
     .sg-drawer :is(.radio,.checkbox) label { display: flex; align-items: center; gap: .3rem; min-height: 44px; }
   }
@@ -9121,7 +9179,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     &:hover:not(:disabled) { background: color-mix(in srgb, var(--sg-ink) 19%, transparent) !important; }
     &:active:not(:disabled) { background: color-mix(in srgb, var(--sg-ink) 24%, transparent) !important; }
   }
-  .btn.btn-primary, .action-button.btn-primary, .sg-drawer > .sg-drawer-close,
+  .btn.btn-primary, .action-button.btn-primary,
   .btn.sg-prominent, .sg-dialog-host > .sg-prominent {
     background: var(--sg-action-fill,var(--glass-accent)) !important;
     color: var(--sg-action-label,var(--sg-on-accent,#fff)) !important;
@@ -9330,4 +9388,97 @@ html[data-glass-preset] .offcanvas-backdrop.show {
   :is(.btn,.form-control,.form-select,.selectize-input,.input-group-text,.control-label,.sg-plate) {
     transition-property: transform, translate, scale, opacity, box-shadow !important;
   }
+}
+
+// The host keeps both columns and all of its form controls. Only the
+// current presentation changes. Print and unsupported browsers stay inline.
+.sg-panel-toggle { display: none; }
+@media screen and (max-width:767.98px) {
+  :root.sg-mobile[data-glass-design="adaptive"] {
+    .row > .sg-panel-column {
+      padding: 0;
+      margin: 0;
+      width: 0;
+      height: 0;
+      min-height: 0;
+    }
+    .sg-drawer-header > button.sg-drawer-close {
+      @include sg-floating;
+      min-width: 44px;
+    }
+    .row:has(> .sg-panel-column) > [role="main"] {
+      flex: 1 1 100%;
+      width: 100%;
+      max-width: 100%;
+    }
+    .row:has(> .sg-panel-column) > [role="main"] > :is(h2,h3,h4) {
+      margin-inline: var(--sg-step);
+    }
+    form.well.sg-panel:not(.sg-drawer) { display: none !important; }
+    .sg-panel-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .45rem;
+    }
+    .sg-panel-toggle {
+      @include sg-floating;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      min-height: 44px;
+      max-width: 100%;
+      border-radius: 2rem;
+      padding: .45rem .95rem;
+      font-family: inherit;
+      font-size: .9375rem;
+      font-weight: 610;
+      line-height: 1.15;
+      letter-spacing: -.012em;
+      margin-inline-start: auto;
+      overflow-wrap: anywhere;
+      &::before {
+        display: block;
+        content: "";
+        width: 1.15rem;
+        height: .9rem;
+        flex: none;
+        background:
+          radial-gradient(circle at 70% 23%, currentColor 0 .155rem, transparent .17rem),
+          radial-gradient(circle at 30% 77%, currentColor 0 .155rem, transparent .17rem),
+          linear-gradient(currentColor 0 0) 0 20% / 100% 1.65px no-repeat,
+          linear-gradient(currentColor 0 0) 0 80% / 100% 1.65px no-repeat;
+      }
+    }
+    :is(.container,.container-fluid) > .sg-panel-toggle {
+      display: flex;
+      width: fit-content;
+      margin-block: .875rem;
+    }
+    // More room than inline controls and a continuous corner matching
+    // the inner controls. Keep a thumb-sized margin below the sheet.
+    :is(form.well.sg-panel,.bslib-sidebar-layout > .sidebar).sg-drawer:popover-open {
+      border-radius: 2.125rem !important;
+      padding: .65rem .875rem 1rem !important;
+      scroll-padding-top: 4.5rem;
+      > .sg-drawer-header { margin-block-end: .375rem; }
+      > .sidebar-content { padding: 0 .375rem .375rem !important; }
+      > .form-group { width: 100%; max-width: none; }
+    }
+    form.well.sg-panel.sg-drawer:popover-open {
+      display: block !important;
+      text-align: start;
+      > .action-button { margin-block-start: .5rem; }
+    }
+    &.sg-keyboard :is(form.well.sg-panel,.bslib-sidebar-layout > .sidebar).sg-drawer:popover-open {
+      inset-block-end: var(--sg-keyboard-inset) !important;
+      max-height: calc(98dvh - var(--sg-keyboard-inset)) !important;
+    }
+  }
+}
+@media print {
+  .sg-panel-toggle,.sg-drawer-header { display: none !important; }
+  form.well.sg-panel { position: static !important; width: auto !important; height: auto !important; }
 }

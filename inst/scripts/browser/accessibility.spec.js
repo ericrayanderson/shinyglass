@@ -96,6 +96,13 @@ for (const scheme of ['light','dark']) {
       }
       await page.setViewportSize({width:390,height:844});
       await audit(page,info,host+'-phone');
+      if (host==='shiny') {
+        await page.locator('.sg-panel-toggle').click();
+        await expect(page.locator('.sg-drawer-close')).toBeFocused();
+        await audit(page,info,'form-panel');
+        await page.keyboard.press('Escape');
+        await expect(page.locator('.sg-panel-toggle')).toBeFocused();
+      }
     }
     await page.locator('.collapse-toggle').click();
     await expect(page.locator('.sg-drawer-close')).toBeFocused();

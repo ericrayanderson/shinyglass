@@ -4,9 +4,13 @@
 #' To customize them, place this once inside a page, for example in `page_navbar(header = glass_mobile())`.
 #' At phone widths a simple navbar or [glass_navigation_stack()] becomes a
 #' bottom bar. Menus, custom links and controls retain the original navigation.
-#' A collapsible bslib sidebar can open as a bottom sheet. All inputs keep
-#' their original IDs, bindings and values. Swipe gestures and short vibration
-#' feedback require an explicit opt-in and are enhancements only.
+#' A collapsible bslib sidebar can open as a bottom sheet. A single
+#' top-level [shiny::sidebarLayout()] with a standard sidebar form and
+#' main panel gets a Controls button on phones. The original inputs keep
+#' their IDs, bindings and values. Changes take effect immediately. Use
+#' Close or Escape to dismiss a sheet. On larger sheets, tap the handle
+#' or press Enter on it to switch between medium and full heights.
+#' Horizontal navigation gestures and vibration are opt-in.
 #'
 #' @param title Optional large heading that contracts as content scrolls.
 #' @param navigation Use the bottom bar automatically for two to five panels,

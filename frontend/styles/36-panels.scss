@@ -1,0 +1,93 @@
+
+// The host keeps both columns and all of its form controls. Only the
+// current presentation changes. Print and unsupported browsers stay inline.
+.sg-panel-toggle { display: none; }
+@media screen and (max-width:767.98px) {
+  :root.sg-mobile[data-glass-design="adaptive"] {
+    .row > .sg-panel-column {
+      padding: 0;
+      margin: 0;
+      width: 0;
+      height: 0;
+      min-height: 0;
+    }
+    .sg-drawer-header > button.sg-drawer-close {
+      @include sg-floating;
+      min-width: 44px;
+    }
+    .row:has(> .sg-panel-column) > [role="main"] {
+      flex: 1 1 100%;
+      width: 100%;
+      max-width: 100%;
+    }
+    .row:has(> .sg-panel-column) > [role="main"] > :is(h2,h3,h4) {
+      margin-inline: var(--sg-step);
+    }
+    form.well.sg-panel:not(.sg-drawer) { display: none !important; }
+    .sg-panel-heading {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .45rem;
+    }
+    .sg-panel-toggle {
+      @include sg-floating;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .4rem;
+      min-height: 44px;
+      max-width: 100%;
+      border-radius: 2rem;
+      padding: .45rem .95rem;
+      font-family: inherit;
+      font-size: .9375rem;
+      font-weight: 610;
+      line-height: 1.15;
+      letter-spacing: -.012em;
+      margin-inline-start: auto;
+      overflow-wrap: anywhere;
+      &::before {
+        display: block;
+        content: "";
+        width: 1.15rem;
+        height: .9rem;
+        flex: none;
+        background:
+          radial-gradient(circle at 70% 23%, currentColor 0 .155rem, transparent .17rem),
+          radial-gradient(circle at 30% 77%, currentColor 0 .155rem, transparent .17rem),
+          linear-gradient(currentColor 0 0) 0 20% / 100% 1.65px no-repeat,
+          linear-gradient(currentColor 0 0) 0 80% / 100% 1.65px no-repeat;
+      }
+    }
+    :is(.container,.container-fluid) > .sg-panel-toggle {
+      display: flex;
+      width: fit-content;
+      margin-block: .875rem;
+    }
+    // More room than inline controls and a continuous corner matching
+    // the inner controls. Keep a thumb-sized margin below the sheet.
+    :is(form.well.sg-panel,.bslib-sidebar-layout > .sidebar).sg-drawer:popover-open {
+      border-radius: 2.125rem !important;
+      padding: .65rem .875rem 1rem !important;
+      scroll-padding-top: 4.5rem;
+      > .sg-drawer-header { margin-block-end: .375rem; }
+      > .sidebar-content { padding: 0 .375rem .375rem !important; }
+      > .form-group { width: 100%; max-width: none; }
+    }
+    form.well.sg-panel.sg-drawer:popover-open {
+      display: block !important;
+      text-align: start;
+      > .action-button { margin-block-start: .5rem; }
+    }
+    &.sg-keyboard :is(form.well.sg-panel,.bslib-sidebar-layout > .sidebar).sg-drawer:popover-open {
+      inset-block-end: var(--sg-keyboard-inset) !important;
+      max-height: calc(98dvh - var(--sg-keyboard-inset)) !important;
+    }
+  }
+}
+@media print {
+  .sg-panel-toggle,.sg-drawer-header { display: none !important; }
+  form.well.sg-panel { position: static !important; width: auto !important; height: auto !important; }
+}

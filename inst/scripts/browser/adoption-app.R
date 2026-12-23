@@ -53,6 +53,23 @@ ui <- function(request) {
       uiOutput("inserted")
     ))
   }
+  if (host %in% c("inline", "fr", "custom", "nested", "ar")) {
+    panel <- sidebarLayout(
+      sidebarPanel(filters()),
+      mainPanel(h3(textOutput("heading", inline = TRUE)), plotOutput("trend"))
+    )
+    language <- switch(host, fr = "fr-CA", ar = "ar", "en")
+    return(fluidPage(
+      lang = language,
+      if (host == "inline") glass_mobile(sidebar = "inline"),
+      titlePanel(switch(host, fr = "Météo", ar = "\u0627\u0644\u0647\u0648\u0627\u0621", "Air quality")),
+      switch(host,
+        nested = div(panel),
+        custom = fluidRow(column(4, wellPanel(filters())),
+                          column(8, textOutput("heading"), plotOutput("trend"))),
+        panel)
+    ))
+  }
   if (host %in% c("shiny", "bs3", "bs4")) {
     return(fluidPage(
       theme = if (host != "shiny") bs_theme(version = if (host == "bs3") 3 else 4),

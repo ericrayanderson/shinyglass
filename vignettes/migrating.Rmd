@@ -22,6 +22,20 @@ Run it as usual. The launcher accepts a UI function, so a bookmarked app can
 keep creating the page per request. Leave modules, IDs, render functions
 and update calls alone. There is no required observer, theme chooser or IDE.
 
+## What changes on a phone
+
+With an ordinary top-level `sidebarLayout()`, the results appear first
+and a Controls button opens the existing form in a sheet. Editing an input
+has the same effect as editing it on a desktop. Closing the sheet keeps
+your changes. If a sidebar contains instructions that should always be
+visible, include `shinyglass::glass_mobile(sidebar = "inline")` in the page.
+Nested layouts and browsers without popover support keep the inline form.
+
+A short navbar moves to the bottom on phones. More complex navigation
+with menus and custom links stays with its host. Use
+`shinyglass::glass_app(ui, server, mobile = FALSE)` if the app already
+provides its own mobile navigation and sidebars.
+
 ## When the framework owns the launch
 
 In a split app, return the decorated page at the end of `ui.R`.

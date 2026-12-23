@@ -98,7 +98,7 @@
     links = tabs;
     bar = doc.createElement("nav");
     bar.className = "sg-phone-nav";
-    bar.setAttribute("aria-label",list.getAttribute("aria-label") || "Pages");
+    bar.setAttribute("aria-label",list.getAttribute("aria-label") || copy("pages"));
     tabs.forEach((tab,i) => {
       const button = doc.createElement("button");
       button.type = "button";
@@ -150,4 +150,22 @@
     const direction = getComputedStyle(bar).direction === "rtl" ? -1 : 1;
     const i = links.findIndex(current);
     if (i >= 0) activate(i - Math.sign(dx)*direction);
+  }
+
+  function copy(key) {
+    const locale = (root.lang || navigator.language || "").split("-")[0].toLowerCase();
+    const terms = {
+      en:["Controls","Close","Sheet size","Sidebar","Pages"],
+      ar:["عناصر التحكم","إغلاق","حجم اللوحة","الشريط الجانبي","الصفحات"],
+      de:["Steuerung","Schließen","Größe","Seitenleiste","Seiten"],
+      es:["Controles","Cerrar","Tamaño","Barra lateral","Páginas"],
+      fr:["Réglages","Fermer","Taille","Barre latérale","Pages"],
+      it:["Controlli","Chiudi","Dimensioni","Barra laterale","Pagine"],
+      ja:["設定","閉じる","サイズ","サイドバー","ページ"],
+      ko:["설정","닫기","크기","사이드바","페이지"],
+      nl:["Bediening","Sluit","Grootte","Navigatiekolom","Pagina’s"],
+      pt:["Controles","Fechar","Tamanho","Barra lateral","Páginas"],
+      zh:["控制","关闭","大小","侧边栏","页面"]
+    };
+    return (terms[locale] || terms.en)[["controls","close","resize","sidebar","pages"].indexOf(key)];
   }

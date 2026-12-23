@@ -98,7 +98,7 @@
       bottom: var(--sg-keyboard-inset) !important;
       max-height: calc(96dvh - var(--sg-keyboard-inset)) !important;
     }
-    .bslib-sidebar-layout > .sidebar.sg-drawer:popover-open {
+    .bslib-sidebar-layout > .sidebar.sg-drawer:popover-open, form.well.sg-panel.sg-drawer:popover-open {
       position: fixed !important;
       inset: auto .5rem calc(.5rem + env(safe-area-inset-bottom,0px)) !important;
       width: auto !important;
@@ -116,18 +116,77 @@
       color: var(--sg-ink);
       overflow-y: auto !important;
       overscroll-behavior: contain;
-      &::backdrop { background: rgba(10,20,34,.28); }
+      &::backdrop { background: rgba(10,20,34,.18); }
       > .sidebar-content { height: auto; overflow: visible; }
-      > .sg-drawer-close {
-        display: block;
-        margin-inline-start: auto;
-        border-radius: 1.5rem;
-        min-height: 44px;
-        padding-inline: 1rem;
-        font-weight: 600;
-        background: var(--glass-accent);
-        color: var(--sg-on-accent,#fff);
-        border: 0;
+      translate: 0 var(--sg-pull,0);
+      &.sg-half {
+        max-height: 50vh !important;
+        max-height: 50dvh !important;
+      }
+      > .sg-drawer-header {
+        position: sticky;
+        top: -.65rem;
+        z-index: 2;
+        margin-inline: -.45rem;
+        padding: .65rem .5rem .15rem;
+        background: var(--sg-paper);
+        display: grid;
+        grid-template-columns: 44px minmax(0,1fr) 44px;
+        align-items: center;
+        touch-action: none;
+        user-select: none;
+        > span {
+          font-size: 1.08rem;
+          line-height: 1.2;
+          font-weight: 650;
+          text-align: center;
+          padding-inline: .375rem;
+          overflow-wrap: anywhere;
+        }
+        > button {
+          color: inherit;
+          appearance: none;
+          background: transparent;
+          padding: 0;
+          border: 0;
+          border-radius: 2rem;
+          min-height: 44px;
+        }
+        > .sg-grip {
+          position: absolute;
+          top: -.5rem;
+          left: calc(50% - 3rem);
+          width: 6rem;
+          cursor: ns-resize;
+          min-height: 28px;
+          &::before {
+            display: block;
+            content: "";
+            margin: auto;
+            width: 2.25rem;
+            height: .3125rem;
+            border-radius: 1rem;
+            background: color-mix(in srgb, currentColor 36%, transparent);
+          }
+        }
+        > .sg-drawer-close {
+          display: grid;
+          place-items: center;
+          width: 44px;
+          cursor: pointer;
+          background: var(--sg-track);
+          &::before, &::after {
+            content: "";
+            display: block;
+            grid-area: 1/1;
+            width: 1.25rem;
+            height: 2.25px;
+            border-radius: .5rem;
+            background: currentColor;
+            rotate: 45deg;
+          }
+          &::after { rotate: -45deg; }
+        }
       }
     }
   }
@@ -184,8 +243,7 @@
       .input-group-text { border: 0; padding: 0; color: inherit; background: transparent; }
     }
     .sg-phone-nav > button { max-width: 75vw; white-space: normal; overflow-wrap: anywhere; }
-    .sg-drawer > .sg-drawer-close { position: sticky; top: 0; z-index: 1; }
-    .sg-drawer .sidebar-title { margin-top: -2.625rem; padding-inline-end: 6rem; min-height: 44px; }
+    .sg-drawer .sidebar-title { margin-block-start: 0; }
     .sg-drawer .radio, .sg-drawer .checkbox { margin: 0; }
     .sg-drawer :is(.radio,.checkbox) label { display: flex; align-items: center; gap: .3rem; min-height: 44px; }
   }
