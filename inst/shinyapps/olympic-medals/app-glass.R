@@ -188,7 +188,7 @@ olympics_page <- fluidPage(
       ),
       div(
         class = "olympics-plot",
-        plotOutput(outputId = "graph", height = "auto", width = "100%")
+        uiOutput("plot_box")
       ),
       tags$br(),
       div(class = "table-responsive", reactableOutput("table")),
@@ -226,9 +226,13 @@ server <- function(input, output, session) {
       filter_medal_type(medal_type_v = input$medal_type) %>%
       medal_calc()
   })
+  country_count <- reactive({
+    n <- input$top
+    if (length(n) != 1 || !is.finite(n)) n <- 10L
+    as.integer(max(1L, min(n, length(unique(medals_summer$country_name)))))
+  })
   data_in <- reactive({
-    data_in_pre() %>%
-      filter_top(top_n = input$top)
+    filter_top(data_in_pre(), top_n = country_count())
   })
   data_in_pivot <- reactive({
     data_in_pre() %>%
@@ -238,21 +242,15 @@ server <- function(input, output, session) {
   output$table <- renderReactable({
     table_medal(data_in_pivot())
   })
-  hght <- reactive({
-    # Cap height so the chart stays scannable on phones
-    n <- input$top
-    if (is.null(n) || length(n) == 0 || is.na(n)) n <- 10
-    base <- 50 + 30 * max(1L, as.integer(n))
-    min(base, 900)
+  # Reserve the plot size before the PNG loads. This also keeps the table
+  # below the plot stationary when the plot redraws on a theme change.
+  output$plot_box <- renderUI({
+    height <- min(50 + 30 * country_count(), 900)
+    plotOutput("graph", width = "100%", height = paste0(height, "px"))
   })
-  output$graph <- renderPlot(
-    {
-      visualisation_medal(x = data_in(), input = input)
-    },
-    height = hght,
-    res = 96,
-    bg = "transparent"
-  )
+  output$graph <- renderPlot({
+    visualisation_medal(x = data_in(), input = input)
+  }, res = 96, bg = "transparent", alt = "Medals by country for the selected filters")
   output$downloadData <- downloadHandler(
     filename = function() {
       "data-olympic.csv"

@@ -17,6 +17,18 @@ def records(site, base):
         "what": "Theme designer",
         "text": "Profiles logo import export color accent palette materials type spacing code R Python",
     }
+    examples = json.loads((site / "community/examples.json").read_text(encoding="utf-8"))
+    for item in examples:
+        yield {
+            "dir": "Community",
+            "path": base + "/community/index.html",
+            "id": item["app"],
+            "title": "Community examples",
+            "previous_headings": "",
+            "what": html.escape(item["title"]),
+            "text": " ".join([item["profile"], item["color"], item["summary"],
+                              "dreamRs Shiny profile download R Python"]),
+        }
     apps = json.loads((site / "gallery/starters.json").read_text(encoding="utf-8"))
     for app in apps["apps"]:
         yield {

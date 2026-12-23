@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Community examples · shinyglass</title>
+  <meta name="description" content="See how three open source Shiny dashboards handle a change of theme. Download profiles for your own R or Python app.">
+  <link rel="stylesheet" href="../studio.css">
+  <link rel="stylesheet" href="community.css">
+  <script type="module" src="community.js"></script>
+</head>
+<body>
+  <a class="skip" href="#work">Skip to apps</a>
+  <header class="mast">
+    <a href="../index.html" class="brand"><span class="drop"></span>shinyglass</a>
+    <nav aria-label="Documentation">
+      <a href="../gallery/index.html">Gallery</a>
+      <a href="../designer/index.html">Designer</a>
+      <a href="../articles/migrating.html">Migration guide</a>
+      <a href="../reference/index.html">Reference</a>
+    </nav>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Community examples</h1>
+        <p>Three open source apps by <a href="https://github.com/dreamRs/shinyapps">dreamRs</a>, adapted by the shinyglass project. Try a profile in the designer or download it for your own app.</p>
+      </div>
+      <fieldset class="segmented">
+        <legend class="sr-only">Screenshot appearance</legend>
+        <label><input type="radio" name="mode" value="light" checked>Light</label>
+        <label><input type="radio" name="mode" value="dark">Dark</label>
+      </fieldset>
+    </div>
+    <noscript>Turn on JavaScript to browse the screenshots and profiles, or use the app sources below.</noscript>
+    <div id="status" role="status">Loading examples…</div>
+    <div id="work" tabindex="-1"></div>
+    <section id="using">
+      <div>
+        <h2>Use a profile</h2>
+        <p>Save the JSON next to your app. Use the filename you downloaded in the launch call. Each profile contains appearance settings only.</p>
+        <p>To share a profile or suggest an example, see the <a href="https://github.com/ericrayanderson/shinyglass/blob/main/.github/CONTRIBUTING.md#community-examples">contribution guide</a>.</p>
+      </div>
+      <div class="code">
+        <div class="bar">
+          <fieldset class="segmented">
+            <legend class="sr-only">Language</legend>
+            <label><input type="radio" name="language" value="r" checked>R</label>
+            <label><input type="radio" name="language" value="python">Python</label>
+          </fieldset>
+          <label for="profile">File</label>
+          <select id="profile"></select>
+          <button type="button" id="copy">Copy</button>
+        </div>
+        <pre><code id="example"></code></pre>
+      </div>
+    </section>
+    <template id="item">
+      <article>
+        <div class="screens">
+          <a class="desktop"><img width="1280" height="854" alt=""></a>
+          <a class="phone"><img width="390" height="844" alt=""></a>
+        </div>
+        <div class="description">
+          <div class="swatch"><span></span> <strong></strong></div>
+          <h2></h2>
+          <p class="summary"></p>
+          <div class="actions">
+            <a class="action primary customize" href="../designer/index.html">Customize</a>
+            <a class="action save" href="#using" download>Get profile</a>
+          </div>
+          <p class="source"><a class="adapted">Adapted code</a> <span aria-hidden="true">·</span> <a class="original">Original app</a></p>
+        </div>
+      </article>
+    </template>
+  </main>
+  <footer>
+    <p>App sources are available under <a href="https://github.com/dreamRs/shinyapps/blob/master/LICENSE">GPL version 3</a>. The presets are examples from shinyglass.</p>
+    <a href="https://github.com/ericrayanderson/shinyglass/tree/main/inst/shinyapps">Run these apps locally</a>
+  </footer>
+  <div class="status" id="feedback" role="status"></div>
+</body>
+</html>

@@ -1,4 +1,4 @@
-# The original ui.R and server.R stay unchanged.
+# Load the local adaptation. The theme only changes the final app call.
 library(shiny)
 source("global.R", local = TRUE)
 ui <- source("ui.R", local = TRUE)$value

@@ -21,6 +21,8 @@ home:
         text: |
           [Gallery](gallery/index.html)
 
+          [Community examples](community/index.html)
+
           [Migration guide](articles/migrating.html)
 
           [Browser checks](quality/index.html)
@@ -48,6 +50,8 @@ navbar:
       menu:
         - text: Run a starter app
           href: articles/starters.html
+        - text: Community examples
+          href: community/index.html
         - text: Designing a glass interface
           href: articles/interface.html
         - text: Accessibility and verification

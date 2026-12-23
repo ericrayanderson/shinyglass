@@ -78,3 +78,31 @@ controls and keyboard access. To preview the site with search, run
 `python tools/studio.py --site docs && python tools/site_search.py`
 and `python -m http.server --bind 127.0.0.1 --directory docs` at the project
 root. The quality page is published independently by the visual QA job.
+
+## Community examples
+
+To suggest an example, open an issue with a public source link, the
+license, a short description of the app and the smallest change that
+applies the theme. To share just a profile, export it in the designer
+and paste the JSON in a code block. Use sample data you can publish.
+Leave private links, credentials and personal information out of all
+examples. Credit the authors and identify any changes to their work.
+
+The first examples are adaptations of the GPL-3 apps in
+[inst/shinyapps](../inst/shinyapps). To update them, install the R
+dependencies listed in the corresponding `inst/examples/dreamrs-*.R`
+files. The capture script runs three apps with their actual data and
+checks the outputs, controls and screenshots. Run from the repository root.
+
+```sh
+npm ci --prefix inst/scripts/browser
+(cd inst/scripts/browser && npx playwright install chromium)
+Rscript inst/scripts/capture-dreamrs-screenshots.R
+```
+
+The results go to `pkgdown/assets/community/images`. Keep
+`examples.json`, the profiles under `presets` and the assertions in
+`inst/scripts/browser/community.spec.js` in sync. Compare each image
+with the running app. Keep all controls visible and use the original
+app configuration apart from the documented profile. The GitHub
+dashboard requires a live service and stays out of the captures.

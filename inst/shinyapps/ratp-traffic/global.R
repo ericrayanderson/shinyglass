@@ -4,6 +4,7 @@
 # Title : RATP validations - Global
 #    By : Philippine
 #  Date : 2018-08-07
+#  Adapted by shinyglass on 2026-12-23 for current sf and station-level totals.
 #    
 #  ------------------------------------------------------------------------
 
@@ -43,11 +44,25 @@ profil_horaire_ligne <- readRDS("datas/profil_horaire_ligne.rds")
 profil_horaire_global <- readRDS("datas/profil_horaire_global.rds")
 plan_metro <- readRDS("datas/plan_metro.rds")
 metrolines <- c("1","2","3","3bis","4","5","6","7","7bis","8","9","10","11","12","13","14")
-validation_ligne <- inner_join(
-  x = lignes_metro %>% select(-NOM_ARRET),
-  y = validation,
-  by = "ID_ARRET"
-)
+# Upgrade the old sf metadata from its recorded EPSG code without
+# transforming or rewriting the original geographic data.
+crs <- unclass(attr(plan_metro$geometry, "crs"))
+if (!is.null(crs$epsg) && is.null(crs$wkt)) {
+  attr(plan_metro$geometry, "crs") <- sf::st_crs(crs$epsg)
+}
+
+# There is one daily observation per station. At a transfer station there
+# can be multiple entries in the list of lines. Keep one pin per station.
+station_locations <- NVALDTOT_STAT_CATJOUR_LIGNE %>%
+  group_by(ID_ARRET) %>%
+  summarise(
+    stop_lat = first(stop_lat), stop_lon = first(stop_lon),
+    routes = paste(unique(sub("b$", " bis", LIGNE)), collapse = ", "),
+    fill = if (n_distinct(LIGNE) > 1) "#007763" else first(Code_hexa),
+    .groups = "drop"
+  )
+stopifnot(!anyDuplicated(station_locations$ID_ARRET),
+          all(validation$ID_ARRET %in% station_locations$ID_ARRET))
 
 couleur_ligne <- data.frame(
   LIGNE = c("1", "2", "3", "3b", "4", "5", "6", "7", "7b", "8", "9", "10", "11", "12", "13", "14"), 
@@ -56,9 +71,3 @@ couleur_ligne <- data.frame(
   stringsAsFactors = FALSE
 )
 couleur_ligne$LIGNE <- ordered(x = couleur_ligne$LIGNE, couleur_ligne$LIGNE)
-
-pal <- colorFactor(
-  levels = levels(couleur_ligne$LIGNE),
-  palette = couleur_ligne$code_hexa
-)
-

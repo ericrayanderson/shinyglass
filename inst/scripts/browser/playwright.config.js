@@ -29,6 +29,14 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
+    if (process.env.RUN_COMMUNITY) {
+      const cases=require('../../../pkgdown/assets/community/examples.json');
+      cases.forEach((item,index)=>{
+        const port=4230+index;
+        servers.push({command:'Rscript community-app.R '+(index+1)+' '+port,
+          url:'http://127.0.0.1:'+port,timeout:140000});
+      });
+    }
     if (process.env.RUN_DOCS) servers.push({
       command:'python ../../../tools/studio.py && python -m http.server 4199 --bind 127.0.0.1 --directory ../../../pkgdown/assets',
       url:'http://127.0.0.1:4199/gallery/',timeout:30000,stdout:'ignore',stderr:'ignore'

@@ -1,0 +1,43 @@
+:root { --width:1310px }
+.intro,.bar,.swatch,.actions { display:flex; align-items:center; flex-wrap:wrap; gap:.7rem }
+.intro { justify-content:space-between; align-items:flex-end; margin-bottom:clamp(16px,3vw,42px) }
+h1 { font-size:clamp(2.3rem,4.7vw,4.1rem); letter-spacing:-.058em; line-height:1.07 }
+.intro p { max-width:60ch; font-size:clamp(1rem,1.6vw,1.17rem); margin-top:1rem }
+.intro p,.summary,#using p { color:var(--muted) }
+article,#using { display:grid; gap:clamp(24px,5.2vw,78px); padding-block:clamp(30px,4vw,56px); border-top:1px solid var(--hair) }
+article { grid-template-columns:minmax(0,1fr) minmax(318px,33%); align-items:center }
+h2 { font-size:clamp(1.85rem,3vw,2.6rem); line-height:1.13; letter-spacing:-.045em }
+.summary,#using p { margin-top:.9rem; max-width:50ch; font-size:1.06rem }
+.swatch { font-size:.84rem; font-weight:600; margin-bottom:.75rem; gap:.45rem; color:var(--muted) }
+.swatch span { width:1rem; height:1rem; border-radius:50%; box-shadow:0 0 0 1px var(--hair) }
+.actions { margin-top:1.45rem }
+.source { margin-top:1rem; font-size:.92rem }
+.source span { padding:0 .3rem }
+.screens {
+  display:grid; grid-template-columns:minmax(0,1fr) 23%; gap:2.5%; align-items:center;
+  padding:clamp(12px,2.7vw,34px); border-radius:var(--radius);
+  background:color-mix(in srgb,var(--tint) 10%,var(--paper));
+}
+.screens a { border-radius:12px; cursor:zoom-in }
+.screens .phone { border-radius:12% / 5.5% }
+.screens img { width:100%; height:auto; display:block; border-radius:inherit; box-shadow:0 8px 22px #0a11271a,0 0 0 1px var(--hair) }
+#using { grid-template-columns:minmax(0,1fr) minmax(0,1.42fr); grid-gap:clamp(20px,3vw,40px) }
+.code { min-width:0; align-self:start }
+.bar { gap:10px; margin-bottom:1rem }
+.bar select { font-size:.95rem; width:auto; max-width:100% }
+#copy { margin-inline-start:auto }
+.bar label[for] { font-size:.94rem }
+pre { white-space:pre-wrap; font-size:.945rem; border-radius:1rem; background:var(--paper); padding:1.1rem; overflow-wrap:anywhere }
+@media(max-width:890px) {
+  article,#using { grid-template-columns:minmax(0,1fr) }
+  .summary,#using p { max-width:64ch }
+}
+@media(max-width:550px) {
+  .screens { grid-template-columns:minmax(0,1fr) 27%; padding:11px; border-radius:18px }
+  .screens a { border-radius:6px }
+  .actions { gap:.5rem }
+  .action { padding-inline:14px }
+  .bar fieldset { flex-basis:100% }
+  .bar fieldset label { flex:1 }
+  .bar select { max-width:54% }
+}

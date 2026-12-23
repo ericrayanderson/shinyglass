@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "settings": {
+    "primary": "#007763",
+    "intensity": 0.68,
+    "mobile": true,
+    "minimize_tabs": false
+  }
+}
