@@ -92,7 +92,7 @@ glass_map_options <- function(engine = c("leaflet", "mapgl"), preset = NULL, inp
        text_color = pal$ink, border_radius = 14, padding = 12)
 }
 
-.glass_paper <- function(pal) if (pal$preset == "dark") "#1B1E24" else "#FFFFFF"
+.glass_paper <- function(pal) .sg_token_packs[[pal$preset]][["--glass-plot-panel"]]
 
 #' @rdname glass_map_options
 #' @export

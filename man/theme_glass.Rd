@@ -22,15 +22,21 @@ theme_glass(
 
 \item{surface}{\code{"clear"} or \code{"opaque"}. See \code{\link[=glass_plot_colors]{glass_plot_colors()}}.}
 
-\item{...}{Additional \code{\link[ggplot2:theme]{ggplot2::theme()}} arguments.}
+\item{...}{Additional \code{\link[ggplot2:theme]{ggplot2::theme()}} arguments, applied last.}
 }
 \value{
 A ggplot2 theme object.
 }
 \description{
 Transparent panel and plot backgrounds so the page wallpaper shows through
-glass cards. Use \code{surface = "opaque"} for a near-solid panel when dense
+glass cards. Use \code{surface = "opaque"} for a solid panel when dense
 charts must stay readable. Requires ggplot2 (a Suggests dependency).
+}
+\details{
+With ggplot2 4.0 or later, default points and lines follow
+the appearance. Earlier versions need an explicit color on the layer,
+such as \code{geom_point(colour = glass_plot_colors("dark")$ink)}.
+The theme preserves explicit colors and the session's defaults.
 }
 \examples{
 if (requireNamespace("ggplot2", quietly = TRUE)) {

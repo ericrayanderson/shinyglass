@@ -1,13 +1,13 @@
 #' Ink and grid colors for the current glass appearance
 #'
 #' Returns the ink, grid, fill, and paper colors for a light or dark glass
-#' page. Pass `surface = "opaque"` when a chart must sit on a near-solid panel.
+#' page. Pass `surface = "opaque"` when a chart must sit on a solid panel.
 #'
 #' @param preset `"light"` or `"dark"`. When `NULL`, uses
 #'   [glass_resolved_preset()] on `input`.
 #' @param input Optional Shiny `input` (used when `preset` is `NULL`).
 #' @param surface `"clear"` (transparent paper, default) or `"opaque"`
-#'   (~94% panel fill). Pair `"opaque"` with [glass_theme()]
+#'   (solid paper). Pair `"opaque"` with [glass_theme()]
 #'   `plot_surface = "opaque"` when the host CSS is not enough (for example
 #'   exported ggplot images).
 #'
@@ -45,12 +45,7 @@ glass_plot_colors <- function(preset = NULL, input = NULL,
     )
   }
   if (identical(surface, "opaque")) {
-    # ggplot2 accepts #RRGGBBAA; plotly/gt accept CSS rgba().
-    pal$paper <- if (identical(preset, "dark")) {
-      "rgba(28,28,30,0.94)"
-    } else {
-      "rgba(245,245,247,0.94)"
-    }
+    pal$paper <- .glass_paper(pal)
   }
   pal
 }
@@ -58,7 +53,7 @@ glass_plot_colors <- function(preset = NULL, input = NULL,
 #' ggplot2 theme that follows glass light/dark ink
 #'
 #' Transparent panel and plot backgrounds so the page wallpaper shows through
-#' glass cards. Use `surface = "opaque"` for a near-solid panel when dense
+#' glass cards. Use `surface = "opaque"` for a solid panel when dense
 #' charts must stay readable. Requires ggplot2 (a Suggests dependency).
 #'
 #' @param preset `"light"` or `"dark"`. When `NULL`, uses
@@ -66,7 +61,11 @@ glass_plot_colors <- function(preset = NULL, input = NULL,
 #' @param base_size Base font size passed to [ggplot2::theme_minimal()].
 #' @param input Optional Shiny `input`.
 #' @param surface `"clear"` or `"opaque"`. See [glass_plot_colors()].
-#' @param ... Additional [ggplot2::theme()] arguments.
+#' @param ... Additional [ggplot2::theme()] arguments, applied last.
+#' @details With ggplot2 4.0 or later, default points and lines follow
+#'   the appearance. Earlier versions need an explicit color on the layer,
+#'   such as `geom_point(colour = glass_plot_colors("dark")$ink)`.
+#'   The theme preserves explicit colors and the session's defaults.
 #'
 #' @return A ggplot2 theme object.
 #' @seealso [glass_plot_colors()], [plotly_glass()], [gt_theme_glass()]
@@ -85,17 +84,17 @@ theme_glass <- function(preset = NULL, base_size = 13, input = NULL,
     stop('Install ggplot2 to use theme_glass(): install.packages("ggplot2")', call. = FALSE)
   }
   pal <- glass_plot_colors(preset, input, surface = surface)
-  # grid does not accept CSS rgba(); use an #RRGGBBAA color.
-  grid_col <- grDevices::adjustcolor(pal$ink, alpha.f = 0.12)
-  paper_fill <- if (identical(pal$surface, "opaque")) {
-    grDevices::adjustcolor(
-      if (identical(pal$preset, "dark")) "#1c1c1e" else "#f5f5f7",
-      alpha.f = 0.94
-    )
-  } else {
-    NA
+  grid_col <- grDevices::adjustcolor(pal$ink, alpha.f = if (pal$preset == "dark") 0.12 else 0.10)
+  paper_fill <- if (pal$surface == "opaque") pal$paper else NA
+  # Since ggplot2 4.0, unstyled marks inherit ink from the theme. Older
+  # versions use their geom defaults. Never change session-wide defaults.
+  base <- list(base_size = base_size)
+  if ("ink" %in% names(formals(ggplot2::theme_minimal))) {
+    base$ink <- pal$ink
+    base$paper <- .glass_paper(pal)
+    base$accent <- pal$fill
   }
-  ggplot2::theme_minimal(base_size = base_size) +
+  do.call(ggplot2::theme_minimal, base) +
     ggplot2::theme(
       panel.background = ggplot2::element_rect(fill = paper_fill, color = NA),
       plot.background = ggplot2::element_rect(fill = paper_fill, color = NA),
@@ -109,9 +108,9 @@ theme_glass <- function(preset = NULL, base_size = 13, input = NULL,
       plot.title = ggplot2::element_text(color = pal$ink, face = "bold"),
       plot.subtitle = ggplot2::element_text(color = pal$ink),
       legend.text = ggplot2::element_text(color = pal$ink),
-      legend.title = ggplot2::element_text(color = pal$ink),
-      ...
-    )
+      legend.title = ggplot2::element_text(color = pal$ink)
+    ) +
+    ggplot2::theme(...)
 }
 
 #' plotly layout that matches glass chrome
@@ -175,7 +174,8 @@ plotly_glass <- function(p = NULL, preset = NULL, input = NULL,
 #'
 #' @param inputId The `input` slot that will be used to access the value.
 #' @param label Display label (or `NULL` for none).
-#' @param selected `"clear"` or `"opaque"`.
+#' @param selected `"opaque"` (default) or `"clear"`. Match the initial
+#'   `plot_surface` setting in your app.
 #' @param width The width of the input (e.g. `"100%"`).
 #'
 #' @return A [shiny::selectInput()] tag marked for client bindings.
@@ -187,7 +187,7 @@ plotly_glass <- function(p = NULL, preset = NULL, input = NULL,
 glass_plot_surface_input <- function(
     inputId = "plot_surface",
     label = "Plot / table surface",
-    selected = c("clear", "opaque"),
+    selected = c("opaque", "clear"),
     width = NULL) {
   selected <- match.arg(selected)
   .glass_assert_input_id(inputId)

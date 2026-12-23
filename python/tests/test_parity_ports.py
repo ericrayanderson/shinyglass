@@ -94,6 +94,7 @@ def test_intensity_slider_rejects_bad_range(kwargs):
 
 
 def test_plot_surface_input_marks_select():
+    assert str(glass_plot_surface_input()) == str(glass_plot_surface_input(selected="opaque"))
     html = str(glass_plot_surface_input(selected="opaque"))
     assert 'id="plot_surface"' in html
     assert 'data-glass-plot-surface-input="plot_surface"' in html
@@ -128,7 +129,7 @@ def test_plot_colors_match_r():
         "paper": "rgba(0,0,0,0)",
         "surface": "clear",
     }
-    assert glass_plot_colors("dark", surface="opaque")["paper"] == "rgba(28,28,30,0.94)"
+    assert glass_plot_colors("dark", surface="opaque")["paper"] == "#1C1C1E"
     assert glass_plot_colors(input={"glass_resolved_preset": "dark"})["ink"] == "#f5f5f7"
     with pytest.raises(ValueError):
         glass_plot_colors("auto")
@@ -159,3 +160,13 @@ def test_observers_reject_empty_id():
     with pytest.raises(ValueError):
         observe_glass_plot_surface({}, _Session(), id="")
     assert callable(observe_glass)
+
+
+def test_opaque_chart_paper_matches_host_tokens():
+    from shinyglass import glass_plot_colors, glass_token_pack
+
+    for mode in ("light", "dark"):
+        paper = glass_plot_colors(mode, surface="opaque")["paper"]
+        assert len(paper) == 7 and paper.startswith("#")
+        assert paper == glass_token_pack(mode)["--glass-plot-panel"]
+        assert glass_plot_colors(mode, surface="clear")["paper"] == "rgba(0,0,0,0)"

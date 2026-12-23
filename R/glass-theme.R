@@ -28,7 +28,7 @@
 #'   older apps stay clearer than the midpoint. Prefer `intensity`.
 #' @param plot_surface `"clear"` (classic design) keeps plot/table hosts translucent
 #'   so wallpaper shows through. `"opaque"` (default) densifies `.shiny-plot-output`,
-#'   plotly, gt, and DT hosts (~94% panel fill, readable ink) while leaving
+#'   plotly, gt, and DT hosts (solid panel fill, readable ink) while leaving
 #'   nav and controls on Liquid Glass. Also available as the CSS class
 #'   `.glass-plot-surface-opaque` on a host or ancestor.
 #' @param intensity Liquid Glass intensity from `0` (Ultra Clear) to `1`

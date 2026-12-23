@@ -4111,17 +4111,16 @@ body .Reactable {
 // Opaque / regular plot + table panels
 //
 // HIG: Liquid Glass on nav/controls; denser material for charts and tables.
-// Default remains clear (wallpaper show-through). Opt in with
-// glass_theme(plot_surface = "opaque"), update_glass_theme(plot_surface =),
-// or the .glass-plot-surface-opaque helper on a host / ancestor.
+// Adaptive pages use opaque panels by default. Generate the chart paper
+// colors for R and Python from the same two CSS tokens as the browser.
 // ---------------------------------------------------------------------------
 
 :root {
-  --glass-plot-panel: color-mix(in srgb, var(--glass-body-bg) 94%, var(--glass-menu-bg));
+  --glass-plot-panel: #FFFFFF;
 }
 
 :root[data-glass-preset="dark"] {
-  --glass-plot-panel: color-mix(in srgb, var(--glass-body-bg) 92%, #1c1c1e);
+  --glass-plot-panel: #1C1C1E;
 }
 
 @mixin glass-plot-panel-opaque {
