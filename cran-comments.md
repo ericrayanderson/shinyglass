@@ -18,7 +18,7 @@ and minimum dependency versions.
 0 errors, 0 warnings and 2 local notes.
 
 * The incoming check reports seven updates in the preceding six months.
-  The last CRAN version was published on 1 November 2026. This submission
+  The last CRAN version was published on 2 November 2026. This submission
   groups the new interface, compatibility changes and documentation into
   one major update.
 * R could not verify the current time using its external clock services.
