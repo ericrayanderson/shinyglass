@@ -76,7 +76,7 @@ function App() {
         }),
         h("output", { id: "bins-value", htmlFor: "bins" }, String(bins))
       ),
-      h(GlassMuted, { id: "caption" }, caption || "Waiting for the server…"),
+      h(GlassMuted, { id: "caption-text" }, caption || "Waiting for the server…"),
       h(GlassIntensitySlider, {
         id: "glass-intensity",
         value: theme.intensity,
@@ -124,7 +124,7 @@ function App() {
         },
         showExtra ? "Hide dynamic region" : "Show dynamic region"
       ),
-      showExtra ? h(GlassMuted, { id: "extra" }, extra || "Asking the server…") : null,
+      showExtra ? h(GlassMuted, { id: "extra-text" }, extra || "Asking the server…") : null,
       h(
         GlassMuted,
         { id: "preset-readout" },

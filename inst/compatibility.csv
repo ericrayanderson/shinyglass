@@ -1,0 +1,23 @@
+Host,Version,Path,Exercise
+shiny,1.16.1,glass_app,fluidPage and navbarPage with dynamic inputs
+bslib,0.12.0,glass_app,Navigation and sidebar layouts with live theme changes
+shinydashboard,0.7.3,Automatic overlay,Native sidebar and modal
+shinydashboardPlus,2.0.6,Automatic overlay,Native sidebar and modal
+bs4Dash,2.3.5,Automatic overlay,Sidebar and host dark mode
+shinyWidgets,0.9.2,Existing UI,Picker and drop menu
+shinyjs,2.1.1,Existing UI,Hide and show controls
+shinyFeedback,0.4.0,Existing UI,Add and remove a validation description
+shinycssloaders,1.1.0,Existing UI,Plot redraw inside spinner
+shinybusy,0.4.0,Existing UI,Cancel or finish a modal task
+waiter,0.2.5.1,Existing UI,Blocking overlay and dismissal
+shinychat,0.5.1,Page or embedded,Streaming and history
+querychat,0.4.2,glass_app,Local DuckDB filters and table updates
+teal,1.2.1,glass_app,Switch datasets with an active filter
+golem,1.0.1,glass_app,Launch options and reactive selection
+rhino,1.12.0,glass on the page,Box module and namespaced inputs
+shinyreact,0.1.0,glass_page_react,Dynamic outputs and open shadow root
+DT,0.34.0,Existing UI,Filter a table under Bootstrap 5
+reactable,0.4.5,Existing UI,Render an interactive table
+plotly,4.10.4,Existing UI,Chart and toolbar
+leaflet,2.2.3,Existing UI,Map controls
+echarts4r,0.6.0,Existing UI,Canvas host

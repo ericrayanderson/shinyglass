@@ -431,3 +431,11 @@ body .controls-pane {
     background: color-mix(in srgb, #000 65%, transparent) !important;
   }
 }
+
+// shinyFeedback provides inline status colors intended for white pages.
+// Keep the hue on the status mark and border, with legible text in both modes.
+.shiny-input-container.has-feedback {
+  > .control-label, > [id$="-text"] p { color: var(--sg-ink) !important; }
+  > [id$="-text"] p { font-size: .875em; margin-block: .35rem 0; }
+  > .form-control-feedback { pointer-events: none; }
+}

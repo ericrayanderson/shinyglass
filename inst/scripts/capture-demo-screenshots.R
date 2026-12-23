@@ -169,7 +169,7 @@ disable_content_tint <- function(session) {
   ")
 }
 
-wait_for_button <- function(session, id, timeout = 20) {
+wait_for_control <- function(session, id, timeout = 20) {
   js <- sprintf("
     new Promise((resolve) => {
       const deadline = Date.now() + %d;
@@ -196,22 +196,6 @@ wait_for_button <- function(session, id, timeout = 20) {
   isTRUE(out$result$value)
 }
 
-click_button <- function(session, id) {
-  session$Runtime$evaluate(expression = sprintf("
-    (function() {
-      const el = document.getElementById('%s');
-      if (el) {
-        el.click();
-        return true;
-      }
-      if (window.Shiny && window.Shiny.setInputValue) {
-        window.Shiny.setInputValue('%s', Date.now(), { priority: 'event' });
-        return true;
-      }
-      return false;
-    })();
-  ", id, id), returnByValue = TRUE)
-}
 
 capture_app <- function(
     app_path,
@@ -366,15 +350,12 @@ capture_app(
 )
 
 prep_querychat <- function(session) {
-  if (!wait_for_button(session, "filter_setosa", timeout = 25)) {
-    warning("Timed out waiting for #filter_setosa during screenshot prep.", call. = FALSE)
-    return(invisible(NULL))
+  if (!wait_for_control(session, "species", timeout = 25)) {
+    stop("Timed out waiting for the species filter.", call. = FALSE)
   }
-  clicked <- click_button(session, "filter_setosa")
-  if (!isTRUE(clicked$result$value)) {
-    warning("Could not click #filter_setosa during screenshot prep.", call. = FALSE)
-  }
-  Sys.sleep(2)
+  session$Runtime$evaluate(expression = "
+    document.getElementById('species').selectize.setValue('setosa');
+  ")
 }
 
 capture_app(

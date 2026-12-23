@@ -137,6 +137,9 @@
             if (target.matches(widgets) || target.closest(widgets)) needsWidgetGlass = true;
             return;
           }
+          if (target.nodeType === 1 && (feedbackLinks.has(target) || target.classList.contains("has-feedback"))) {
+            updateFeedback(target);
+          }
           // Inspect only changed subtrees, not the entire mutation target.
           Array.prototype.forEach.call(mutation.addedNodes, function (node) {
             if (contains(node, media)) {
