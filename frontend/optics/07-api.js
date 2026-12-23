@@ -6,6 +6,7 @@
     ["glassMorph", "glassPress", "glassNavMorph", "glassMinimizeTabs",
       "glassAmbientMotion", "glassPointerSpecular"].forEach(function (k) { r[k] = v; });
     if (!on) {
+      stopTransitions();
       clearPointerLit();
       if (document.body) document.body.classList.remove("glass-nav-compact", "glass-nav-expanded", "glass-tabs-min");
     }
@@ -33,6 +34,7 @@
   window.addEventListener("shinyglass:preferences", scheduleIos27Motion);
   document.addEventListener("visibilitychange", scheduleIos27Motion);
   api.setMotion = setMotion;
+  api._transition = transition;
   api.setStyle = setStyle;
   api._pointerSpecularEnabled = pointerSpecularEnabled;
   api.supportsRefraction = supportsDisplacementBackdrop;

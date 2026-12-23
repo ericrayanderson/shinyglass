@@ -1,0 +1,65 @@
+  // Use the top layer to escape transformed and clipped layout containers.
+  // The sidebar stays a child of bslib's layout, including during rotation.
+  function release(restore) {
+    if (!drawer) return;
+    const {aside, toggle, button, original} = drawer;
+    drawer = null;
+    if (aside.matches(":popover-open")) aside.hidePopover();
+    button.remove();
+    for (const [name,value] of Object.entries(original)) {
+      if (value == null) aside.removeAttribute(name);
+      else aside.setAttribute(name,value);
+    }
+    aside.classList.remove("sg-drawer");
+    if (restore && toggle.isConnected) toggle.focus({preventScroll:true});
+  }
+  function close(restore = true) {
+    if (!drawer) return;
+    const {aside,toggle} = drawer;
+    if (!aside.parentElement.classList.contains("sidebar-collapsed")) toggle.click();
+    release(restore);
+  }
+  function sheet(aside) {
+    if (!phone.matches || options.sidebar !== "sheet" || !aside.showPopover ||
+        aside.hidden || aside.hasAttribute("popover") || !aside.getClientRects().length ||
+        !aside.parentElement.matches('.bslib-sidebar-layout[data-collapsible-mobile="true"]:not(.sidebar-collapsed)')) return;
+    const toggle = aside.parentElement.querySelector(":scope > .collapse-toggle");
+    if (!toggle || !toggle.getClientRects().length) return;
+    if (drawer) close();
+    const original = {};
+    for (const name of ["popover","role","aria-label"]) original[name] = aside.getAttribute(name);
+    const button = doc.createElement("button");
+    button.type = "button";
+    button.className = "sg-drawer-close";
+    button.textContent = "Done";
+    button.addEventListener("click",() => close());
+    const label = aside.querySelector(".sidebar-title");
+    aside.setAttribute("popover","manual");
+    // Treat the sheet as non-modal. Tab can move to the controls outside
+    // it, in which case the sheet closes without changing the new focus.
+    aside.setAttribute("role","dialog");
+    if (!original["aria-label"]) aside.setAttribute("aria-label",label ? label.textContent : "Sidebar");
+    aside.classList.add("sg-drawer");
+    aside.prepend(button);
+    drawer = {aside,toggle,button,original};
+    try { aside.showPopover(); } catch (_) { release(false); return; }
+    button.focus({preventScroll:true});
+    if (api()._transition) api()._transition(aside,[{translate:"0 16%"},{translate:"0 0"}],310);
+  }
+  function sidebarEvent(e) {
+    const aside = e.target;
+    if (!aside.matches(".sidebar")) return;
+    if (e.detail.open) sheet(aside);
+    else if (drawer && drawer.aside === aside) release(true);
+  }
+  function dismiss(e) {
+    if (!drawer || e.defaultPrevented) return;
+    if (e.type === "keydown") {
+      if (e.key !== "Escape" || e.target.closest(".selectize-control.dropdown-active,.dropdown.show,.modal.show,dialog[open]")) return;
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (!drawer.aside.contains(e.target) && !drawer.toggle.contains(e.target) &&
+        !e.target.closest(".dropdown-menu,.selectize-dropdown,.datepicker,.popover,.modal,dialog")) close(false);
+  }

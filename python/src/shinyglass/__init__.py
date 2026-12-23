@@ -83,7 +83,12 @@ from .optics import (
     glass_lens,
 )
 
+from .mobile import (
+    glass_mobile,
+)
+
 __all__ = [
+    "glass_mobile",
     "glass_lens",
     "glass_surface",
     "glass_toolbar",

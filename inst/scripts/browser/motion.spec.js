@@ -85,3 +85,43 @@ test('desktop navbar shrinks to a pill on scroll down', async ({ page }) => {
   const w = await page.evaluate(() => document.getElementById('bar').getBoundingClientRect().width);
   expect(w).toBeLessThan(1280 - 100);
 });
+
+test('interruptible springs cancel only their own work, including during a setting change', async ({page}) => {
+  await boot(page);
+  const state = await page.evaluate(() => {
+    const target = document.querySelector('#card');
+    const host = target.animate([{outlineWidth:'0px'},{outlineWidth:'1px'}],10000);
+    const play = () => shinyglass._transition(target, [{opacity:.8},{opacity:1}],8000);
+    play();
+    const first = target.getAnimations().find(v => v !== host);
+    play();
+    const second = target.getAnimations().find(v => v !== host);
+    const interrupted = first.playState;
+    shinyglass.setMotion(false);
+    const reduced = second.playState;
+    play();
+    return [interrupted,reduced,target.getAnimations().length,host.playState];
+  });
+  expect(state).toEqual(['idle','idle',1,'running']);
+});
+
+test('throttled adaptive rendering never overrides an explicit choice', async ({page}) => {
+  await boot(page);
+  const states = await page.evaluate(() => {
+    shinyglass.configure({design:'adaptive',performance:'auto'});
+    const root = document.documentElement;
+    const original = window.requestAnimationFrame;
+    const frames = [];
+    window.requestAnimationFrame = fn => {frames.push(fn);return frames.length;};
+    window.dispatchEvent(new Event('pointerdown'));
+    for (let n=0; n<24; n++) {
+      const batch = frames.splice(0);
+      for (const callback of batch) callback(1000+n*60);
+    }
+    window.requestAnimationFrame = original;
+    const limited = [root.dataset.sgLight, root.dataset.sgMotionLimited];
+    shinyglass.configure({performance:'full'});
+    return [...limited,root.dataset.sgLight,root.dataset.sgMotionLimited];
+  });
+  expect(states).toEqual(['true','true','false','false']);
+});

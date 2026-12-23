@@ -1,0 +1,113 @@
+// Loaded only by glass_mobile(). Keep Bootstrap's tab instances, sidebar
+// inputs, form controls and focus state in their original locations.
+(function () {
+  "use strict";
+  if (window.__shinyglassMobile) return;
+  window.__shinyglassMobile = true;
+  const doc = document;
+  const root = doc.documentElement;
+  const phone = matchMedia("(max-width: 767.98px)");
+  const selector = "nav.navbar .navbar-nav,.sg-stack .nav-tabs";
+  const api = () => window.shinyglass || {};
+  let options, source, links = [], bar, pending, toolbar, heading;
+  let swipe, drawer;
+  const safe = el => !(el.hidden || el.matches(".disabled,.d-none,.hidden,[aria-disabled='true']") ||
+    el.style.display === "none");
+  function current(el) {
+    return el.matches(".active,[aria-selected='true']") || el.parentElement.matches(".active");
+  }
+  function sync() {
+    if (!bar) return;
+    links.forEach((el,i) => {
+      const button = bar.children[i];
+      const selected = current(el);
+      if (selected) button.setAttribute("aria-current","page");
+      else button.removeAttribute("aria-current");
+      if (selected && phone.matches) {
+        const x = button.offsetLeft - (bar.clientWidth - button.offsetWidth)/2;
+        bar.scrollLeft = x;
+      }
+    });
+  }
+  function activate(i) {
+    const link = links[i];
+    if (!link || !link.isConnected || !phone.matches) return;
+    link.click();
+    requestAnimationFrame(sync);
+  }
+  function resetBar() {
+    if (bar) bar.remove();
+    bar = null;
+    if (source) {
+      source.classList.remove("sg-nav-source");
+      const host = source.closest(".navbar");
+      if (host) host.classList.remove("sg-nav-host");
+    }
+    links = [];
+    source = null;
+    root.classList.remove("sg-bottom-nav");
+    root.style.removeProperty("--sg-nav-height");
+  }
+  function navigation() {
+    if (options.navigation === "inline" || !phone.matches) return resetBar();
+    const list = doc.querySelector(selector);
+    if (!list) return resetBar();
+    const navbar = list.closest(".navbar-collapse");
+    if (navbar && [...navbar.children].some(child => child !== list && !child.matches("script,style"))) {
+      return resetBar();
+    }
+    const items = [...list.children].filter(el => safe(el) && !el.matches(".glass-morph-indicator,script,style"));
+    const tabs = items.map(li => li.querySelector(":scope > a[data-bs-toggle=tab],:scope > a[data-toggle=tab],:scope > button[role=tab]"));
+    // Keep the normal navbar for menus, icon-only tabs and unsupported items.
+    if (items.length < 2 || (items.length > 5 && options.navigation === "auto") ||
+        tabs.some(el => !el || !safe(el) || !el.textContent.trim())) return resetBar();
+    const label = el => el.textContent.trim().replace(/\s+/g," ");
+    if (source === list && tabs.length === links.length &&
+        tabs.every((el,i) => links[i] === el && label(el) === bar.children[i].textContent)) return sync();
+    resetBar();
+    source = list;
+    links = tabs;
+    bar = doc.createElement("nav");
+    bar.className = "sg-phone-nav";
+    bar.setAttribute("aria-label",list.getAttribute("aria-label") || "Pages");
+    tabs.forEach((tab,i) => {
+      const button = doc.createElement("button");
+      button.type = "button";
+      button.textContent = label(tab);
+      if (tab.hash) button.setAttribute("aria-controls",tab.hash.slice(1));
+      button.addEventListener("click", () => activate(i));
+      bar.append(button);
+    });
+    source.classList.add("sg-nav-source");
+    const host = source.closest(".navbar");
+    if (host) host.classList.add("sg-nav-host");
+    doc.body.append(bar);
+    root.classList.add("sg-bottom-nav");
+    sync();
+  }
+
+  // Drag a free area of a panel only. Leave horizontal charts, selection,
+  // controls and the browser's screen-edge navigation alone.
+  function begin(e) {
+    swipe = null;
+    if (!bar || options.swipe !== "true" || e.touches.length !== 1) return;
+    const p = e.touches[0];
+    if (p.clientX < 28 || p.clientX > innerWidth - 28) return;
+    const panel = e.target.closest(".tab-pane.active");
+    if (!panel || !links.some(a => a.hash === "#" + panel.id) ||
+        e.target.closest("a,button,label,summary,table,input,select,textarea,[tabindex],svg,canvas,img,dialog,.sidebar,.html-widget,.shiny-plot-output,[contenteditable]")) return;
+    for (let node = e.target; node && node !== panel; node = node.parentElement) {
+      if (node.scrollWidth > node.clientWidth + 4 && /scroll|auto/.test(getComputedStyle(node).overflowX)) return;
+    }
+    swipe = [p.clientX,p.clientY];
+  }
+  function end(e) {
+    if (!swipe || !bar || !e.changedTouches.length) return;
+    const dx = e.changedTouches[0].clientX - swipe[0];
+    const dy = e.changedTouches[0].clientY - swipe[1];
+    swipe = null;
+    if (Math.abs(dx) < 78 || Math.abs(dx) < Math.abs(dy)*2 || String(window.getSelection())) return;
+    const direction = getComputedStyle(bar).direction === "rtl" ? -1 : 1;
+    const i = links.findIndex(current);
+    if (i >= 0) activate(i - Math.sign(dx)*direction);
+  }
