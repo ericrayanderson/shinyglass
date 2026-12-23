@@ -1,0 +1,343 @@
+
+// ---------------------------------------------------------------------------
+// AdminLTE2 (shinydashboard) + AdminLTE3 (bs4Dash) chrome
+// Overlay-friendly: glass surfaces without rewriting AdminLTE layout.
+// High-specificity body/skin selectors beat AdminLTE skin-*.css.
+// ---------------------------------------------------------------------------
+
+// Page shell: let glass orbs / gradient show through
+body.skin-blue,
+body.skin-blue-light,
+body.skin-black,
+body.skin-black-light,
+body.skin-green,
+body.skin-green-light,
+body.skin-purple,
+body.skin-red,
+body.skin-yellow,
+body.hold-transition,
+body.layout-fixed,
+body.sidebar-mini,
+body.sidebar-collapse {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+body .wrapper,
+body .content-wrapper,
+body .right-side,
+body .main-footer {
+  background: transparent !important;
+  background-color: transparent !important;
+}
+
+// Header logo + navbar
+body .main-header .logo,
+body .main-header .navbar,
+body.skin-blue .main-header .logo,
+body.skin-blue .main-header .navbar,
+body.skin-blue-light .main-header .logo,
+body.skin-blue-light .main-header .navbar,
+body.skin-black .main-header .logo,
+body.skin-black .main-header .navbar,
+body.skin-black-light .main-header .logo,
+body.skin-black-light .main-header .navbar,
+body.skin-green .main-header .logo,
+body.skin-green .main-header .navbar,
+body.skin-purple .main-header .logo,
+body.skin-purple .main-header .navbar,
+body.skin-red .main-header .logo,
+body.skin-red .main-header .navbar,
+body.skin-yellow .main-header .logo,
+body.skin-yellow .main-header .navbar {
+  @include glass-surface(0);
+  background: var(--glass-bg) !important;
+  background-color: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  color: inherit !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+body .main-header {
+  max-height: none;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: 0 8px 28px var(--glass-shadow) !important;
+}
+
+body .main-header .logo,
+body .main-header .logo:hover {
+  color: inherit !important;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  border-right: 1px solid var(--glass-border) !important;
+}
+
+body .main-header .navbar .nav > li > a,
+body .main-header .navbar .sidebar-toggle {
+  color: inherit !important;
+  background: transparent !important;
+
+  &:hover,
+  &:focus {
+    background: var(--glass-bg-hover) !important;
+    color: inherit !important;
+  }
+}
+
+// Left sidebar (fixed AdminLTE column — translucent glass, not solid skin)
+body .main-sidebar,
+body .left-side,
+body.skin-blue .main-sidebar,
+body.skin-blue-light .main-sidebar,
+body.skin-black .main-sidebar,
+body.skin-black-light .main-sidebar,
+body.skin-green .main-sidebar,
+body.skin-purple .main-sidebar,
+body.skin-red .main-sidebar,
+body.skin-yellow .main-sidebar,
+body .main-sidebar .sidebar {
+  background: color-mix(in srgb, var(--glass-bg) 92%, transparent) !important;
+  background-color: color-mix(in srgb, var(--glass-bg) 92%, transparent) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  border-right: 1px solid var(--glass-border) !important;
+  box-shadow:
+    8px 0 32px var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight) !important;
+  color: inherit !important;
+}
+
+body .main-sidebar .user-panel,
+body .main-sidebar .user-panel > .info,
+body .main-sidebar .user-panel > .info > p,
+body .main-sidebar .user-panel > .info > a {
+  color: inherit !important;
+}
+
+// Menu links
+body .sidebar-menu > li > a,
+body .sidebar-menu > li > .treeview-menu > li > a,
+body.skin-blue .sidebar-menu > li > a,
+body.skin-black .sidebar-menu > li > a,
+body.skin-blue .sidebar a,
+body.skin-black .sidebar a {
+  color: inherit !important;
+  border-left-color: transparent !important;
+  opacity: 0.82;
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+body .sidebar-menu > li:hover > a,
+body .sidebar-menu > li.active > a,
+body .sidebar-menu > li.menu-open > a,
+body.skin-blue .sidebar-menu > li:hover > a,
+body.skin-blue .sidebar-menu > li.active > a,
+body.skin-black .sidebar-menu > li:hover > a,
+body.skin-black .sidebar-menu > li.active > a {
+  background: var(--glass-bg-hover) !important;
+  background-color: var(--glass-bg-hover) !important;
+  color: inherit !important;
+  border-left-color: var(--bs-primary, #007aff) !important;
+  opacity: 1;
+}
+
+body .sidebar-menu > li > .treeview-menu {
+  background: color-mix(in srgb, var(--glass-bg) 70%, transparent) !important;
+  margin: 0 !important;
+}
+
+// Form controls inside AdminLTE sidebar
+body .main-sidebar .form-control,
+body .main-sidebar .selectize-input,
+body .main-sidebar .irs--shiny .irs-line {
+  background: var(--glass-bg) !important;
+  border-color: var(--glass-border) !important;
+  color: inherit !important;
+}
+
+// Footer
+body .main-footer {
+  border-top: 1px solid var(--glass-border) !important;
+  color: inherit !important;
+}
+
+// bs4Dash / AdminLTE3 extras
+body .navbar-white,
+body .navbar-light,
+body .navbar-dark,
+body .brand-link,
+body .main-header .navbar-nav .nav-link {
+  background: transparent !important;
+  color: inherit !important;
+}
+
+body .brand-link {
+  border-bottom: 1px solid var(--glass-border) !important;
+}
+
+body .control-sidebar,
+body .control-sidebar-dark,
+body .control-sidebar-light {
+  background: color-mix(in srgb, var(--glass-bg) 94%, transparent) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate)) !important;
+  border-left: 1px solid var(--glass-border) !important;
+  color: inherit !important;
+}
+
+body .reactable,
+body .Reactable {
+  @include glass-surface(calc(var(--glass-radius) * 0.85));
+  background: var(--glass-bg) !important;
+  background-color: var(--glass-bg) !important;
+  color: inherit !important;
+  padding: 0.35rem 0.5rem;
+  margin-bottom: 0.75rem;
+  overflow: visible;
+
+  .rt-table {
+    background: transparent !important;
+    color: inherit;
+    border-color: var(--glass-border) !important;
+  }
+
+  .rt-thead .rt-th {
+    background: var(--glass-bg-hover) !important;
+    border-bottom: 1px solid var(--glass-border) !important;
+    border-left-color: color-mix(in srgb, var(--glass-border) 45%, transparent) !important;
+    color: inherit !important;
+    font-weight: 600;
+  }
+
+  .rt-tbody .rt-tr-group .rt-td {
+    background: transparent !important;
+    border-bottom: 1px solid color-mix(in srgb, var(--glass-border) 55%, transparent);
+    border-top-color: color-mix(in srgb, var(--glass-border) 35%, transparent) !important;
+    color: inherit !important;
+  }
+
+  .rt-tbody .rt-tr-group:nth-child(even) .rt-td,
+  .rt-tr-striped {
+    background: color-mix(in srgb, var(--glass-bg) 70%, transparent) !important;
+  }
+
+  .rt-tbody .rt-tr-group:hover .rt-td,
+  .rt-tr-highlight:hover {
+    background: var(--glass-bg-hover) !important;
+  }
+
+  .rt-td-inner,
+  .rt-th-inner,
+  .rt-text-content {
+    color: inherit !important;
+  }
+
+  .rt-filter,
+  .rt-search,
+  .rt-page-jump,
+  .rt-page-size-select {
+    @include glass-input();
+    background-color: var(--glass-bg) !important;
+    border-color: var(--glass-border) !important;
+    color: inherit !important;
+  }
+
+  .rt-pagination {
+    color: inherit;
+    border-top-color: var(--glass-border) !important;
+
+    .rt-page-button {
+      @include glass-input();
+      border-radius: 0.55rem !important;
+      color: inherit !important;
+      margin: 0 0.1rem;
+
+      &.rt-page-button-current {
+        background: color-mix(in srgb, var(--glass-bg-hover) 60%, $primary 40%) !important;
+        border-color: rgba($primary, 0.35) !important;
+      }
+    }
+  }
+}
+
+.billboarder-output,
+.apexchart-output,
+.leaflet.html-widget,
+.leaflet.html-widget-output {
+  @include glass-surface(calc(var(--glass-radius) * 0.85));
+  padding: 0.45rem;
+  margin-bottom: 0.75rem;
+  // Clip tiles and overlay panes. overflow:visible let a white tile
+  // paint across the neighboring value boxes.
+  overflow: hidden;
+}
+
+.leaflet-popup-pane,
+.leaflet-popup {
+  z-index: 1100;
+}
+
+.leaflet-container {
+  background: color-mix(in srgb, var(--glass-bg) 40%, #1a1a2e 60%);
+  font-family: inherit;
+  overflow: hidden !important;
+}
+
+// Dark value boxes sit on an opaque plate. A translucent fill plus
+// backdrop blur pulls a bright neighbor (a map tile, a white card) into
+// a white blob under the number.
+:root[data-glass-preset="dark"] {
+  body .small-box,
+  body .info-box,
+  .bslib-value-box {
+    background: color-mix(in srgb, var(--bs-primary, #007aff) 12%, #1c1c1e) !important;
+    background-color: color-mix(in srgb, var(--bs-primary, #007aff) 12%, #1c1c1e) !important;
+    background-image: none !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    color: var(--glass-body-color) !important;
+  }
+
+  body .small-box::before,
+  body .info-box::before,
+  .bslib-value-box::before {
+    background-image:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.18) 0%, transparent 8px),
+      linear-gradient(0deg, rgba(255, 255, 255, 0.12) 0%, transparent 8px) !important;
+  }
+
+  .bslib-value-box .value-box-showcase,
+  body .small-box .icon,
+  body .small-box .icon-large,
+  body .info-box .info-box-icon {
+    background: transparent !important;
+    background-image: none !important;
+    color: var(--glass-body-color) !important;
+  }
+
+  .rt-thead .rt-th,
+  .rt-thead .rt-th .rt-th-inner,
+  table.dataTable thead th,
+  table.dataTable thead td,
+  .table > thead > tr > th,
+  .gt_heading,
+  .gt_col_heading {
+    background: #1c1c1e !important;
+    background-color: #1c1c1e !important;
+    color: var(--glass-body-color) !important;
+  }
+
+  .apexcharts-canvas .apexcharts-text,
+  .apexcharts-canvas .apexcharts-legend-text,
+  .apexcharts-canvas .apexcharts-title-text,
+  .apexcharts-canvas .apexcharts-xaxis-label,
+  .apexcharts-canvas .apexcharts-yaxis-label {
+    fill: #f5f5f7 !important;
+  }
+
+  .apexcharts-canvas .apexcharts-gridline,
+  .apexcharts-canvas .apexcharts-xaxis line,
+  .apexcharts-canvas .apexcharts-yaxis line {
+    stroke: rgba(245, 245, 247, 0.45) !important;
+  }
+}

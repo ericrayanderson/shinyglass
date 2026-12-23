@@ -1,0 +1,277 @@
+{
+  "_TOKEN_ROWS": [
+    [
+      "blur",
+      "--glass-blur",
+      "material",
+      "Backdrop blur radius (CSS length)."
+    ],
+    [
+      "saturate",
+      "--glass-saturate",
+      "material",
+      "Backdrop saturation."
+    ],
+    [
+      "radius",
+      "--glass-radius",
+      "material",
+      "Corner radius for glass surfaces."
+    ],
+    [
+      "intensity",
+      "--glass-intensity",
+      "material",
+      "Ultra Clear (0) to Tinted (1). Default 0.5."
+    ],
+    [
+      "refract-a",
+      "--glass-refract-a",
+      "material",
+      "Coloured leading-edge refraction cue. Alpha scales with intensity."
+    ],
+    [
+      "refract-b",
+      "--glass-refract-b",
+      "material",
+      "Coloured trailing-edge refraction cue. Alpha scales with intensity."
+    ],
+    [
+      "refract-brightness",
+      "--glass-refract-brightness",
+      "material",
+      "Backdrop brightness boost. Scales with intensity."
+    ],
+    [
+      "refract-contrast",
+      "--glass-refract-contrast",
+      "material",
+      "Backdrop contrast boost. Scales with intensity."
+    ],
+    [
+      "bg",
+      "--glass-bg",
+      "surface",
+      "Primary glass fill."
+    ],
+    [
+      "bg-hover",
+      "--glass-bg-hover",
+      "surface",
+      "Hover / active glass fill."
+    ],
+    [
+      "bg-content",
+      "--glass-bg-content",
+      "surface",
+      "Content-card fill (less chrome)."
+    ],
+    [
+      "border",
+      "--glass-border",
+      "surface",
+      "Rim / hairline border."
+    ],
+    [
+      "border-outer",
+      "--glass-border-outer",
+      "surface",
+      "Outer lip / side stroke."
+    ],
+    [
+      "shadow",
+      "--glass-shadow",
+      "surface",
+      "Drop shadow color."
+    ],
+    [
+      "elevated-shadow",
+      "--glass-elevated-shadow",
+      "surface",
+      "Floating chrome shadow."
+    ],
+    [
+      "highlight",
+      "--glass-highlight",
+      "surface",
+      "Top-edge highlight."
+    ],
+    [
+      "specular",
+      "--glass-specular",
+      "surface",
+      "Specular sheen."
+    ],
+    [
+      "lip",
+      "--glass-lip",
+      "surface",
+      "Bottom-edge lip."
+    ],
+    [
+      "stroke-side",
+      "--glass-stroke-side",
+      "surface",
+      "Side-edge stroke."
+    ],
+    [
+      "body-bg",
+      "--glass-body-bg",
+      "ink",
+      "Page / panel paper color."
+    ],
+    [
+      "body-color",
+      "--glass-body-color",
+      "ink",
+      "Primary body ink."
+    ],
+    [
+      "menu-bg",
+      "--glass-menu-bg",
+      "ink",
+      "Opaque overlay / menu fill."
+    ],
+    [
+      "menu-color",
+      "--glass-menu-color",
+      "ink",
+      "Overlay / menu ink."
+    ],
+    [
+      "page-bg",
+      "--glass-page-bg",
+      "scene",
+      "Wallpaper gradient."
+    ],
+    [
+      "orb-1",
+      "--glass-orb-1",
+      "scene",
+      "Ambient orb 1."
+    ],
+    [
+      "orb-2",
+      "--glass-orb-2",
+      "scene",
+      "Ambient orb 2."
+    ],
+    [
+      "orb-3",
+      "--glass-orb-3",
+      "scene",
+      "Ambient orb 3."
+    ],
+    [
+      "wallpaper",
+      "--glass-wallpaper",
+      "scene",
+      "Optional photo url(...)."
+    ],
+    [
+      "wallpaper-wash",
+      "--glass-wallpaper-wash",
+      "scene",
+      "Dim overlay on user photos."
+    ],
+    [
+      "plot-panel",
+      "--glass-plot-panel",
+      "content",
+      "Opaque plot/table panel fill."
+    ],
+    [
+      "primary",
+      "--glass-primary",
+      "accent",
+      "Accent / brand color."
+    ],
+    [
+      "accent",
+      "--glass-accent",
+      "accent",
+      "Alias of --glass-primary."
+    ],
+    [
+      "on-primary",
+      "--glass-on-primary",
+      "accent",
+      "Ink on solid accent fills."
+    ],
+    [
+      "ior",
+      "--glass-ior",
+      "material",
+      "Index of refraction for the squircle lens. Default 1.5."
+    ],
+    [
+      "refraction-scale",
+      "--glass-refraction-scale",
+      "material",
+      "Peak backdrop displacement in CSS pixels."
+    ],
+    [
+      "dispersion",
+      "--glass-dispersion",
+      "material",
+      "Rim chromatic spread. Dropped on low-tier devices."
+    ],
+    [
+      "diffusion",
+      "--glass-diffusion",
+      "material",
+      "Extra uniform blur multiplier for busy content."
+    ],
+    [
+      "specular-top",
+      "--glass-specular-top",
+      "surface",
+      "Static top specular highlight."
+    ],
+    [
+      "specular-bottom",
+      "--glass-specular-bottom",
+      "surface",
+      "Static bottom specular highlight."
+    ],
+    [
+      "edge",
+      "--glass-edge",
+      "surface",
+      "Darkened outer edge ring."
+    ],
+    [
+      "press-scale",
+      "--glass-press-scale",
+      "motion",
+      "Pressed control scale."
+    ],
+    [
+      "scroll-edge-fade",
+      "--glass-scroll-edge-fade",
+      "motion",
+      "Toolbar edge fade length."
+    ],
+    [
+      "minimize-scale",
+      "--glass-minimize-scale",
+      "motion",
+      "Shrunk tab bar scale."
+    ],
+    [
+      "icon-clear",
+      "--glass-icon-clear",
+      "ink",
+      "Monochrome clear-glass icon ink."
+    ]
+  ],
+  "_SCENES": {
+    "default": "Default orbs",
+    "tahoe": "Lake Tahoe mist",
+    "dusk": "Warm dusk",
+    "mesh": "Soft RGB mesh",
+    "aurora": "Aurora veil",
+    "harbor": "Harbor morning",
+    "grove": "Orchard grove"
+  }
+}

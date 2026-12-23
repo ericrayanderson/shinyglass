@@ -1,0 +1,164 @@
+
+  function updateIntensityAccessibility(input) {
+    var value = Number(input.value);
+    var min = Number(input.min || 0);
+    var max = Number(input.max || 1);
+    var wrap = input.closest(".glass-intensity-slider");
+    // Native range semantics expose min/max/current value; don't leave stale ARIA.
+    input.removeAttribute("aria-valuenow");
+    input.setAttribute("aria-valuetext", Math.round(value * 100) + "% intensity");
+    if (wrap) wrap.style.setProperty("--glass-intensity", String((value - min) / (max - min)));
+  }
+
+  function syncAccessibilityPreferences() {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (tintTimer) { clearTimeout(tintTimer); tintTimer = null; }
+      rootEl().classList.remove("glass-pointer-active");
+      if (document.body) document.body.classList.remove("glass-nav-compact", "glass-nav-expanded", "glass-tabs-min");
+      // glass-scroll-edge is contrast, not motion. Leave it for updateNavMorph.
+      clearTint();
+    } else {
+      scheduleTintUpdate();
+    }
+    // Recompute effective surfaces, retaining the user's chosen intensity.
+    setIntensity(intensityState, { syncInputs: true });
+    if (window.__shinyglassIos27 && typeof window.__shinyglassIos27.schedule === "function") {
+      window.__shinyglassIos27.schedule();
+    }
+  }
+
+  function setPrimary(color) {
+    var parsed = parseCssColor(color);
+    if (!parsed) return;
+    var root = rootEl();
+    root.dataset.glassPrimary = parsed.hex;
+    var onPrimary = onColorForFill(parsed.r, parsed.g, parsed.b);
+    // Own accent token (Bootstrap also maps --bs-primary; some builds
+    // re-declare --bs-primary on :root later — --glass-accent stays ours.)
+    // Set on both html and body so [data-bs-theme] packs can't shadow accent.
+    var targets = [root];
+    if (document.body) targets.push(document.body);
+    for (var i = 0; i < targets.length; i++) {
+      var el = targets[i];
+      el.style.setProperty("--glass-accent", parsed.hex);
+      el.style.setProperty("--bs-primary", parsed.hex);
+      el.style.setProperty("--glass-primary", parsed.hex);
+      el.style.setProperty("--glass-on-primary", onPrimary);
+      el.style.setProperty(
+        "--bs-primary-rgb",
+        parsed.r + ", " + parsed.g + ", " + parsed.b
+      );
+      el.style.setProperty(
+        "--bs-primary-bg-subtle",
+        "rgba(" + parsed.r + ", " + parsed.g + ", " + parsed.b + ", 0.14)"
+      );
+      el.style.setProperty(
+        "--bs-primary-border-subtle",
+        "rgba(" + parsed.r + ", " + parsed.g + ", " + parsed.b + ", 0.42)"
+      );
+      el.style.setProperty("--bs-link-color", parsed.hex);
+      el.style.setProperty(
+        "--bs-link-color-rgb",
+        parsed.r + ", " + parsed.g + ", " + parsed.b
+      );
+      el.style.setProperty(
+        "--bs-focus-ring-color",
+        "rgba(" + parsed.r + ", " + parsed.g + ", " + parsed.b + ", 0.25)"
+      );
+    }
+    syncAccentWells(parsed.hex);
+    persistStateSoon();
+    try {
+      root.dispatchEvent(
+        new CustomEvent("shinyglass:primary", {
+          detail: { primary: parsed.hex, rgb: parsed },
+        })
+      );
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
+  function blend(a, b, t) {
+    return Math.round(a + (b - a) * t);
+  }
+
+  function shiftHue(rgb) {
+    return {
+      r: blend(rgb.r, 175, 0.35),
+      g: blend(rgb.g, 82, 0.35),
+      b: blend(rgb.b, 222, 0.35),
+    };
+  }
+
+  function shiftWarm(rgb) {
+    return {
+      r: blend(rgb.r, 255, 0.35),
+      g: blend(rgb.g, 149, 0.35),
+      b: blend(rgb.b, 10, 0.35),
+    };
+  }
+
+  function samplePixels(ctx, w, h) {
+    var data = ctx.getImageData(0, 0, w, h).data;
+    var rs = 0;
+    var gs = 0;
+    var bs = 0;
+    var weight = 0;
+
+    for (var i = 0; i < data.length; i += 4) {
+      var r = data[i];
+      var g = data[i + 1];
+      var b = data[i + 2];
+      var a = data[i + 3];
+      if (a < 100) continue;
+
+      var max = Math.max(r, g, b);
+      var min = Math.min(r, g, b);
+      var sat = max - min;
+
+      // Skip near-neutral backgrounds so plots read through
+      if (sat < 18 && max > 190) continue;
+
+      var wgt = sat / 255 + 0.15;
+      rs += r * wgt;
+      gs += g * wgt;
+      bs += b * wgt;
+      weight += wgt;
+    }
+
+    if (weight === 0) return null;
+    return {
+      r: Math.round(rs / weight),
+      g: Math.round(gs / weight),
+      b: Math.round(bs / weight),
+    };
+  }
+
+  function sampleImage(img) {
+    if (!img || !img.complete) return null;
+    var nw = img.naturalWidth || img.width;
+    var nh = img.naturalHeight || img.height;
+    if (!nw || !nh) return null;
+
+    var key = (img.currentSrc || img.src) + ":" + nw + ":" + nh;
+    var cached = imageSamples.get(img);
+    if (cached && cached.key === key) return cached.value;
+
+    var canvas = document.createElement("canvas");
+    var w = Math.min(nw, 72);
+    var h = Math.min(nh, 72);
+    canvas.width = w;
+    canvas.height = h;
+
+    try {
+      var ctx = canvas.getContext("2d", { willReadFrequently: true });
+      ctx.drawImage(img, 0, 0, w, h);
+      var value = samplePixels(ctx, w, h);
+      imageSamples.set(img, { key: key, value: value });
+      return value;
+    } catch (e) {
+      imageSamples.set(img, { key: key, value: null });
+      return null;
+    }
+  }

@@ -1,0 +1,93 @@
+
+  function clearRefraction() {
+    document.querySelectorAll(".glass-refract").forEach(function (el) {
+      el.classList.remove("glass-refract");
+      el.style.removeProperty("--glass-refract-filter");
+    });
+  }
+
+  function readRadius(el) {
+    var v = 16;
+    try {
+      v = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+    } catch (e) {
+      v = 16;
+    }
+    if (!isFinite(v)) v = 16;
+    return v;
+  }
+
+  function refractRank(el) {
+    if (el.matches(".navbar, .bslib-sidebar-layout > .sidebar, .glass-sidebar, .nav-pills, .glass-tabbar, .tabbable > .nav-tabs, .offcanvas, .shiny-chat-page-header, .shiny-chat-page-sidebar, .shiny-chat-input .tiptap")) {
+      return 3;
+    }
+    if (el.matches(".modal-content, .dropdown-menu, .popover, .shiny-chat-slash-palette")) return 2;
+    return 1;
+  }
+
+  function syncRefraction() {
+    markRefractionSupport();
+    if (refractionBlocked() || !document.body) {
+      clearRefraction();
+      return;
+    }
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(REFRACT_SELECTOR));
+    var candidates = [];
+    for (var i = 0; i < nodes.length; i++) {
+      var el = nodes[i];
+      if (el.closest("[data-glass-no-refract]")) continue;
+      if (el.parentElement) {
+        var parentHit = el.parentElement.closest(REFRACT_SELECTOR);
+        if (parentHit) continue;
+      }
+      var rect = el.getBoundingClientRect();
+      if (rect.width < 72 || rect.height < 32) continue;
+      if (rect.bottom < -40 || rect.top > window.innerHeight + 40) continue;
+      if (rect.right < -40 || rect.left > window.innerWidth + 40) continue;
+      candidates.push({ el: el, rank: refractRank(el), area: rect.width * rect.height, rect: rect });
+    }
+    candidates.sort(function (a, b) {
+      if (b.rank !== a.rank) return b.rank - a.rank;
+      return b.area - a.area;
+    });
+    if (candidates.length > REFRACT_CAP) candidates = candidates.slice(0, REFRACT_CAP);
+    var keep = new Set();
+    var ior = readNumber("--glass-ior", IOR_DESIGN);
+    if (ior < 1.01 || ior > 2.4) ior = IOR_DESIGN;
+    var snell = (1 - 1 / ior) / (1 - 1 / IOR_DESIGN);
+    var baseScale = readNumber("--glass-refraction-scale", 42);
+    if (baseScale <= 0) baseScale = 42;
+    var dispersion = readNumber("--glass-dispersion", 0.06);
+    var disperse = dispersionEnabled() && dispersion > 0.001;
+    candidates.forEach(function (item, index) {
+      var el = item.el;
+      keep.add(el);
+      var radius = readRadius(el);
+      var map = cachedMap(item.rect.width, item.rect.height, radius);
+      var filter = ensureFilter(index);
+      var scale = baseScale * snell * (map.scale / 42);
+      var signature = [map.key, scale.toFixed(2), disperse ? "d" : "s", Math.round(item.rect.width), Math.round(item.rect.height)].join("|");
+      if (el.dataset.glassRefractKey !== signature) {
+        writeFilter(filter, map.url, scale, disperse, dispersion, item.rect.width, item.rect.height);
+        el.dataset.glassRefractKey = signature;
+      }
+      var url = "url(#shinyglass-refract-" + index + ")";
+      if (el.style.getPropertyValue("--glass-refract-filter") !== url) {
+        el.style.setProperty("--glass-refract-filter", url);
+      }
+      el.classList.add("glass-refract");
+    });
+    document.querySelectorAll(".glass-refract").forEach(function (el) {
+      if (!keep.has(el)) {
+        el.classList.remove("glass-refract");
+        el.style.removeProperty("--glass-refract-filter");
+        delete el.dataset.glassRefractKey;
+      }
+    });
+  }
+
+  function activeInGroup(group) {
+    return group.querySelector(
+      ":scope > .active, :scope > .nav-item.active, :scope > li.active, :scope > .btn.active, :scope > .btn-primary, :scope > [aria-selected='true'], :scope > [aria-pressed='true'], :scope > .nav-link.active"
+    ) || group.querySelector(".active, [aria-selected='true'], [aria-pressed='true'].btn");
+  }

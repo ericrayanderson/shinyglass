@@ -1,0 +1,562 @@
+
+.form-control {
+  @include glass-input();
+  border-radius: 0.75rem;
+  color: inherit;
+
+  &:hover {
+    background: var(--glass-bg-hover);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 2px 10px var(--glass-shadow);
+  }
+
+  &:focus {
+    background: var(--glass-bg-hover);
+    border-color: rgba($primary, 0.5);
+    box-shadow:
+      0 0 0 0.2rem rgba($primary, 0.15),
+      inset 0 1px 0 var(--glass-highlight),
+      0 4px 14px var(--glass-shadow);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Active-on-accent ink (checks, radios, switches, indeterminate, btn-check)
+//
+// Bootstrap sets $component-active-color via color-contrast($primary). For
+// system blue (#007AFF) that contrast pick is often *black*, so SVG check
+// strokes / switch knobs compile dark-on-blue. glass_theme() also forces
+// $component-active-color to white; these rules are the CSS safety net.
+// Accent fill uses --glass-accent so update_glass_theme(primary=) recolors
+// at runtime. Selectors cover BS form-check-input AND Shiny checkboxInput.
+// ---------------------------------------------------------------------------
+
+#{$glass-check-input} {
+  width: 1.1em;
+  height: 1.1em;
+  margin-top: 0.2em;
+  background-color: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    background-color: var(--glass-bg-hover);
+    border-color: color-mix(in srgb, #{$glass-accent} 45%, var(--glass-border));
+  }
+
+  &:focus {
+    border-color: color-mix(in srgb, #{$glass-accent} 55%, transparent);
+    box-shadow:
+      0 0 0 0.2rem color-mix(in srgb, #{$glass-accent} 18%, transparent),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+
+  &:checked,
+  &:indeterminate {
+    // background shorthand beats Bootstrap longhands that bake $primary hex
+    background-color: #{$glass-accent} !important;
+    border-color: #{$glass-accent} !important;
+    box-shadow:
+      0 2px 10px color-mix(in srgb, #{$glass-accent} 35%, transparent),
+      inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  }
+
+  &:checked[type="checkbox"] {
+    // white checkmark
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e") !important;
+  }
+
+  &:indeterminate[type="checkbox"] {
+    // white dash
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23fff' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='M6 10h8'/%3e%3c/svg%3e") !important;
+  }
+
+  &:checked[type="radio"] {
+    // white center dot
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e") !important;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+}
+
+// Toggle switches: white knob on accent track when on (layout left to Bootstrap)
+.form-switch .form-check-input {
+  &:checked {
+    background-color: #{$glass-accent} !important;
+    border-color: #{$glass-accent} !important;
+    // white knob — overrides BS color-contrast black fill on primary
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3' fill='%23fff'/%3e%3c/svg%3e") !important;
+  }
+}
+
+// shinyWidgets materialSwitch paints the track and knob on a 0px-tall label
+// with negative margins. That box is not a hit target, and card overflow
+// clips the art. Size the control to the knob and keep the paint inside it.
+// The label's .bg-primary fill is cleared so the 24px box is not a solid slab.
+// Checked track and knob set their own fills, because the widget uses
+// background: inherit from that label.
+html[data-glass-preset] .material-switch > label.switch {
+  display: inline-block;
+  width: 40px;
+  height: 24px;
+  margin-left: 0.35rem;
+  vertical-align: middle;
+  background: transparent !important;
+  box-shadow: none;
+}
+
+html[data-glass-preset] .material-switch > label.switch::before {
+  top: 4px;
+  left: 0;
+  margin-top: 0;
+}
+
+html[data-glass-preset] .material-switch > label.switch::after {
+  top: 0;
+  margin-top: 0;
+  background-color: #fff;
+}
+
+html[data-glass-preset] .material-switch > input[type="checkbox"]:checked + label.switch::before {
+  background-color: var(--bs-primary, #{$glass-accent});
+  opacity: 0.5;
+}
+
+html[data-glass-preset] .material-switch > input[type="checkbox"]:checked + label.switch::after {
+  background-color: var(--bs-primary, #{$glass-accent});
+  left: 20px;
+}
+
+// Legacy BS3 shiny markup still used in some apps
+.checkbox input[type="checkbox"],
+.radio input[type="radio"] {
+  accent-color: #{$glass-accent};
+}
+
+// Solid primary keeps light ink. Outline segments (shinyWidgets
+// radioGroupButtons) sit on light glass, so white ink disappears.
+.btn-check:checked + .btn-primary,
+.btn-check:active + .btn-primary {
+  color: #fff !important;
+}
+
+.btn-check:checked + .btn-outline-primary,
+.btn-check:active + .btn-outline-primary,
+.radio-group-buttons .btn-check:checked + .btn {
+  color: var(--glass-body-color) !important;
+  background: color-mix(in srgb, var(--glass-accent, #{$primary}) 22%, var(--glass-bg)) !important;
+  border-color: color-mix(in srgb, var(--glass-accent, #{$primary}) 55%, var(--glass-border)) !important;
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 0.5px color-mix(in srgb, var(--glass-accent, #{$primary}) 40%, transparent) !important;
+  font-weight: 600;
+  opacity: 1 !important;
+}
+
+// Active list/nav/pagination text on primary fill should stay light
+.page-item.active .page-link,
+.list-group-item.active,
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link,
+.dropdown-item.active,
+.dropdown-item:active {
+  color: #fff !important;
+  background-color: #{$glass-accent} !important;
+  border-color: #{$glass-accent} !important;
+}
+
+.form-select {
+  @include glass-input();
+  border-radius: 0.75rem;
+  color: inherit;
+
+  // opaque so list items aren't see-through
+  &:focus,
+  &:active,
+  &[size]:not([size="1"]),
+  &[multiple] {
+    background-color: var(--glass-menu-bg) !important;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    z-index: 1060;
+    position: relative;
+  }
+
+  option,
+  optgroup {
+    background-color: var(--glass-menu-bg);
+    color: var(--glass-menu-color);
+  }
+}
+
+// .glass-select-open z-index (native + selectize)
+.card,
+form.well,
+.col-sm-4.well {
+  .shiny-input-container:has(.form-select),
+  .shiny-input-container:has(.selectize-control),
+  .shiny-input-container:has(.vscomp-ele),
+  .shiny-input-container:has(.virtual-select) {
+    position: relative;
+    z-index: 1;
+  }
+
+  .shiny-input-container.glass-select-open,
+  .shiny-input-container:has(.form-select:focus),
+  .shiny-input-container:has(.form-select:active),
+  .shiny-input-container:has(.selectize-input.input-active),
+  .shiny-input-container:has(.vscomp-wrapper.focused),
+  .shiny-input-container:has(.vscomp-wrapper:not(.closed)) {
+    z-index: 1000;
+  }
+}
+
+.selectize-control.single .selectize-input,
+.selectize-control.multi .selectize-input {
+  @include glass-input();
+  position: relative;
+  cursor: pointer;
+  border-radius: 0.75rem !important;
+  // Selectize ships dark item ink (rgba(0,0,0,.83)); force body/glass ink.
+  color: var(--glass-body-color, inherit) !important;
+  background-color: var(--glass-bg) !important;
+  min-height: calc(1.5em + 0.75rem + 2px);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+
+  input {
+    color: var(--glass-body-color, inherit) !important;
+  }
+
+  // Multi-select tags: selectize defaults to near-black text on pale chips.
+  > div,
+  .item {
+    color: var(--glass-body-color, inherit) !important;
+    background: var(--glass-bg-hover) !important;
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 0.45rem !important;
+  }
+
+  .item .remove,
+  .item a.remove {
+    color: var(--glass-body-color, inherit) !important;
+    border-left-color: var(--glass-border) !important;
+    opacity: 0.7;
+
+    &:hover {
+      opacity: 1;
+      background: transparent !important;
+    }
+  }
+
+  &:hover {
+    background: var(--glass-bg-hover) !important;
+    background-color: var(--glass-bg-hover) !important;
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight),
+      0 2px 10px var(--glass-shadow);
+  }
+
+  &.input-active {
+    background: var(--glass-bg-hover) !important;
+    background-color: var(--glass-bg-hover) !important;
+    border-color: rgba($primary, 0.45) !important;
+    box-shadow:
+      0 0 0 0.2rem rgba($primary, 0.12),
+      inset 0 1px 0 var(--glass-highlight);
+  }
+}
+
+// Closed single selectize leaves a ~4px caret input as the accessible box.
+// Stretch that input over the visible control until the menu opens.
+.selectize-control.single:not(.dropdown-active) .selectize-input > input {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 100% !important;
+  margin: 0 !important;
+  opacity: 0 !important;
+  z-index: 2;
+  cursor: pointer;
+}
+
+// Dark: more opaque field fill so light ink stays readable on glass (not
+// thin white wash over black page → washed-out / low-contrast look).
+[data-glass-preset="dark"] {
+  .selectize-control.single .selectize-input,
+  .selectize-control.multi .selectize-input,
+  .form-select,
+  .form-control {
+    background-color: var(--glass-menu-bg) !important;
+    color: var(--glass-menu-color, var(--glass-body-color)) !important;
+  }
+
+  .selectize-control.multi .selectize-input > div,
+  .selectize-control.multi .selectize-input .item {
+    background: color-mix(in srgb, var(--glass-menu-bg) 70%, #{$glass-accent} 30%) !important;
+    color: var(--glass-menu-color, var(--glass-body-color)) !important;
+  }
+}
+
+.selectize-dropdown {
+  // Opaque enough that options never composite into unreadable mush
+  background: var(--glass-menu-bg) !important;
+  background-color: var(--glass-menu-bg) !important;
+  color: var(--glass-menu-color, inherit) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 1rem !important;
+  box-shadow:
+    0 16px 48px var(--glass-elevated-shadow),
+    inset 0 1px 0 var(--glass-highlight);
+  padding: 0.4rem;
+  z-index: 1060 !important;
+  overflow: hidden;
+
+  .option,
+  .create {
+    border-radius: 0.55rem;
+    color: var(--glass-menu-color, inherit) !important;
+    padding: 0.45rem 0.65rem;
+  }
+
+  .active {
+    background: color-mix(in srgb, var(--glass-menu-bg) 65%, #{$glass-accent} 35%) !important;
+    color: var(--glass-menu-color, inherit) !important;
+  }
+
+  .optgroup-header {
+    color: var(--glass-menu-color, inherit);
+    opacity: 0.65;
+    font-weight: 600;
+    font-size: 0.8rem;
+    padding: 0.35rem 0.65rem 0.15rem;
+  }
+}
+
+.input-group-text {
+  @include glass-input();
+  border-radius: 0.75rem;
+  color: inherit;
+}
+
+// ---------------------------------------------------------------------------
+// Range value chips only — scoped so we don't restyle badges, progress,
+// alerts, or other Bootstrap solid/pastel surfaces.
+// Problem: chips paint primary fill but inherit body ink (dark text on blue).
+// ---------------------------------------------------------------------------
+
+// shiny::sliderInput (ion.rangeSlider) — include .irs--shiny skin which
+// ships hardcoded primary fills after our generic .irs rules.
+.irs {
+  .irs-bar,
+  .irs-bar-edge {
+    background: #{$glass-accent} !important;
+    border-color: #{$glass-accent} !important;
+  }
+
+  .irs-single,
+  .irs-from,
+  .irs-to {
+    @include glass-value-chip($glass-accent);
+  }
+
+  .irs-handle {
+    border: 2px solid #{$glass-accent} !important;
+    background: var(--glass-menu-bg, #ffffff);
+    box-shadow: 0 2px 8px var(--glass-shadow);
+    cursor: pointer;
+
+    > i:first-child {
+      background: color-mix(in srgb, #{$glass-accent} 55%, transparent);
+    }
+  }
+
+  .irs-line {
+    background: var(--glass-bg);
+    border: 1px solid var(--glass-border);
+  }
+
+  .irs-grid-text,
+  .irs-min,
+  .irs-max {
+    color: inherit;
+    opacity: 0.65;
+  }
+}
+
+// Skin-specific overrides (ion.rangeSlider "shiny" skin)
+.irs--shiny {
+  .irs-bar,
+  .irs-bar-edge {
+    background: #{$glass-accent} !important;
+    border-color: #{$glass-accent} !important;
+  }
+
+  .irs-from,
+  .irs-to,
+  .irs-single {
+    @include glass-value-chip($glass-accent);
+  }
+
+  .irs-handle {
+    border-color: #{$glass-accent} !important;
+  }
+}
+
+// shinyWidgets / noUiSlider value tooltips (same failure mode as .irs-single)
+.noUi-tooltip,
+.noUi-horizontal .noUi-tooltip,
+.noUi-vertical .noUi-tooltip {
+  @include glass-value-chip($glass-accent);
+}
+
+// bootstrap-slider tooltips when present
+.slider .tooltip.top .tooltip-inner,
+.slider .tooltip-inner {
+  @include glass-value-chip($glass-accent);
+}
+
+// Native range (.form-range): iOS 27 Liquid Glass slider. A thin recessed
+// glass track with a raised glass capsule thumb. Firefox fills the active part
+// of the track with the accent through ::-moz-range-progress; Chrome and
+// Safari draw the same fill from --glass-range-fill, set by shiny-glass.js.
+.form-range {
+  --glass-range-track-h: 0.375rem;
+  --glass-range-thumb-w: 1.75rem;
+  --glass-range-thumb-h: 1.25rem;
+  height: calc(var(--glass-range-thumb-h) + 0.75rem);
+  accent-color: #{$glass-accent};
+  background: transparent;
+
+  &:focus {
+    outline: none;
+  }
+
+  &::-webkit-slider-runnable-track {
+    height: var(--glass-range-track-h);
+    border-radius: 999px;
+    border: 0;
+    // shiny-glass.js sets --glass-range-fill so Chrome and Safari fill the
+    // active part of the track like Firefox does. Without it the fill is 0%.
+    background:
+      linear-gradient(
+        to right,
+        #{$glass-accent} 0,
+        #{$glass-accent} var(--glass-range-fill, 0%),
+        transparent var(--glass-range-fill, 0%)
+      ),
+      color-mix(in srgb, var(--glass-body-color, #1d1d1f) 14%, transparent);
+    box-shadow:
+      inset 0 1px 1px var(--glass-shadow, rgba(0, 0, 0, 0.12)),
+      0 0 0 0.5px var(--glass-border);
+  }
+
+  &::-moz-range-track {
+    height: var(--glass-range-track-h);
+    border-radius: 999px;
+    border: 0;
+    background: color-mix(in srgb, var(--glass-body-color, #1d1d1f) 14%, transparent);
+    box-shadow:
+      inset 0 1px 1px var(--glass-shadow, rgba(0, 0, 0, 0.12)),
+      0 0 0 0.5px var(--glass-border);
+  }
+
+  &::-moz-range-progress {
+    height: var(--glass-range-track-h);
+    border-radius: 999px;
+    background: #{$glass-accent};
+  }
+
+  &::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--glass-range-thumb-w);
+    height: var(--glass-range-thumb-h);
+    margin-top: calc((var(--glass-range-track-h) - var(--glass-range-thumb-h)) / 2);
+    border-radius: 999px;
+    border: 0.5px solid var(--glass-border);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 60%),
+      rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight, rgba(255, 255, 255, 0.7)),
+      0 0.5px 1px rgba(0, 0, 0, 0.12),
+      0 3px 10px var(--glass-shadow, rgba(0, 0, 0, 0.18));
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  &::-moz-range-thumb {
+    width: var(--glass-range-thumb-w);
+    height: var(--glass-range-thumb-h);
+    border-radius: 999px;
+    border: 0.5px solid var(--glass-border);
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0) 60%),
+      rgba(255, 255, 255, 0.94);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight, rgba(255, 255, 255, 0.7)),
+      0 0.5px 1px rgba(0, 0, 0, 0.12),
+      0 3px 10px var(--glass-shadow, rgba(0, 0, 0, 0.18));
+    transition: transform 0.18s ease, box-shadow 0.18s ease;
+  }
+
+  // Thumb swells while dragged, like the system slider.
+  &:active::-webkit-slider-thumb {
+    transform: scale(1.12);
+  }
+
+  &:active::-moz-range-thumb {
+    transform: scale(1.12);
+  }
+
+  &:focus-visible::-webkit-slider-thumb {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, #{$glass-accent} 45%, transparent),
+      0 3px 10px var(--glass-shadow, rgba(0, 0, 0, 0.18));
+  }
+
+  &:focus-visible::-moz-range-thumb {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, #{$glass-accent} 45%, transparent),
+      0 3px 10px var(--glass-shadow, rgba(0, 0, 0, 0.18));
+  }
+
+  &:disabled {
+    opacity: 0.45;
+  }
+
+  // Bigger touch target on touch screens.
+  @media (pointer: coarse) {
+    --glass-range-thumb-w: 2.25rem;
+    --glass-range-thumb-h: 1.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .form-range::-webkit-slider-thumb,
+  .form-range::-moz-range-thumb {
+    transition: none;
+  }
+}
+
+.modal-content {
+  @include glass-surface(1.25rem);
+  // Keep dialogs readable over dense app chrome (teal delayed-data, etc.)
+  background: color-mix(in srgb, var(--glass-menu-bg) 82%, transparent) !important;
+  color: var(--glass-menu-color, var(--glass-body-color, inherit));
+  border: 1px solid var(--glass-border) !important;
+  box-shadow:
+    0 0 0 0.5px var(--glass-border-outer, rgba(0, 0, 0, 0.12)),
+    0 16px 48px var(--glass-shadow) !important;
+}

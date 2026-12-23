@@ -1,0 +1,257 @@
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: var(--glass-bg-hover);
+  --bs-table-hover-bg: var(--glass-bg-hover);
+}
+
+.value-box {
+  @include glass-surface();
+}
+
+// Value boxes: tinted glass, not solid .bg-* slabs. Keep a wash of the
+// theme color so primary/success/info still read, but the page orbs show
+// through. Ink follows the glass body pack (not white-on-solid).
+@mixin glass-value-box-tint($fill) {
+  background:
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, #{$fill} 30%, transparent) 0%,
+      color-mix(in srgb, #{$fill} 12%, var(--glass-bg)) 100%
+    ) !important;
+  background-color: transparent !important;
+  color: var(--glass-body-color) !important;
+  --bs-card-color: var(--glass-body-color);
+  --bs-card-title-color: var(--glass-body-color);
+  --bs-card-subtitle-color: var(--glass-body-color);
+  --bslib-color-fg: var(--glass-body-color);
+  --bslib-value-box-color: var(--glass-body-color);
+  border-color: color-mix(in srgb, #{$fill} 38%, var(--glass-border)) !important;
+}
+
+.bslib-value-box.bg-primary,
+.bslib-value-box.text-bg-primary,
+.value-box.bg-primary {
+  @include glass-value-box-tint($glass-accent);
+}
+
+@each $name, $color in $theme-colors {
+  @if $name != primary {
+    .bslib-value-box.bg-#{$name},
+    .bslib-value-box.text-bg-#{$name},
+    .value-box.bg-#{$name} {
+      @include glass-value-box-tint($color);
+    }
+  }
+}
+
+.bslib-value-box .value-box-title,
+.bslib-value-box .value-box-value,
+.bslib-value-box .shiny-text-output,
+.value-box .value-box-title,
+.value-box .value-box-value,
+.value-box .shiny-text-output {
+  color: inherit !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  font-size: inherit;
+  white-space: normal;
+}
+
+// bslib nests the value in an inner fill/showcase well — keep it open
+.bslib-value-box .value-box-area,
+.bslib-value-box .value-box-showcase,
+.bslib-value-box .html-fill-container,
+.bslib-value-box .html-fill-item {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+}
+
+.bslib-page-sidebar > .navbar {
+  @include glass-floating(var(--glass-radius));
+  background: var(--glass-bg) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: var(--glass-radius) !important;
+  color: var(--glass-body-color) !important;
+  margin: var(--glass-float-margin) var(--glass-float-margin) 0;
+  padding: 0.55rem 1rem;
+  position: sticky;
+  top: var(--glass-float-margin);
+  z-index: 1030;
+  overflow: visible !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+
+  // Force light-glass brand ink (Bootstrap/bslib default brand is often #fff)
+  --#{$prefix}navbar-color: var(--glass-body-color);
+  --#{$prefix}navbar-hover-color: var(--glass-body-color);
+  --#{$prefix}navbar-active-color: var(--glass-body-color);
+  --#{$prefix}navbar-brand-color: var(--glass-body-color);
+  --#{$prefix}navbar-brand-hover-color: var(--glass-body-color);
+
+  .navbar-brand,
+  .bslib-page-title {
+    color: var(--glass-body-color) !important;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+  }
+}
+
+// page_sidebar / layout_sidebar: glass sidebar floats beside main.
+// bslib ships its own `.bslib-sidebar-layout > .sidebar { position: relative;
+// width: 100% }` rules *after* theme CSS, so layout properties here need
+// !important to stick. When open, main is padded so content is never buried
+// under the floating chrome (matches the teal special-case pattern).
+.bslib-sidebar-layout {
+  --glass-sidebar-reserve: calc(
+    var(--glass-float-margin) + var(--_sidebar-width, 250px) + var(--glass-float-margin)
+  );
+
+  border: none !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  overflow: visible !important;
+
+  > .main,
+  > .main.bslib-page-main {
+    background: transparent !important;
+    color: inherit;
+  }
+
+  > .sidebar {
+    @include glass-floating(var(--glass-radius));
+    background-color: var(--glass-bg) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: inherit;
+    overflow: auto !important;
+
+    .sidebar-title {
+      border-bottom: 1px solid var(--glass-border);
+      color: inherit;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+  }
+
+  > .collapse-toggle {
+    background: var(--glass-bg) !important;
+    backdrop-filter: blur(calc(var(--glass-blur) * 0.65)) saturate(var(--glass-saturate));
+    -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.65)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border) !important;
+    border-radius: 999px !important;
+    box-shadow:
+      0 8px 24px var(--glass-shadow),
+      inset 0 1px 0 var(--glass-highlight);
+    color: inherit;
+    z-index: 30 !important;
+
+    &:hover {
+      background: var(--glass-bg-hover) !important;
+    }
+  }
+
+  @include media-breakpoint-up(sm) {
+    // Single-column grid so main can full-bleed; sidebar is taken out of flow.
+    grid-template-columns: minmax(0, 1fr) !important;
+    position: relative !important;
+
+    > .main,
+    > .main.bslib-page-main {
+      grid-column: 1 / -1 !important;
+      grid-row: 1 / 2 !important;
+      border-radius: 0 !important;
+      // Default open-state gutter; collapsed rules below override.
+      padding-top: var(--glass-float-margin) !important;
+      padding-bottom: var(--glass-float-margin) !important;
+      padding-right: var(--glass-float-margin) !important;
+      padding-left: var(--glass-sidebar-reserve) !important;
+      transition: padding var(--_transition-easing-x, ease) var(--_transition-duration, 0.3s);
+    }
+
+    > .sidebar {
+      // Beat bslib's later `position: relative; width: 100%` rules.
+      position: absolute !important;
+      top: var(--glass-float-margin) !important;
+      bottom: var(--glass-float-margin) !important;
+      left: var(--glass-float-margin) !important;
+      right: auto !important;
+      width: var(--_sidebar-width, 250px) !important;
+      max-width: calc(100% - var(--glass-float-margin) * 2) !important;
+      max-height: calc(100vh - var(--glass-float-margin) * 3 - 3.5rem) !important;
+      height: auto !important;
+      margin: 0 !important;
+      z-index: 20 !important;
+      border-radius: var(--glass-radius) !important;
+      grid-column: unset !important;
+      grid-row: unset !important;
+      transition:
+        transform 0.3s cubic-bezier(0.8, 0.78, 0.22, 1.07),
+        opacity 0.25s ease;
+    }
+
+    &.sidebar-right > .sidebar {
+      left: auto !important;
+      right: var(--glass-float-margin) !important;
+    }
+
+    &.sidebar-right:not(.sidebar-collapsed) > .main,
+    &.sidebar-right:not(.sidebar-collapsed) > .main.bslib-page-main {
+      padding-left: var(--glass-float-margin) !important;
+      padding-right: var(--glass-sidebar-reserve) !important;
+    }
+
+    &:not(.sidebar-collapsed) > .collapse-toggle {
+      left: calc(
+        var(--glass-float-margin) + var(--_sidebar-width, 250px) -
+          var(--_icon-button-size, 2rem) - var(--_icon-size, 1rem) * 0.5
+      ) !important;
+      right: auto !important;
+      top: calc(var(--glass-float-margin) + var(--_icon-size, 1rem) * 0.5) !important;
+    }
+
+    &.sidebar-right:not(.sidebar-collapsed) > .collapse-toggle {
+      left: auto !important;
+      right: calc(
+        var(--glass-float-margin) + var(--_sidebar-width, 250px) -
+          var(--_icon-button-size, 2rem) - var(--_icon-size, 1rem) * 0.5
+      ) !important;
+    }
+
+    &.sidebar-collapsed > .sidebar {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateX(calc(-100% - var(--glass-float-margin) * 2));
+    }
+
+    &.sidebar-right.sidebar-collapsed > .sidebar {
+      transform: translateX(calc(100% + var(--glass-float-margin) * 2));
+    }
+
+    &.sidebar-collapsed > .collapse-toggle {
+      left: var(--glass-float-margin) !important;
+      right: auto !important;
+      top: var(--glass-float-margin) !important;
+      color: inherit;
+    }
+
+    &.sidebar-right.sidebar-collapsed > .collapse-toggle {
+      left: auto !important;
+      right: var(--glass-float-margin) !important;
+    }
+
+    &.sidebar-collapsed > .main,
+    &.sidebar-collapsed > .main.bslib-page-main {
+      padding-left: calc(var(--glass-float-margin) + var(--_padding-icon, 3rem)) !important;
+      padding-right: var(--glass-float-margin) !important;
+    }
+
+    &.sidebar-right.sidebar-collapsed > .main,
+    &.sidebar-right.sidebar-collapsed > .main.bslib-page-main {
+      padding-left: var(--glass-float-margin) !important;
+      padding-right: calc(var(--glass-float-margin) + var(--_padding-icon, 3rem)) !important;
+    }
+  }
+}

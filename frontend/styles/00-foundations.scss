@@ -1,0 +1,339 @@
+
+// Readable ink on a solid UI fill (value chips, tinted buttons, value boxes).
+// Intentionally NOT Bootstrap color-contrast(): that uses a 4.5:1 WCAG AA
+// gate and returns black for brand blues like #007AFF (white is ~4.02:1).
+// glass_theme() also lowers $min-contrast-ratio to 3 so Bootstrap's own
+// color-contrast() prefers white on those brands; this luminance helper is
+// the CSS/runtime path for solid .bg-* fills and short chrome labels.
+@function glass-on($fill, $light: #ffffff, $dark: #1d1d1f) {
+  @if type-of($fill) != color {
+    @return $light;
+  }
+  // Approx sRGB relative luminance (0–255 channel weights).
+  $y: (0.2126 * red($fill) + 0.7152 * green($fill) + 0.0722 * blue($fill)) / 255;
+  @if $y >= 0.55 {
+    @return $dark;
+  }
+  @return $light;
+}
+
+// Solid value chip (slider bubbles / range tooltips only — not general .bg-*)
+// $fill may be a Sass color or a CSS value string (e.g. $glass-accent).
+@mixin glass-value-chip($fill: $primary) {
+  background-color: #{$fill} !important;
+  background: #{$fill} !important;
+  color: glass-on($fill) !important;
+  text-shadow: none;
+  border: none !important;
+  border-radius: 0.55rem;
+  font-weight: 600;
+}
+
+// Runtime accent: prefer JS --glass-accent, then Bootstrap --bs-primary, then
+// compile-time $primary. Do not pass through Sass color functions that need a
+// concrete color. Used by update_glass_theme(primary=) / setPrimary().
+$glass-accent: var(--glass-accent, var(--bs-primary, #{$primary}));
+
+// Shiny checkboxInput() uses .shiny-input-checkbox (not .form-check-input).
+// Include bslib shiny selectors so accent + white marks hit real apps.
+$glass-check-input: ".form-check-input, .shiny-input-checkbox, .shiny-input-container .checkbox input, .shiny-input-container .checkbox-inline input, .shiny-input-container .radio input, .shiny-input-container .radio-inline input";
+
+// Shared compile-time knobs (blur / radius / primary ink). Preset-specific
+// surfaces live in dual packs below so light↔dark can switch at runtime via
+// document.documentElement.dataset.glassPreset without recompiling Sass.
+
+// Register specular position so ambient drift can animate (iOS vitality)
+@property --glass-specular-x {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@property --glass-pointer-sheen {
+  syntax: "*";
+  inherits: false;
+}
+@property --glass-specular-y {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+
+:root {
+  --glass-blur-base: #{$glass-blur};
+  // Midpoint scale (intensity 0.5). JS and the head script use the same factor.
+  --glass-blur: calc(var(--glass-blur-base) * 1.11);
+  --glass-saturate: #{$glass-saturate};
+  --glass-radius: #{$glass-radius};
+  // 0 = Ultra Clear, 1 = Tinted. 0.5 is the iOS 27 Appearance midpoint.
+  --glass-intensity: 0.5;
+  --glass-refract-brightness: 1.04;
+  --glass-refract-contrast: 1.04;
+  // Concentric radius scale (inner = outer - pad) for nested glass geometry
+  --glass-radius-sm: max(0.5rem, calc(var(--glass-radius) - 0.55rem));
+  --glass-radius-xs: max(0.35rem, calc(var(--glass-radius) - 0.9rem));
+  --glass-radius-control: max(0.85rem, calc(var(--glass-radius) - 0.35rem));
+  --glass-float-margin: 0.75rem;
+  --glass-tint-r: 0;
+  --glass-tint-g: 122;
+  --glass-tint-b: 255;
+  --glass-tint-strength: 0;
+  // Golden Gate: highlight arrives from above (90°), not a 45° corner.
+  --glass-specular-x: 50%;
+  --glass-specular-y: 0%;
+  // Default accent; head script / setPrimary() override at runtime.
+  --glass-accent: #{$primary};
+  // Contrast-safe ink for solid theme fills (widgets that inherit body color).
+  // --glass-on-primary is updated live by setPrimary(); others are compile-time.
+  --glass-on-primary: #{glass-on($primary)};
+  --glass-on-secondary: #{glass-on($secondary)};
+  --glass-on-success: #{glass-on($success)};
+  --glass-on-danger: #{glass-on($danger)};
+  --glass-on-warning: #{glass-on($warning)};
+  --glass-on-info: #{glass-on($info)};
+  --glass-on-light: #{glass-on($light)};
+  --glass-on-dark: #{glass-on($dark)};
+}
+
+// ---------------------------------------------------------------------------
+// Solid theme-color fills carry luminance-appropriate ink
+//
+// Bootstrap splits utilities:
+//   .bg-*       → background only (body ink inherits → black on #007AFF)
+//   .text-bg-*  → background + color-contrast() (fixed by min-contrast-ratio)
+//
+// bslib::value_box(theme = "primary") emits `.bg-primary` only — never
+// text-bg-primary — so value boxes keep body color on solid blue. Same failure
+// mode as any card/alert/box that uses .bg-primary as a full surface fill.
+//
+// Fix at the utility layer: every solid theme fill sets color + card/value-box
+// CSS vars to glass-on() ink (or the runtime --glass-on-* var for primary).
+// ---------------------------------------------------------------------------
+@each $name, $color in $theme-colors {
+  $ink: glass-on($color);
+  $ink-var: var(--glass-on-#{$name}, #{$ink});
+
+  .bg-#{$name},
+  .text-bg-#{$name} {
+    color: $ink-var !important;
+    // bslib cards / value boxes read these for nested titles and values
+    --bs-card-color: #{$ink-var};
+    --bs-card-title-color: #{$ink-var};
+    --bs-card-subtitle-color: #{$ink-var};
+    --bslib-color-fg: #{$ink-var};
+    --bslib-value-box-color: #{$ink-var};
+  }
+
+  // Nested shiny text outputs inherit the fill ink
+  .bg-#{$name} .value-box-title,
+  .bg-#{$name} .value-box-value,
+  .bg-#{$name} .shiny-text-output,
+  .text-bg-#{$name} .value-box-title,
+  .text-bg-#{$name} .value-box-value,
+  .text-bg-#{$name} .shiny-text-output {
+    color: inherit !important;
+  }
+}
+
+// Light pack (default when data-glass-preset is missing or "light")
+// Tuned toward macOS Tahoe / iOS 26 Liquid Glass: softer wallpapers,
+// multi-layer material tokens (fill / rim / lip / specular / shadow),
+// separate chrome vs content fills (avoid glass-on-glass).
+:root,
+:root[data-glass-preset="light"] {
+  --glass-body-bg: #f2f2f7;
+  --glass-body-color: #1d1d1f;
+  // Opaque enough that striped table text does not sit on the wallpaper.
+  --glass-table-scrim: rgba(242, 242, 247, 0.96);
+  --glass-table-stripe: rgba(226, 226, 232, 0.98);
+  // iOS 27 midpoint (intensity 0.5): stronger rim, lip, and edge, even blur.
+  // These match the JS blend so nothing shifts when shiny-glass.js loads.
+  --glass-bg: rgba(255, 255, 255, 0.30);
+  --glass-bg-hover: rgba(255, 255, 255, 0.41);
+  --glass-bg-content: rgba(255, 255, 255, 0.37);
+  --glass-bg-content-hover: rgba(255, 255, 255, 0.47);
+  --glass-border: rgba(255, 255, 255, 0.85);
+  --glass-border-outer: rgba(0, 0, 0, 0.28);
+  --glass-rim: rgba(255, 255, 255, 0.97);
+  --glass-lip: rgba(0, 0, 0, 0.40);
+  --glass-shadow: rgba(0, 0, 0, 0.10);
+  --glass-elevated-shadow: rgba(0, 0, 0, 0.16);
+  --glass-highlight: rgba(255, 255, 255, 1);
+  --glass-specular: rgba(255, 255, 255, 0.95);
+  --glass-specular-top: rgba(255, 255, 255, 1);
+  --glass-specular-bottom: rgba(255, 255, 255, 0.78);
+  --glass-edge: rgba(0, 0, 0, 0.38);
+  --glass-edge-sheen: rgba(255, 255, 255, 0.75);
+  --glass-ior: 1.5;
+  --glass-refraction-scale: 42;
+  --glass-dispersion: 0.06;
+  --glass-diffusion: 1.06;
+  --glass-press-scale: 0.965;
+  --glass-scroll-edge-fade: 28px;
+  --glass-minimize-scale: 0.92;
+  --glass-icon-clear: #1d1d1f;
+  // Coloured edge scales with intensity (no displacement / lens blur).
+  --glass-refract-a: rgba(120, 200, 255, 0.19);
+  --glass-refract-b: rgba(255, 140, 200, 0.12);
+  --glass-menu-bg: rgba(255, 255, 255, 0.84);
+  --glass-menu-color: #1d1d1f;
+  --glass-page-bg: linear-gradient(165deg, #e8eefc 0%, #f5f5f7 38%, #f3e9f8 70%, #e4eefb 100%);
+  --glass-orb-1: rgba(0, 122, 255, 0.30);
+  --glass-orb-2: rgba(175, 82, 222, 0.22);
+  --glass-orb-3: rgba(255, 149, 0, 0.16);
+  --glass-inner-glow: rgba(255, 255, 255, 0.38);
+  --glass-stroke-side: rgba(20, 20, 24, 0.32);
+  --glass-stroke-tb: rgba(255, 255, 255, 1);
+  --bs-body-bg: var(--glass-body-bg);
+  --bs-body-color: var(--glass-body-color);
+  --bs-secondary-color: rgba(29, 29, 31, 0.72);
+  --bs-tertiary-color: rgba(29, 29, 31, 0.48);
+  --bs-emphasis-color: #1d1d1f;
+  --bs-border-color: rgba(0, 0, 0, 0.08);
+  // Light sheen still tracks the surface. Dark overrides these with short lengths.
+  --glass-fill-sheen-end: 30%;
+  --glass-sheen-end: 26%;
+  --glass-edge-span: 34%;
+  --glass-bottom-sheen-end: 20%;
+  --glass-content-catch-end: 34%;
+  --glass-content-sheen-end: 24%;
+  --glass-content-bottom-end: 18%;
+  --glass-top-bloom-y: 10px;
+  --glass-top-bloom-blur: 22px;
+  --glass-inner-bloom-y: 12px;
+  --glass-inner-bloom-blur: 28px;
+  color-scheme: light;
+}
+
+:root[data-glass-preset="dark"] {
+  --glass-body-bg: #000000;
+  --glass-body-color: #f5f5f7;
+  --glass-table-scrim: rgba(22, 22, 24, 0.96);
+  --glass-table-stripe: rgba(40, 40, 44, 0.98);
+  // iOS 27 midpoint (intensity 0.5), dark pack. Matches the JS blend.
+  --glass-bg: rgba(255, 255, 255, 0.16);
+  --glass-bg-hover: rgba(255, 255, 255, 0.23);
+  --glass-bg-content: rgba(255, 255, 255, 0.14);
+  --glass-bg-content-hover: rgba(255, 255, 255, 0.20);
+  --glass-border: rgba(255, 255, 255, 0.55);
+  --glass-border-outer: rgba(0, 0, 0, 0.86);
+  --glass-rim: rgba(255, 255, 255, 0.73);
+  --glass-lip: rgba(0, 0, 0, 0.86);
+  --glass-shadow: rgba(0, 0, 0, 0.52);
+  --glass-elevated-shadow: rgba(0, 0, 0, 0.68);
+  // 1px rim stays on --glass-stroke-tb. The sheen itself stays faint.
+  --glass-highlight: rgba(255, 255, 255, 0.22);
+  --glass-specular: rgba(255, 255, 255, 0.69);
+  --glass-specular-top: rgba(255, 255, 255, 0.20);
+  --glass-specular-bottom: rgba(255, 255, 255, 0.16);
+  --glass-edge: rgba(0, 0, 0, 0.88);
+  --glass-edge-sheen: rgba(255, 255, 255, 0.10);
+  --glass-ior: 1.5;
+  --glass-refraction-scale: 42;
+  --glass-dispersion: 0.06;
+  --glass-diffusion: 1.06;
+  --glass-press-scale: 0.965;
+  --glass-scroll-edge-fade: 28px;
+  --glass-minimize-scale: 0.92;
+  --glass-icon-clear: rgba(255, 255, 255, 0.92);
+  --glass-refract-a: rgba(100, 200, 255, 0.15);
+  --glass-refract-b: rgba(220, 140, 255, 0.11);
+  --glass-menu-bg: rgba(58, 58, 60, 0.79);
+  --glass-menu-color: #f5f5f7;
+  --glass-page-bg: linear-gradient(165deg, #070712 0%, #000000 40%, #140a1c 78%, #04060e 100%);
+  --glass-orb-1: rgba(10, 132, 255, 0.42);
+  --glass-orb-2: rgba(191, 90, 242, 0.28);
+  --glass-orb-3: rgba(255, 159, 10, 0.16);
+  --glass-inner-glow: rgba(255, 255, 255, 0.08);
+  // Short lengths, not percentages: a tall sidebar must not grow a 60–90px wash.
+  --glass-fill-sheen-end: 12px;
+  --glass-sheen-end: 8px;
+  --glass-edge-span: 10px;
+  --glass-bottom-sheen-end: 8px;
+  --glass-content-catch-end: 12px;
+  --glass-content-sheen-end: 8px;
+  --glass-content-bottom-end: 8px;
+  --glass-top-bloom-y: 1px;
+  --glass-top-bloom-blur: 0px;
+  --glass-inner-bloom-y: 1px;
+  --glass-inner-bloom-blur: 0px;
+  --glass-stroke-side: rgba(0, 0, 0, 0.86);
+  --glass-stroke-tb: rgba(255, 255, 255, 0.55);
+  --bs-body-bg: var(--glass-body-bg);
+  --bs-body-color: var(--glass-body-color);
+  --bs-secondary-color: rgba(245, 245, 247, 0.72);
+  --bs-tertiary-color: rgba(245, 245, 247, 0.48);
+  --bs-emphasis-color: #f5f5f7;
+  --bs-border-color: rgba(255, 255, 255, 0.14);
+  color-scheme: dark;
+}
+
+// Deprecated material="clear" (maps to intensity 0.12). Kept so a page that
+// sets the attribute before the head script still reads as clear glass.
+// Inline intensity vars from the head script win once that script runs.
+:root[data-glass-material="clear"],
+:root[data-glass-material="clear"][data-glass-preset="light"] {
+  --glass-bg: rgba(255, 255, 255, 0.16);
+  --glass-bg-hover: rgba(255, 255, 255, 0.25);
+  --glass-bg-content: rgba(255, 255, 255, 0.23);
+  --glass-bg-content-hover: rgba(255, 255, 255, 0.31);
+  --glass-border: rgba(255, 255, 255, 0.75);
+}
+
+:root[data-glass-material="clear"][data-glass-preset="dark"] {
+  --glass-bg: rgba(255, 255, 255, 0.10);
+  --glass-bg-hover: rgba(255, 255, 255, 0.16);
+  --glass-bg-content: rgba(255, 255, 255, 0.09);
+  --glass-bg-content-hover: rgba(255, 255, 255, 0.14);
+  --glass-border: rgba(255, 255, 255, 0.45);
+}
+
+// clip (not hidden) so wide tables cannot grow page scrollWidth and sticky
+// nav still works. Internal hosts (DT / gt / plotly) scroll instead.
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  background: var(--glass-page-bg) !important;
+  background-color: var(--glass-body-bg) !important;
+  color: var(--glass-body-color) !important;
+  min-height: 100vh;
+  max-width: 100%;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: -8%;
+  z-index: -2;
+  // Richer field so glass has color to refract (Golden Gate vitality)
+  background:
+    radial-gradient(ellipse 110% 85% at 6% -4%, var(--glass-orb-tint-1, var(--glass-orb-1)) 0%, transparent 58%),
+    radial-gradient(ellipse 95% 75% at 108% 108%, var(--glass-orb-tint-2, var(--glass-orb-2)) 0%, transparent 52%),
+    radial-gradient(ellipse 72% 58% at 72% 16%, var(--glass-orb-tint-3, var(--glass-orb-3)) 0%, transparent 50%);
+  pointer-events: none;
+  animation: glass-orb-drift 28s ease-in-out infinite;
+}
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse 58% 42% at 18% 92%, var(--glass-orb-tint-1, var(--glass-orb-1)) 0%, transparent 62%),
+    radial-gradient(ellipse 48% 38% at 88% 28%, var(--glass-orb-tint-3, var(--glass-orb-3)) 0%, transparent 56%);
+  opacity: 0.72;
+  pointer-events: none;
+  animation: glass-orb-drift 34s ease-in-out infinite reverse;
+}
+
+@keyframes glass-orb-drift {
+  0%,
+  100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(1.6%, -1.2%, 0) scale(1.05); }
+}

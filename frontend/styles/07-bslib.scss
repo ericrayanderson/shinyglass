@@ -1,0 +1,199 @@
+
+// ---------------------------------------------------------------------------
+// bslib depth (page_navbar / navsets / cards / value boxes / focus / stack)
+// Glass chrome stays on the outer frame; nested cards densify so glass-on-glass
+// does not wash out titles. Focus rings stay visible on every pack.
+// ---------------------------------------------------------------------------
+
+.navbar .dropdown-menu,
+.bslib-page-navbar .dropdown-menu,
+.navbar-nav .dropdown-menu {
+  z-index: 1080;
+}
+
+.tooltip {
+  z-index: 1090 !important;
+}
+
+.popover {
+  z-index: 1085 !important;
+}
+
+.modal {
+  z-index: 1055;
+}
+
+.bslib-sidebar-layout > .collapse-toggle {
+  z-index: 40;
+}
+
+.navset-card-tab > .nav,
+.navset-card-pill > .nav,
+.bslib-card > .card-header .nav,
+.bslib-navs-card-title {
+  background: color-mix(in srgb, var(--glass-bg) 70%, transparent);
+  border-color: var(--glass-border) !important;
+}
+
+.navset-pill .nav-link,
+.navset-underline .nav-link,
+.navset-card-tab .nav-link,
+.navset-card-pill .nav-link {
+  color: var(--glass-body-color) !important;
+  border-radius: 0.75rem;
+}
+
+.navset-pill .nav-link.active,
+.navset-card-tab .nav-link.active,
+.navset-card-pill .nav-link.active {
+  background: var(--glass-bg-hover) !important;
+  color: var(--glass-body-color) !important;
+}
+
+.navset-underline .nav-link.active {
+  box-shadow: inset 0 -2px 0 #{$glass-accent};
+}
+
+// Nested glass: inner cards / value boxes use a denser fill so stacked chrome
+// still separates. Outer cards keep the regular material.
+.card .card,
+.bslib-card .bslib-card,
+.card .bslib-value-box,
+.bslib-card .bslib-value-box {
+  background: color-mix(in srgb, var(--glass-bg-content, var(--glass-bg)) 82%, var(--glass-menu-bg)) !important;
+  backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(var(--glass-saturate)) !important;
+  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(var(--glass-saturate)) !important;
+}
+
+.bslib-value-box:focus-within,
+.card:focus-within > .card-header,
+.accordion-item:focus-within {
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    0 0 0 0.12rem color-mix(in srgb, #{$glass-accent} 28%, transparent);
+}
+
+.nav-link:focus-visible,
+.navbar-brand:focus-visible,
+.bslib-page-title:focus-visible,
+.accordion-button:focus-visible,
+.bslib-sidebar-layout > .collapse-toggle:focus-visible,
+.card:focus-visible,
+.bslib-card:focus-visible,
+.bslib-value-box:focus-visible,
+.modal-content:focus-visible {
+  outline: 3px solid color-mix(in srgb, #{$glass-accent} 72%, var(--glass-body-color));
+  outline-offset: 3px;
+}
+
+.bslib-sidebar-layout > .sidebar:focus-within {
+  box-shadow:
+    0 16px 48px var(--glass-elevated-shadow),
+    0 0 0 0.12rem color-mix(in srgb, #{$glass-accent} 22%, transparent);
+}
+
+// bslib / Bootstrap toast
+.toast {
+  --bs-toast-bg: var(--glass-menu-bg);
+  --bs-toast-color: var(--glass-menu-color);
+  --bs-toast-border-color: var(--glass-border);
+  background: var(--glass-menu-bg) !important;
+  color: var(--glass-menu-color) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 0.9rem;
+}
+
+.toast-header {
+  background: transparent !important;
+  color: inherit !important;
+  border-color: var(--glass-border) !important;
+}
+
+.toast-body {
+  color: inherit;
+}
+
+// File input Browse chip (Shiny wraps <input type=file> in .btn-file / input-group).
+// Beat .btn-default { glass-button-ghost($primary) } so the label is not
+// brand-blue on a translucent fill (2.7:1 in dark).
+.shiny-input-container:has(input[type="file"]) .btn,
+.shiny-input-container .btn-file,
+.btn-file,
+.btn-file.btn {
+  @include glass-input();
+  color: var(--glass-body-color) !important;
+  background: var(--glass-bg) !important;
+}
+
+.shiny-input-container:has(input[type="file"]) .form-control[readonly],
+.shiny-input-container input[type="text"][readonly].form-control {
+  color: inherit;
+}
+
+.alert {
+  @include glass-surface(1rem);
+  border-width: 1px;
+}
+
+.badge {
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  font-weight: 500;
+}
+
+// Progress (.progress / .progress-bar): iOS 27 Liquid Glass capsule. A
+// recessed glass track with an accent fill that carries a soft top sheen.
+.progress,
+.progress-stacked {
+  --bs-progress-height: 0.5rem;
+  --bs-progress-border-radius: 999px;
+  --bs-progress-bar-bg: #{$glass-accent};
+  height: var(--bs-progress-height);
+  background: color-mix(in srgb, var(--glass-body-color, #1d1d1f) 12%, transparent);
+  backdrop-filter: blur(8px) saturate(var(--glass-saturate, 180%));
+  -webkit-backdrop-filter: blur(8px) saturate(var(--glass-saturate, 180%));
+  border-radius: 999px;
+  border: 0;
+  box-shadow:
+    inset 0 1px 1.5px var(--glass-shadow, rgba(0, 0, 0, 0.12)),
+    0 0 0 0.5px var(--glass-border);
+  overflow: hidden;
+}
+
+.progress-bar {
+  background-color: var(--bs-progress-bar-bg);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 70%);
+  border-radius: 999px;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 600;
+  transition: width 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+// Keep Bootstrap's stripes visible over the sheen.
+.progress-bar.progress-bar-striped {
+  background-image:
+    linear-gradient(45deg, rgba(255, 255, 255, 0.18) 25%, transparent 25%, transparent 50%,
+      rgba(255, 255, 255, 0.18) 50%, rgba(255, 255, 255, 0.18) 75%, transparent 75%, transparent),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0) 70%);
+  background-size: var(--bs-progress-height) var(--bs-progress-height), 100% 100%;
+}
+
+// Contextual bars keep their color.
+@each $name in (success, info, warning, danger) {
+  .progress-bar.bg-#{$name} {
+    background-color: var(--bs-#{$name}) !important;
+  }
+}
+
+// Labeled bars need room for text.
+.progress:has(.progress-bar:not(:empty)) {
+  --bs-progress-height: 1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar {
+    transition: none;
+  }
+}

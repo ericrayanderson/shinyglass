@@ -1,0 +1,332 @@
+
+// ---------------------------------------------------------------------------
+// Mobile / narrow viewports
+// Soften floating chrome, prevent horizontal scroll, keep tables usable.
+// ---------------------------------------------------------------------------
+@media (max-width: 575.98px) {
+  :root {
+    --glass-float-margin: 0.5rem;
+  }
+
+  html,
+  body {
+    // hidden (not clip) so wide DT/table children cannot grow page scrollWidth
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  // Tighter page chrome
+  .container,
+  .container-fluid {
+    padding-left: 0.65rem !important;
+    padding-right: 0.65rem !important;
+  }
+
+  body.bslib-page-navbar > .navbar,
+  .navbar.navbar-static-top,
+  .navbar.navbar-default,
+  .bslib-page-sidebar > .navbar {
+    margin-left: var(--glass-float-margin) !important;
+    margin-right: var(--glass-float-margin) !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  .card,
+  form.well,
+  .col-sm-4.well {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+  }
+
+  // Below sm, bslib does not use the desktop float. Always-open sidebars
+  // stack in flow as a capped glass panel. Collapsible sidebars are a
+  // full-height overlay: a max-height cap leaves a blank main region, and
+  // a top-weighted highlight reads as a white band on a tall dark panel.
+  .bslib-sidebar-layout:not([data-collapsible-mobile="true"]) {
+    > .sidebar {
+      box-sizing: border-box !important;
+      width: auto !important;
+      max-width: none !important;
+      margin: var(--glass-float-margin) !important;
+      // CSS min() — quote so Sass does not unit-check vh vs rem
+      max-height: #{'min(70vh, 28rem)'} !important;
+      background: color-mix(in srgb, var(--glass-body-bg) 72%, var(--glass-bg)) !important;
+      background-image: none !important;
+
+      &::before {
+        opacity: 0 !important;
+        background: none !important;
+      }
+    }
+  }
+
+  .bslib-sidebar-layout[data-collapsible-mobile="true"] {
+    > .sidebar {
+      box-sizing: border-box !important;
+      align-self: stretch !important;
+      width: 100% !important;
+      max-width: 100% !important;
+      height: auto !important;
+      max-height: none !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
+      background: color-mix(in srgb, var(--glass-body-bg) 78%, var(--glass-bg)) !important;
+      background-image: none !important;
+      box-shadow:
+        inset 0 1px 0 color-mix(in srgb, var(--glass-highlight) 28%, transparent),
+        0 0 0 0.5px var(--glass-border) !important;
+
+      &::before,
+      &::after {
+        opacity: 0 !important;
+        background: none !important;
+      }
+    }
+
+    > .sidebar > .sidebar-content {
+      overflow-y: auto;
+    }
+
+    // bslib paints the open aside at the offcanvas layer (1045). The glass
+    // toggle was pinned at 30–40, so the aside took the hit.
+    > .collapse-toggle {
+      z-index: 1060 !important;
+      pointer-events: auto !important;
+    }
+  }
+
+  .bslib-sidebar-layout {
+    > .main,
+    > .main.bslib-page-main {
+      padding-left: var(--glass-float-margin) !important;
+      padding-right: var(--glass-float-margin) !important;
+      min-width: 0 !important;
+    }
+  }
+
+  // Value boxes / grids: never force cramped multi-columns
+  .bslib-value-box {
+    min-width: 0 !important;
+  }
+
+  .bslib-grid,
+  .bslib-grid.grid {
+    min-width: 0 !important;
+  }
+
+  // Tables: swipe inside the card; never expand the page
+  .dataTables_wrapper,
+  .dataTables_scroll,
+  .dataTables_scrollHead,
+  .dataTables_scrollBody,
+  .reactable,
+  .Reactable,
+  .table-responsive,
+  .card,
+  .bslib-card {
+    max-width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .dataTables_wrapper,
+  .dataTables_scroll,
+  .dataTables_scrollBody,
+  .reactable,
+  .Reactable,
+  .table-responsive {
+    display: block;
+    width: 100% !important;
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  // DT clones a wide inner table for sticky headers; keep it in the scrollport
+  .dataTables_scrollHeadInner,
+  .dataTables_scrollHeadInner table,
+  .dataTables_scrollBody table {
+    max-width: none !important; // allow internal scroll width
+  }
+
+  .dataTables_wrapper {
+    overflow: auto !important; // beat desktop `overflow: visible` glass frame
+  }
+
+  // Plots / images fill the card, not the viewport
+  .shiny-plot-output,
+  .shiny-image-output {
+    max-width: 100% !important;
+  }
+
+  .shiny-plot-output img,
+  .shiny-image-output img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+
+  // Inputs and buttons: full-width friendly
+  .shiny-input-container {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .form-control,
+  .form-select,
+  .selectize-control,
+  .selectize-input {
+    max-width: 100% !important;
+  }
+
+  .btn,
+  .action-button {
+    max-width: 100%;
+  }
+
+  // Inline radio/checkbox groups wrap instead of overflowing
+  .shiny-options-group,
+  .checkbox-inline,
+  .radio-inline,
+  .form-check-inline {
+    flex-wrap: wrap !important;
+  }
+
+  // Date range: stack start/end fields
+  .shiny-date-range-input .input-daterange {
+    flex-direction: column !important;
+    gap: 0.5rem;
+  }
+
+  .shiny-date-range-input .input-daterange input {
+    width: 100% !important;
+    border-radius: 0.75rem !important;
+  }
+
+  // File input button row
+  .input-group {
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+
+  // Modal full-bleed on phones
+  .modal-dialog {
+    margin: 0.5rem !important;
+    max-width: calc(100% - 1rem) !important;
+  }
+
+  // Verbatim / pre blocks scroll
+  pre,
+  .shiny-text-output,
+  .shiny-verbatim {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+}
+
+// Phones / narrow QA gate (≤480px): olympics + dashboard + any glass_theme app.
+@media (max-width: 480px) {
+  :root {
+    --glass-float-margin: 0.35rem;
+  }
+
+  .glass-page-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.65rem;
+  }
+
+  .glass-theme-toggle {
+    width: 100%;
+    justify-content: stretch;
+  }
+
+  .glass-theme-toggle .btn,
+  .glass-theme-toggle .action-button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .glass-intensity-slider,
+  .glass-accent-input,
+  .glass-scene-input,
+  .glass-plot-surface-input {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .navbar-brand,
+  .bslib-page-title {
+    max-width: 11.5rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .navbar-nav,
+  .bslib-page-navbar .navbar-nav,
+  .navset-card-tab > .nav,
+  .navset-pill,
+  .navset-underline {
+    flex-wrap: wrap !important;
+    row-gap: 0.25rem;
+  }
+
+  .bslib-page-dashboard .bslib-grid,
+  .bslib-page-dashboard .layout-column-wrap,
+  .layout-column-wrap,
+  .bslib-grid.grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+
+  .bslib-value-box {
+    width: 100% !important;
+  }
+
+  .olympics-wrap {
+    padding-left: 0.4rem !important;
+    padding-right: 0.4rem !important;
+    max-width: 100%;
+  }
+
+  .olympics-hero img {
+    max-width: #{'min(160px, 70vw)'} !important;
+  }
+
+  .olympics-filters .col-filter,
+  .olympics-settings-btn {
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .olympics-wrap .Reactable,
+  .olympics-wrap .rt-table {
+    font-size: 0.78rem;
+  }
+
+  .bslib-sidebar-layout > .sidebar {
+    margin: 0.35rem !important;
+    max-height: #{'min(62vh, 24rem)'} !important;
+  }
+
+  .modal-dialog {
+    margin: 0.35rem !important;
+    max-width: calc(100% - 0.7rem) !important;
+  }
+}
+
+// Mid-size phones / small tablets in portrait: still soften sidebar reserve
+@media (min-width: 576px) and (max-width: 767.98px) {
+  .bslib-sidebar-layout {
+    --glass-sidebar-reserve: calc(
+      var(--glass-float-margin) + #{'min(var(--_sidebar-width, 250px), 42vw)'} +
+        var(--glass-float-margin)
+    );
+
+    > .sidebar {
+      width: #{'min(var(--_sidebar-width, 250px), 42vw)'} !important;
+    }
+  }
+}
