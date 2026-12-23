@@ -15,8 +15,6 @@ highcharter_glass = "highcharter R widget theme."
 echarts4r_glass = "echarts4r R widget theme."
 ggiraph_glass = "ggiraph R widget theme."
 glass_config = "R argument lists for do.call. Python accepts a dictionary via **kwargs."
-glass = "R Shiny page and bs_theme adoption."
-glass_inspect = "Inspects R htmltools objects."
 glass_page = "R page wrapper built on bslib::page_sidebar. Shiny for Python apps pass glass_theme() to ui.page_sidebar() or another ui.page_* function instead."
 glass_page_react = "Page shell for shinyreact apps. shinyreact is R only."
 glass_react_dependency = "Loads the React bridge script for shinyreact apps. R only."
@@ -33,3 +31,8 @@ dt_options_glass = "Options list for the R DT package. The glass CSS styles Data
 r_only = ["...", "_base"]
 python_only = ["base"]
 reason = "R forwards ... to bslib::bs_theme(). Python picks the Shiny Theme preset with base instead, since shiny.ui.Theme has no matching extra arguments."
+
+[arguments.glass_app]
+r_only = ["onStart", "options", "uiPattern", "enableBookmarking"]
+python_only = []
+reason = "The R launcher mirrors shinyApp. Python forwards the Shiny App constructor's keyword-only options."

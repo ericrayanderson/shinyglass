@@ -92,7 +92,16 @@ from .icons import (
     glass_icon,
 )
 
+from .adoption import (
+    glass,
+    glass_inspect,
+    glass_app,
+)
+
 __all__ = [
+    "glass",
+    "glass_inspect",
+    "glass_app",
     "glass_icon_names",
     "glass_icon",
     "glass_mobile",

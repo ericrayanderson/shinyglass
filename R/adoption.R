@@ -5,6 +5,8 @@
 #' Bootstrap 5 theme (including custom rules and fonts), or a UI factory.
 #' Existing glass objects are returned unchanged. For a fresh configuration,
 #' start from the original page. Use `glass_inspect()` before migration.
+#' To adopt an existing application in place, change the function name
+#' `shinyApp` to [glass_app()] and keep its original arguments.
 #'
 #' @param x A page, UI function or bslib theme.
 #' @param ... Named arguments to [glass_theme()]. Explicit settings take
@@ -28,11 +30,17 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
   args <- .glass_merge(config, list(...))
   if (is.function(x)) {
     force(x); force(args); force(strategy)
-    wrapped <- if (length(formals(x))) {
-      function(...) glass(x(...), config = args, strategy = strategy)
-    } else {
-      function() glass(x(), config = args, strategy = strategy)
+    apply_page <- function(page) {
+      # Routing, redirects and custom HTTP responses are also valid Shiny UI.
+      if (is.null(page) || inherits(page, "httpResponse")) return(page)
+      glass(page, config = args, strategy = strategy)
     }
+    wrapped <- if (length(formals(x))) {
+      function(...) apply_page(x(...))
+    } else {
+      function() apply_page(x())
+    }
+    attr(wrapped, "http_methods_supported") <- attr(x, "http_methods_supported", exact = TRUE)
     attr(wrapped, "shinyglass") <- TRUE
     return(wrapped)
   }
@@ -62,17 +70,28 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
       stop("Explicit legacy Bootstrap theme. Use strategy = 'overlay'.")
     }
     theme <- do.call(glass_theme, c(args, list(.base = loc$theme)))
-    if (loc$attached) {
-      # Shiny resolves a themed bootstrapLib before sibling components.
-      deps <- htmltools::htmlDependencies(x)
-      htmltools::htmlDependencies(x) <- deps[-loc$i]
-      x <- htmltools::tagList(shiny::bootstrapLib(theme), x)
+    if (length(loc$path)) {
+      # A page wrapped in tagList() still owns its Bootstrap dependency.
+      page <- x[[loc$path]]
+      x[[loc$path]] <- .glass_set_bootstrap(page, loc, theme)
     } else {
-      x[[loc$i]] <- shiny::bootstrapLib(theme)
+      x <- .glass_set_bootstrap(x, loc, theme)
     }
-    if (inherits(x, "bslib_page")) attr(x, "bs_theme") <- theme
   }
   attr(x, "shinyglass") <- TRUE
+  x
+}
+
+.glass_set_bootstrap <- function(x, loc, theme) {
+  if (loc$attached) {
+    # Shiny resolves a themed bootstrapLib before sibling components.
+    deps <- htmltools::htmlDependencies(x)
+    htmltools::htmlDependencies(x) <- deps[-loc$i]
+    x <- htmltools::tagList(shiny::bootstrapLib(theme), x)
+  } else {
+    x[[loc$i]] <- shiny::bootstrapLib(theme)
+  }
+  if (inherits(x, "bslib_page")) attr(x, "bs_theme") <- theme
   x
 }
 
@@ -90,8 +109,7 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
 
 # Do not evaluate arbitrary tag functions. Only replace the factory from
 # the installed Shiny version, leaving the captured original theme untouched.
-.glass_bootstrap <- function(x) {
-  ref <- shiny::bootstrapLib()
+.glass_bootstrap <- function(x, path = integer(), ref = shiny::bootstrapLib()) {
   for (attached in c(FALSE, TRUE)) {
     items <- if (attached) htmltools::htmlDependencies(x) else unclass(x)
     for (i in seq_along(items)) {
@@ -100,8 +118,42 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
           identical(body(f), body(ref)) &&
           identical(parent.env(environment(f)), parent.env(environment(ref))) &&
           exists("theme", environment(f), inherits = FALSE)) {
-        return(list(i = i, attached = attached, theme = environment(f)$theme))
+        # Shiny emits a character theme as a sibling head/link, then
+        # attaches an unthemed bootstrapLib() to the page.
+        custom <- attached && any(vapply(unclass(x), function(node) {
+          if (!inherits(node, "shiny.tag") || !identical(node$name, "head")) return(FALSE)
+          any(vapply(node$children, function(link) {
+            inherits(link, "shiny.tag") && identical(link$name, "link") &&
+              identical(link$attribs$rel, "stylesheet")
+          }, logical(1)))
+        }, logical(1)))
+        return(list(i = i, attached = attached, theme = environment(f)$theme,
+                    custom = custom, path = path))
       }
+    }
+  }
+  if (inherits(x, "shiny.tag.list")) {
+    for (i in seq_along(x)) {
+      if (inherits(x[[i]], "shiny.tag.list")) {
+        found <- .glass_bootstrap(x[[i]], c(path, i), ref)
+        if (!is.null(found)) return(found)
+      }
+    }
+  }
+  NULL
+}
+
+# A dashboard can wrap its body in more than one list, alongside dependency
+# objects. Stop at tag boundaries and never invoke a user-supplied UI factory.
+.glass_shell <- function(x) {
+  if (inherits(x, "shiny.tag")) {
+    if (x$name %in% c("body", "html")) return(x)
+    return(NULL)
+  }
+  if (inherits(x, "shiny.tag.list")) {
+    for (item in x) {
+      el <- .glass_shell(item)
+      if (!is.null(el)) return(el)
     }
   }
   NULL
@@ -132,17 +184,23 @@ glass_inspect <- function(x) {
     if (!is.null(loc)) {
       theme <- loc$theme
       version <- "3"
-      strategy <- "theme"
+      strategy <- if (loc$custom || is.character(theme)) "overlay" else "theme"
     }
-    if (inherits(x, "shiny.tag") && x$name %in% c("html", "body")) strategy <- "overlay"
+    shell <- .glass_shell(x)
+    if (!is.null(shell) && is.null(loc)) {
+      strategy <- "overlay"
+      classes <- paste(shell$attribs$class, collapse = " ")
+      if (grepl("(^| )skin-", classes)) version <- "3"
+      if (grepl("(^| )sidebar-mini( |$)", classes)) version <- "4"
+    }
   }
   if (bslib::is_bs_theme(theme)) {
     version <- as.character(bslib::theme_version(theme))
     if (version != "5") strategy <- "overlay"
   }
-  list(bootstrap = version, strategy = strategy,
-       decorated = isTRUE(attr(x, "shinyglass")) || .glass_has_runtime(theme),
-       advice = switch(strategy,
+  decorated <- isTRUE(attr(x, "shinyglass")) || .glass_has_runtime(theme)
+  list(bootstrap = version, strategy = strategy, decorated = decorated,
+       advice = if (decorated) "Glass is already active." else switch(strategy,
          theme = "Apply glass() once. Check any Bootstrap 3-specific CSS.",
          overlay = "Keep host layout and Bootstrap. Check color and contrast.",
          deferred = "Inspect the page returned by the UI function.",

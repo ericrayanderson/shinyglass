@@ -71,8 +71,9 @@ reference:
   desc: Create and update a Liquid Glass theme for your Shiny app.
   contents:
   - shinyglass-package
-  - glass_theme
+  - glass_app
   - glass
+  - glass_theme
   - glass_inspect
   - glass_config
   - glass_surface
