@@ -225,3 +225,8 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
 - [`glass_icon()`](https://ericrayanderson.github.io/shinyglass/reference/glass_icon.md)
   [`glass_icon_names()`](https://ericrayanderson.github.io/shinyglass/reference/glass_icon.md)
   : Small line icons for controls and navigation
+
+## Demo
+
+- [`glass_demo()`](https://ericrayanderson.github.io/shinyglass/reference/glass_demo.md)
+  : Try a starter app or save its source

@@ -2,6 +2,8 @@
 
 ### Guides
 
+- [Run and adapt a starter
+  app](https://ericrayanderson.github.io/shinyglass/articles/starters.md):
 - [Theming and
   light/dark](https://ericrayanderson.github.io/shinyglass/articles/theming.md):
 - [Data displays and brand
