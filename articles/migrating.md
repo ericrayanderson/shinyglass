@@ -18,25 +18,29 @@ chooser or IDE.
 
 ## Try it before you edit
 
-In a folder with a trusted `app.R`, run the following from the R
-console.
+Open the folder of a trusted Shiny app and run this from the R console.
 
 ``` r
 
 shinyglass::glass_preview()
 ```
 
-The preview makes the launcher change in memory. It loads the app’s `R/`
-helpers, resolves relative paths from the app folder and serves `www/`
-assets. Stop it as you would stop
+The preview changes the launcher in memory for `app.R`. In a split app,
+it applies
+[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+to the page returned by `ui.R` and loads the existing `server.R`. Both
+scripts see the same `global.R` bindings, which are local to this
+preview. The preview loads `R/` helpers, resolves relative paths from
+the app folder and serves `www/` assets. Stop it as you would stop
 [`shiny::runApp()`](https://rdrr.io/pkg/shiny/man/runApp.html). Restart
 it to pick up changes. To run another app, pass a folder or file, for
 example `shinyglass::glass_preview("reports/app.R", port = 8080)`.
 
 The app still executes its own code and can write data or call services.
-For a read-only look at the one-line edit, use
-`shinyglass::glass_migrate("app.R")`. If the app has a custom launcher
-or separate UI and server files, follow the UI instructions below.
+For a read-only look at the edit without running any scripts, use
+[`shinyglass::glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md).
+If the folder has both a single-file and a split app, pass the intended
+`app.R` or `ui.R` path to either helper.
 
 ## What changes on a phone
 
@@ -89,8 +93,24 @@ shiny::fluidPage(
 ) |> shinyglass::glass()
 ```
 
-Leave `server.R` alone. In an older `shinyUI(...)` call, put the wrapper
-around the page inside `shinyUI`.
+Leave `server.R` alone. For an older `shinyUI(...)` wrapper, the
+migration helper puts
+[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+around the page inside `shinyUI`. For example, running
+`shinyglass::glass_migrate("ui.R")` on a one-line page proposes this
+edit.
+
+``` diff
+- shinyUI(fluidPage(titlePanel("Inventory"), tableOutput("stock")))
++ shinyUI(shinyglass::glass(fluidPage(titlePanel("Inventory"), tableOutput("stock"))))
+```
+
+The helper recognizes common Shiny, bslib and dashboard constructors, a
+final UI function or the name `ui`. It shows both affected lines if the
+page spans several lines. For a custom page factory, wrap its result
+yourself. A preview can read an older `shinyServer(function(...) {...})`
+at the end of `server.R`. Projects that explicitly look for bindings in
+`.GlobalEnv` should use their normal launcher to verify the final edit.
 
 For a custom component fragment with no Bootstrap page, apply glass at
 the containing page. Use an explicit `strategy = "overlay"` on a custom
@@ -147,11 +167,13 @@ The helpers read UTF-8 syntax without executing a script. A directory
 audit checks `app.R`, `ui.R`, `server.R` and `global.R` if present. It
 cannot infer computed IDs, module namespaces, run-time bindings or
 custom CSS behavior. Treat duplicate literal IDs and missing labels as
-hints. The migration helper targets one direct top-level launcher,
-including an assignment. It preserves comments and line endings.
-Existing files are never overwritten. Compare the preview in version
-control and run the copy before adopting it. For a rollback, restore the
-original launcher.
+hints. The migration helper targets one direct top-level launcher in
+`app.R` or the final page in `ui.R`. It preserves comments and line
+endings. Existing files are never overwritten. Compare the proposed edit
+in version control. To roll back, restore the original line or remove
+the
+[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+wrapper.
 
 ## Moving from an earlier shinyglass version
 

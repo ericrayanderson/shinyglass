@@ -107,21 +107,24 @@ chooser or IDE.</p>
 <div class="section level2">
 <h2 id="try-it-before-you-edit">Try it before you edit<a class="anchor" aria-label="anchor" href="#try-it-before-you-edit"></a>
 </h2>
-<p>In a folder with a trusted <code>app.R</code>, run the following from
-the R console.</p>
+<p>Open the folder of a trusted Shiny app and run this from the R
+console.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_preview.html">glass_preview</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>The preview makes the launcher change in memory. It loads the app’s
-<code>R/</code> helpers, resolves relative paths from the app folder and
-serves <code>www/</code> assets. Stop it as you would stop
-<code><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">shiny::runApp()</a></code>. Restart it to pick up changes. To run
-another app, pass a folder or file, for example
+<p>The preview changes the launcher in memory for <code>app.R</code>. In
+a split app, it applies <code><a href="../reference/glass.html">glass()</a></code> to the page returned by
+<code>ui.R</code> and loads the existing <code>server.R</code>. Both
+scripts see the same <code>global.R</code> bindings, which are local to
+this preview. The preview loads <code>R/</code> helpers, resolves
+relative paths from the app folder and serves <code>www/</code> assets.
+Stop it as you would stop <code><a href="https://rdrr.io/pkg/shiny/man/runApp.html" class="external-link">shiny::runApp()</a></code>. Restart it to
+pick up changes. To run another app, pass a folder or file, for example
 <code>shinyglass::glass_preview("reports/app.R", port = 8080)</code>.</p>
 <p>The app still executes its own code and can write data or call
-services. For a read-only look at the one-line edit, use
-<code>shinyglass::glass_migrate("app.R")</code>. If the app has a custom
-launcher or separate UI and server files, follow the UI instructions
-below.</p>
+services. For a read-only look at the edit without running any scripts,
+use <code><a href="../reference/glass_audit.html">shinyglass::glass_migrate()</a></code>. If the folder has both a
+single-file and a split app, pass the intended <code>app.R</code> or
+<code>ui.R</code> path to either helper.</p>
 </div>
 <div class="section level2">
 <h2 id="what-changes-on-a-phone">What changes on a phone<a class="anchor" aria-label="anchor" href="#what-changes-on-a-phone"></a>
@@ -167,9 +170,21 @@ With R 4.1 or later, you can also append
 <span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/titlePanel.html" class="external-link">titlePanel</a></span><span class="op">(</span><span class="st">"Inventory"</span><span class="op">)</span>,</span>
 <span>  <span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderTable.html" class="external-link">tableOutput</a></span><span class="op">(</span><span class="st">"stock"</span><span class="op">)</span></span>
 <span><span class="op">)</span> <span class="op">|&gt;</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>Leave <code>server.R</code> alone. In an older
-<code>shinyUI(...)</code> call, put the wrapper around the page inside
-<code>shinyUI</code>.</p>
+<p>Leave <code>server.R</code> alone. For an older
+<code>shinyUI(...)</code> wrapper, the migration helper puts
+<code><a href="../reference/glass.html">glass()</a></code> around the page inside <code>shinyUI</code>. For
+example, running <code>shinyglass::glass_migrate("ui.R")</code> on a
+one-line page proposes this edit.</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode diff"><code class="sourceCode diff"><span id="cb5-1"><a href="#cb5-1" tabindex="-1"></a><span class="st">- shinyUI(fluidPage(titlePanel("Inventory"), tableOutput("stock")))</span></span>
+<span id="cb5-2"><a href="#cb5-2" tabindex="-1"></a><span class="va">+ shinyUI(shinyglass::glass(fluidPage(titlePanel("Inventory"), tableOutput("stock"))))</span></span></code></pre></div>
+<p>The helper recognizes common Shiny, bslib and dashboard constructors,
+a final UI function or the name <code>ui</code>. It shows both affected
+lines if the page spans several lines. For a custom page factory, wrap
+its result yourself. A preview can read an older
+<code>shinyServer(function(...) {...})</code> at the end of
+<code>server.R</code>. Projects that explicitly look for bindings in
+<code>.GlobalEnv</code> should use their normal launcher to verify the
+final edit.</p>
 <p>For a custom component fragment with no Bootstrap page, apply glass
 at the containing page. Use an explicit
 <code>strategy = "overlay"</code> on a custom HTML shell if you want the
@@ -181,7 +196,7 @@ host to supply its own stylesheets.</p>
 <p>The launch call picks up an existing Bootstrap 5 theme. To control
 the theme directly, keep the page and launcher and wrap the theme
 instead.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brand</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/bs_theme.html" class="external-link">bs_theme</a></span><span class="op">(</span>version <span class="op">=</span> <span class="fl">5</span>, primary <span class="op">=</span> <span class="st">"#006747"</span>, base_font <span class="op">=</span> <span class="st">"Georgia"</span><span class="op">)</span></span>
 <span><span class="va">theme</span> <span class="op">&lt;-</span> <span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass</a></span><span class="op">(</span><span class="va">brand</span><span class="op">)</span></span>
 <span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="va">theme</span>, <span class="fu">bslib</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">card</a></span><span class="op">(</span><span class="st">"Quarterly results"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
@@ -200,7 +215,7 @@ Bootstrap and navigation. Explicit Bootstrap 3 and 4 themes also keep
 their original framework. An ordinary <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> without a
 theme moves to Bootstrap 5. If a legacy plugin or stylesheet depends on
 Bootstrap 3, pin the original layout with</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span>, strategy <span class="op">=</span> <span class="st">"overlay"</span><span class="op">)</span></span></code></pre></div>
 <p>Check your sidebar toggle, menus, skin colors and fixed panels on a
 phone and in both appearances. An overlay can only adapt controls that
@@ -209,7 +224,7 @@ the host exposes to the page stylesheet.</p>
 <div class="section level2">
 <h2 id="optional-checks-for-larger-apps">Optional checks for larger apps<a class="anchor" aria-label="anchor" href="#optional-checks-for-larger-apps"></a>
 </h2>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass.html">glass_inspect</a></span><span class="op">(</span><span class="va">ui</span><span class="op">)</span>                      <span class="co"># detected strategy</span></span>
 <span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_audit</a></span><span class="op">(</span><span class="st">"path/to/app"</span><span class="op">)</span>             <span class="co"># lines to review</span></span>
 <span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_audit.html">glass_migrate</a></span><span class="op">(</span><span class="st">"app.R"</span><span class="op">)</span>                 <span class="co"># preview only</span></span>
@@ -219,11 +234,11 @@ audit checks <code>app.R</code>, <code>ui.R</code>,
 <code>server.R</code> and <code>global.R</code> if present. It cannot
 infer computed IDs, module namespaces, run-time bindings or custom CSS
 behavior. Treat duplicate literal IDs and missing labels as hints. The
-migration helper targets one direct top-level launcher, including an
-assignment. It preserves comments and line endings. Existing files are
-never overwritten. Compare the preview in version control and run the
-copy before adopting it. For a rollback, restore the original
-launcher.</p>
+migration helper targets one direct top-level launcher in
+<code>app.R</code> or the final page in <code>ui.R</code>. It preserves
+comments and line endings. Existing files are never overwritten. Compare
+the proposed edit in version control. To roll back, restore the original
+line or remove the <code><a href="../reference/glass.html">glass()</a></code> wrapper.</p>
 </div>
 <div class="section level2">
 <h2 id="moving-from-an-earlier-shinyglass-version">Moving from an earlier shinyglass version<a class="anchor" aria-label="anchor" href="#moving-from-an-earlier-shinyglass-version"></a>
@@ -243,9 +258,9 @@ verification.</p>
 <h2 id="shiny-for-python">Shiny for Python<a class="anchor" aria-label="anchor" href="#shiny-for-python"></a>
 </h2>
 <p>For a Core app, keep the same server, UI and app options.</p>
-<div class="sourceCode" id="cb8"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
-<span id="cb8-2"><a href="#cb8-2" tabindex="-1"></a></span>
-<span id="cb8-3"><a href="#cb8-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" tabindex="-1"></a><span class="im">from</span> shinyglass <span class="im">import</span> glass_app</span>
+<span id="cb9-2"><a href="#cb9-2" tabindex="-1"></a></span>
+<span id="cb9-3"><a href="#cb9-3" tabindex="-1"></a>app <span class="op">=</span> glass_app(app_ui, server)</span></code></pre></div>
 <p>Use <code>glass_audit("app.py")</code> or
 <code>glass_migrate("app.py")</code> from <code>shinyglass</code> to
 preview a direct Core launcher. For an Express app, choose a theme

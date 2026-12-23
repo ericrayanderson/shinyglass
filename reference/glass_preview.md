@@ -1,14 +1,16 @@
 # Try glass on an existing app without editing it
 
-Run this in the folder that contains your `app.R`, or give a path to
-another single-file app. The preview applies the same one-line change as
+Run this in the folder that contains your `app.R` or your `ui.R` and
+`server.R` files. The preview applies the same edit as
 [`glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md)
 in memory and runs the result using
 [`shiny::runApp()`](https://rdrr.io/pkg/shiny/man/runApp.html). Stop the
 app as usual to return to the console. Restart the preview to pick up
 edits. For a permanent change, use
 [`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md)
-in the file.
+in `app.R` or
+[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
+at the end of `ui.R`.
 
 ## Usage
 
@@ -20,8 +22,7 @@ glass_preview(path = ".", ...)
 
 - path:
 
-  A directory with `app.R` or a UTF-8 R file. Defaults to the current
-  directory.
+  An app directory or a UTF-8 R file. Defaults to the current directory.
 
 - ...:
 
@@ -46,11 +47,12 @@ other changes of its own. Use
 [`glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md)
 to inspect the edit without running code.
 
-The file must return one direct `shinyApp(...)` or
-`shiny::shinyApp(...)` call, optionally assigned to a name. A split
-`ui.R` and `server.R` app or framework should use
-[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
-at the UI return point. This preview is for local development.
+A single file must return one direct `shinyApp(...)` or
+`shiny::shinyApp(...)` call, optionally assigned to a name. Split apps
+must return a standard page in `ui.R` and a function in `server.R`. The
+preview shares `global.R` and `R/` helpers between the two scripts,
+using a local environment for `global.R`. It also serves `www/` assets.
+This preview is for local development.
 
 ## Examples
 

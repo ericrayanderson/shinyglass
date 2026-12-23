@@ -98,10 +98,11 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"ericrayanderson/shinyglass"</span><span class="op">)</span></span></code></pre></div>
-<p>To see the result before editing anything, run this in the folder of a trusted <code>app.R</code> that ends with <code>shinyApp(...)</code>.</p>
+<p>To see the result before editing anything, run this in a trusted app’s folder. It works with a standard <code>app.R</code> or a pair of <code>ui.R</code> and <code>server.R</code> files.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_preview.html">glass_preview</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>This runs your app with the change in memory. Stop it as usual. To try Trail guide instead, run the included example.</p>
+<p>This runs the app with the change in memory. Stop it as usual. To see only the proposed edit without running any app code, use <code><a href="reference/glass_audit.html">shinyglass::glass_migrate()</a></code>.</p>
+<p>To try Trail guide instead, run the included example.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="reference/glass_demo.html">glass_demo</a></span><span class="op">(</span><span class="st">"maps"</span><span class="op">)</span></span></code></pre></div>
 </div>

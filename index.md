@@ -35,16 +35,20 @@ release (0.6.0) uses the earlier theme API.
 remotes::install_github("ericrayanderson/shinyglass")
 ```
 
-To see the result before editing anything, run this in the folder of a
-trusted `app.R` that ends with `shinyApp(...)`.
+To see the result before editing anything, run this in a trusted app’s
+folder. It works with a standard `app.R` or a pair of `ui.R` and
+`server.R` files.
 
 ``` r
 
 shinyglass::glass_preview()
 ```
 
-This runs your app with the change in memory. Stop it as usual. To try
-Trail guide instead, run the included example.
+This runs the app with the change in memory. Stop it as usual. To see
+only the proposed edit without running any app code, use
+[`shinyglass::glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md).
+
+To try Trail guide instead, run the included example.
 
 ``` r
 

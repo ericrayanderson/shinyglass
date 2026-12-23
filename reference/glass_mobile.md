@@ -85,17 +85,17 @@ bslib::page_fluid(
 #>   <h1 class="sg-heading">Weather</h1>
 #>   <div class="sg-stack">
 #>     <div class="tabbable">
-#>       <ul class="nav nav-tabs" data-tabsetid="5085">
+#>       <ul class="nav nav-tabs" data-tabsetid="6534">
 #>         <li class="active">
-#>           <a href="#tab-5085-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today">Today</a>
+#>           <a href="#tab-6534-1" data-toggle="tab" data-bs-toggle="tab" data-value="Today">Today</a>
 #>         </li>
 #>         <li>
-#>           <a href="#tab-5085-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week">Week</a>
+#>           <a href="#tab-6534-2" data-toggle="tab" data-bs-toggle="tab" data-value="Week">Week</a>
 #>         </li>
 #>       </ul>
-#>       <div class="tab-content" data-tabsetid="5085">
-#>         <div class="tab-pane active" data-value="Today" id="tab-5085-1">Clear</div>
-#>         <div class="tab-pane" data-value="Week" id="tab-5085-2">Cloudy</div>
+#>       <div class="tab-content" data-tabsetid="6534">
+#>         <div class="tab-pane active" data-value="Today" id="tab-6534-1">Clear</div>
+#>         <div class="tab-pane" data-value="Week" id="tab-6534-2">Cloudy</div>
 #>       </div>
 #>     </div>
 #>   </div>

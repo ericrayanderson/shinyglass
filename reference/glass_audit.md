@@ -24,8 +24,8 @@ glass_migrate(path = ".", output = NULL)
 
 - path:
 
-  A UTF-8 R script, or a directory containing `app.R`. Defaults to the
-  current directory.
+  A UTF-8 R script, or a directory containing `app.R` or `ui.R`.
+  Defaults to the current directory.
 
 - output:
 
@@ -48,12 +48,14 @@ the context of the running app.
 
 `glass_migrate()` previews a single top-level `shinyApp(...)` or
 `shiny::shinyApp(...)` call, optionally assigned to a name. It only
-changes the function name. For a framework or a split app with no direct
-launcher, wrap the completed UI in
-[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md)
-instead. An existing glass launcher needs no migration. To run a trusted
-single-file app with the proposed change in memory, use
-[`glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md).
+changes the function name. In a split app, it wraps the page returned by
+`ui.R` in
+[`glass()`](https://ericrayanderson.github.io/shinyglass/reference/glass.md).
+It recognizes standard Shiny, bslib and dashboard constructors, UI
+functions and a final `ui` name, including an outer `shinyUI()`. Custom
+launchers and already decorated pages need no automated edit. Use
+[`glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md)
+to run a trusted app with the proposed change in memory.
 
 ## Examples
 

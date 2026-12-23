@@ -6,10 +6,12 @@ a framework launches the app, return `shinyglass::glass(ui)` from the
 page factory. Both routes preserve Bootstrap 5 themes and use the system
 appearance by default.
 
-To run a trusted single-file app before editing it, use
+To try a trusted app before editing it, run
 [`shinyglass::glass_preview()`](https://ericrayanderson.github.io/shinyglass/reference/glass_preview.md)
-from its folder. To see just the proposed edit, use
-`shinyglass::glass_migrate("app.R")`. The [migration
+in its folder. This works for a standard `app.R` or separate `ui.R` and
+`server.R` files. To see just the proposed edit, use
+[`shinyglass::glass_migrate()`](https://ericrayanderson.github.io/shinyglass/reference/glass_audit.md).
+The [migration
 guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.md)
 covers split apps and custom launchers.
 

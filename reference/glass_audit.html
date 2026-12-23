@@ -89,8 +89,8 @@ to the current directory.</p></dd>
 
 
 <dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
-<dd><p>A UTF-8 R script, or a directory containing <code>app.R</code>. Defaults
-to the current directory.</p></dd>
+<dd><p>A UTF-8 R script, or a directory containing <code>app.R</code> or
+<code>ui.R</code>. Defaults to the current directory.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -111,10 +111,12 @@ literal IDs. Conditional branches and module namespaces can account for
 legitimate repetitions. Review the report in the context of the running app.</p>
 <p><code>glass_migrate()</code> previews a single top-level <code>shinyApp(...)</code> or
 <code>shiny::shinyApp(...)</code> call, optionally assigned to a name. It only
-changes the function name. For a framework or a split app with no direct
-launcher, wrap the completed UI in <code><a href="glass.html">glass()</a></code> instead. An existing glass
-launcher needs no migration. To run a trusted single-file app with the
-proposed change in memory, use <code><a href="glass_preview.html">glass_preview()</a></code>.</p>
+changes the function name. In a split app, it wraps the page returned
+by <code>ui.R</code> in <code><a href="glass.html">glass()</a></code>. It recognizes standard Shiny, bslib and dashboard
+constructors, UI functions and a final <code>ui</code> name, including an outer
+<code>shinyUI()</code>. Custom launchers and already decorated pages need no
+automated edit. Use <code><a href="glass_preview.html">glass_preview()</a></code> to run a trusted app with the
+proposed change in memory.</p>
     </div>
 
     <div class="section level2">
