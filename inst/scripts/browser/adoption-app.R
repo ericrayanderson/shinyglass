@@ -38,7 +38,7 @@ ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
   host <- if (host_app == "native") query$host else host_app
   if (is.null(host)) host <- "bslib"
-  if (host == "custom") {
+  if (host == "custom-template") {
     return(htmlTemplate(
       text_ = "<main>{{ field }} {{ result }}</main>",
       field = textInput("site", "Station", "Harbor"),

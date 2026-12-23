@@ -47,13 +47,44 @@ for (const host of ['bslib','navbar']) {
     await page.screenshot({path:info.outputPath('native-'+host+'-phone.png')});
     await bar.getByText('Readings').tap();
     await expect(page.locator('#all tbody tr')).toHaveCount(31);
+    // Record the previous image when the hidden plot becomes visible again.
+    // A final screenshot alone can miss a crop while the server redraws it.
+    const crop=await page.locator('#trend').evaluateHandle(output=>{
+      const state={bottom:0,frames:0};
+      const observer=new ResizeObserver(()=>{
+        const img=output.querySelector('img');
+        if(!img?.naturalWidth || !output.clientHeight) return;
+        state.frames++;
+        state.bottom=Math.max(state.bottom,
+          img.getBoundingClientRect().bottom-output.getBoundingClientRect().bottom);
+      });
+      observer.observe(output);
+      observer.observe(output.querySelector('img'));
+      return ()=>{observer.disconnect();return state;};
+    });
     await page.setViewportSize({width:1150,height:800});
     await expect(bar).toHaveCount(0);
     const nav=page.locator('.navbar-nav');
     await expect(nav).toBeVisible();
+    // Let desktop padding settle before Playwright tries to scroll the
+    // moving tab into view. A real pointer click leaves the page at the top.
+    await nav.evaluate(el=>Promise.allSettled(el.closest('.navbar')
+      .getAnimations({subtree:true})
+      .filter(a=>Number.isFinite(a.effect?.getComputedTiming().endTime))
+      .map(a=>a.finished)));
     expect((await nav.boundingBox()).width).toBeLessThan(810);
     await nav.getByText('Overview').click();
     await expect(page.locator('#mean')).toBeVisible();
+    await expect.poll(()=>page.locator('#trend').evaluate(output=>{
+      const img=output.querySelector('img');
+      return !!img?.complete && img.naturalHeight>0 &&
+        Math.abs(img.naturalWidth/img.naturalHeight*output.clientHeight-output.clientWidth)<3;
+    }),{timeout:20000}).toBe(true);
+    const measured=await crop.evaluate(finish=>finish());
+    await crop.dispose();
+    expect(measured.frames).toBeGreaterThan(0);
+    expect(measured.bottom).toBeLessThanOrEqual(1);
+    expect(await page.evaluate(()=>window.scrollY)).toBe(0);
     await page.screenshot({path:info.outputPath('native-'+host+'-desktop.png')});
   });
 }
@@ -77,7 +108,7 @@ test('a standard sidebar opens and closes from the title row',async ({page},info
 });
 
 test('a custom template keeps its bindings without introducing Bootstrap',async ({page})=>{
-  await page.goto(adoptionUrl('custom'));
+  await page.goto(adoptionUrl('custom-template'));
   await expect(page.locator('#selected_site')).toHaveText('Harbor');
   await page.getByRole('textbox',{name:'Station'}).fill('Pier');
   await expect(page.locator('#selected_site')).toHaveText('Pier');
