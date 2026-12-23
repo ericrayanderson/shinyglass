@@ -34,6 +34,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/interface.html">Designing a glass interface</a></li>
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
+    <li><a class="dropdown-item" href="../quality/index.html">Browser quality report</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Startup and rendering performance</a></li>
     <li><a class="dropdown-item" href="../articles/analytics.html">Data displays and brand colors</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming and light/dark</a></li>
@@ -149,10 +150,10 @@ JavaScript container, call <code>Shiny.unbindAll(container)</code>
 before removing its children and
 <code>await Shiny.bindAll(container)</code> after inserting new ones.
 The browser runtime releases the document and window listeners of
-discarded Shiny Selectize and range slider inputs. Connected or rebound
-controls and controls held with jQuery’s <code><a href="https://rdrr.io/r/base/detach.html" class="external-link">detach()</a></code> keep
-their state. Destroy any plugins you create yourself when your module
-closes.</p>
+discarded Shiny Selectize and range slider inputs. Controls that remain
+connected, are rebound or are held with <code>$(element).detach()</code>
+keep their state. Destroy any plugins you create yourself when your
+module closes.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

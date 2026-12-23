@@ -34,6 +34,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/interface.html">Designing a glass interface</a></li>
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
+    <li><a class="dropdown-item" href="../quality/index.html">Browser quality report</a></li>
     <li><a class="dropdown-item" href="../articles/performance.html">Startup and rendering performance</a></li>
     <li><a class="dropdown-item" href="../articles/analytics.html">Data displays and brand colors</a></li>
     <li><a class="dropdown-item" href="../articles/theming.html">Theming and light/dark</a></li>
@@ -114,7 +115,7 @@ This is an alternative to changing the launcher.</td>
 <td>Rhino</td>
 <td>In <code>app/main.R</code>, return
 <code>shinyglass::glass(page)</code> from the top-level UI module. Keep
-<code>rhino::app()</code>.</td>
+<code><a href="https://appsilon.github.io/rhino/reference/app.html" class="external-link">rhino::app()</a></code>.</td>
 </tr>
 <tr class="odd">
 <td>teal</td>
@@ -357,7 +358,7 @@ shinyglass installation in the browser. The example was exercised with
 shinylive 0.6.0 and web assets 0.11.2.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">app</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"shinylive-glass"</span>, package <span class="op">=</span> <span class="st">"shinyglass"</span><span class="op">)</span></span>
-<span><span class="fu">shinylive</span><span class="fu">::</span><span class="fu">export</span><span class="op">(</span><span class="va">app</span>, <span class="st">"orchard-site"</span><span class="op">)</span></span>
+<span><span class="fu">shinylive</span><span class="fu">::</span><span class="fu"><a href="https://posit-dev.github.io/r-shinylive/reference/export.html" class="external-link">export</a></span><span class="op">(</span><span class="va">app</span>, <span class="st">"orchard-site"</span><span class="op">)</span></span>
 <span><span class="fu">httpuv</span><span class="fu">::</span><span class="fu"><a href="https://rstudio.github.io/httpuv/reference/runStaticServer.html" class="external-link">runStaticServer</a></span><span class="op">(</span><span class="st">"orchard-site"</span><span class="op">)</span></span></code></pre></div>
 <p>Open the local address in the browser. Append
 <code>?_shinylive-mode=editor-viewer</code> to try editing the example

@@ -14,7 +14,7 @@ to see which path will be used.
 | Shiny, bslib, or an AdminLTE dashboard | Replace the final call with `shinyglass::glass_app(ui, server)`. |
 | An existing Bootstrap 5 theme | Pass `theme = shinyglass::glass(my_theme)` to the page. This is an alternative to changing the launcher. |
 | golem | In `run_app()`, pass `app = shinyglass::glass_app(app_ui, app_server)` to `with_golem_options()`. Keep the options. |
-| Rhino | In `app/main.R`, return `shinyglass::glass(page)` from the top-level UI module. Keep `rhino::app()`. |
+| Rhino | In `app/main.R`, return `shinyglass::glass(page)` from the top-level UI module. Keep [`rhino::app()`](https://appsilon.github.io/rhino/reference/app.html). |
 | teal | After `app <- teal::init(...)`, use `shinyglass::glass_app(app$ui, app$server)`. Existing `options(teal.bs_theme = glass_theme())` apps can keep their launchers. |
 | shinychat and QueryChat | Keep the chat UI, provider and server. Use the page launcher or pass `theme = shinyglass::glass_theme()` to `page_chat()`. |
 | shinyreact | Use [`glass_page_react()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page_react.md) for the components. Pass [`glass_theme_dependencies()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme_dependencies.md) as `extra_deps` to `page_react_html()` for styles. Open shadow roots need `window.shinyglass.adoptShadow(root)`. |
