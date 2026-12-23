@@ -64,6 +64,29 @@ glass_demo("weather", plain=True).run()
 
 To run a saved copy, use `shiny run app.py` in the project folder.
 
+## Try the research assistant
+
+The research example searches four short astronomy summaries. It uses
+word overlap and links each matching source to NASA. Try asking for Mars
+or Venus. Opening a link visits NASA in a new tab.
+
+To add a generated summary, run Ollama on the same computer as the app.
+Choose a model already installed there. For R, install the optional
+`ellmer` package as well. Set the `RESEARCH_MODEL` environment variable to
+that model name before launching the example. For instance, in R, with
+a local model named `gemma3:1b` already installed, run
+
+```r
+Sys.setenv(RESEARCH_MODEL = "gemma3:1b")
+shinyglass::glass_demo("research")
+```
+
+Select the Ollama checkbox and press **Find evidence**. Only the question
+and the matching summaries go to the Ollama service on the app server.
+Choose a local model and use public questions. Check the summary against
+the sources. Leave the checkbox clear for keyword search alone. The
+example uses synchronous calls, so run it locally for one user at a time.
+
 ## Catalog
 
 ```{r, echo=FALSE, results='asis'}

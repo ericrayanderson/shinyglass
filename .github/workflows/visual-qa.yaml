@@ -495,7 +495,7 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: local::.
+          extra-packages: any::ellmer, local::.
           needs: install
       - uses: actions/setup-python@v5
         with:
@@ -511,6 +511,7 @@ jobs:
         env:
           SG_USE_INSTALLED: 'true'
           RUN_STARTERS: '1'
+          RUN_STARTER_OLLAMA: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -9,6 +9,12 @@ const fs=require('node:fs');
 test.skip(!process.env.RUN_STARTERS,'Set RUN_STARTERS=1 to launch the paired apps');
 test.describe.configure({mode:'parallel'});
 const detail={
+  'kitchen-sink':'Berry',
+  media:'60 67 64',
+  calendar:'Planning meeting',
+  projects:'New task',
+  notes:'footbridge',
+  research:'NASA Jupiter facts',
   field:'Recorded observations',
   modeling:'residual',
   explore:'Campus',
@@ -29,6 +35,74 @@ async function checkCSV(page,filename,text) {
   expect(fs.readFileSync(await file.path(),'utf8')).toContain(text);
 }
 const cases={
+  'kitchen-sink':['#sample','Seaside',async page=>{
+    await page.locator('#name').fill('Lagoon');
+    await expect(page.locator('#sample')).toContainText('Lagoon');
+    await page.locator('#notify').click();
+    await expect(page.locator('.shiny-notification')).toContainText('Preview ready');
+    await page.locator('#review').click();
+    await expect(page.locator('.modal.show')).toContainText('Lagoon');
+    await expect(page.locator('.modal.show')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page.locator('.modal.show')).toHaveCount(0);
+  }],
+  media:['#title','Daybreak',async page=>{
+    const audio=page.locator('#audio audio');
+    await expect(audio).toHaveJSProperty('duration',4);
+    await audio.evaluate(async el=>{el.muted=true;await el.play();});
+    await expect.poll(()=>audio.evaluate(el=>el.currentTime)).toBeGreaterThan(0);
+    await page.locator('#skip').click();
+    await expect(audio).toHaveAttribute('aria-label','Night sky');
+    await expect(audio).toHaveJSProperty('duration',4);
+    await expect(audio).toHaveJSProperty('paused',true);
+  }],
+  calendar:['#today','Planning meeting',async page=>{
+    await expect(page.locator('#grid [aria-current="date"]')).toHaveCount(1);
+    await page.locator('#event').fill('Studio visit');
+    await page.locator('#time').selectOption('14:00');
+    await page.locator('#add').click();
+    await expect(page.locator('#today')).toContainText('Studio visit');
+    await page.locator('.navbar .nav-link').nth(1).click();
+    await expect(page.locator('#agenda')).toContainText('14:00');
+  }],
+  projects:['#progress','1 of 4',async page=>{
+    await page.locator('#stage').selectOption('Done');
+    await page.locator('#apply').click();
+    await expect(page.locator('#progress')).toHaveText('2 of 4 complete');
+    const tabs=page.locator('.navbar .nav-link');
+    await tabs.nth(1).click();
+    await page.locator('#title').fill('Send invitations');
+    await page.locator('#create').click();
+    await expect(page.locator('#created')).toContainText('Added Send invitations');
+    await tabs.first().click();
+    await expect(page.locator('#board')).toContainText('Send invitations');
+  }],
+  notes:['#message','3 notes',async page=>{
+    await page.locator('#search').fill('library');
+    await expect(page.locator('#note option')).toHaveCount(1);
+    await page.locator('#open').click();
+    await expect(page.locator('#title')).toHaveValue('Books');
+    await page.locator('#new_note').click();
+    await expect(page.locator('#title')).toHaveValue('');
+    await page.locator('#title').fill('One more');
+    await page.locator('#body').fill('<i>Remember this</i>');
+    await page.locator('#save').click();
+    await expect(page.locator('#message')).toContainText('4 notes');
+    await page.locator('.navbar .nav-link').nth(1).click();
+    await expect(page.locator('#notebook')).toContainText('<i>Remember this</i>');
+  }],
+  research:['#answer','Search by planet',async page=>{
+    await page.locator('#ask').click();
+    await expect(page.locator('#results')).toContainText('greenhouse');
+    await page.locator('#query').fill('What moons does Mars have?');
+    await page.locator('#ask').click();
+    await expect(page.locator('#results')).toContainText('Phobos');
+    await expect(page.locator('#results a')).toHaveAttribute('href','https://science.nasa.gov/mars/facts/');
+    await page.locator('#query').fill('coffee');
+    await page.locator('#ask').click();
+    await expect(page.locator('#answer')).toContainText('No matches');
+    await expect(page.locator('#results a')).toHaveCount(0);
+  }],
   field:['#count','0 birds',async page=>{
     await page.locator('#site').fill('=2+3');
     await page.locator('#add').click();
@@ -150,10 +224,10 @@ const cases={
   }],
 };
 
-async function start(lang,name,version,port) {
+async function start(lang,name,version,port,model='') {
   const python=lang==='python';
   const host='127.0.0.1';
-  const env={...process.env};
+  const env={...process.env,RESEARCH_MODEL:model,OLLAMA_API_KEY:''};
   if(python && env.SG_USE_INSTALLED!=='true') env.PYTHONPATH=path.resolve('../../../python/src');
   const child=spawn(python?'python':'Rscript',
     [python?'starter-host.py':'starter-host.R',name,version,String(port)],{env});
@@ -241,3 +315,61 @@ for(const lang of languages) for(const [name,[id,text,interact]] of Object.entri
     }
   });
 }
+
+// Opt in for this test only when port 11434 is free and ellmer is installed.
+// A mock on loopback verifies both provider formats without a model or API key.
+test('research opt-in and source scope',async({browser,browserName},info)=>{
+  test.skip(!process.env.RUN_STARTER_OLLAMA || browserName!=='chromium');
+  test.setTimeout(120000);
+  const requests=[];
+  let fail=false;
+  const service=require('node:http').createServer(async(req,res)=>{
+    let body='';
+    for await(const chunk of req) body+=chunk;
+    const reply=(data,code=200)=>{
+      res.writeHead(code,{'Content-Type':'application/json'});
+      res.end(JSON.stringify(data));
+    };
+    if(req.url==='/api/tags') return reply({models:[{name:'fixture',model:'fixture',size:1,digest:'sample',
+      modified_at:'2026-01-01T13:00:00Z',details:{format:'gguf',family:'test',parameter_size:'1B'}}]});
+    if(req.url==='/api/show') return reply({capabilities:['completion'],details:{family:'test'},model_info:{}});
+    if(req.url==='/v1/models') return reply({object:'list',data:[{id:'fixture',object:'model',created:1779500000,owned_by:'library'}]});
+    if(!['/v1/chat/completions','/api/chat'].includes(req.url)) return reply({error:'Unknown endpoint'},404);
+    requests.push(JSON.parse(body));
+    if(fail) return reply({error:'No model'},404);
+    const message={role:'assistant',content:'Venus <b>summary</b>.'};
+    reply({model:'fixture',object:'chat.completion',id:'chatcmpl-test',created:1779500000,message,done:true,
+      choices:[{index:0,message,finish_reason:'stop'}],usage:{prompt_tokens:20,completion_tokens:6,total_tokens:26}});
+  });
+  service.listen(11434,'127.0.0.1');
+  await once(service,'listening');
+  try{
+    for(const lang of languages) {
+      const before=requests.length;
+      fail=false;
+      const app=await start(lang,'research','glass',Number(process.env.STARTER_PORT||4210)+info.parallelIndex,'fixture');
+      const page=await browser.newPage();
+      try{
+        await page.goto(app.url,{waitUntil:'domcontentloaded'});
+        await expect(page.locator('#answer')).toContainText('Search by planet',{timeout:20000});
+        await page.locator('#ask').click();
+        await expect(page.locator('#answer')).toContainText('one matching');
+        expect(requests.length).toBe(before);
+        await page.locator('#use_ai').check();
+        await page.locator('#ask').click();
+        await expect(page.locator('#answer')).toHaveText('Generated summary Venus <b>summary</b>.',{timeout:15000});
+        expect(requests.length).toBe(before+1);
+        const {model,messages}=requests.at(-1);
+        expect(model).toBe('fixture');
+        const prompt=JSON.stringify(messages.at(-1));
+        expect(prompt).toContain('Why is Venus hot?');
+        expect(prompt).toContain('greenhouse');
+        expect(prompt).not.toMatch(/Phobos|Jupiter|Moon/);
+        fail=true;
+        await page.locator('#ask').click();
+        await expect(page.locator('#answer')).toContainText('Ollama unavailable',{timeout:15000});
+        await expect(page.locator('#results a')).toContainText('NASA Venus');
+      }finally{await page.close();await app.stop();}
+    }
+  }finally{service.close();}
+});
