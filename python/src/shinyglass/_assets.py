@@ -82,6 +82,11 @@ def js_dir() -> Path:
     )
 
 
+def runtime_dir() -> Path:
+    """Installed production assets. Keep the readable originals beside them."""
+    return js_dir() / "min"
+
+
 def scss_path() -> Path:
     """Path to ``glass.scss`` (vendored copy preferred, else monorepo)."""
     static = _package_static()

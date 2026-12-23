@@ -38,8 +38,12 @@
     const img = el.querySelector(":scope > img.sg-environment");
     const canvas = el.querySelector(":scope > .sg-reflection");
     delete el.dataset.sgRendered;
-    if (!img || !canvas || !img.complete || !img.naturalWidth || disabled() ||
+    if (!img || !canvas || disabled() ||
         el.parentElement.closest(".sg-lens, [data-sg-material='plain']")) return;
+    // A hidden decorative image has no box to trigger native lazy loading.
+    // IntersectionObserver measures the visible parent instead.
+    if (img.loading === "lazy") img.loading = "eager";
+    if (!img.complete || !img.naturalWidth) return;
     try {
       const sample = lighting(img);
       const dark = root.dataset.glassPreset === "dark";

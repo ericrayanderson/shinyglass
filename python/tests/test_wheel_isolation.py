@@ -43,3 +43,17 @@ def test_precompiled_files_exist():
         "MANIFEST.txt",
     ):
         assert (static / name).is_file(), f"{static / name}"
+
+
+def test_wheel_includes_production_scripts_and_lazy_renderer():
+    static = static_dir()
+    runtime = static / "min"
+    paths = ["shiny-glass.js", "glass-ios27.js", "glass-mobile.js"]
+    for name in paths:
+        prod = runtime / name
+        assert prod.is_file() and 0 < prod.stat().st_size < (static / name).stat().st_size
+    assert (runtime / "lens/glass-lens.js").is_file()
+    assert (runtime / "lens/render.js").is_file()
+    for dependency in glass_theme()._html_dependencies():
+        if dependency.name in {"shinyglass", "shinyglass-mobile", "shinyglass-ios27"}:
+            assert Path(dependency.source["subdir"]) == runtime

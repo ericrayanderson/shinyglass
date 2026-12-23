@@ -35,6 +35,12 @@ for path in ratios + brands:
     data = read(path)
     sections.append(f'<p><a href="{link(path)}">{html.escape(path.parent.name)}</a> · '
                     f'{len(data)} labels · minimum {min(x["ratio"] for x in data):.2f} to 1</p>')
+for path in sorted(root.glob("*/delivery.json")):
+    data = read(path)
+    total = sum(x['bytes'] for x in data)
+    compressed = sum(x['gzip'] for x in data)
+    sections.append(f'<p><a href="{link(path)}">Default app scripts, {html.escape(path.parent.name)}</a> · '
+                    f'{total:,} bytes · {compressed:,} bytes with gzip</p>')
 for path in stress:
     data = read(path)
     delta = data['after']['usedSize'] - data['before']['usedSize']

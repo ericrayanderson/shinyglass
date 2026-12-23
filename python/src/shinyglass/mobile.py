@@ -1,7 +1,7 @@
 """Mobile navigation preserving the host page's control bindings."""
 from htmltools import HTMLDependency, TagList, tags
 
-from ._assets import js_dir
+from ._assets import runtime_dir
 from ._version import __version__
 
 
@@ -13,7 +13,7 @@ def glass_mobile(title=None, navigation="auto", sidebar="sheet", swipe=False, ha
         raise ValueError("Mobile switches must be booleans")
     return TagList(
         HTMLDependency(name="shinyglass-mobile", version=__version__,
-                       source={"subdir": str(js_dir())},
+                       source={"subdir": str(runtime_dir())},
                        script={"src": "glass-mobile.js"}, all_files=False),
         tags.div(class_="sg-mobile-options", hidden=True,
                  data_navigation=navigation, data_sidebar=sidebar,

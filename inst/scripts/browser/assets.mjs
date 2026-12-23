@@ -4,6 +4,18 @@ import CleanCSS from 'clean-css';
 import fs from 'node:fs';
 import { gzipSync } from 'node:zlib';
 
+const check = process.argv.includes('--check');
+const prod = '../../js/min';
+function serve(path,code) {
+  if (check) {
+    if (!fs.existsSync(path) || fs.readFileSync(path,'utf8') !== code + '\n') {
+      throw Error('Rebuild ' + path + ' with node assets.mjs');
+    }
+  } else {
+    fs.writeFileSync(path,code + '\n');
+  }
+}
+if (!check) fs.mkdirSync(prod + '/lens', {recursive:true});
 const out = '../../../frontend/dist';
 fs.mkdirSync(out, {recursive:true});
 const report = {};
@@ -17,7 +29,11 @@ for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass
   const code = fs.readFileSync('../../js/' + name + '.js','utf8');
   const bundle = await minify(code,{module:name==='shinyglass-react', compress:{passes:2}});
   write(name+'.min.js',bundle.code,budget);
+  serve(prod + '/' + (name==='glass-lens' ? 'lens/render' : name) + '.js', bundle.code);
 }
+const loader = await minify(fs.readFileSync('../../../frontend/delivery/lens-loader.js','utf8'));
+write('lens-loader.min.js',loader.code,1000);
+serve(prod + '/lens/glass-lens.js',loader.code);
 const path = '../../../python/src/shinyglass/static/glass-rules-light.css';
 const result = new CleanCSS({level:1, rebase:false}).minify(fs.readFileSync(path,'utf8'));
 if (result.errors.length) throw Error(result.errors.join('\n'));

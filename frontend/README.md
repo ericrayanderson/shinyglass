@@ -13,6 +13,7 @@ Run from the repository root using Python 3.12, the dependencies from
 ```sh
 python tools/frontend.py
 python tools/overlay.py
+(cd inst/scripts/browser && npm ci && node assets.mjs)
 python python/scripts/vendor_assets.py
 python tools/frontend.py --check
 python tools/api_parity.py
@@ -55,7 +56,7 @@ inside `inst/scripts/browser`. Node 24 is used for linting and minification.
 ```sh
 npm ci
 node lint.mjs
-node assets.mjs
+node assets.mjs --check
 npx playwright install --with-deps chromium firefox webkit
 RUN_GALLERY=1 GLASS_BROWSERS=chromium,firefox,webkit npx playwright test gallery.spec.js quality.spec.js regression.spec.js --workers=2
 ```
@@ -107,3 +108,15 @@ The Bootstrap 3 and 4 overlay uses the same material and control sources as
 the full theme. `tools/overlay.py` combines the Bootstrap-independent modules
 with `legacy/` and compiles them using the development libsass dependency.
 The installed R package reads the generated CSS directly.
+
+## Production delivery
+
+Run `node assets.mjs` in `inst/scripts/browser` after rebuilding the
+JavaScript sources and before vendoring the wheel. This writes the
+distributed scripts to `inst/js/min` and measures compressed size. Keep the
+full readable scripts alongside them. CI runs `node assets.mjs --check`,
+then records the actual script responses from a fresh Shiny page.
+The image lens dependency ships its loader and renderer in a shared
+directory. Relative URLs and an inherited script nonce also work in
+a directory exported with htmltools. The original UI remains usable
+when the browser declines to render the decorative image.

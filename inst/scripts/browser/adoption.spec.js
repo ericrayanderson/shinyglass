@@ -16,7 +16,10 @@ async function open(page,host,width=390) {
   await page.setViewportSize({width,height:844});
   await page.goto(url+'?host='+host);
   await expect(page.locator('#heading')).toContainText('July 1973',{timeout:20000});
-  await expect(page.locator('#trend img')).toHaveJSProperty('complete',true);
+  // A completed but failed image also reports complete. Wait for the
+  // first decoded plot with the same startup allowance as the other outputs.
+  await expect.poll(()=>page.locator('#trend img').evaluateAll(images=>
+    images.some(img=>img.complete && img.naturalWidth>0)),{timeout:20000}).toBe(true);
   await expect(page.locator('html')).toHaveAttribute('data-glass-design','adaptive');
   expect(await page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThan(3);
 }

@@ -40,11 +40,11 @@
 #' @family shinyreact glass
 #' @export
 glass_react_dependency <- function() {
-  src <- system.file("js", package = "shinyglass")
+  src <- system.file("js", "min", package = "shinyglass")
   js <- file.path(src, "shinyglass-react.js")
   if (!nzchar(src) || !file.exists(js)) {
     stop(
-      "shinyglass-react.js was not found. Reinstall shinyglass so system.file(\"js/shinyglass-react.js\", package = \"shinyglass\") exists.",
+      "shinyglass-react.js was not found. Reinstall shinyglass so system.file(\"js/min/shinyglass-react.js\", package = \"shinyglass\") exists.",
       call. = FALSE
     )
   }

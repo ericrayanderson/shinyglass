@@ -43,6 +43,8 @@ navbar:
           href: articles/interface.html
         - text: Accessibility and verification
           href: articles/accessibility.html
+        - text: Startup and rendering performance
+          href: articles/performance.html
         - text: Data displays and brand colors
           href: articles/analytics.html
         - text: Theming and light/dark
@@ -197,6 +199,7 @@ articles:
   - analytics
   - interface
   - accessibility
+  - performance
   - migrating
   - compatibility
   - shinyreact
