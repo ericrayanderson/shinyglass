@@ -1,12 +1,12 @@
 {
-  "revision": "2c379f2e59ea3a7e17b7a7b1f47a21a54876eecb",
-  "run": "51345255973",
+  "revision": "73e8eae4353e7d0588eb787084022deeaabd21af",
+  "run": "51348746744",
   "versions": {
     "shiny": "1.16.1",
     "R": "4.6.2",
     "bslib": "0.12.0"
   },
-  "timestamp": "2026-12-23T13:47:33+00:00",
+  "timestamp": "2026-12-23T14:26:47+00:00",
   "audits": [
     {
       "browser": "chromium",
@@ -410,7 +410,7 @@
       "browser": "webkit",
       "surface": "bslib-desktop",
       "mode": "light",
-      "rules": 31,
+      "rules": 30,
       "violations": 0,
       "review": []
     },
@@ -674,17 +674,17 @@
     "glass": {
       "nodes": 16,
       "jsEventListeners": 0,
-      "usedSize": 719304
+      "usedSize": 729204
     },
     "plain": {
       "nodes": 14336,
       "jsEventListeners": 270,
-      "usedSize": 1918572
+      "usedSize": 1970684
     }
   },
   "stress": {
     "rounds": 10,
-    "render": 68.94999999998254,
-    "update": 32.34999999997672
+    "render": 92.0000000000291,
+    "update": 32.20000000001164
   }
 }
