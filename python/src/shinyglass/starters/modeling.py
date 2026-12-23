@@ -10,6 +10,13 @@ trips = {
     "Bus": [12, 13, 16, 19, 25, 24, 27, 28, 35, 37],
 }
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Predict", ui.layout_columns(
         ui.card(ui.card_header("Travel time"),
@@ -17,9 +24,11 @@ app_ui = ui.page_navbar(
                 ui.input_numeric("distance", "Distance (km)", 5, min=1, max=10, step=0.5),
                 ui.h2(ui.output_text("estimate", inline=True)), ui.output_text("score")),
         ui.card(ui.card_header("Linear fit"), ui.output_ui("plot"),
-                ui.p("Dots are sample trips. The ring marks the prediction.")), col_widths=(4, 8))),
+                ui.p("Dots are sample trips. The ring marks the prediction.")), col_widths=(4, 8)),
+        icon=symbol("M3 4v16h18M7 15l4-5 4 2 6-7")),
     ui.nav_panel("Fit", ui.card(ui.card_header("Least squares"), ui.output_text("equation"),
-                                ui.output_ui("observations"))),
+                                ui.output_ui("observations")),
+        icon=symbol("M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M3 14h18M9 9v11")),
     title="Trip model", id="view", fillable=False,
 )
 

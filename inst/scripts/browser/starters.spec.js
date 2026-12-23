@@ -316,7 +316,7 @@ for(const lang of languages) for(const [name,[id,text,interact]] of Object.entri
         if(version==='glass') {
           const tabs=page.locator('.sg-phone-nav button');
           await expect(tabs.first()).toBeVisible();
-          if (name==='maps') await expect(tabs.locator('svg,i')).toHaveCount(3);
+          await expect(tabs.locator('svg,i')).toHaveCount(await tabs.count());
           await tabs.nth(1).click();
           await expect(tabs.nth(1)).toHaveAttribute('aria-current','page');
           await expect(page.locator('.tab-pane.active').first()).toContainText(detail[name]);

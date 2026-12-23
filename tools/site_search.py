@@ -27,6 +27,17 @@ def records(site, base):
         "text": "Video captions transcript shinyApp to glass_app existing app.R server one line R",
     }
     examples = json.loads((site / "community/examples.json").read_text(encoding="utf-8"))
+    with (site / "designer/engine/outline.json").open(encoding="utf-8") as file:
+        symbols = json.load(file)
+    yield {
+        "dir": "Design",
+        "path": base + "/icons/index.html",
+        "id": "library",
+        "title": "Icon library",
+        "previous_headings": "",
+        "what": "Browse icons",
+        "text": "glass_icon glass_icon_names copy R Python SVG button tab label " + " ".join(symbols),
+    }
     for item in examples:
         yield {
             "dir": "Community",

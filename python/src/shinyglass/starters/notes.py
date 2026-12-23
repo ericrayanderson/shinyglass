@@ -8,6 +8,13 @@ initial = {
     "Sketches": "Draw the view from the footbridge.",
 }
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Write", ui.layout_columns(
         ui.card(ui.card_header("Notebook"),
@@ -19,8 +26,10 @@ app_ui = ui.page_navbar(
                 ui.input_text_area("body", "Note", initial["Garden"], width="100%", rows=6),
                 ui.input_action_button("save", "Save note", class_="btn-primary"),
                 ui.div(ui.output_text("message"), role="status")), col_widths=(4, 8)),
-        ui.p("Save before opening another note. A new title creates a copy. Notes last for this session.")),
-    ui.nav_panel("All notes", ui.output_ui("notebook")),
+        ui.p("Save before opening another note. A new title creates a copy. Notes last for this session."),
+        icon=symbol("m5 15 11-11q1-1 2 0l2 2q1 1 0 2L9 19l-6 2 2-6Zm9-9 4 4M5 15l4 4")),
+    ui.nav_panel("All notes", ui.output_ui("notebook"),
+        icon=symbol("M12 6Q8 3 2.5 5v14q5.5-2 9.5 1 4-3 9.5-1V5Q16 3 12 6Zm0 0v14")),
     title="Notes", id="view", fillable=False,
 )
 

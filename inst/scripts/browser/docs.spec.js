@@ -434,3 +434,58 @@ test('play the captioned walkthrough from the keyboard',async({page},info)=>{
   await expect.poll(()=>film.evaluate(v=>v.textTracks[0].activeCues[0]?.text)).toContain('45 minutes to 36.');
   await page.screenshot({path:info.outputPath('watch-captions.png')});
 });
+
+for(const mode of ['light','dark']) {
+  test('icon library copies accessible code and SVG in '+mode,async({page},info)=>{
+    await page.emulateMedia({colorScheme:mode});
+    await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async value=>{window.clip=value;}}}));
+    await page.goto(base+'icons/');
+    const icons=JSON.parse(fs.readFileSync(path.join(__dirname,'../../icons/outline.json'),'utf8'));
+    const buttons=page.locator('#library button');
+    await expect(buttons).toHaveCount(Object.keys(icons).length);
+    expect(await buttons.evaluateAll(nodes=>Object.fromEntries(nodes.map(b=>[
+      b.innerText,b.querySelector('path').getAttribute('d')
+    ])))).toEqual(icons);
+    for(const width of [1340,780,390,320]) {
+      await fit(page,width);
+      await page.screenshot({path:info.outputPath('symbols-'+width+'.png')});
+    }
+    await audit(page,info,'icons-'+mode);
+    const field=page.getByRole('searchbox',{name:'Find an icon'});
+    await field.fill('does-not-exist');
+    await expect(page.getByText('No matches')).toBeVisible();
+    await page.getByRole('button',{name:'Show all icons'}).click();
+    await expect(field).toBeFocused();
+    await field.fill('cloud sun');
+    await expect(page.getByText('1 icon',{exact:true})).toBeVisible();
+    await field.press('Enter');
+    const dialog=page.getByRole('dialog',{name:'cloud-sun'});
+    const close=dialog.getByRole('button',{name:'Close icon'});
+    await expect(close).toBeFocused();
+    await audit(page,info,'icon-detail-'+mode);
+    const copyR=dialog.getByRole('button',{name:'Copy R code'});
+    await copyR.click();
+    await expect.poll(()=>page.evaluate(()=>window.clip)).toBe('shinyglass::glass_icon("cloud-sun")');
+    const title='Wind "NW" & <rain> 🌱';
+    await dialog.getByRole('textbox',{name:/Accessible label/}).fill(title);
+    await dialog.getByRole('radio',{name:'Python'}).check();
+    await dialog.getByRole('button',{name:'Copy Python code'}).click();
+    await expect.poll(()=>page.evaluate(()=>window.clip)).toBe(
+      'from shinyglass import glass_icon\n\nglass_icon("cloud-sun", label='+JSON.stringify(title)+')');
+    const xml=await download(page,'#save','shinyglass-cloud-sun.svg');
+    const data=await page.evaluate(xml=>{
+      const doc=new DOMParser().parseFromString(xml,'image/svg+xml');
+      const svg=doc.documentElement;
+      return [svg.localName,svg.getAttribute('aria-label'),svg.getAttribute('role'),
+        svg.querySelector('path').getAttribute('d'),svg.children.length];
+    },xml);
+    expect(data).toEqual(['svg',title,'img',icons['cloud-sun'],1]);
+    for(const width of [320,390,1280]){
+      await fit(page,width);
+      expect(await dialog.evaluate(d=>d.scrollWidth-d.clientWidth)).toBeLessThanOrEqual(1);
+      await page.screenshot({path:info.outputPath('symbol-detail-'+width+'.png')});
+    }
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('button',{name:'cloud-sun'})).toBeFocused();
+  });
+}

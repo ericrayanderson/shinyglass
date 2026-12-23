@@ -20,8 +20,13 @@ def glass_icon_names():
 
 def glass_icon(name, label=None, size=1.2):
     """Return a decorative line icon, or give the image an accessible label."""
-    if name not in _paths():
+    if not isinstance(name, str) or name not in _paths():
         raise ValueError("Select an icon from glass_icon_names()")
+    if label is not None:
+        if not isinstance(label, str):
+            raise ValueError("Supply one text label or None for a decorative icon")
+        if not label.strip():
+            label = None
     if isinstance(size, bool) or not isinstance(size, (int, float)) or not math.isfinite(size) or size <= 0:
         raise ValueError("Use a positive icon size")
     return tags.svg(Tag("path", d=_paths()[name]), viewBox="0 0 24 24", class_="sg-icon",

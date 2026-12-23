@@ -5,7 +5,8 @@
 #' possible. A decorative icon next to a text label needs no accessible name.
 #'
 #' @param name One of the names returned by `glass_icon_names()`.
-#' @param label Optional accessible name when the image stands alone.
+#' @param label Optional accessible name when the image stands alone. A blank
+#'   label makes the icon decorative.
 #' @param size Icon size in em units.
 #' @return An inline SVG tag, or a character vector of available names.
 #' @examples
@@ -16,6 +17,12 @@ glass_icon <- function(name, label = NULL, size = 1.2) {
   paths <- .glass_icons()
   if (!is.character(name) || length(name) != 1L || !name %in% names(paths)) {
     stop("Select an icon from glass_icon_names().", call. = FALSE)
+  }
+  if (!is.null(label)) {
+    if (!is.character(label) || length(label) != 1L || is.na(label)) {
+      stop("Supply one text label or NULL for a decorative icon.", call. = FALSE)
+    }
+    if (!nzchar(trimws(label))) label <- NULL
   }
   if (!is.numeric(size) || length(size) != 1L || !is.finite(size) || size <= 0) {
     stop("Use a positive icon size.", call. = FALSE)

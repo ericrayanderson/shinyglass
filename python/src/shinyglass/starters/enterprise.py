@@ -7,6 +7,13 @@ tickets = {
     "SR-1026": ("Renew analytics license", "Finance", 920),
 }
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Review", ui.h2(ui.output_text("waiting", inline=True)),
         ui.layout_columns(
@@ -18,8 +25,10 @@ app_ui = ui.page_navbar(
                     ui.input_text_area("comment", "Note to requester", width="100%"),
                     ui.input_action_button("submit", "Record decision", class_="btn-primary"),
                     ui.div(ui.output_text("status"), role="status"))),
-        ui.p("Training queue. No messages are sent and no purchases are made.")),
-    ui.nav_panel("History", ui.card(ui.card_header("Session decisions"), ui.output_ui("events"))),
+        ui.p("Training queue. No messages are sent and no purchases are made."),
+        icon=symbol("M2.5 14 6 5h12l3.5 9v4q0 2-2 2h-15q-2 0-2-2ZM3 14h5l2 2h4l2-2h5")),
+    ui.nav_panel("History", ui.card(ui.card_header("Session decisions"), ui.output_ui("events")),
+        icon=symbol("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2")),
     title="Service desk", id="view", fillable=False,
 )
 

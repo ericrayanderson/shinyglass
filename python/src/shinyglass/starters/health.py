@@ -22,6 +22,13 @@ def rings(amounts, goals):
                    + "".join(paths) + "</g></svg>")
 
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Summary", ui.layout_columns(
         ui.card(ui.card_header("Daily activity"), ui.output_ui("progress"),
@@ -29,12 +36,14 @@ app_ui = ui.page_navbar(
         ui.div(ui.card(ui.card_header("Steps this week"), ui.output_ui("bars")),
                ui.card(ui.card_header("Daily target"),
                        ui.input_slider("goal", "Steps", 3000, 15000, 10000, step=500, width="100%"),
-                       ui.output_text("remaining"))), col_widths=(5, 7))),
+                       ui.output_text("remaining"))), col_widths=(5, 7)),
+        icon=symbol("M12 21C9 18 2 14 2.5 8A5 5 0 0 1 12 6.5 5 5 0 0 1 21.5 8C22 14 15 18 12 21Z")),
     ui.nav_panel("History", ui.card(
         ui.card_header("Example week"),
         ui.tags.table(ui.tags.thead(ui.tags.tr(*(ui.tags.th(x) for x in ("Day", *labels)))),
                       ui.tags.tbody(*(ui.tags.tr(*(ui.tags.td(str(x)) for x in (day, *values)))
-                                      for day, values in week.items())), class_="table"))),
+                                      for day, values in week.items())), class_="table")),
+        icon=symbol("M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M8 14h2m4 0h2m-8 3h2")),
     title="Activity", id="view", fillable=False,
 )
 

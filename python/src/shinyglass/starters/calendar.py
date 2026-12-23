@@ -6,6 +6,13 @@ from shinyglass import glass_app as App
 
 times = [f"{h:02}:00" for h in range(7, 21)]
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Month", ui.layout_columns(
         ui.card(ui.card_header(ui.output_text("month")), ui.output_ui("grid"),
@@ -15,8 +22,10 @@ app_ui = ui.page_navbar(
                 ui.output_ui("today"), ui.input_text("event", "New event"),
                 ui.input_select("time", "Time", times, selected="10:00"),
                 ui.input_action_button("add", "Add event", class_="btn-primary"),
-                ui.div(ui.output_text("feedback"), role="status")), col_widths=(7, 5))),
-    ui.nav_panel("Agenda", ui.card(ui.card_header("All events"), ui.output_ui("agenda"))),
+                ui.div(ui.output_text("feedback"), role="status")), col_widths=(7, 5)),
+        icon=symbol("M5 5h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V7q0-2 2-2ZM8 3v4m8-4v4M3 10h18M8 14h2m4 0h2m-8 3h2")),
+    ui.nav_panel("Agenda", ui.card(ui.card_header("All events"), ui.output_ui("agenda")),
+        icon=symbol("M4 6h.2M9 6h11M4 12h.2M9 12h11M4 18h.2M9 18h11")),
     title="Day planner", id="view", fillable=False,
 )
 

@@ -3,6 +3,13 @@ from shinyglass import glass_app as App
 
 colors = {"Ocean": "#1674df", "Leaf": "#229a75", "Berry": "#af3b68"}
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Inputs", ui.layout_sidebar(
         ui.sidebar(ui.input_text("name", "Project", "Seaside"),
@@ -22,15 +29,18 @@ app_ui = ui.page_navbar(
                     ui.input_checkbox_group("formats", "Formats", ["PDF", "SVG", "PNG"],
                                             selected=["SVG"], inline=True),
                     ui.input_numeric("copies", "Copies", 1, min=1, max=25),
-                    ui.input_text_area("brief", "Production note", rows=2))))),
+                    ui.input_text_area("brief", "Production note", rows=2)))),
+        icon=symbol("M3 7h5m4 0h9M3 17h9m4 0h5M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0Zm4 10a2 2 0 1 1-4 0 2 2 0 1 1 4 0Z")),
     ui.nav_panel("Panels", ui.layout_columns(
         ui.accordion(ui.accordion_panel("Project settings", ui.output_text("summary")),
                      ui.accordion_panel("Notes", ui.output_text("notes"))),
         ui.navset_card_underline(ui.nav_panel("Colors", ui.output_ui("palette")),
-                                 ui.nav_panel("Sizes", ui.p("Use the slider for sizes from 40 to 150 pixels."))))),
+                                 ui.nav_panel("Sizes", ui.p("Use the slider for sizes from 40 to 150 pixels.")))),
+        icon=symbol("m2 8 10-5 10 5-10 5L2 8Zm1 5 9 4.5 9-4.5M3 17l9 4.5 9-4.5")),
     ui.nav_panel("About", ui.card(ui.card_header("Keyboard"),
         ui.p("Use Tab to reach a control and the arrow keys to adjust it."),
-        ui.p("The preview can expand to full screen. Escape returns to the form."))),
+        ui.p("The preview can expand to full screen. Escape returns to the form.")),
+        icon=symbol("M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM11 11h1v6m-1.5 0H14M12 7.5h.1")),
     title="Control room", id="view", fillable=False,
 )
 

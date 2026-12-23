@@ -8,6 +8,13 @@ readings = {
     "Meadow": [22, 27, 26, 27, 29, 36, 41, 45, 46, 51, 61, 60, 53, 39],
 }
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Trends", ui.layout_columns(
         ui.card(ui.card_header("Water level"), ui.h2(ui.output_text("today", inline=True)),
@@ -16,8 +23,10 @@ app_ui = ui.page_navbar(
                 ui.input_radio_buttons("station", "Station", list(readings)),
                 ui.input_slider("level", "Reference level", 20, 120, 80, step=5, post=" cm"),
                 ui.p("Simulated data from 1 to 14 April. The dashed line marks your reference.")),
-        col_widths=(8, 4))),
-    ui.nav_panel("Readings", ui.card(ui.card_header(ui.output_text("title")), ui.output_ui("daily"))),
+        col_widths=(8, 4)),
+        icon=symbol("M2 6q2.5-3 5 0t5 0 5 0 5 0M2 12q2.5-3 5 0t5 0 5 0 5 0M2 18q2.5-3 5 0t5 0 5 0 5 0")),
+    ui.nav_panel("Readings", ui.card(ui.card_header(ui.output_text("title")), ui.output_ui("daily")),
+        icon=symbol("M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M3 14h18M9 9v11")),
     title="River watch", id="view", fillable=False,
 )
 

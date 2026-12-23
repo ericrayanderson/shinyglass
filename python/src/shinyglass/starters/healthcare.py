@@ -5,6 +5,13 @@ from shinyglass import glass_app as App
 capacity = {"Cedar": 24, "Laurel": 18, "Pine": 12}
 initial = {"Cedar": 20, "Laurel": 16, "Pine": 12}
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Capacity",
         ui.layout_columns(
@@ -17,8 +24,10 @@ app_ui = ui.page_navbar(
                     ui.div(ui.output_text("message"), role="status"),
                     ui.input_action_link("reset", "Restore sample counts")),
             col_widths=(7, 5)),
-        ui.p("Planning exercise with fictional counts. Changes last for this session.")),
-    ui.nav_panel("Activity", ui.card(ui.card_header("Most recent first"), ui.output_ui("log"))),
+        ui.p("Planning exercise with fictional counts. Changes last for this session."),
+        icon=symbol("M4 21V5q0-2 2-2h12q2 0 2 2v16H4Zm5-12h6m-3-3v6M9 21v-5h6v5")),
+    ui.nav_panel("Activity", ui.card(ui.card_header("Most recent first"), ui.output_ui("log")),
+        icon=symbol("M4 6h.2M9 6h11M4 12h.2M9 12h11M4 18h.2M9 18h11")),
     title="Bed planning", id="view", fillable=False,
 )
 

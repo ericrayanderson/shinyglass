@@ -10,6 +10,13 @@ initial = {
     "Choose artwork": ("Cam", lanes[2]),
 }
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Board", ui.h2(ui.output_text("progress", inline=True)), ui.output_ui("board"),
         ui.card(ui.card_header("Update a task"),
@@ -17,11 +24,13 @@ app_ui = ui.page_navbar(
                                   ui.input_select("owner", "Assign to", team),
                                   ui.input_select("stage", "Move to", lanes)),
                 ui.input_action_button("apply", "Update board", class_="btn-primary"),
-                ui.div(ui.output_text("message"), role="status"))),
+                ui.div(ui.output_text("message"), role="status")),
+        icon=symbol("m3 5 1.5 1.5L7.5 3m-4.5 9 1.5 1.5L7.5 10m-4.5 9 1.5 1.5L7.5 17M11 5h10m-10 7h10m-10 7h10")),
     ui.nav_panel("Add task", ui.card(ui.card_header("New task"), ui.input_text("title", "Task name"),
         ui.input_select("assignee", "Owner", team),
         ui.input_action_button("create", "Add to plan", class_="btn-primary"),
-        ui.div(ui.output_text("created"), role="status"))),
+        ui.div(ui.output_text("created"), role="status")),
+        icon=symbol("M12 5v14M5 12h14")),
     title="Exhibition", id="view", fillable=False,
 )
 
