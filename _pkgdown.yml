@@ -21,6 +21,8 @@ home:
         text: |
           [45-second walkthrough](walkthrough/index.html)
 
+          [Icon library](icons/index.html)
+
           [Gallery](gallery/index.html)
 
           [Community examples](community/index.html)
@@ -54,6 +56,8 @@ navbar:
           href: articles/starters.html
         - text: Community examples
           href: community/index.html
+        - text: Icon library
+          href: icons/index.html
         - text: Designing a glass interface
           href: articles/interface.html
         - text: Accessibility and verification

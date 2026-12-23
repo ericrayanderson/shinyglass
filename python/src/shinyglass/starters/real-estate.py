@@ -15,6 +15,13 @@ def money(x):
     return "$" + format(x, ",.0f")
 
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Browse", ui.layout_columns(
         ui.card(ui.card_header("Search"),
@@ -26,8 +33,10 @@ app_ui = ui.page_navbar(
         ui.card(ui.card_header(ui.output_text("matches")), ui.output_ui("details"),
                 ui.input_action_button("save", "Toggle favorite"),
                 ui.div(ui.output_text("saved"), role="status")), col_widths=(5, 7)),
-        ui.tags.small("Illustrative principal and interest over 30 years. Excludes tax, insurance and fees.")),
-    ui.nav_panel("Favorites", ui.card(ui.card_header("Saved listings"), ui.output_ui("favorites"))),
+        ui.tags.small("Illustrative principal and interest over 30 years. Excludes tax, insurance and fees."),
+        icon=symbol("m2 11 9-8q1-1 2 0l9 8M5 9v10q0 2 2 2h3v-7h4v7h3q2 0 2-2V9")),
+    ui.nav_panel("Favorites", ui.card(ui.card_header("Saved listings"), ui.output_ui("favorites")),
+        icon=symbol("M12 21C9 18 2 14 2.5 8A5 5 0 0 1 12 6.5 5 5 0 0 1 21.5 8C22 14 15 18 12 21Z")),
     title="House hunt", id="view", fillable=False,
 )
 

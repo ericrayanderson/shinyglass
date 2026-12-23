@@ -9,6 +9,13 @@ from shinyglass import glass_app as App
 species = ["Swallow", "Heron", "Kestrel", "Finch"]
 header = ("Site", "Species", "Count", "Latitude", "Longitude")
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Record", ui.layout_columns(
         ui.card(ui.card_header("Bird observation"),
@@ -20,9 +27,11 @@ app_ui = ui.page_navbar(
                 ui.input_action_button("add", "Log observation", class_="btn-primary")),
         ui.card(ui.card_header("This session"), ui.h2(ui.output_text("count", inline=True)),
                 ui.div(ui.output_text("message"), role="status"), ui.output_ui("latest"),
-                ui.p("Export the log before closing the app. Use sample coordinates for sensitive sites.")))),
+                ui.p("Export the log before closing the app. Use sample coordinates for sensitive sites."))),
+        icon=symbol("M10 16a4 4 0 1 1-8 0 4 4 0 1 1 8 0Zm12 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0ZM2.5 14L6 5q.4-1 1.5-1H9q1 0 1 1v11m4 0V5q0-1 1-1h1.5q1.1 0 1.5 1l3.5 9M10 9h4m-4 4h4")),
     ui.nav_panel("Log", ui.card(ui.card_header("Recorded observations"),
-                               ui.download_button("csv_file", "Save CSV"), ui.output_ui("records"))),
+                               ui.download_button("csv_file", "Save CSV"), ui.output_ui("records")),
+        icon=symbol("M4 6h.2M9 6h11M4 12h.2M9 12h11M4 18h.2M9 18h11")),
     title="Field log", id="view", fillable=False,
 )
 

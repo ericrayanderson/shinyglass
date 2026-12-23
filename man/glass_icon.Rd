@@ -12,7 +12,8 @@ glass_icon_names()
 \arguments{
 \item{name}{One of the names returned by \code{glass_icon_names()}.}
 
-\item{label}{Optional accessible name when the image stands alone.}
+\item{label}{Optional accessible name when the image stands alone. A blank
+label makes the icon decorative.}
 
 \item{size}{Icon size in em units.}
 }

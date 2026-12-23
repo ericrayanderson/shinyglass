@@ -32,15 +32,25 @@ def recording(notes):
 
 
 tracks = {name: recording(notes) for name, notes in scores.items()}
+
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Player", ui.layout_columns(
         ui.output_ui("art"), ui.card(ui.card_header("Now playing"),
             ui.h2(ui.output_text("title", inline=True)), ui.output_ui("audio"),
             ui.input_radio_buttons("track", "Track", list(tracks), inline=True),
             ui.input_action_button("skip", "Next track"),
-            ui.tags.small("Original synthesized audio. Press play to listen.")), col_widths=(6, 6))),
+            ui.tags.small("Original synthesized audio. Press play to listen.")), col_widths=(6, 6)),
+        icon=symbol("M9 17.5a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0Zm11-2a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0ZM9 17.5V6l11-3v12.5M9 10l11-3")),
     ui.nav_panel("Scores", ui.card(ui.card_header("MIDI notes"), ui.p("Each note lasts half a second."),
-        *(ui.p(ui.tags.strong(name), ui.br(), " ".join(map(str, score))) for name, score in scores.items()))),
+        *(ui.p(ui.tags.strong(name), ui.br(), " ".join(map(str, score))) for name, score in scores.items())),
+        icon=symbol("M4 6h.2M9 6h11M4 12h.2M9 12h11M4 18h.2M9 18h11")),
     title="Sound studies", id="view", fillable=False,
 )
 

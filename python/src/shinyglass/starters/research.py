@@ -45,6 +45,13 @@ def generate(query, items):
         conn.close()
 
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Ask", ui.layout_columns(
         ui.card(ui.card_header("Research question"),
@@ -53,8 +60,10 @@ app_ui = ui.page_navbar(
                 ui.input_action_button("ask", "Find evidence", class_="btn-primary"),
                 ui.tags.small("Check generated text against the sources." if model else "Offline keyword search")),
         ui.card(ui.card_header("Evidence"), ui.div(ui.output_text("answer"), role="status"), ui.output_ui("results")),
-        col_widths=(5, 7))),
-    ui.nav_panel("Sources", ui.card(ui.card_header("Solar system"), *(source_card(x) for x in entries))),
+        col_widths=(5, 7)),
+        icon=symbol("M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6")),
+    ui.nav_panel("Sources", ui.card(ui.card_header("Solar system"), *(source_card(x) for x in entries)),
+        icon=symbol("M12 6Q8 3 2.5 5v14q5.5-2 9.5 1 4-3 9.5-1V5Q16 3 12 6Zm0 0v14")),
     title="Space desk", id="view", fillable=False,
 )
 

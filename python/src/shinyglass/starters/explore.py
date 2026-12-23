@@ -18,6 +18,13 @@ def table(rows):
         class_="table")
 
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Explore", ui.layout_sidebar(
         ui.sidebar(ui.input_checkbox_group("stations", "Stations", stations, selected=stations),
@@ -27,10 +34,12 @@ app_ui = ui.page_navbar(
         ui.layout_columns(ui.value_box("Records", ui.output_text("count")),
                           ui.value_box("Rentals", ui.output_text("total")),
                           ui.value_box("Mean ride", ui.output_text("duration"))),
-        ui.card(ui.card_header("First eight matches"), ui.output_ui("preview")))),
+        ui.card(ui.card_header("First eight matches"), ui.output_ui("preview"))),
+        icon=symbol("M9 16a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0Zm13 0a3.5 3.5 0 1 1-7 0 3.5 3.5 0 1 1 7 0ZM5.5 16l4-8H16l-5 8H5.5Zm5.5 0L8 5H6m1 0h3m8.5 11L15 4h3")),
     ui.nav_panel("Data", ui.card(ui.card_header("All matching rides"),
         ui.p("Each row is one station day. Minutes is the average length of a rental."),
-        ui.download_button("csv_file", "Download selection"), ui.output_ui("all_rows"))),
+        ui.download_button("csv_file", "Download selection"), ui.output_ui("all_rows")),
+        icon=symbol("M5 4h14q2 0 2 2v12q0 2-2 2H5q-2 0-2-2V6q0-2 2-2ZM3 9h18M3 14h18M9 9v11")),
     title="Bike share", id="view", fillable=False,
 )
 

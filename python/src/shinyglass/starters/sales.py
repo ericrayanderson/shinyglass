@@ -15,6 +15,13 @@ def money(x):
     return "$" + format(x, ",.2f")
 
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Analysis", ui.layout_sidebar(
         ui.sidebar(ui.input_radio_buttons("channel", "Channel", ["All", "Online", "Store"], inline=True),
@@ -23,9 +30,11 @@ app_ui = ui.page_navbar(
         ui.layout_columns(ui.value_box("Net revenue", ui.output_text("net")),
                           ui.value_box("Units", ui.output_text("units")),
                           ui.value_box("Discount", ui.output_text("savings"))),
-        ui.card(ui.card_header("Revenue by product"), ui.output_ui("products")))),
+        ui.card(ui.card_header("Revenue by product"), ui.output_ui("products"))),
+        icon=symbol("M4 20V12h3v8H4Zm6.5 0V4h3v16h-3Zm6.5 0V8h3v12h-3Z")),
     ui.nav_panel("Orders", ui.card(ui.card_header("Selected orders"), ui.output_ui("selected"),
-                                   ui.download_button("csv_file", "Export CSV"))),
+                                   ui.download_button("csv_file", "Export CSV")),
+        icon=symbol("M5 21V3l3 1.5 4-1.5 4 1.5L19 3v18l-3-1.5-4 1.5-4-1.5L5 21ZM9 9h6m-6 3h6m-6 3h3")),
     title="Sales", id="view", fillable=False,
 )
 

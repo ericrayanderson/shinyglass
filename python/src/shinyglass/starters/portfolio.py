@@ -10,6 +10,13 @@ def money(x):
     return f"${x:,.0f}"
 
 
+
+def symbol(path):
+    return ui.HTML(f'<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" '
+                   f'stroke="currentColor" stroke-width="2" stroke-linecap="round" '
+                   f'stroke-linejoin="round" aria-hidden="true"><path d="{path}"/></svg> ')
+
+
 app_ui = ui.page_navbar(
     ui.nav_panel("Allocation", ui.layout_columns(
         ui.card(ui.card_header("Illustrative balance"),
@@ -18,10 +25,12 @@ app_ui = ui.page_navbar(
                 ui.input_radio_buttons("asset", "Holding", list(funds), inline=True),
                 ui.input_slider("move", "Change in price", -40, 40, 0, post="%", width="100%"),
                 ui.input_action_button("reset", "Reset change")),
-        col_widths=(7, 5))),
+        col_widths=(7, 5)),
+        icon=symbol("M10 3.5a9 9 0 1 0 10.5 10.5H10ZM14 2.5V10h7.5A9 9 0 0 0 14 2.5Z")),
     ui.nav_panel("Positions", ui.card(
         ui.card_header("Holdings in USD"), ui.output_ui("positions"),
-        ui.p("The example assumes no fees, taxes or rebalancing."))),
+        ui.p("The example assumes no fees, taxes or rebalancing.")),
+        icon=symbol("M4 6h.2M9 6h11M4 12h.2M9 12h11M4 18h.2M9 18h11")),
     title="Portfolio", id="view", fillable=False,
 )
 
