@@ -1,0 +1,30 @@
+[
+  {
+    "cycles": 10,
+    "elapsed": 12,
+    "glass": {
+      "usedSize": 5616476,
+      "nodes": 1888,
+      "jsEventListeners": 317
+    },
+    "plain": {
+      "usedSize": 5293596,
+      "nodes": 3460,
+      "jsEventListeners": 260
+    }
+  },
+  {
+    "cycles": 130,
+    "elapsed": 119,
+    "glass": {
+      "usedSize": 6448260,
+      "nodes": 1912,
+      "jsEventListeners": 317
+    },
+    "plain": {
+      "usedSize": 7895976,
+      "nodes": 24964,
+      "jsEventListeners": 665
+    }
+  }
+]

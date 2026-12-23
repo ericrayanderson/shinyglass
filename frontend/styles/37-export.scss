@@ -1,0 +1,63 @@
+
+// A visible button, file progress bar or add-on can carry its own lens.
+// During capture suppress even those added later by a host widget.
+@mixin sg-no-lenses {
+  --sg-lens-filter: none;
+  --sg-thumb-filter: none;
+  --glass-blur: 0px;
+  --glass-saturate: 100%;
+  --glass-refract-filter: none;
+  body, body *, body *::before, body *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+:root[data-glass-preset][data-glass-flatten="true"] {
+  @include sg-no-lenses;
+}
+
+@media print {
+  html:root[data-glass-preset][data-glass-design] {
+    @include sg-controls-light;
+    @include sg-material-light;
+    @include sg-page-light;
+    @include sg-no-lenses;
+    --sg-canvas: white;
+    --sg-chrome: white;
+    --sg-chrome-ink: #111;
+    --sg-paper: white;
+    --sg-ink: #111;
+    --glass-menu-bg: white;
+    --glass-menu-color: #111;
+    --glass-table-scrim: #f2f2f7;
+    --glass-bg-hover: rgba(118,118,128,.08);
+    --glass-page-bg: white;
+    --glass-bg: white;
+    --glass-body-color: #111;
+    --bs-body-bg: white;
+    --bs-body-color: #111;
+    color-scheme: light;
+    body { background: white !important; color: #111 !important; }
+    body, body * {
+      box-shadow: none !important;
+      text-shadow: none !important;
+      transition: none !important;
+      animation: none !important;
+    }
+    // Let paged media flow past fill containers and scrolling table regions.
+    &, body.bslib-page-fill, .bslib-page-main, .bslib-sidebar-layout,
+    .bslib-sidebar-layout > .main, .html-fill-container, .bslib-card,
+    .card-body, .table-responsive, .shiny-html-output, .shiny-table-output {
+      height: auto !important;
+      max-height: none !important;
+      overflow: visible !important;
+    }
+    .shiny-table-output > table { max-width: 100%; }
+    table thead { display: table-header-group; }
+    tr, img, .sg-metric, .bslib-value-box { break-inside: avoid; }
+    h1, h2, h3, .card-header { break-after: avoid; }
+    // Keep contrast for previously drawn transparent images with light ink.
+    &[data-glass-preset="dark"] .shiny-plot-output img { background: #1c1c1e; }
+  }
+}

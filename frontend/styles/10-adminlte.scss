@@ -290,8 +290,8 @@ body .Reactable {
   body .small-box,
   body .info-box,
   .bslib-value-box {
-    background: color-mix(in srgb, var(--bs-primary, #007aff) 12%, #1c1c1e) !important;
-    background-color: color-mix(in srgb, var(--bs-primary, #007aff) 12%, #1c1c1e) !important;
+    background: color-mix(in srgb, var(--bs-primary, #007aff) 12%, var(--sg-paper, #1c1c1e)) !important;
+    background-color: color-mix(in srgb, var(--bs-primary, #007aff) 12%, var(--sg-paper, #1c1c1e)) !important;
     background-image: none !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
@@ -322,8 +322,8 @@ body .Reactable {
   .table > thead > tr > th,
   .gt_heading,
   .gt_col_heading {
-    background: #1c1c1e !important;
-    background-color: #1c1c1e !important;
+    background: var(--sg-paper, #1c1c1e) !important;
+    background-color: var(--sg-paper, #1c1c1e) !important;
     color: var(--glass-body-color) !important;
   }
 
@@ -332,7 +332,7 @@ body .Reactable {
   .apexcharts-canvas .apexcharts-title-text,
   .apexcharts-canvas .apexcharts-xaxis-label,
   .apexcharts-canvas .apexcharts-yaxis-label {
-    fill: #f5f5f7 !important;
+    fill: var(--sg-ink, #f5f5f7) !important;
   }
 
   .apexcharts-canvas .apexcharts-gridline,

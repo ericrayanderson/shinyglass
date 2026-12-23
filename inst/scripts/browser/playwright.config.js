@@ -29,6 +29,16 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
+    if (process.env.RUN_SOAK) {
+      for (const [variant,port] of [['glass',3976],['plain',3977]]) {
+        servers.push({command:'Rscript session-app.R url '+port+' '+variant,url:'http://127.0.0.1:'+port,timeout:90000});
+      }
+    }
+    if (process.env.RUN_SESSIONS) {
+      for (const [store,port] of [['url',3974],['server',3975]]) {
+        servers.push({command:'Rscript session-app.R '+store,url:'http://127.0.0.1:'+port,timeout:90000});
+      }
+    }
     if (process.env.RUN_PORTABLE_SITES) {
       for (const [name,port] of [['formats',3973],['live',3988]]) {
         servers.push({

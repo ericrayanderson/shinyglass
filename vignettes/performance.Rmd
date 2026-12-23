@@ -69,3 +69,13 @@ The [benchmark report](https://github.com/ericrayanderson/shinyglass/tree/main/f
 includes raw samples, environment details, and commands to repeat a
 comparison. Software rendering in a browser runner cannot predict battery
 life or frame rate on a phone.
+
+## Replacing controls
+
+Use Shiny's built-in UI operations for dynamic inputs. For a custom
+JavaScript container, call `Shiny.unbindAll(container)` before removing
+its children and `await Shiny.bindAll(container)` after inserting new ones.
+The browser runtime releases the document and window listeners of discarded
+Shiny Selectize and range slider inputs. Connected or rebound controls and
+controls held with jQuery's `detach()` keep their state. Destroy any plugins
+you create yourself when your module closes.
