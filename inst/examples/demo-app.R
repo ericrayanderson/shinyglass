@@ -26,6 +26,7 @@ local({
 })
 
 demo_page <- glass_page(
+  controls = TRUE,
   title = "Liquid Glass",
   persist = TRUE,
   scene = "tahoe",

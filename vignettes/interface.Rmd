@@ -119,8 +119,8 @@ vibration support vary by device.
 
 Set `scroll_edge = FALSE` to omit the boundary. Reduced motion suppresses
 movement independently of contrast. Use `performance = "light"` for a
-lower rendering cost, or `design = "minimal"` for solid surfaces. Existing
-apps calling `glass_theme()` without a design keep the classic look.
+lower rendering cost, or `design = "minimal"` for solid surfaces. Use
+`glass_theme(design = "classic", preset = "light")` to retain the earlier look.
 
 ## Further reading
 

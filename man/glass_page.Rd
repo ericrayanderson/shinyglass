@@ -9,10 +9,10 @@ glass_page(
   title = NULL,
   preset = "auto",
   intensity = 0.5,
-  persist = TRUE,
-  scene = "tahoe",
+  persist = FALSE,
+  scene = "default",
   wallpaper = NULL,
-  plot_surface = "clear",
+  plot_surface = if (design == "classic") "clear" else "opaque",
   flatten = FALSE,
   refraction = TRUE,
   morph = TRUE,
@@ -21,8 +21,9 @@ glass_page(
   minimize_tabs = TRUE,
   icon_style = c("clear", "color", "all"),
   floating_sidebar = FALSE,
-  controls = TRUE,
-  theme = NULL
+  controls = FALSE,
+  theme = NULL,
+  design = c("adaptive", "classic", "minimal")
 )
 }
 \arguments{
@@ -30,25 +31,26 @@ glass_page(
 
 \item{title}{Optional page title (\code{\link[shiny:titlePanel]{shiny::titlePanel()}}).}
 
-\item{preset, intensity, persist, scene, wallpaper, plot_surface, flatten, refraction, morph, press, scroll_edge, minimize_tabs, icon_style, floating_sidebar}{Forwarded to \code{\link[=glass_theme]{glass_theme()}}. \code{preset} is \code{"light"}, \code{"dark"}, or
-\code{"auto"} (default \code{"auto"}). \code{intensity} is numeric from \code{0} (Ultra
-Clear) to \code{1} (Tinted), default \code{0.5}. Persistence defaults to \code{TRUE}
-here. \code{floating_sidebar} stays off unless you opt in.}
-
-\item{controls}{\code{TRUE} for the default control row (toggle, intensity,
-accent), \code{FALSE} for none, or a character vector subset of
+\item{controls}{\code{TRUE} for the control row (toggle, intensity,
+accent), \code{FALSE} (default) for none, or a character vector subset of
 \code{"toggle"}, \code{"intensity"}, \code{"accent"}.}
 
 \item{theme}{Optional pre-built \code{\link[=glass_theme]{glass_theme()}} object. When \code{NULL}, one is
 created from the arguments above.}
+
+\item{design, preset, intensity, persist, scene, wallpaper, plot_surface, flatten, refraction, morph, press, scroll_edge, minimize_tabs, icon_style, floating_sidebar}{Forwarded to \code{\link[=glass_theme]{glass_theme()}}. \code{preset} is \code{"light"}, \code{"dark"}, or
+\code{"auto"} (default \code{"auto"}). \code{intensity} is numeric from \code{0} (Ultra
+Clear) to \code{1} (Tinted), default \code{0.5}. Persistence defaults to \code{FALSE}
+here. \code{floating_sidebar} stays off unless you opt in.}
 }
 \value{
 A Shiny UI tag list suitable as \code{shinyApp(ui = ...)}.
 }
 \description{
-Wraps \code{\link[shiny:fluidPage]{shiny::fluidPage()}} with \code{\link[=glass_theme]{glass_theme()}} and, by default, the Light /
-Dark / Auto toggle, intensity slider, and accent wells. Pair with
-\code{\link[=observe_glass]{observe_glass()}} in the server function.
+Wraps \code{\link[shiny:fluidPage]{shiny::fluidPage()}} with \code{\link[=glass_theme]{glass_theme()}}. For an existing
+app keep the original UI and use \code{\link[=glass_app]{glass_app()}} to launch it instead.
+Opt in to a row of appearance controls with \code{controls = TRUE}. Use
+\code{\link[=observe_glass]{observe_glass()}} if the server also needs to respond to the controls.
 }
 \examples{
 if (interactive()) {
@@ -60,7 +62,6 @@ if (interactive()) {
     plotOutput("plot")
   )
   server <- function(input, output, session) {
-    observe_glass(input, session)
     output$plot <- renderPlot(plot(1:10), bg = "transparent")
   }
   shinyApp(ui, server)

@@ -450,10 +450,12 @@ test('coarse pointers keep glass controls at least 44px', async ({ browser }) =>
     const label = el.closest('label') || el.closest('.form-check');
     const row = (label || el).getBoundingClientRect();
     const mark = el.getBoundingClientRect();
-    return { row: row.height, mark: mark.height };
+    return { row: row.height, mark: mark.height, width: mark.width };
   });
   expect(checkRow.row).toBeGreaterThanOrEqual(43.4);
-  expect(checkRow.mark).toBeLessThanOrEqual(22);
+  // The standalone setting uses a horizontal switch in adaptive mode.
+  expect(checkRow.mark).toBeCloseTo(26,0);
+  expect(checkRow.width).toBeCloseTo(58,0);
   await expect(page.locator('.irs-handle').first()).toBeVisible();
   const thumb = await page.locator('.irs-handle').first().evaluate((el) => {
     const hit = getComputedStyle(el, '::before');
@@ -609,7 +611,7 @@ test('compact navbar settles within a second near the scroll threshold', async (
   }
 });
 
-test('mobile sidebars open and close from the toggle', async ({ browser }) => {
+test('classic mobile sidebars open and close from the toggle', async ({ browser }) => {
   const context = await browser.newContext({
     hasTouch: true,
     isMobile: true,
@@ -653,7 +655,7 @@ test('mobile sidebars open and close from the toggle', async ({ browser }) => {
     await expect.poll(async () => main.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.9);
   }
 
-  await page.goto(`${BASE}?shell=page_sidebar&preset=dark`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}?shell=page_sidebar&preset=dark&design=classic`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.Shiny && Shiny.shinyapp && Shiny.shinyapp.isConnected());
   await expect(page.locator('#page_main')).toBeVisible();
   await cycle('#page_main');
@@ -663,7 +665,7 @@ test('mobile sidebars open and close from the toggle', async ({ browser }) => {
   await expect(page.locator('.bslib-sidebar-layout').first()).toHaveClass(/sidebar-collapsed/);
   await expect(page.locator('#page_main')).toBeVisible();
 
-  await page.goto(`${BASE}?preset=light`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${BASE}?preset=light&design=classic`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.Shiny && Shiny.shinyapp && Shiny.shinyapp.isConnected());
   await page.evaluate(() => {
     const link = document.querySelector('a.nav-link[data-value="Layout"]');

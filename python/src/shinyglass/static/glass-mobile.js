@@ -6,12 +6,15 @@
   window.__shinyglassMobile = true;
   const doc = document;
   const root = doc.documentElement;
+  // Select the mobile spacing scale before first paint. Waiting for DOM
+  // readiness would move inputs after deferred controls and fonts mount.
+  root.classList.add("sg-mobile");
   const phone = matchMedia("(max-width: 767.98px)");
   let selector = "nav.navbar .navbar-nav,.sg-stack .nav-tabs";
   const api = () => window.shinyglass || {};
   let options, source, links = [], bar, pending, toolbar, heading;
   let swipe, drawer;
-  let pill;
+  let pill, inlineHost;
   const safe = el => !(el.hidden || el.matches(".disabled,.d-none,.hidden,[aria-disabled='true']") ||
     el.style.display === "none");
   function current(el) {
@@ -44,6 +47,10 @@
     requestAnimationFrame(sync);
   }
   function resetBar() {
+    if (inlineHost) {
+      inlineHost.classList.remove("sg-tab-host");
+      inlineHost = null;
+    }
     if (bar) bar.remove();
     bar = pill = null;
     if (source) {
@@ -57,7 +64,7 @@
     root.style.removeProperty("--sg-nav-height");
   }
   function navigation() {
-    if (options.navigation === "inline" || !phone.matches) return resetBar();
+    if (options.navigation === "inline") return resetBar();
     const list = doc.querySelector(selector);
     if (!list || list.closest("[data-sg-material=plain],[data-glass-no-mobile]")) return resetBar();
     const host = list.closest(".navbar");
@@ -72,6 +79,17 @@
     // Keep the normal navbar for menus, icon-only tabs and unsupported items.
     if (items.length < 2 || (items.length > 5 && options.navigation === "auto") ||
         tabs.some(el => !el || !safe(el) || !el.textContent.trim())) return resetBar();
+    if (!phone.matches) {
+      // A short tab list fits on an iPad in portrait. Keep the original
+      // Bootstrap controls and let CSS wrap them for long translations.
+      if (host && navbar && host === inlineHost) return;
+      resetBar();
+      if (host && navbar) {
+        inlineHost = host;
+        host.classList.add("sg-tab-host");
+      }
+      return;
+    }
     const label = el => el.textContent.trim().replace(/\s+/g," ");
     if (source === list && tabs.length === links.length &&
         tabs.every((el,i) => links[i] === el && label(el) === bar.children[i].dataset.sgLabel)) return sync();
@@ -274,7 +292,6 @@
     // navigation and host application gestures are left alone.
     if (!config) selector = "body > nav.navbar .navbar-nav";
     options = config ? config.dataset : {navigation:"auto",sidebar:"sheet"};
-    root.classList.add("sg-mobile");
     refresh();
     // A fresh 576–767px window uses bslib's desktop defaults, even though
     // the page has already adopted a compact navigation bar.

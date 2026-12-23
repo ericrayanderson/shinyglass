@@ -9,6 +9,12 @@ async function visit(page,host) {
   await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await page.evaluate(()=>document.fonts.ready);
+  if (host === 'bslib') {
+    // Wait for native binding, including on a network-delayed page.
+    await expect(page.locator('i[role="presentation"][aria-label]:not([aria-hidden="true"])')).toHaveCount(0);
+    const resize = page.locator('.bslib-sidebar-resize-handle[role="separator"]');
+    if (await resize.count()) await expect(resize).toHaveAttribute('aria-valuenow',/^\d/);
+  }
 }
 
 async function audit(page,info,id) {

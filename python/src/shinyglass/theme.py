@@ -187,7 +187,7 @@ def _preset_head(
     style: str = "default",
     motion: bool = True,
     font: str = "matched",
-    design: str = "classic",
+    design: str = "adaptive",
     controls: bool = False,
     density: str = "auto",
     performance: str = "auto",
@@ -304,7 +304,7 @@ class GlassTheme(Theme):
         style: str = "default",
         motion: bool = True,
         font: str = "matched",
-        design: str = "classic",
+        design: str = "adaptive",
         controls: bool = False,
         density: str = "auto",
         performance: str = "auto",
@@ -458,7 +458,7 @@ def _with_tokens(theme: GlassTheme, tokens: Mapping[str, Any] | None) -> GlassTh
 
 
 def glass_theme(
-    preset: Preset = "light",
+    preset: Preset = "auto",
     primary: str = _DEFAULT_PRIMARY,
     blur: float | int = _DEFAULT_BLUR,
     saturation: float | int = _DEFAULT_SATURATION,
@@ -486,7 +486,7 @@ def glass_theme(
     style: str = "default",
     motion: bool = True,
     font: str = "matched",
-    design: str = "classic",
+    design: str = "adaptive",
     controls: bool = False,
     density: str = "auto",
     performance: str = "auto",
@@ -523,8 +523,18 @@ def glass_theme(
         Ultra Clear (``0``) to Tinted (``1``). Default ``0.5`` (the iOS 27
         midpoint).
     plot_surface
-        ``"clear"`` (default, wallpaper show-through) or ``"opaque"``
-        (denser plot / table panels).
+        ``"opaque"`` (default) for calm plot and table panels or
+        ``"clear"`` (classic design) for wallpaper show-through.
+    design
+        ``"adaptive"`` (default), ``"classic"``, or ``"minimal"``.
+    mobile
+        Adapt navigation for phones. Enabled for the adaptive design by default.
+    controls
+        Show the optional client-side appearance menu.
+    density
+        ``"auto"``, ``"comfortable"``, or ``"compact"``.
+    performance
+        ``"auto"``, ``"full"``, or ``"light"``.
     material
         ``"regular"``. ``"clear"`` is deprecated and maps to intensity
         ``0.12`` when ``intensity`` is omitted.
@@ -558,8 +568,7 @@ def glass_theme(
         Optional mapping of CSS token overrides, the same as calling
         :func:`glass_add_tokens` on the result.
     base
-        Shiny ``Theme`` preset base. Defaults to ``"bootstrap"`` (light) or
-        ``"darkly"`` (dark). Ignored when loading precompiled CSS.
+        Shiny ``Theme`` preset base. Defaults to ``"bootstrap"`` for both modes. Ignored when loading precompiled CSS.
     """
     if design not in ("classic", "adaptive", "minimal"):
         raise ValueError("Unknown design")
@@ -661,8 +670,8 @@ def glass_theme(
             "or pip install libsass"
         )
 
-    tokens = _tokens("dark" if preset == "dark" else "light")
-    base_preset = base or ("darkly" if preset == "dark" else "bootstrap")
+    pack = _tokens("light")
+    base_preset = base or "bootstrap"
     scss = scss_path()
     glass_rules = scss.read_text(encoding="utf-8")
 
@@ -681,15 +690,15 @@ def glass_theme(
         danger="#FF3B30",
         warning="#FF9500",
         info="#5AC8FA",
-        body_bg=tokens["body_bg"],
-        body_color=tokens["body_color"],
+        body_bg=pack["body_bg"],
+        body_color=pack["body_color"],
         font_family_sans_serif=_FONT_STACK,
         border_radius="1.1rem",
         border_radius_lg=radius,
         border_radius_sm="0.85rem",
         card_border_width="1px",
-        card_border_color=tokens["glass_border"],
-        input_border_color=tokens["glass_border"],
+        card_border_color=pack["glass_border"],
+        input_border_color=pack["glass_border"],
         navbar_padding_y="0.75rem",
         btn_font_weight=600,
         btn_font_size="0.9375rem",
@@ -697,28 +706,28 @@ def glass_theme(
         btn_padding_y=".55rem",
         btn_padding_x="1.2rem",
         btn_border_width="1px",
-        min_contrast_ratio=3,
-        component_active_color="#ffffff",
+        min_contrast_ratio=3 if design == "classic" else 4.5,
+        component_active_color="#ffffff" if design == "classic" else "color-contrast($primary)",
         form_check_input_checked_color="#ffffff",
         form_check_input_indeterminate_color="#ffffff",
         form_switch_checked_color="#ffffff",
-        pagination_active_color="#ffffff",
-        glass_bg=tokens["glass_bg"],
-        glass_bg_hover=tokens["glass_bg_hover"],
-        glass_border=tokens["glass_border"],
-        glass_shadow=tokens["glass_shadow"],
-        glass_elevated_shadow=tokens["glass_elevated_shadow"],
+        pagination_active_color="#ffffff" if design == "classic" else "color-contrast($primary)",
+        glass_bg=pack["glass_bg"],
+        glass_bg_hover=pack["glass_bg_hover"],
+        glass_border=pack["glass_border"],
+        glass_shadow=pack["glass_shadow"],
+        glass_elevated_shadow=pack["glass_elevated_shadow"],
         glass_blur=f"{blur}px",
         glass_saturate=f"{saturation}%",
         glass_radius=radius,
-        glass_highlight=tokens["glass_highlight"],
-        glass_specular=tokens["glass_specular"],
-        glass_menu_bg=tokens["glass_menu_bg"],
-        glass_menu_color=tokens["glass_menu_color"],
-        glass_page_bg=tokens["page_bg"],
-        glass_orb_1=tokens["orb_1"],
-        glass_orb_2=tokens["orb_2"],
-        glass_orb_3=tokens["orb_3"],
+        glass_highlight=pack["glass_highlight"],
+        glass_specular=pack["glass_specular"],
+        glass_menu_bg=pack["glass_menu_bg"],
+        glass_menu_color=pack["glass_menu_color"],
+        glass_page_bg=pack["page_bg"],
+        glass_orb_1=pack["orb_1"],
+        glass_orb_2=pack["orb_2"],
+        glass_orb_3=pack["orb_3"],
     )
 
     theme = theme.add_rules(_BOOTSTRAP_STUBS, glass_rules)

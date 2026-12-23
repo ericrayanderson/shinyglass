@@ -6,109 +6,70 @@
 \alias{shinyglass-package}
 \title{Liquid Glass Design Themes for 'shiny' Applications}
 \description{
-Drop-in Liquid Glass themes for \href{https://shiny.posit.co/}{shiny}.
-This is the installed usage page. \code{help("shinyglass")} and
-\code{help("shinyglass-package")} open it (\code{?shinyglass} is the same page).
-\code{vignette("shinyglass")} is this recipe, and
-\code{browseVignettes("shinyglass")} lists that vignette.
+For a single-file app, replace \code{shinyApp(ui, server)} with
+\code{shinyglass::glass_app(ui, server)}. Keep the original UI and server. If a
+framework launches the app, return \code{shinyglass::glass(ui)} from the page
+factory. Both routes preserve Bootstrap 5 themes and use the system
+appearance by default.
 }
-\details{
-Pass \code{\link[=glass_theme]{glass_theme()}} to \code{theme} on a bslib page or \code{fluidPage()}, or
-start from \code{\link[=glass_page]{glass_page()}}. Intensity runs from \code{0} (Ultra Clear) to \code{1}
-(Tinted). The default is \code{0.5}.
-}
-\section{Minimal app}{
+\section{A small example}{
 
-\code{\link[=glass_page]{glass_page()}} includes Light / Dark / Auto, the intensity slider, and
-accent wells, and it turns persistence on. Call \code{\link[=observe_glass]{observe_glass()}} in the
-server. Keep plot backgrounds transparent and take ink from
-\code{\link[=glass_plot_colors]{glass_plot_colors()}}.
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{library(shiny)
-library(shinyglass)
 
-ui <- glass_page(
-  title = "Hello, glass",
-  sliderInput("n", "Bars", 5, 30, 15),
-  plotOutput("plot")
+ui <- fluidPage(
+  titlePanel("Observations"),
+  sliderInput("n", "Rows to show", 1, 10, 5),
+  tableOutput("rows")
 )
-
 server <- function(input, output, session) \{
-  observe_glass(input, session)
-  output$plot <- renderPlot(\{
-    pal <- glass_plot_colors(input = input)
-    barplot(seq_len(input$n), col = pal$fill, border = NA, col.axis = pal$ink)
-  \}, bg = "transparent")
+  output$rows <- renderTable(head(iris, input$n))
 \}
-
-shinyApp(ui, server)
+shinyglass::glass_app(ui, server)
 }\if{html}{\out{</div>}}
+
+No server changes are required. The adaptive design uses glass for controls
+and navigation and keeps charts and tables on a steady background.
+For a client-side appearance menu, add \code{controls = TRUE} to the launcher.
+Use \code{persist = TRUE} to remember preferences for this app path.
+Both options are off by default.
+}
+
+\section{Choosing an entry point}{
+\tabular{ll}{
+   Your app \tab Apply once \cr
+   Ends with \code{shinyApp(ui, server)} \tab \code{shinyglass::glass_app(ui, server)} \cr
+   Returns a UI in \code{ui.R} \tab \code{shinyglass::glass(ui)} \cr
+   Shares a Bootstrap 5 theme \tab \code{theme <- shinyglass::glass(theme)} \cr
+   Builds a new bslib page \tab \code{theme = shinyglass::glass_theme()} \cr
+   Uses a new fluid page \tab \code{shinyglass::glass_page(...)} \cr
+}
+
+
+For the older row of theme, intensity and accent controls, use
+\code{glass_page(controls = TRUE)}. Keep \code{observe_glass(input, session)} if your
+server uses these inputs. See the migration guide for older Bootstrap
+layouts and new defaults.
 }
 
 \section{Mobile support}{
 
-The same app works on desktop and phone with no extra code. Controls
-are sized for touch, sidebars and popovers open and close as expected
-on a phone, and pages do not scroll sideways. On a desktop, each live
-demo has a Phone view button that shows it in a phone-sized frame.
 
-\if{html}{\figure{phone-frame-demo.png}{options: width=280 alt="Basics demo in a phone-sized frame"}}
-}
-
-\section{Existing app}{
-
-Keep the page function you already use. Pass the theme, add the controls,
-and observe them. \code{page_sidebar()}, \code{page_fluid()}, \code{page_navbar()},
-\code{page_fillable()}, and \code{navbarPage()} all take \code{theme}.
-\code{fluidPage(theme = glass_theme())} works too.
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{library(shiny)
-library(bslib)
-library(shinyglass)
-
-ui <- page_sidebar(
-  title = "Existing app",
-  theme = glass_theme(preset = "auto", intensity = 0.5),
-  sidebar = sidebar(
-    glass_theme_toggle(),
-    glass_intensity_slider()
-  ),
-  "Main column"
-)
-
-server <- function(input, output, session) \{
-  observe_glass(input, session)
-\}
-
-shinyApp(ui, server)
-}\if{html}{\out{</div>}}
-
-\code{fluidPage()} and \code{navbarPage()} take the same \code{theme}:
-
-\if{html}{\out{<div class="sourceCode r">}}\preformatted{ui <- fluidPage(
-  theme = glass_theme(preset = "auto", intensity = 0.5),
-  glass_theme_toggle(),
-  glass_intensity_slider(),
-  plotOutput("plot")
-)
-}\if{html}{\out{</div>}}
-
-The server is unchanged: \code{observe_glass(input, session)}.
-
-\code{\link[=glass_theme]{glass_theme()}} does not remember choices (\code{persist = FALSE}).
-\code{\link[=glass_page]{glass_page()}} does (\code{persist = TRUE}).
+On phones, simple navbar tabs move into a floating bottom bar and
+collapsible sidebars open in a sheet. Set \code{mobile = FALSE} to keep your
+own navigation. The controls use the original inputs and Shiny bindings.
 }
 
 \section{Key options}{
 \tabular{lll}{
    Argument \tab Default \tab Allowed \cr
-   \code{preset} \tab \code{"light"} on \code{\link[=glass_theme]{glass_theme()}}, \code{"auto"} on \code{\link[=glass_page]{glass_page()}} \tab \code{"light"}, \code{"dark"}, \code{"auto"} \cr
+   \code{preset} \tab \code{"auto"} \tab \code{"light"}, \code{"dark"}, \code{"auto"} \cr
    \code{intensity} \tab \code{0.5} \tab number from \code{0} (Ultra Clear) to \code{1} (Tinted) \cr
    \code{primary} \tab \code{"#007AFF"} \tab hex, \code{rgb()}, or a name from \code{\link[=glass_system_colors]{glass_system_colors()}} \cr
    \code{material} \tab \code{"regular"} \tab \code{"regular"}. \code{"clear"} is deprecated \cr
-   \code{plot_surface} \tab \code{"clear"} \tab \code{"clear"}, \code{"opaque"} \cr
-   \code{scene} \tab \code{"default"} (\code{"tahoe"} on \code{\link[=glass_page]{glass_page()}}) \tab \code{names(glass_scenes())} \cr
-   \code{persist} \tab \code{FALSE} (\code{TRUE} on \code{\link[=glass_page]{glass_page()}}) \tab \code{TRUE} or \code{FALSE} \cr
+   \code{plot_surface} \tab \code{"opaque"} \tab \code{"clear"}, \code{"opaque"} \cr
+   \code{scene} \tab \code{"default"} \tab \code{names(glass_scenes())} \cr
+   \code{persist} \tab \code{FALSE} \tab \code{TRUE} or \code{FALSE} \cr
    \code{refraction}, \code{morph}, \code{press}, \code{scroll_edge}, \code{minimize_tabs} \tab \code{TRUE} \tab \code{TRUE} or \code{FALSE} \cr
    \code{icon_style} \tab \code{"clear"} \tab \code{"clear"}, \code{"color"}, \code{"all"} \cr
    \code{floating_sidebar} \tab \code{FALSE} \tab \code{TRUE} or \code{FALSE} \cr
@@ -125,20 +86,11 @@ setting alone. When the user picks Auto, \code{input$glass_preset} stays
 or \code{"dark"}.
 }
 
-\section{Migrating to 0.5.0}{
+\section{Migration}{
 
-\code{vignette("migrating")} is the full note.
-\itemize{
-\item Default intensity moved from \code{0.45} to \code{0.5}.
-\item \code{material = "clear"} is deprecated. Delete it and pass \code{intensity}.
-When \code{intensity} is omitted, clear maps to \code{0.12} and warns.
-To keep that look, write \code{intensity = 0.12}.
-\item Specular highlights no longer follow the pointer. \code{specular = FALSE}
-hides them.
-\item \code{refraction}, \code{morph}, \code{press}, \code{scroll_edge}, \code{minimize_tabs}, and
-\code{icon_style = "clear"} are on by default. \code{floating_sidebar} stays off.
-\item Page functions and click targets stay the same.
-}
+See \code{vignette("migrating")} for \code{\link[=glass_audit]{glass_audit()}} and \code{\link[=glass_migrate]{glass_migrate()}}.
+To keep the earlier design use \code{design = "classic"} and \code{preset = "light"}.
+Replace \code{material = "clear"} with \code{intensity = 0.12}.
 }
 
 \section{Pitfalls}{
@@ -147,7 +99,7 @@ hides them.
 \item App CSS that sets panel or text colors fights the theme. Use \verb{--glass-*}
 tokens from \code{\link[=glass_css_tokens]{glass_css_tokens()}}, or
 \code{glass_theme(tokens = list(blur = "28px"))}.
-\item Plots and tables are transparent. Pass \code{bg = "transparent"} to
+\item For transparent plots, pass \code{bg = "transparent"} to
 \code{renderPlot()}, or set \code{plot_surface = "opaque"} when the wallpaper
 makes the graphic hard to read. Color ink with \code{\link[=glass_plot_colors]{glass_plot_colors()}}.
 \item \code{\link[=observe_glass]{observe_glass()}} only watches \code{glass_toggle}, \code{glass_intensity}, and
@@ -171,7 +123,7 @@ inherits(glass_theme(preset = "auto", intensity = 0.5), "bs_theme")
 
 }
 \seealso{
-\code{\link[=glass_page]{glass_page()}}, \code{\link[=glass_theme]{glass_theme()}}, \code{\link[=update_glass_theme]{update_glass_theme()}},
+\code{\link[=glass_app]{glass_app()}}, \code{\link[=glass]{glass()}}, \code{\link[=glass_page]{glass_page()}}, \code{\link[=glass_theme]{glass_theme()}}, \code{\link[=update_glass_theme]{update_glass_theme()}},
 \code{\link[=observe_glass]{observe_glass()}}, \code{\link[=glass_intensity_slider]{glass_intensity_slider()}}, \code{\link[=glass_plot_colors]{glass_plot_colors()}},
 \code{\link[=glass_page_react]{glass_page_react()}}, \code{\link[=glass_flatten]{glass_flatten()}}
 }

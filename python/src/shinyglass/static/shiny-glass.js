@@ -2101,13 +2101,17 @@
     });
   }
 
-  function queueNative(el) {
+  function queueNative(el, immediate) {
     if (el.nodeType !== 1 && el.nodeType !== 9) return;
     if (el.matches && el.matches(nativeSelector)) pendingNative.add(el);
     if (el.childElementCount) el.querySelectorAll(nativeSelector).forEach(function (node) {
       pendingNative.add(node);
     });
-    if (pendingNative.size && !nativeFrame) nativeFrame = requestAnimationFrame(paintNative);
+    if (!pendingNative.size || nativeFrame) return;
+    // A page can connect to Shiny before WebKit grants a first animation
+    // frame. Give the initial controls their semantics at DOM readiness.
+    if (immediate) paintNative();
+    else nativeFrame = requestAnimationFrame(paintNative);
   }
 
   // Ion binds the line to a single keyboard position, even on ranges.
@@ -2145,7 +2149,7 @@
   }
 
   function bindNativeControls() {
-    queueNative(document);
+    queueNative(document, true);
     document.addEventListener("keydown",rangeKey,true);
     $(document).on("change.sgRange shiny:bound.sgRange shiny:updateinput.sgRange",
       "input.js-range-slider",function () { queueNative(this); });

@@ -268,6 +268,21 @@
   }
 }
 
+// Preserve direct access to simple navigation in portrait on tablets.
+// Dropdown menus, controls in the bar and complex lists stay in Bootstrap.
+@media (min-width: 768px) and (max-width: 991.98px) {
+  :root[data-glass-design="adaptive"] body > nav.navbar.sg-tab-host {
+    > :is(.container,.container-fluid) { flex-wrap: wrap; justify-content: flex-start; }
+    .navbar-header { width: auto; max-width: 100%; }
+    :is(.navbar-toggle,.navbar-toggler) { display: none; }
+    .navbar-brand { white-space: normal; overflow-wrap: anywhere; }
+    .navbar-collapse { display: flex; flex: 0 1 auto; min-width: 0; max-width: 100%; }
+    .navbar-nav { flex-direction: row; }
+    .navbar-nav > li { min-width: 0; max-width: 100%; }
+    .navbar-nav > li > a { white-space: normal; overflow-wrap: anywhere; }
+  }
+}
+
 @media (max-width: 767.98px) {
   :root[data-glass-design="adaptive"] {
     --sg-inset: 1rem;

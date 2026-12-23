@@ -1,18 +1,19 @@
 #' One-call glass page
 #'
-#' Wraps [shiny::fluidPage()] with [glass_theme()] and, by default, the Light /
-#' Dark / Auto toggle, intensity slider, and accent wells. Pair with
-#' [observe_glass()] in the server function.
+#' Wraps [shiny::fluidPage()] with [glass_theme()]. For an existing
+#' app keep the original UI and use [glass_app()] to launch it instead.
+#' Opt in to a row of appearance controls with `controls = TRUE`. Use
+#' [observe_glass()] if the server also needs to respond to the controls.
 #'
 #' @param ... UI elements passed to [shiny::fluidPage()].
 #' @param title Optional page title ([shiny::titlePanel()]).
-#' @param preset,intensity,persist,scene,wallpaper,plot_surface,flatten,refraction,morph,press,scroll_edge,minimize_tabs,icon_style,floating_sidebar
+#' @param design,preset,intensity,persist,scene,wallpaper,plot_surface,flatten,refraction,morph,press,scroll_edge,minimize_tabs,icon_style,floating_sidebar
 #'   Forwarded to [glass_theme()]. `preset` is `"light"`, `"dark"`, or
 #'   `"auto"` (default `"auto"`). `intensity` is numeric from `0` (Ultra
-#'   Clear) to `1` (Tinted), default `0.5`. Persistence defaults to `TRUE`
+#'   Clear) to `1` (Tinted), default `0.5`. Persistence defaults to `FALSE`
 #'   here. `floating_sidebar` stays off unless you opt in.
-#' @param controls `TRUE` for the default control row (toggle, intensity,
-#'   accent), `FALSE` for none, or a character vector subset of
+#' @param controls `TRUE` for the control row (toggle, intensity,
+#'   accent), `FALSE` (default) for none, or a character vector subset of
 #'   `"toggle"`, `"intensity"`, `"accent"`.
 #' @param theme Optional pre-built [glass_theme()] object. When `NULL`, one is
 #'   created from the arguments above.
@@ -33,7 +34,6 @@
 #'     plotOutput("plot")
 #'   )
 #'   server <- function(input, output, session) {
-#'     observe_glass(input, session)
 #'     output$plot <- renderPlot(plot(1:10), bg = "transparent")
 #'   }
 #'   shinyApp(ui, server)
@@ -43,10 +43,10 @@ glass_page <- function(
     title = NULL,
     preset = "auto",
     intensity = 0.5,
-    persist = TRUE,
-    scene = "tahoe",
+    persist = FALSE,
+    scene = "default",
     wallpaper = NULL,
-    plot_surface = "clear",
+    plot_surface = if (design == "classic") "clear" else "opaque",
     flatten = FALSE,
     refraction = TRUE,
     morph = TRUE,
@@ -55,11 +55,14 @@ glass_page <- function(
     minimize_tabs = TRUE,
     icon_style = c("clear", "color", "all"),
     floating_sidebar = FALSE,
-    controls = TRUE,
-    theme = NULL) {
+    controls = FALSE,
+    theme = NULL,
+    design = c("adaptive", "classic", "minimal")) {
+  design <- match.arg(design)
   icon_style <- match.arg(icon_style)
   if (is.null(theme)) {
     theme <- glass_theme(
+      design = design,
       preset = preset,
       intensity = intensity,
       persist = persist,
@@ -124,7 +127,7 @@ glass_page <- function(
 #' @examples
 #' if (interactive()) {
 #'   library(shiny)
-#'   ui <- glass_page(title = "Hello, glass", plotOutput("plot"))
+#'   ui <- glass_page(title = "Hello, glass", controls = TRUE, plotOutput("plot"))
 #'   server <- function(input, output, session) {
 #'     observe_glass(input, session)
 #'     output$plot <- renderPlot(plot(1:10), bg = "transparent")

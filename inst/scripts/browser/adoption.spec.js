@@ -117,3 +117,20 @@ for (const scheme of ['light','dark']) {
     await expect(page.locator('.shiny-notification')).toContainText('Readings updated');
   });
 }
+
+test('short navigation stays directly accessible on a tablet in portrait',async({page},info)=>{
+  await open(page,'bslib',810);
+  const tab=page.locator('.navbar-nav').getByText('Readings');
+  await expect(tab).toBeVisible();
+  await expect(page.locator('.navbar-toggle')).toBeHidden();
+  await expect(page.locator('.sg-phone-nav')).toHaveCount(0);
+  await page.screenshot({path:info.outputPath('tablet-portrait.png')});
+  await tab.click();
+  await expect(page.locator('#all')).toBeVisible();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('.sg-phone-nav').getByText('Readings')).toHaveAttribute('aria-current','page');
+  await page.setViewportSize({width:768,height:1024});
+  await expect(tab).toBeVisible();
+  await expect(page.locator('.sg-phone-nav')).toHaveCount(0);
+  await expect(page.locator('#all')).toBeVisible();
+});
