@@ -31,3 +31,42 @@ RUN_SHINY_TESTS=1 RUN_BENCHMARK=1 BENCHMARK_DESIGN=1 npx playwright test benchma
 ```
 
 Each command writes `test-results/benchmark.json`. Save it before the next run.
+
+## Session stability
+
+Run two independent Shiny servers and compare the same dynamic UI.
+Each cycle replaces a bslib card containing a text field, Selectize and
+a two-handle slider. The test also opens and dismisses a modal, changes
+appearance and edits a module input at regular intervals. Chromium
+collects garbage after warmup and at the end. The counters include
+browser work, so the test limits absolute growth in nodes and listeners
+as well as the difference in heap growth against stock bslib.
+
+```sh
+cd inst/scripts/browser
+RUN_SOAK=1 SOAK_ROUNDS=80 npx playwright test soak.spec.js
+RUN_SOAK=1 SOAK_SECONDS=3600 npx playwright test soak.spec.js
+```
+
+Each run saves a time series in `test-results/*/session.json`. For a
+long run use an uninterrupted browser on a machine with enough memory for
+both apps. The control app can accumulate detached elements.
+
+For bookmark and PDF checks install Poppler (`pdftotext` and `pdftoppm`),
+then run the following from the browser directory.
+
+```sh
+RUN_SESSIONS=1 GLASS_BROWSERS=chromium,firefox,webkit npx playwright test session.spec.js
+```
+
+The test opens each URL and server bookmark in a new tab. The Chromium
+print check reads the text and measures the rasterized header contrast
+with the app set to dark appearance.
+
+In the [120-cycle comparison](session.json), the glass app added 24 DOM
+nodes and no listeners after the first 10 warmup cycles. Plain bslib
+added 21,504 nodes and 405 listeners. This measures the specific controls
+and modal in the test fixture. The runtime cleans up discarded plugins
+that keep global listeners. It cannot do this for an arbitrary widget.
+Both sessions ran in Chromium 156 on Linux with R 4.5.0, Shiny 1.16.1
+and bslib 0.12.0.

@@ -1271,7 +1271,8 @@ test_that("dark value boxes, map tiles, and table headers stay readable", {
   expect_match(scss, ".leaflet-container {", fixed = TRUE)
   expect_match(scss, "overflow: hidden !important;", fixed = TRUE)
   expect_match(scss, "body .small-box,\n  body .info-box,\n  .bslib-value-box", fixed = TRUE)
-  expect_match(scss, "background: #1c1c1e !important;", fixed = TRUE)
+  expect_match(scss, "background: var(--sg-paper, #1c1c1e) !important;", fixed = TRUE)
+  expect_match(scss, "--sg-paper: white;", fixed = TRUE)
   expect_match(scss, ".apexcharts-canvas .apexcharts-text", fixed = TRUE)
 })
 

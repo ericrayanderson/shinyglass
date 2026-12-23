@@ -13,7 +13,7 @@ def compile_overlay():
     # Modules using Bootstrap 5's variables or grid contracts stay out.
     layers = [
         "25-design", "26-components", "27-analytics", "29-mobile",
-        "30-surfaces", "31-appearance", "32-materials", "33-native-controls", "34-keyboard", "35-appearance-change", "36-panels",
+        "30-surfaces", "31-appearance", "32-materials", "33-native-controls", "34-keyboard", "35-appearance-change", "36-panels", "37-export",
     ]
     files = [STYLES / (layer + ".scss") for layer in layers]
     files.extend(sorted((ROOT / "frontend/legacy").glob("*.scss")))
