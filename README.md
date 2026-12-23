@@ -22,7 +22,7 @@ Change the last line of `app.R` and keep your UI, server, modules and [bslib](ht
 
 **Trail guide** runs the same map, form and server in all three screenshots.
 [Compare 20 apps and download their source](https://ericrayanderson.github.io/shinyglass/gallery/index.html?app=maps) ·
-[Try the browser editor](https://ericrayanderson.github.io/shinyglass/articles/playground.html)
+[Try the browser editor](https://ericrayanderson.github.io/shinyglass/playground/index.html)
 
 ## Install
 

@@ -22,8 +22,31 @@ if (!check) fs.mkdirSync(prod + '/lens', {recursive:true});
 const orchard = ['app.R','www/glass.css'].map(name=>({
   name, content:fs.readFileSync('../../examples/shinylive-glass/'+name,'utf8')
 }));
-serve('../../examples/shinylive-editor.txt','https://shinylive.io/r/editor/#code='+
-      LZString.compressToEncodedURIComponent(JSON.stringify(orchard)));
+// The encoded example exceeds R's 10,000-byte name limit for the URL
+// checker. Keep it on the website, behind a short link in the vignette.
+const editor='https://shinylive.io/r/editor/#code='+
+  LZString.compressToEncodedURIComponent(JSON.stringify(orchard));
+const playground='../../../pkgdown/assets/playground';
+if (!check) fs.mkdirSync(playground, {recursive:true});
+serve(playground+'/index.html',[
+  '<!doctype html>',
+  '<html lang="en">',
+  '<head>',
+  '  <meta charset="utf-8">',
+  '  <meta name="viewport" content="width=device-width, initial-scale=1">',
+  '  <meta name="robots" content="noindex">',
+  '  <title>Orchard survey · shinyglass</title>',
+  '  <meta http-equiv="refresh" content="0; url='+editor+'">',
+  '</head>',
+  '<body>',
+  '  <main>',
+  '    <h1>Orchard survey</h1>',
+  '    <p><a href="'+editor+'">Open the Shiny for R example in the Shinylive editor</a></p>',
+  '    <p><a href="../articles/playground.html">Read the instructions</a></p>',
+  '  </main>',
+  '</body>',
+  '</html>'
+].join('\n'));
 
 const out = '../../../frontend/dist';
 fs.mkdirSync(out, {recursive:true});

@@ -17,7 +17,7 @@ knitr::opts_chunk$set(collapse = TRUE, comment = "#>", eval = FALSE)
 to update the chart and table. The first visit downloads WebR, which can
 take a minute. No local installation is needed.
 
-[orchard]: <`r readLines(system.file("examples", "shinylive-editor.txt", package = "shinyglass"), n = 1L)`>
+[orchard]: https://ericrayanderson.github.io/shinyglass/playground/index.html
 
 The editor opens the R code and a portable stylesheet. Try changing
 `"Orchard survey"` to your own title in `app.R`. Run the app again.
