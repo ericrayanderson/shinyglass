@@ -238,3 +238,8 @@ Match ggplot2, plotly, gt, and DT to the glass light/dark pack.
   [`glass_export_profile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.md)
   [`glass_import_profile()`](https://ericrayanderson.github.io/shinyglass/reference/glass_profiles.md)
   : Reuse appearance settings across Shiny apps
+
+## Wallpaper
+
+- [`glass_wallpaper()`](https://ericrayanderson.github.io/shinyglass/reference/glass_wallpaper.md)
+  : Tune a photo or generate a repeatable color mesh

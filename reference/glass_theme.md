@@ -30,7 +30,7 @@ glass_theme(
   nav_morph = TRUE,
   ambient_motion = TRUE,
   persist = FALSE,
-  scene = c("default", "tahoe", "dusk", "mesh", "aurora", "harbor", "grove"),
+  scene = "default",
   wallpaper = NULL,
   flatten = FALSE,
   tokens = NULL,
@@ -136,16 +136,15 @@ glass_theme(
 - scene:
 
   Wallpaper scene id from
-  [`glass_scenes()`](https://ericrayanderson.github.io/shinyglass/reference/glass_scenes.md)
-  (`"default"`, `"tahoe"`, `"dusk"`, `"mesh"`, `"aurora"`, `"harbor"`,
-  `"grove"`).
+  [`glass_scenes()`](https://ericrayanderson.github.io/shinyglass/reference/glass_scenes.md).
+  The adaptive default is a quiet, solid canvas.
 
 - wallpaper:
 
-  Optional image URL painted as a frosted photo behind the glass (https,
-  data URI, or site-relative path). Photos are blurred and washed so
-  body ink stays above the contrast floor (see
-  [`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md)).
+  A
+  [`glass_wallpaper()`](https://ericrayanderson.github.io/shinyglass/reference/glass_wallpaper.md)
+  setting or an image URL (https, data image URI, or site-relative
+  path). Check the contrast of text on each photo in both appearances.
 
 - flatten:
 

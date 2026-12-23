@@ -88,7 +88,7 @@ is not enough: shinyreact would suppress Bootstrap and drop this CSS).</p>
 <span>  nav_morph <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  ambient_motion <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  persist <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>  scene <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"tahoe"</span>, <span class="st">"dusk"</span>, <span class="st">"mesh"</span>, <span class="st">"aurora"</span>, <span class="st">"harbor"</span>, <span class="st">"grove"</span><span class="op">)</span>,</span>
+<span>  scene <span class="op">=</span> <span class="st">"default"</span>,</span>
 <span>  wallpaper <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  flatten <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  tokens <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -192,14 +192,14 @@ Set to <code>TRUE</code> to restore preferences on the next visit.</p></dd>
 
 
 <dt id="arg-scene">scene<a class="anchor" aria-label="anchor" href="#arg-scene"></a></dt>
-<dd><p>Wallpaper scene id from <code><a href="glass_scenes.html">glass_scenes()</a></code> (<code>"default"</code>,
-<code>"tahoe"</code>, <code>"dusk"</code>, <code>"mesh"</code>, <code>"aurora"</code>, <code>"harbor"</code>, <code>"grove"</code>).</p></dd>
+<dd><p>Wallpaper scene id from <code><a href="glass_scenes.html">glass_scenes()</a></code>. The adaptive
+default is a quiet, solid canvas.</p></dd>
 
 
 <dt id="arg-wallpaper">wallpaper<a class="anchor" aria-label="anchor" href="#arg-wallpaper"></a></dt>
-<dd><p>Optional image URL painted as a frosted photo behind the
-glass (https, data URI, or site-relative path). Photos are blurred and
-washed so body ink stays above the contrast floor (see <code><a href="glass_css_tokens.html">glass_css_tokens()</a></code>).</p></dd>
+<dd><p>A <code><a href="glass_wallpaper.html">glass_wallpaper()</a></code> setting or an image URL
+(https, data image URI, or site-relative path). Check the contrast of
+text on each photo in both appearances.</p></dd>
 
 
 <dt id="arg-flatten">flatten<a class="anchor" aria-label="anchor" href="#arg-flatten"></a></dt>

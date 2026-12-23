@@ -1,11 +1,11 @@
 # Named wallpaper scenes
 
-Curated page backgrounds for
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-`scene=`. Each name ships light and dark gradient/orb packs. Pair with
-`wallpaper=` for a user photo; the photo is blurred and washed so body
-ink stays above the contrast floor documented in
-[`glass_css_tokens()`](https://ericrayanderson.github.io/shinyglass/reference/glass_css_tokens.md).
+The adaptive design starts with a neutral canvas. Choose a scene for a
+colored backdrop. `daylight` uses the browser's local time. `seasonal`
+and `southern` follow the meteorological seasons in the northern and
+southern hemispheres. `procedural` is a three-color mesh. Customize
+placement, colors or a photo with
+[`glass_wallpaper()`](https://ericrayanderson.github.io/shinyglass/reference/glass_wallpaper.md).
 
 ## Usage
 
@@ -31,7 +31,9 @@ Other glass tokens:
 
 ``` r
 names(glass_scenes())
-#> [1] "default" "tahoe"   "dusk"    "mesh"    "aurora"  "harbor"  "grove"  
+#>  [1] "default"    "tahoe"      "dusk"       "mesh"       "aurora"    
+#>  [6] "harbor"     "grove"      "daylight"   "seasonal"   "southern"  
+#> [11] "procedural"
 glass_scenes()[["aurora"]]
 #> [1] "Aurora veil"
 ```

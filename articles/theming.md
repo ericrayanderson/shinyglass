@@ -298,15 +298,39 @@ preset, intensity, accent, material, plot surface, and scene to
 
 ## Wallpaper scenes
 
-`glass_theme(scene = "tahoe")` (or `"dusk"` / `"mesh"` / `"aurora"` /
-`"harbor"` / `"grove"`) swaps the page gradient and orbs. See
-\[glass_scenes()\] for ids and labels. `wallpaper = "https://..."`
-paints a frosted photo behind the glass: the photo is blurred and washed
-(`--glass-wallpaper-wash`) so body ink (`#1d1d1f` light / `#f5f5f7`
-dark) stays above a 4.5:1 floor on glass surfaces and a 3:1 floor on
-large chrome. Do not place raw body text on an unwashed photo. Change
-scene live with `update_glass_theme(session, scene = "aurora")` or
-\[glass_scene_input()\].
+The adaptive design begins on a neutral canvas. A scene adds color
+behind the content. Use \[glass_scenes()\] to list the choices or
+`update_glass_theme(session, scene = "aurora")` to change one live. For
+a scene picker, add \[glass_scene_input()\].
+
+``` r
+
+glass_app(ui, server, scene = "daylight")
+```
+
+The local clock controls dawn at 6 am, day at 9 am, sunset at 5 pm, and
+night at 8 pm. These are clock boundaries. No location data is used. The
+seasonal scenes use the months of March, June, September and December
+for changes. Choose `"seasonal"` for the northern hemisphere or
+`"southern"` for the southern hemisphere.
+
+``` r
+
+# Generate a three-color mesh locally
+mesh <- glass_wallpaper(colors = c("#007AFF", "#AF52DE", "#30B87A"), seed = 17)
+glass_app(ui, server, wallpaper = mesh)
+
+# Use a photo from the app's www directory
+photo <- glass_wallpaper("./lake.jpg", blur = 28, brightness = 0.85)
+glass_app(ui, server, wallpaper = photo)
+```
+
+A photo takes priority over scene colors. The wash and opacity limit how
+strongly the image appears. Verify the actual foreground against your
+images in both appearances, particularly if you change the text color.
+Reduced transparency and higher contrast remove the decoration. The
+light rendering option reduces photo opacity and skips the large blur.
+Do not use blur to hide private information. Browsers receive the image.
 
 ## Print / export flatten
 

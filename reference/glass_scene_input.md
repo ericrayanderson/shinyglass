@@ -76,13 +76,17 @@ glass_scene_input(selected = "harbor")
 #> <div class="form-group shiny-input-container">
 #>   <label class="control-label" id="glass_scene-label" for="glass_scene">Wallpaper scene</label>
 #>   <div>
-#>     <select id="glass_scene" class="shiny-input-select glass-scene-input" data-glass-scene-input="glass_scene"><option value="default">Default orbs</option>
+#>     <select id="glass_scene" class="shiny-input-select glass-scene-input" data-glass-scene-input="glass_scene"><option value="default">Default</option>
 #> <option value="tahoe">Lake Tahoe mist</option>
 #> <option value="dusk">Warm dusk</option>
 #> <option value="mesh">Soft RGB mesh</option>
 #> <option value="aurora">Aurora veil</option>
 #> <option value="harbor" selected>Harbor morning</option>
-#> <option value="grove">Orchard grove</option></select>
+#> <option value="grove">Orchard grove</option>
+#> <option value="daylight">Local daylight</option>
+#> <option value="seasonal">Seasons in the north</option>
+#> <option value="southern">Seasons in the south</option>
+#> <option value="procedural">Generated mesh</option></select>
 #>     <script type="application/json" data-for="glass_scene" data-nonempty="">{"plugins":["selectize-plugin-a11y"]}</script>
 #>   </div>
 #> </div>
