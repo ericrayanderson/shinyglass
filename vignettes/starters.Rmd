@@ -100,7 +100,8 @@ app state last only for the current session unless you download a copy.
 
 For a new folder, use the New Project wizard in RStudio and choose **Shiny app
 with shinyglass**. Select `starter` for a small weather app or `mobile`
-for Day hikes. Pick `dashboard` for Home energy. You can create the same files from any R console.
+for Day hikes. Pick `dashboard` for Home energy or `desktop` for the field guide.
+You can create the same files from any R console.
 
 ```r
 shinyglass::glass_project("hikes", "mobile")
@@ -170,3 +171,26 @@ move them. The shortcut focuses the text input on Control-Shift-Enter or
 Command-Shift-Enter if the browser has not reserved that combination.
 Always offer a visible way to perform the action. Avoid shortcuts that
 conflict with the browser, assistive technology or the operating system.
+
+### Browse places with a desktop toolbar
+
+```r
+shinyglass::glass_project("guide", "desktop")
+shiny::runApp("guide")
+```
+
+The field guide combines a bslib sidebar, compact controls and an
+inspector. Press **Next**, then **Save**. Switch the collection to
+**Saved** to see your selection. Saved places last for the current
+session. **Customize** changes the toolbar for the next visit too.
+Choose **Commands** to run any action even if you removed its button.
+
+Outside a text field, use Control on Windows or Linux and Command on
+a Mac. Combine it with slash to search, Enter to save or remove a place,
+and Shift plus Enter for the next place. The commands also work with
+a mouse or touch. Try a narrow window to see the sidebar become a sheet.
+
+To use the Python version, call
+`glass_project("guide", "desktop")` and run `shiny run guide/app.py`.
+In either version, the sample text and illustrations are local files in
+the project's public `www` folder. Keep sensitive files out of that folder.

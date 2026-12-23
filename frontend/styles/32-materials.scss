@@ -12,7 +12,7 @@
       &[data-glass-specular="false"] { --sg-lip: inset 0 0 transparent; }
     }
   }
-  :is(.sg-phone-nav,.navbar-nav,.sidebar).glass-refract {
+  :is(.sg-phone-nav,.navbar-nav,.sidebar,.sg-toolbar,.sg-dock,.sg-tabbar).glass-refract {
     -webkit-backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
     backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
   }

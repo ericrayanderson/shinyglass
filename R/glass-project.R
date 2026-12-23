@@ -14,7 +14,8 @@
 #'
 #' @param path Project folder or, for `glass_install_files()`, the folder
 #'   served at the app root. Existing files are never overwritten.
-#' @param template A forecast app, an installable day hike planner or a dashboard.
+#' @param template A forecast app, an installable hike planner, a dashboard
+#'   or a desktop field guide.
 #' @param name Name shown by the device when installing the app.
 #' @param short_name Abbreviated name for the home screen.
 #' @return The project directory or paths of the generated assets, invisibly.
@@ -24,7 +25,7 @@
 #' list.files(project)
 #' unlink(project, recursive = TRUE)
 #' @export
-glass_project <- function(path, template = c("starter", "mobile", "dashboard")) {
+glass_project <- function(path, template = c("starter", "mobile", "dashboard", "desktop")) {
   template <- match.arg(template)
   .sg_project_folder(path)
   dest <- file.path(path, "app.R")
@@ -33,12 +34,15 @@ glass_project <- function(path, template = c("starter", "mobile", "dashboard")) 
     glass_demo("weather", file = dest)
   } else {
     source <- system.file("projects", paste0(template, ".R"), package = "shinyglass", mustWork = TRUE)
-    if (template == "mobile") {
+    if (template %in% c("mobile", "desktop")) {
       assets <- list.files(file.path(dirname(source), template), full.names = TRUE)
+      if (template == "desktop") {
+        assets <- c(assets, file.path(dirname(source), "mobile", "coast.svg"))
+      }
       www <- file.path(path, "www")
       targets <- file.path(www, basename(assets))
       if (any(file.exists(targets))) stop("The project already contains template assets.")
-      glass_install_files(www, "Day hikes")
+      if (template == "mobile") glass_install_files(www, "Day hikes") else .sg_project_folder(www)
       for (i in seq_along(assets)) .sg_copy_new(assets[i], targets[i])
     }
     .sg_copy_new(source, dest)

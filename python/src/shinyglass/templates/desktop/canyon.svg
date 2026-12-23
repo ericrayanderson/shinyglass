@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <title>Red canyon</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#81b3ce"/><stop offset=".54" stop-color="#ffe6af"/><stop offset="1" stop-color="#f9aa79"/>
+    </linearGradient>
+    <linearGradient id="cliff" x2=".1" y2="1">
+      <stop stop-color="#bb4839"/><stop offset=".6" stop-color="#db7244"/><stop offset="1" stop-color="#662e48"/>
+    </linearGradient>
+    <path id="yucca" d="M0 0q-15-43-56-54 39 3 56 41l-24-72q26 26 29 64 4-45 13-68l-3 68q13-29 45-40Q26-37 18-13q19-23 52-25Q27-27 14 0Z"/>
+  </defs>
+  <rect width="800" height="360" fill="url(#sky)"/>
+  <circle cx="345" cy="157" r="68" fill="#fff9df"/>
+  <path d="m212 124 120-6 107-18 98-3-48-3-68-9-36 13-92 12ZM0 67l83-4 83 16-81 1Z" fill="#fff0d5" opacity=".8"/>
+  <path d="M0 161h189l29 53 58-10 34 15 58-5 35-40 59-4 16-63 21-2 11 34 12 20 110 4 7 54 161-9v152H0Z" fill="#d79570"/>
+  <path d="m191 190 96 45 42-1 22 19 72-6 11-35 26-2 13-35h45l14-37 27-5 74 109 167 15v103H0Z" fill="#cb6350"/>
+  <path d="M0 82h86l19 24 90 2 5-20 19 6 24 97 30 23 21 44 51 28 101 24L0 360Zm800-51-90 4-15 9-73-1-18 30 3 104-56 30-9 26-40 39-79 33 377 55Z" fill="url(#cliff)"/>
+  <path d="m105 106 55 43 19-23 15 42 30 49 22 3-26-44-15-62 32 86 30 31-33-99-15-38-19-6-5 20ZM604 73l25 25-7 73 21-39 22-8-11 55-53 55-37 17 42-35-27 9-48 44 20-62 56-30Z" fill="#ffb26a"/>
+  <path d="m0 107 66 14 21 64 55 22 21 52 113 35-75 2-87-23L0 262Zm800-33-47 3-30 88-47 14-21 24-75 87 220-28Z" fill="#682d43"/>
+  <path d="m0 200 98 18 29 20-82-19L0 212Zm800-12-136 31 51-2 85-15Z" fill="#e57549"/>
+  <path d="M0 235q153 19 221 49l181 16 176-16 222-63v139H0Z" fill="#e78951"/>
+  <path d="M435 292q-110 21-50 26 85 10-139 42h154q101-26 19-40-74-2 16-28Z" fill="#ffcb84"/>
+  <path d="M0 290 189 320l69 40H0Zm800-11-157 23-226 58h383Z" fill="#432841"/>
+  <g fill="#29243a">
+    <use href="#yucca" transform="translate(76 334) scale(1.33)"/>
+    <use href="#yucca" transform="translate(191 354) scale(.7)"/>
+    <use href="#yucca" transform="translate(684 330) scale(1.24)"/>
+    <use href="#yucca" transform="translate(773 323) scale(.86)"/>
+  </g>
+</svg>

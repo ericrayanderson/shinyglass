@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" width="800" height="360">
+  <title>Mirror marsh</title>
+  <defs>
+    <linearGradient id="sky" x2=".04" y2="1">
+      <stop stop-color="#314e95"/><stop offset=".34" stop-color="#ae97c5"/>
+      <stop offset=".52" stop-color="#ffc7ac"/><stop offset=".62" stop-color="#ffe1ab"/>
+      <stop offset=".68" stop-color="#d599ab"/><stop offset="1" stop-color="#50599a"/>
+    </linearGradient>
+    <linearGradient id="reflection" x2="0" y2="1">
+      <stop stop-color="#fff5ca"/><stop offset="1" stop-color="#db9283" stop-opacity=".35"/>
+    </linearGradient>
+    <path id="crane" d="M0 0c7-1 14 2 18 0l-10-5c-2-3 4-5 6-4l4 2 7 1-10 1-4-1 10 6 23 2-21 1C13 8 5 6 0 4l-15 3-15-1 28-4Z"/>
+    <path id="rush" d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z"/>
+  </defs>
+  <rect width="800" height="360" fill="url(#sky)"/>
+  <circle cx="554" cy="156" r="52" fill="#fff7cd"/>
+  <path d="M0 102q127-26 245 17t182 6l-140 17-190-30Z M425 83l210-19 159 1-92 4-140 20Z" fill="#e0b2c4" opacity=".52"/>
+  <path d="M0 134q143-26 221 9t207 22q92-6 206-42 61-17 166-4v80H0Z" fill="#706495"/>
+  <path d="M0 123c87 6 139 29 196 47 158 54 242-6 347 4s104-40 257-25v53H0Z" fill="#3c5387"/>
+  <path d="M0 151q130 4 151 24l157 22H0Zm800 6-95 5-148 37 243-6Z" fill="#233665"/>
+  <path d="m519 205 87-2-34 9 22 5-52 8 78 10-84 4 35 9-69 5 141 8-51 12 44 11-113 12 61 15-134 18 44-29-19-15 87-11-89-14 31-24-35-10 71-12Z" fill="url(#reflection)"/>
+  <path d="M0 202h239l-92 3 128 6-120 3 197 14-102-1 95 6-119 4 120 4L0 265Zm800-4-180 8 120 4-126 5 78 6-43 3 151 18Z" fill="#434e86" opacity=".61"/>
+  <path d="m133 250 273-5-106 12Zm289-23 92-3-42 7Zm-134 48 140-7-93 11Zm240-8 164-11-90 13Z" fill="#edc3b6" opacity=".78"/>
+  <g fill="#152e58">
+    <use href="#crane" transform="translate(305 113) rotate(-6)"/>
+    <path d="M311 115q-13-11-36-8 22 1 35 13 20-14 49-21-21-4-48 16Z"/>
+    <g transform="translate(391 124) scale(.76)"><use href="#crane"/><path d="M0 1q-20-16-43-16 28-4 51 14 35-20 62-13Q38-15 7 5Z"/></g>
+    <path d="M0 267q203-12 457 93H0Zm800-11-118 42-198 62h316Z"/>
+    <use href="#rush" transform="translate(47 281) scale(2.3)"/><use href="#rush" transform="translate(127 289) scale(1.6)"/>
+    <use href="#rush" transform="translate(182 308)"/><use href="#rush" transform="translate(212 321) scale(1.5)"/>
+    <use href="#rush" transform="translate(752 293) scale(2.25)"/><use href="#rush" transform="translate(679 313) scale(1.75)"/>
+  </g>
+</svg>

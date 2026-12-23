@@ -86,9 +86,9 @@
   .sg-scroll-boundary { -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
   @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     :is(.sg-phone-nav,.sg-dock,.sg-tabbar,.sg-appearance,.sg-toolbar) {
-      background: color-mix(in srgb, var(--sg-paper) 38%, var(--glass-bg));
-      -webkit-backdrop-filter: saturate(165%) blur(var(--glass-blur));
-      backdrop-filter: saturate(165%) blur(var(--glass-blur));
+      background: var(--sg-chrome);
+      -webkit-backdrop-filter: var(--sg-lens-filter);
+      backdrop-filter: var(--sg-lens-filter);
       box-shadow: inset 0 1px 1px var(--sg-glint), inset 0 -1px 1px var(--sg-rim), var(--sg-raised);
     }
   }

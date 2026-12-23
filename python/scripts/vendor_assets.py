@@ -131,8 +131,9 @@ def vendor(*, quiet: bool = False) -> Path:
     shutil.copy2(scss_src, STATIC / "glass.scss")
     for name in ("protocol.json", "profiles.json"):
         shutil.copy2(root / "inst" / name, STATIC / name)
-    shutil.copytree(root / "inst" / "projects" / "mobile", STATIC.parent / "templates" / "mobile",
-                    dirs_exist_ok=True)
+    for template in ("mobile", "desktop"):
+        shutil.copytree(root / "inst" / "projects" / template,
+                        STATIC.parent / "templates" / template, dirs_exist_ok=True)
     shutil.copytree(root / "inst" / "project-assets", STATIC / "project-assets", dirs_exist_ok=True)
     shutil.copytree(root / "inst" / "portable", STATIC / "portable", dirs_exist_ok=True)
     shutil.copy2(root / "inst" / "icons" / "outline.json", STATIC / "outline.json")

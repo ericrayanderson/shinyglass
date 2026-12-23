@@ -7,15 +7,7 @@ const { PNG } = require('pngjs');
 const fs = require('node:fs');
 test.skip(!process.env.RUN_ADOPTION, 'Set RUN_ADOPTION=1 with the native Shiny fixture');
 
-function luminance(rgb) {
-  const [r,g,b]=rgb.map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
-  return r*.2126+g*.7152+b*.0722;
-}
-function contrast(ink,paper) {
-  const a=luminance(paper);
-  const b=luminance(paper.map((c,i)=>c+(ink[i]-c)*ink[3]/255));
-  return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
-}
+const {contrast}=require('./pixel-contrast');
 
 const colors=['#007aff','#ffcc00','#aa22dd','#005e43','#9b0012','#ffffff','#000000','#797979','#00ffff'];
 for (const hostName of ['bslib','bs3','bs4']) for (const scheme of ['light','dark']) {

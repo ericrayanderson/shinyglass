@@ -509,9 +509,19 @@
     width: fit-content;
     max-width: 100%;
   }
-  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.shiny-download-link)):not(:hover) {
+  :is(.btn-toolbar,.sg-toolbar,.sg-dock) .btn.btn-default:not(:is(.btn-primary,.active,.btn-success,.btn-warning,.btn-danger,.btn-info,.btn-file,.shiny-download-link)) {
     background: transparent !important;
     box-shadow: none;
+    // Mix from the reading surface. A white highlight over a light image
+    // washes out a white label even if its resting state passes contrast.
+    &:hover:not(:disabled) {
+      background: var(--sg-track) !important;
+      background: color-mix(in srgb, var(--sg-tool) 56%, transparent) !important;
+    }
+    &:active:not(:disabled) {
+      background: var(--sg-track) !important;
+      background: color-mix(in srgb, var(--sg-tool) 80%, transparent) !important;
+    }
   }
   .btn-group .btn.btn-default:is(.active,[aria-pressed="true"]) {
     background: var(--sg-plate) !important;

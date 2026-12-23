@@ -6,4 +6,4 @@ OpenFiles: app.R
 Parameter: template
 Widget: SelectInput
 Label: App template
-Fields: starter, mobile, dashboard
+Fields: starter, mobile, dashboard, desktop

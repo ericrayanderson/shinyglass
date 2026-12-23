@@ -98,7 +98,6 @@
         later.disabled = i === list.children.length - 1;
         if (toolbar) {
           visibility.setAttribute("aria-pressed", String(!hidden(item)));
-          visibility.textContent = hidden(item) ? "Off" : "On";
         }
       });
     }
@@ -146,7 +145,7 @@
       grip.setAttribute("aria-keyshortcuts", "ArrowUp ArrowDown ArrowLeft ArrowRight Home End");
       const earlier = button("step", "↑", "Move " + name(item) + " earlier");
       const later = button("step", "↓", "Move " + name(item) + " later");
-      const visibility = button("visible", "", "Show " + name(item));
+      const visibility = button("visible", "Show", "Show " + name(item));
       handles.set(item, {bar, grip, earlier, later, visibility});
       bar.append(grip, earlier, later);
       if (toolbar) bar.appendChild(visibility);
