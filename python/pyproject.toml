@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling", "libsass>=0.22", "shiny>=1.0", "htmltools>=0.5"]
+requires = ["hatchling", "libsass>=0.22", "shiny>=1.2.0", "htmltools>=0.6.0"]
 build-backend = "hatchling.build"
 
 [project]
@@ -14,8 +14,8 @@ authors = [
 ]
 keywords = ["shiny", "theme", "bootstrap", "glass", "bslib"]
 dependencies = [
-  "shiny>=1.0",
-  "htmltools>=0.5",
+  "shiny>=1.2.0",
+  "htmltools>=0.6.0",
 ]
 
 [project.optional-dependencies]

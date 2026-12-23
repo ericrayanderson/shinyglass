@@ -35,6 +35,10 @@ effects. To see the edit without executing any code from the app, run
 
 ## Install
 
+Use Python 3.9 or later with Shiny 1.2.0 or later and htmltools 0.6.0 or
+later. Shiny 1.2 introduced support for all the dependencies that a custom
+theme can return. Check these versions if your app pins dependencies.
+
 ### From PyPI
 
 ```bash

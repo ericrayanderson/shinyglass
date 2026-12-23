@@ -106,20 +106,24 @@ jobs:
         run: pytest -q
 
   wheel-isolated:
-    name: wheel in clean dir (no monorepo inst/)
+    name: Isolated wheel on Python ${{ matrix.python }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.12"]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: ${{ matrix.python }}
 
       - name: Build wheel from monorepo
         working-directory: python
         run: |
           python -m pip install --upgrade pip build
-          pip install "libsass>=0.22" "shiny>=1.0" "htmltools>=0.5"
+          pip install "libsass>=0.22" "shiny>=1.2.0" "htmltools>=0.6.0"
           python scripts/vendor_assets.py
           python -m build --wheel --outdir dist
         env:
@@ -132,7 +136,13 @@ jobs:
           python -m venv /tmp/sg-venv
           /tmp/sg-venv/bin/pip install --upgrade pip
           # cwd is python/ (working-directory above)
-          /tmp/sg-venv/bin/pip install dist/*.whl pytest
+          # Verify the earliest host with the list-valued theme dependency
+          # API as well as the latest host. Neither needs a Sass compiler.
+          extra=()
+          if [[ "${{ matrix.python }}" == "3.9" ]]; then
+            extra=("shiny==1.2.0" "htmltools==0.6.0")
+          fi
+          /tmp/sg-venv/bin/pip install dist/*.whl pytest "${extra[@]}"
           # Isolate tests away from monorepo inst/
           rm -rf /tmp/sg-clean
           mkdir -p /tmp/sg-clean
