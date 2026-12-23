@@ -81,6 +81,9 @@ button:disabled { cursor:default; color:var(--muted); text-decoration:none }
 details.sheet { padding-block:.55rem }
 details[open].sheet { padding-bottom:1.2rem }
 #exchange .buttons { margin-top:.85rem }
+#exchange h3 { margin:1.3rem 0 0; font-size:1rem }
+.design-pair { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:.9rem 0 }
+.design-pair img { display:block; width:100%; height:auto; border-radius:12px; border:1px solid var(--hair) }
 .option { min-height:56px; border-top:1px solid var(--hair); font-size:.93rem; cursor:pointer }
 .option select { width:min(54%,150px); font-size:.9rem }
 .option input { accent-color:var(--blue); width:23px; height:23px; margin:0 3px; cursor:pointer }

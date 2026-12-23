@@ -58,6 +58,28 @@ Bring these settings into another app with `glass_import_profile()`.
 
 Import JSON Save JSON
 
+### Design tokens
+
+Save a snapshot of the current preview as JSON. Choose CSS values or the
+Tokens Studio format for Figma.
+
+CSS values
+
+Figma tokens
+
+### Figma kit
+
+Build 10 editable components in a local design file. The kit uses the
+default theme.
+
+[![Preview the light
+SVG](engine/field-guide-light.svg)](https://ericrayanderson.github.io/shinyglass/designer/engine/field-guide-light.svg)
+[![Preview the dark
+SVG](engine/field-guide-dark.svg)](https://ericrayanderson.github.io/shinyglass/designer/engine/field-guide-dark.svg)
+
+[Download kit
+(.zip)](https://ericrayanderson.github.io/shinyglass/designer/engine/shinyglass-figma.zip)
+
 [Preview](#preview)
 
 Get code

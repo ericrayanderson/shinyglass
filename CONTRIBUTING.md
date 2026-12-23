@@ -72,11 +72,14 @@ The public previews use lossless WebP versions of the Chromium captures.
 The README uses three original PNGs from the same run. For text-only
 catalog updates run `python tools/gallery.py` without the capture flag.
 
-Run `python tools/studio.py` from the root to stage the preview assets.
-Run `RUN_DOCS=1 npx playwright test docs.spec.js` in
-`inst/scripts/browser` to check the previews, actual downloads, copy
-controls and keyboard access. To preview the site with search, run
+From the root, run `npm ci --prefix figma && npm test --prefix figma` to
+build the optional design kit. Then run `python tools/studio.py` to
+stage the preview assets. Run
+`RUN_DOCS=1 npx playwright test docs.spec.js` in `inst/scripts/browser`
+to check the previews, actual downloads, copy controls and keyboard
+access. To preview the site with search, run
 [`pkgdown::build_site_github_pages()`](https://pkgdown.r-lib.org/reference/build_site_github_pages.html)
-in R, then `python tools/site_search.py` and
+in R, then
+`python tools/studio.py --site docs && python tools/site_search.py` and
 `python -m http.server --bind 127.0.0.1 --directory docs` at the project
 root. The quality page is published independently by the visual QA job.

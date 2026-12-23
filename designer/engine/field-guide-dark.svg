@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="854" viewBox="0 0 390 854" font-family="Inter,Arial,sans-serif">
+<title>Field guide · Dark</title>
+<rect width="100%" height="100%" fill="#09090b"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 360" x="-30.555555555555543" width="451.1111111111111" height="203">
+  <title>Mirror marsh</title>
+  <defs>
+    <linearGradient id="sky" x2=".04" y2="1">
+      <stop stop-color="#314e95"/><stop offset=".34" stop-color="#ae97c5"/>
+      <stop offset=".52" stop-color="#ffc7ac"/><stop offset=".62" stop-color="#ffe1ab"/>
+      <stop offset=".68" stop-color="#d599ab"/><stop offset="1" stop-color="#50599a"/>
+    </linearGradient>
+    <linearGradient id="reflection" x2="0" y2="1">
+      <stop stop-color="#fff5ca"/><stop offset="1" stop-color="#db9283" stop-opacity=".35"/>
+    </linearGradient>
+    
+    
+  </defs>
+  <rect width="800" height="360" fill="url(#sky)"/>
+  <circle cx="554" cy="156" r="52" fill="#fff7cd"/>
+  <path d="M0 102q127-26 245 17t182 6l-140 17-190-30Z M425 83l210-19 159 1-92 4-140 20Z" fill="#e0b2c4" opacity=".52"/>
+  <path d="M0 134q143-26 221 9t207 22q92-6 206-42 61-17 166-4v80H0Z" fill="#706495"/>
+  <path d="M0 123c87 6 139 29 196 47 158 54 242-6 347 4s104-40 257-25v53H0Z" fill="#3c5387"/>
+  <path d="M0 151q130 4 151 24l157 22H0Zm800 6-95 5-148 37 243-6Z" fill="#233665"/>
+  <path d="m519 205 87-2-34 9 22 5-52 8 78 10-84 4 35 9-69 5 141 8-51 12 44 11-113 12 61 15-134 18 44-29-19-15 87-11-89-14 31-24-35-10 71-12Z" fill="url(#reflection)"/>
+  <path d="M0 202h239l-92 3 128 6-120 3 197 14-102-1 95 6-119 4 120 4L0 265Zm800-4-180 8 120 4-126 5 78 6-43 3 151 18Z" fill="#434e86" opacity=".61"/>
+  <path d="m133 250 273-5-106 12Zm289-23 92-3-42 7Zm-134 48 140-7-93 11Zm240-8 164-11-90 13Z" fill="#edc3b6" opacity=".78"/>
+  <g fill="#152e58">
+    <path d="M0 0c7-1 14 2 18 0l-10-5c-2-3 4-5 6-4l4 2 7 1-10 1-4-1 10 6 23 2-21 1C13 8 5 6 0 4l-15 3-15-1 28-4Z" transform="translate(305 113) rotate(-6)"/>
+    <path d="M311 115q-13-11-36-8 22 1 35 13 20-14 49-21-21-4-48 16Z"/>
+    <g transform="translate(391 124) scale(.76)"><path d="M0 0c7-1 14 2 18 0l-10-5c-2-3 4-5 6-4l4 2 7 1-10 1-4-1 10 6 23 2-21 1C13 8 5 6 0 4l-15 3-15-1 28-4Z"/><path d="M0 1q-20-16-43-16 28-4 51 14 35-20 62-13Q38-15 7 5Z"/></g>
+    <path d="M0 267q203-12 457 93H0Zm800-11-118 42-198 62h316Z"/>
+    <path d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z" transform="translate(47 281) scale(2.3)"/><path d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z" transform="translate(127 289) scale(1.6)"/>
+    <path d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z" transform="translate(182 308)"/><path d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z" transform="translate(212 321) scale(1.5)"/>
+    <path d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z" transform="translate(752 293) scale(2.25)"/><path d="M0 0q1-45-6-85Q4-53 3-15q3-31 17-56Q8-48 4 0m-5-11q-11-29-29-36 25 7 29 36Z" transform="translate(679 313) scale(1.75)"/>
+  </g>
+</svg>
+<g transform="translate(16 18)"><title>Back</title>
+<rect transform="translate(0 0)" width="44" height="44" rx="22" fill="#2c2c2eba" stroke="#36363bf5" stroke-width="1"/>
+<g transform="translate(11 11)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path stroke="#f7f7fa" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m15 4-8 8 8 8"/></svg></g>
+</g>
+<g transform="translate(242 18)"><title>Toolbar</title>
+<rect transform="translate(0 0)" width="132" height="44" rx="22" fill="#2c2c2eba" stroke="#36363bf5" stroke-width="1"/>
+<g transform="translate(12 12)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path stroke="#f7f7fa" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21C9 18 2 14 2.5 8A5 5 0 0 1 12 6.5 5 5 0 0 1 21.5 8C22 14 15 18 12 21Z"/></svg></g>
+<g transform="translate(55 11)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path stroke="#f7f7fa" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M8 11H5q-1 0-1 1v8q0 1 1 1h14q1 0 1-1v-8q0-1-1-1h-3M12 15V3m-4 4 4-4 4 4"/></svg></g>
+<g transform="translate(99 11)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path stroke="#f7f7fa" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 12h.2m6.7 0h.2m6.7 0h.2"/></svg></g>
+</g>
+<g transform="translate(16 223)"><title>Summary</title>
+<rect transform="translate(0 0)" width="358" height="160" rx="24" fill="#1c1c1e"/>
+<text transform="translate(20 17)" y="28.5" font-size="30" font-weight="700" fill="#f7f7fa">Mirror marsh</text>
+<g transform="translate(20 63)"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path stroke="#b8b8c0" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 22C9 19 4.5 14 4.5 9.5a7.5 7.5 0 0 1 15 0C19.5 14 15 19 12 22ZM15 9.5a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg></g>
+<text transform="translate(42 62)" y="14.899999999999999" font-size="14" font-weight="400" fill="#b8b8c0">4.2 km</text>
+<g transform="translate(124 63)"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"><path stroke="#b8b8c0" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 7v5l4 2"/></svg></g>
+<text transform="translate(148 62)" y="14.899999999999999" font-size="14" font-weight="400" fill="#b8b8c0">65 min</text>
+<text transform="translate(20 96)" y="16.6" font-size="16" font-weight="400" fill="#f7f7fa">Follow the boardwalk to the reeds.</text>
+<text transform="translate(20 118)" y="16.6" font-size="16" font-weight="400" fill="#f7f7fa">Look for herons at dusk.</text>
+</g>
+<g transform="translate(16 399)"><title>Search</title>
+<rect transform="translate(0 0)" width="358" height="44" rx="22" fill="#b9b9c82b"/>
+<g transform="translate(14 12)"><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"><path stroke="#b8b8c0" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"/></svg></g>
+<text transform="translate(44 11)" y="16.6" font-size="16" font-weight="400" fill="#b8b8c0">Find a trail</text>
+</g>
+<g transform="translate(16 455)"><title>Segmented control</title>
+<rect transform="translate(0 0)" width="358" height="44" rx="22" fill="#b9b9c82b"/>
+<rect transform="translate(3 3)" width="176" height="38" rx="19" fill="#36363bf5" stroke="#202030" stroke-opacity=".16" stroke-width="1"/>
+<text transform="translate(3 12)" text-anchor="middle" x="88" y="14.899999999999999" font-size="14" font-weight="600" fill="#f7f7fa">Kilometers</text>
+<text transform="translate(179 12)" text-anchor="middle" x="88" y="14.899999999999999" font-size="14" font-weight="400" fill="#f7f7fa">Miles</text>
+</g>
+<g transform="translate(16 511)"><title>Switch</title>
+<rect transform="translate(0 0)" width="358" height="62" rx="22" fill="#1c1c1e"/>
+<text transform="translate(18 20)" y="16.6" font-size="16" font-weight="400" fill="#f7f7fa">Show trail notes</text>
+<rect transform="translate(290 16)" width="50" height="30" rx="15" fill="#28b954"/>
+<rect transform="translate(310 18.5)" width="27" height="25" rx="12.5" fill="#ffffff" stroke="#202030" stroke-opacity=".16" stroke-width="1"/>
+</g>
+<g transform="translate(16 585)"><title>Slider</title>
+<rect transform="translate(0 0)" width="358" height="90" rx="22" fill="#1c1c1e"/>
+<text transform="translate(18 13)" y="16.6" font-size="16" font-weight="400" fill="#f7f7fa">Maximum distance</text>
+<text transform="translate(290 14)" y="14.899999999999999" font-size="14" font-weight="400" fill="#b8b8c0">12 km</text>
+<rect transform="translate(20 57)" width="318" height="6" rx="3" fill="#b9b9c82b"/>
+<rect transform="translate(20 57)" width="190" height="6" rx="3" fill="#007aff"/>
+<rect transform="translate(194 48)" width="32" height="24" rx="12" fill="#ffffff" stroke="#202030" stroke-opacity=".16" stroke-width="1"/>
+</g>
+<g transform="translate(16 695)"><title>Button</title>
+<rect transform="translate(0 0)" width="358" height="48" rx="24" fill="#006ee6"/>
+<text transform="translate(0 13)" text-anchor="middle" x="179" y="16.6" font-size="16" font-weight="600" fill="#ffffff">View route</text>
+</g>
+<g transform="translate(44 766)"><title>Tab bar</title>
+<rect transform="translate(0 0)" width="302" height="66" rx="33" fill="#2c2c2eba" stroke="#36363bf5" stroke-width="1"/>
+<rect transform="translate(4 4)" width="98" height="58" rx="29" fill="#b9b9c82b"/>
+<g transform="translate(42 11)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path stroke="#79b9ff" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M5 19C0 6 14 6 21 3c0 14-7 19-16 16Zm-2 2 12-11"/></svg></g>
+<text transform="translate(4 39)" text-anchor="middle" x="49" y="10.85" font-size="11" font-weight="600" fill="#79b9ff">Explore</text>
+<g transform="translate(140 11)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path stroke="#f7f7fa" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15M15 6v15"/></svg></g>
+<text transform="translate(102 39)" text-anchor="middle" x="49" y="10.85" font-size="11" font-weight="600" fill="#f7f7fa">Map</text>
+<g transform="translate(238 11)"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"><path stroke="#f7f7fa" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M12 21C9 18 2 14 2.5 8A5 5 0 0 1 12 6.5 5 5 0 0 1 21.5 8C22 14 15 18 12 21Z"/></svg></g>
+<text transform="translate(200 39)" text-anchor="middle" x="49" y="10.85" font-size="11" font-weight="600" fill="#f7f7fa">Saved</text>
+</g>
+</svg>
