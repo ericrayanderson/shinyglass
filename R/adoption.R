@@ -16,6 +16,9 @@
 #' @param strategy `auto` preserves explicit older Bootstrap themes and
 #'   AdminLTE pages via a CSS overlay. `theme` installs a Bootstrap 5 theme.
 #'   `overlay` keeps the host framework and its layout in place.
+#'   `static` adds an external stylesheet only, with no shinyglass script,
+#'   inline style or Sass compilation. This path accepts a page and `preset`
+#'   ("auto", "light" or "dark"). The host app still has its own dependencies.
 #' @return The decorated object. `glass_inspect()` returns a migration report.
 #' @examples
 #' ui <- shiny::fluidPage(shiny::textInput("name", "Name"))
@@ -24,7 +27,7 @@
 #' brand <- glass(bslib::bs_theme(version = 5, primary = "#006747"))
 #' @export
 glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
-                  strategy = c("auto", "theme", "overlay")) {
+                  strategy = c("auto", "theme", "overlay", "static")) {
   if (isTRUE(attr(x, "shinyglass"))) return(x)
   strategy <- match.arg(strategy)
   args <- .glass_merge(config, list(...))
@@ -44,6 +47,7 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
     attr(wrapped, "shinyglass") <- TRUE
     return(wrapped)
   }
+  if (strategy == "static") return(.glass_static(x, args))
   info <- glass_inspect(x)
   if (info$decorated) return(x)
   if (strategy == "auto") strategy <- info$strategy
@@ -212,6 +216,26 @@ glass_inspect <- function(x) {
          overlay = "Keep host layout and Bootstrap. Check color and contrast.",
          deferred = "Inspect the page returned by the UI function.",
          "Use theme = glass_theme() at page creation or explicitly choose an overlay."))
+}
+
+.glass_static <- function(x, args) {
+  if (!inherits(x, c("shiny.tag", "shiny.tag.list"))) {
+    stop("Use strategy = 'static' on a complete page.", call. = FALSE)
+  }
+  if (length(setdiff(names(args), c("preset", "design"))) ||
+      (!is.null(args$design) && !identical(args$design, "adaptive"))) {
+    stop("Static delivery supports only preset and the adaptive design.", call. = FALSE)
+  }
+  preset <- match.arg(args$preset, c("auto", "light", "dark"))
+  files <- c("glass.css", if (preset != "auto") paste0(preset, ".css"))
+  styles <- htmltools::htmlDependency(
+    name = "shinyglass-static", version = as.character(utils::packageVersion("shinyglass")),
+    src = system.file("portable", package = "shinyglass", mustWork = TRUE),
+    stylesheet = files, all_files = FALSE
+  )
+  x <- htmltools::attachDependencies(x, styles, append = TRUE)
+  attr(x, "shinyglass") <- TRUE
+  x
 }
 
 .glass_overlay <- function(args, bootstrap = NA_character_) {

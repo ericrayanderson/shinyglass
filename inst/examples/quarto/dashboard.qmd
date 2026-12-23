@@ -1,35 +1,51 @@
 ---
-title: "Glass + brand.yml"
-format: html
+title: "Orchard survey"
+format: shinyglass-dashboard
+execute:
+  echo: false
 ---
 
-Sit shinyglass on a Quarto `_brand.yml` palette. The brand file in this
-folder supplies the accent; pass it to `glass_theme(primary = )`.
+## Row {height=25%}
 
 ```{r}
-#| eval: false
-library(shiny)
-library(shinyglass)
+#| content: valuebox
+#| title: Trees
+list(value = length(unique(Orange$Tree)))
+```
 
-# brand.yml >= 0.1: read_brand_yml()
-primary <- "#007AFF"
-if (requireNamespace("brand.yml", quietly = TRUE)) {
-  brand <- brand.yml::read_brand_yml()
-  if (!is.null(brand$color$primary)) primary <- brand$color$primary
+```{r}
+#| content: valuebox
+#| title: Measurements
+list(value = nrow(Orange))
+```
+
+```{r}
+#| content: valuebox
+#| title: Oldest tree
+list(value = paste(max(Orange$age), "days"))
+```
+
+## Row {height=75%}
+
+```{r}
+#| title: Growth by tree
+#| fig-alt: "Growth rose for each of the five trees, with the largest gains after day 484."
+#| fig-width: 8
+#| fig-height: 4
+par(mar = c(4, 4, 1, 1), las = 1)
+colors <- c("#0064d8", "#b13c11", "#1c7b53", "#8751a5", "#39778d")
+plot(circumference ~ age, Orange, type = "n", bty = "n",
+     xlab = "Age in days", ylab = "Circumference in mm")
+for (i in 1:5) {
+  d <- subset(Orange, as.character(Tree) == i)
+  lines(d$age, d$circumference, col = colors[i], type = "b", lwd = 2, pch = 14 + i)
 }
+legend("topleft", legend = paste("Tree", 1:5), col = colors,
+       pch = 15:19, lwd = 2, bty = "n", cex = 0.85)
+```
 
-ui <- glass_page(
-  title = "Brand + glass",
-  preset = "auto",
-  persist = TRUE,
-  scene = "mesh",
-  theme = glass_theme(preset = "auto", primary = primary, persist = TRUE, scene = "mesh"),
-  p("Accent comes from _brand.yml. Toggle Light / Dark / Auto and drag intensity.")
-)
-
-server <- function(input, output, session) {
-  observe_glass(input, session)
-}
-
-shinyApp(ui, server)
+```{r}
+#| title: Mean circumference (mm)
+knitr::kable(aggregate(circumference ~ age, Orange, mean),
+             col.names = c("Age in days", "Mean"), digits = 1)
 ```

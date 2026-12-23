@@ -245,3 +245,10 @@ they include Bootstrap from whichever shiny version is installed.
 - Plot and table helpers tied to R packages (`theme_glass()`, `plotly_glass()`,
   `gt_theme_glass()`, `dt_options_glass()`)
 - React components
+
+For external CSS only, keep the same launcher and pass
+`strategy="static"`. The host's Bootstrap and Shiny bindings stay in
+place. This option follows the system by default and supports
+`preset="light"` or `preset="dark"`. It omits shinyglass scripts,
+inline styles, live theme messages and automatic mobile navigation.
+Your host and third-party widgets may still need their own scripts.

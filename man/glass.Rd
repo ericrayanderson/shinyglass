@@ -9,7 +9,7 @@ glass(
   x,
   ...,
   config = getOption("shinyglass.defaults", list()),
-  strategy = c("auto", "theme", "overlay")
+  strategy = c("auto", "theme", "overlay", "static")
 )
 
 glass_inspect(x)
@@ -25,7 +25,10 @@ at application startup or supply a list inside a per-session UI function.}
 
 \item{strategy}{\code{auto} preserves explicit older Bootstrap themes and
 AdminLTE pages via a CSS overlay. \code{theme} installs a Bootstrap 5 theme.
-\code{overlay} keeps the host framework and its layout in place.}
+\code{overlay} keeps the host framework and its layout in place.
+\code{static} adds an external stylesheet only, with no shinyglass script,
+inline style or Sass compilation. This path accepts a page and \code{preset}
+("auto", "light" or "dark"). The host app still has its own dependencies.}
 }
 \value{
 The decorated object. \code{glass_inspect()} returns a migration report.

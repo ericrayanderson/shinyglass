@@ -6,6 +6,10 @@ on:
     paths:
       - "python/**"
       - "inst/scripts/browser/python*"
+      - "inst/scripts/browser/portable*"
+      - "inst/portable/**"
+      - "web/**"
+      - "_extensions/**"
       - "frontend/**"
       - "inst/scss/**"
       - "inst/js/**"
@@ -18,6 +22,10 @@ on:
     paths:
       - "python/**"
       - "inst/scripts/browser/python*"
+      - "inst/scripts/browser/portable*"
+      - "inst/portable/**"
+      - "web/**"
+      - "_extensions/**"
       - "frontend/**"
       - "inst/scss/**"
       - "inst/js/**"
@@ -74,9 +82,11 @@ jobs:
         env:
           SHINYGLASS_PKG_ROOT: ${{ github.workspace }}
 
-      - name: Check the Bootstrap 3 and 4 stylesheet
+      - name: Check the Bootstrap overlay and portable CSS
         working-directory: ${{ github.workspace }}
-        run: python tools/overlay.py --check
+        run: |
+          python tools/overlay.py --check
+          python tools/portable.py --check
 
       - name: Check vendored assets match R sources
         working-directory: ${{ github.workspace }}
@@ -154,4 +164,4 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
           export PATH="/tmp/sg-venv/bin:$PATH"
-          RUN_PYTHON=1 npx playwright test python.spec.js
+          RUN_PYTHON=1 npx playwright test python.spec.js portable.spec.js

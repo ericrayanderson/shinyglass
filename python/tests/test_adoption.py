@@ -85,3 +85,25 @@ def test_composition_with_shiny_bootswatch():
     host = ui.Theme("darkly")
     for page in (glass(ui.page_fluid(theme=host)), ui.page_fluid(theme=glass(host))):
         assert "shiny-theme-darkly" in dependencies(page)
+
+
+@pytest.mark.parametrize("preset", ("auto", "light", "dark"))
+def test_static(preset):
+    original = ui.page_fluid(ui.input_text("city", "City"))
+    page = glass(original, strategy="static", preset=preset)
+    assert not glass_inspect(original)["decorated"]
+    assert glass_inspect(page)["decorated"]
+    assert glass(page) is page
+    deps = dependencies(page)
+    assert "bootstrap" in deps
+    assert [d for d in deps if d.startswith("shinyglass")] == ["shinyglass-static"]
+    css = deps["shinyglass-static"]
+    assert not css.script and not css.head
+    files = ["glass.css"] + ([] if preset == "auto" else [preset + ".css"])
+    assert [item["href"] for item in css.stylesheet] == files
+    from pathlib import Path
+    assert all((Path(css.source["subdir"]) / name).is_file() for name in files)
+    with pytest.raises(ValueError, match="only preset"):
+        glass(original, strategy="static", scene="mesh")
+    with pytest.raises(ValueError, match="complete page"):
+        glass(ui.Theme(), strategy="static")

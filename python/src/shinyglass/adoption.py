@@ -44,7 +44,7 @@ def glass_inspect(x: Any) -> dict[str, Any]:
             for el in _children(body):
                 if not isinstance(el, HTMLDependency):
                     continue
-                if el.name == "shinyglass":
+                if el.name in ("shinyglass", "shinyglass-static"):
                     decorated = True
                 if el.name == "bootstrap":
                     version = str(el.version).split(".")[0]
@@ -104,9 +104,11 @@ def glass(
 
     Explicit keywords override config. A custom Bootstrap stylesheet stays in
     place. The original tag tree, input IDs and server callbacks stay intact.
+    Use strategy="static" to add only external CSS. This option supports
+    the adaptive design and the auto, light and dark presets.
     """
-    if strategy not in ("auto", "theme", "overlay"):
-        raise ValueError("strategy must be 'auto', 'theme' or 'overlay'")
+    if strategy not in ("auto", "theme", "overlay", "static"):
+        raise ValueError("strategy must be 'auto', 'theme', 'overlay' or 'static'")
     info = glass_inspect(x)
     if info["decorated"]:
         return x
@@ -126,13 +128,30 @@ def glass(
     if strategy == "theme" and info["strategy"] != "theme":
         raise ValueError("Keep the custom Bootstrap stylesheet with strategy='overlay'")
     if isinstance(x, _ui.Theme):
+        if strategy == "static":
+            raise ValueError("Use strategy='static' on a complete page.")
         return _LayeredTheme(x, settings)
     body = _body(x)
     if body is None or strategy == "unsupported":
         raise ValueError("Expected a Shiny page. For a custom page use strategy='overlay'")
     page = copy(body)
     children = _children(page)
-    if strategy == "theme":
+    if strategy == "static":
+        if set(settings) - {"preset", "design"} or settings["design"] != "adaptive":
+            raise ValueError("Static delivery supports only preset and the adaptive design.")
+        preset = settings["preset"]
+        if preset not in ("auto", "light", "dark"):
+            raise ValueError("preset must be 'auto', 'light' or 'dark'")
+        files = [{"href": "glass.css"}]
+        if preset != "auto":
+            files.append({"href": f"{preset}.css"})
+        children.append(HTMLDependency(
+            name="shinyglass-static",
+            version=__version__,
+            source={"subdir": str(static_dir() / "portable")},
+            stylesheet=files, all_files=False,
+        ))
+    elif strategy == "theme":
         index = next(
             i for i, dep in enumerate(children)
             if isinstance(dep, HTMLDependency) and dep.name == "bootstrap"

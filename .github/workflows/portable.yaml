@@ -1,0 +1,68 @@
+name: CSS delivery and WebAssembly
+on:
+  push:
+    branches: [main]
+    paths: &inputs
+      - 'inst/portable/**'
+      - 'inst/examples/quarto/**'
+      - 'inst/examples/shinylive-glass/**'
+      - 'inst/scripts/browser/*portable*'
+      - 'inst/scripts/browser/static-app.R'
+      - 'inst/scripts/browser/playwright.config.js'
+      - 'tools/prepare_portable.R'
+      - 'tools/firefox_webr.py'
+      - 'R/adoption.R'
+      - '_extensions/**'
+      - 'web/**'
+      - '.github/workflows/portable.yaml'
+  pull_request:
+    paths: *inputs
+permissions:
+  contents: read
+jobs:
+  sites:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            any::pkgload
+            any::quarto
+            any::shinylive
+            any::knitr
+            any::rmarkdown
+          needs: install
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install 'selenium>=4,<5'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install the exact CSS package from a local tarball
+        run: |
+          npm pack ./web --pack-destination="$RUNNER_TEMP" --silent
+          cd "$RUNNER_TEMP"
+          npm install --offline --ignore-scripts --no-audit --no-fund ./ericrayanderson-shinyglass-*.tgz
+          node -p 'require.resolve("@ericrayanderson/shinyglass/glass.css")'
+      - name: Render the Quarto examples and export the WebR app
+        run: Rscript tools/prepare_portable.R
+      - run: npm ci && npx playwright install --with-deps chromium firefox webkit
+        working-directory: inst/scripts/browser
+      - run: npx playwright test portable.spec.js --workers=2
+        working-directory: inst/scripts/browser
+        env:
+          RUN_STATIC_R: '1'
+          RUN_PORTABLE_SITES: '1'
+          GLASS_BROWSERS: chromium,firefox,webkit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: css-and-webr
+          path: inst/scripts/browser/test-results/

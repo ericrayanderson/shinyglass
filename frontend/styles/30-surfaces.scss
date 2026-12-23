@@ -1,0 +1,94 @@
+
+// The page has two planes. Content uses solid grouped surfaces. The
+// navigation bar itself is a clear layout container, with one lens per
+// group of actions. No filter runs across the width of the page.
+@mixin sg-reading {
+  background: var(--sg-paper) !important;
+  color: var(--sg-ink) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  &::before, &::after { content: none; }
+}
+
+@mixin sg-floating {
+  background: var(--sg-chrome) !important;
+  border: 1px solid var(--sg-outline) !important;
+  box-shadow: var(--sg-lip), var(--sg-raised) !important;
+  color: var(--sg-ink);
+  -webkit-backdrop-filter: var(--sg-lens-filter);
+  backdrop-filter: var(--sg-lens-filter);
+  &::before, &::after { content: none; }
+}
+
+@mixin sg-controls-light {
+  --sg-link-rgb: var(--sg-link-light-rgb,0,93,191);
+  --sg-tint-ink: var(--sg-accent-light,#005dbf);
+  --sg-track: rgba(100,100,110,.13);
+  --sg-plate: rgba(255,255,255,.88);
+  --sg-glint: rgba(255,255,255,.9);
+  --sg-rim: rgba(65,72,86,.09);
+  --sg-raised: 0 4px 15px rgba(22,29,43,.075), 0 1px 3px rgba(22,29,43,.05);
+  --sg-selection: inset 0 1px .5px var(--sg-glint), 0 1px 5px rgba(29,33,43,.1);
+}
+
+@mixin sg-controls-dark {
+  --sg-link-rgb: var(--sg-link-dark-rgb,131,198,255);
+  --sg-tint-ink: var(--sg-accent-dark,#83c6ff);
+  --sg-track: rgba(185,185,200,.17);
+  --sg-plate: rgba(54,54,59,.96);
+  --sg-glint: rgba(255,255,255,.22);
+  --sg-rim: rgba(255,255,255,.12);
+  --sg-raised: 0 4px 18px rgba(0,0,0,.25);
+}
+
+@mixin sg-page-light {
+  --sg-paper: #fff;
+  --sg-ink: #161618;
+  --sg-canvas: #f2f2f7;
+  --sg-muted: #56565d;
+  --sg-line: rgba(60,60,67,.14);
+  --sg-rise: 0 1px 2px rgba(28,28,30,.025);
+  --sg-float: var(--sg-raised);
+  --sg-radius: clamp(.85rem, var(--glass-radius,1.5rem), 1.625rem);
+}
+
+@mixin sg-page-dark {
+  --sg-paper: #1c1c1e;
+  --sg-ink: #f7f7fa;
+  --sg-muted: #b8b8c0;
+  --sg-canvas: #09090b;
+  --sg-line: rgba(234,234,245,.15);
+}
+
+@mixin sg-material-light {
+  --sg-chrome: var(--sg-paper);
+  --sg-lens-filter: none;
+  --sg-lip: inset 0 0 transparent;
+  --sg-outline: var(--sg-rim);
+  --sg-section: calc(var(--sg-step) * 2);
+  --sg-inset: calc(var(--sg-step) * 2.5);
+  --sg-subtle: rgba(118,118,128,.105);
+  --sg-key: #808087;
+  --sg-rule: #d8d8de;
+  --sg-chrome-ink: var(--sg-ink);
+  --sg-label: .875rem;
+  --sg-bar: 2.75rem;
+  --sg-small: .8125rem;
+  --sg-title: clamp(1.625rem, 2.1vw, 2.125rem);
+}
+
+@mixin sg-material-dark {
+  --sg-rule: #38383d;
+  --sg-key: #99999f;
+  --sg-subtle: rgba(158,158,168,.17);
+}
+
+@mixin sg-translucent {
+  --sg-chrome: color-mix(in srgb, var(--sg-paper) 48%, var(--glass-bg));
+  --sg-lens-filter: saturate(165%) blur(clamp(10px, var(--glass-blur), 32px));
+  --sg-outline: color-mix(in srgb, var(--sg-ink) 6%, transparent);
+  --sg-lip: inset .6px 1px .9px var(--sg-glint), inset -.5px -.7px .9px var(--sg-glint),
+    inset 0 0 2.5px rgba(22,25,36,.08);
+}

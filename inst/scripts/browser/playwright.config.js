@@ -29,6 +29,21 @@ module.exports = defineConfig({
   timeout: 45000,
   webServer: (() => {
     const servers = [];
+    if (process.env.RUN_PORTABLE_SITES) {
+      for (const [name,port] of [['formats',3973],['live',3988]]) {
+        servers.push({
+          command:'python -m http.server '+port+' --bind 127.0.0.1 --directory ../../../frontend/dist/portable/'+name,
+          url:'http://127.0.0.1:'+port,
+          stdout:'ignore',stderr:'ignore',timeout:30000
+        });
+      }
+    }
+    if (process.env.RUN_STATIC_R) servers.push({
+      command:"Rscript static-app.R", url:"http://127.0.0.1:3971", timeout:90000
+    });
+    if (process.env.RUN_PYTHON) servers.push({
+      command:"python -m shiny run --port 3972 portable_app.py", url:"http://127.0.0.1:3972", timeout:90000
+    });
     if (process.env.RUN_PYTHON) servers.push({
       command: "python -m shiny run --port 3960 python_app.py", url: "http://127.0.0.1:3960", timeout: 90000
     });

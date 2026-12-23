@@ -104,3 +104,29 @@ test_that("overlays keep one host Bootstrap and carry the shared controls", {
   expect_identical(glass_inspect(body)$bootstrap, "3")
   expect_identical(glass_inspect(htmltools::tags$body(class = "sidebar-mini"))$bootstrap, "4")
 })
+
+test_that("static adds only external CSS and keeps the existing Bootstrap", {
+  native <- shiny::fluidPage(shiny::textInput("city", "City", "Portland"))
+  for (mode in c("auto", "light", "dark")) {
+    page <- glass(native, strategy = "static", preset = mode)
+    expect_identical(glass(page), page)
+    rendered <- htmltools::renderTags(page)
+    names <- vapply(rendered$dependencies, `[[`, "", "name")
+    expect_equal(names[startsWith(names, "shinyglass")], "shinyglass-static")
+    css <- rendered$dependencies[[match("shinyglass-static", names)]]
+    expect_null(css$head)
+    expect_null(css$script)
+    files <- c("glass.css", if (mode != "auto") paste0(mode, ".css"))
+    expect_identical(css$stylesheet, files)
+    expect_true(all(file.exists(file.path(css$src$file, files))))
+    expect_equal(sum(names == "bootstrap"), 1)
+    expect_match(rendered$html, 'id="city"', fixed = TRUE)
+    expect_true(glass_inspect(page)$decorated)
+  }
+  expect_false(glass_inspect(native)$decorated)
+  expect_error(glass(native, strategy = "static", scene = "tahoe"), "only preset")
+  expect_error(glass(bslib::bs_theme(), strategy = "static"), "complete page")
+  factory <- glass(function(request) native, strategy = "static")
+  expect_true(glass_inspect(factory(list()))$decorated)
+  expect_s3_class(glass_app(native, function(input, output) {}, strategy = "static"), "shiny.appobj")
+})
