@@ -17,6 +17,15 @@ def records(site, base):
         "what": "Theme designer",
         "text": "Profiles logo import export color accent palette materials type spacing code R Python",
     }
+    yield {
+        "dir": "Get started",
+        "path": base + "/walkthrough/index.html",
+        "id": "demo",
+        "title": "Change one line in a Shiny app",
+        "previous_headings": "",
+        "what": "Trail guide walkthrough",
+        "text": "Video captions transcript shinyApp to glass_app existing app.R server one line R",
+    }
     examples = json.loads((site / "community/examples.json").read_text(encoding="utf-8"))
     for item in examples:
         yield {

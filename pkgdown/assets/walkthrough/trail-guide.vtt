@@ -1,0 +1,45 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:03.600 position:30% size:56%
+This trail guide is a Shiny app,
+written in R.
+
+00:00:03.960 --> 00:00:08.130 position:30% size:56%
+On a phone, I have to open
+a menu to see my tabs.
+
+00:00:08.500 --> 00:00:12.510 position:30% size:56%
+With shinyglass installed,
+I can change just the last line.
+
+00:00:12.790 --> 00:00:15.430 position:30% size:56%
+I swap shinyApp for glass_app
+
+00:00:15.540 --> 00:00:18.040 position:30% size:56%
+and keep the same UI and server.
+
+00:00:18.260 --> 00:00:22.320 position:30% size:56%
+Now when I run it, all three tabs
+are right under my thumb.
+
+00:00:22.720 --> 00:00:26.410 position:30% size:56%
+Watch what happens
+when I pick a faster pace.
+
+00:00:26.680 --> 00:00:30.800 position:30% size:56%
+The walk drops from
+45 minutes to 36.
+
+00:00:31.100 --> 00:00:33.850 position:30% size:56%
+Back on the route, the map
+and the estimate
+
+00:00:33.850 --> 00:00:36.300 position:30% size:56%
+still update together.
+
+00:00:36.680 --> 00:00:41.220 position:30% size:56%
+And the app follows my phone
+into dark mode automatically.
+
+00:00:41.800 --> 00:00:44.600 position:30% size:56%
+Try that same line in your app.

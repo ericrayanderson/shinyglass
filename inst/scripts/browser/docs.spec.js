@@ -356,3 +356,81 @@ for (const scheme of ['light','dark']) {
     expect(errors).toEqual([]);
   });
 }
+
+for(const scheme of ['light','dark']){
+  test('walkthrough works before playback in '+scheme,async({page},info)=>{
+    const videoRequests=[];
+    page.on('request',req=>{
+      if(/\.(mp4|webm)$/.test(req.url()))videoRequests.push(req.url());
+    });
+    if(scheme==='light') {
+      await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.clip=text}}}));
+    } else {
+      await page.addInitScript(()=>Object.defineProperty(navigator,'clipboard',{value:null}));
+    }
+    await page.emulateMedia({colorScheme:scheme});
+    await page.goto(base+'walkthrough/');
+    const play=page.getByRole('button',{name:'Play · 0:45 — Trail guide walkthrough'});
+    await expect(play).toBeVisible();
+    await expect(page.locator('video')).toHaveCount(0);
+    await expect.poll(()=>play.locator('img').evaluate(img=>img.naturalWidth)).toBe(1536);
+    for(const width of [1366,815,390,320]){
+      await fit(page,width);
+      await page.screenshot({path:info.outputPath('watch-'+width+'.png')});
+    }
+    await audit(page,info,'walkthrough-'+scheme);
+    expect(videoRequests).toEqual([]);
+    const copy=page.getByRole('button',{name:'Copy R code'});
+    await copy.focus();
+    await page.keyboard.press('Enter');
+    const launcher='shinyglass::glass_app(ui, server)';
+    if(scheme==='light'){
+      await expect.poll(()=>page.evaluate(()=>window.clip)).toBe(launcher);
+    } else {
+      await expect(page.getByRole('dialog').locator('textarea')).toHaveValue(launcher);
+      await page.keyboard.press('Escape');
+      await expect(copy).toBeFocused();
+    }
+    await page.getByText('Read transcript').click();
+    await expect(page.locator('#transcript')).toBeInViewport();
+    await expect(page.locator('#transcript')).toContainText(launcher);
+    const cc=await page.request.get(base+'walkthrough/trail-guide.vtt');
+    expect(await cc.text()).toContain('00:00:41.800 --> 00:00:44.600');
+  });
+}
+
+test('play the captioned walkthrough from the keyboard',async({page},info)=>{
+  // The simple Python test server lacks byte ranges. Match GitHub Pages
+  // for media requests so browsers can buffer, seek and update captions.
+  await page.route(/\/walkthrough\/trail-guide\.(mp4|webm)$/,async route=>{
+    const request=route.request();
+    const file=path.basename(new URL(request.url()).pathname);
+    const contentType=file.endsWith('.mp4')?'video/mp4':'video/webm';
+    const data=fs.readFileSync(path.join(__dirname,'../../../pkgdown/assets/walkthrough',file));
+    const range=/^bytes=(\d+)-(\d*)$/.exec(request.headers().range||'');
+    const headers={'Accept-Ranges':'bytes'};
+    if(!range)return route.fulfill({contentType,headers,body:data});
+    const start=Number(range[1]);
+    const end=Math.min(data.length-1,Number(range[2]||data.length-1));
+    headers['Content-Range']='bytes '+start+'-'+end+'/'+data.length;
+    await route.fulfill({status:206,contentType,headers,body:data.subarray(start,end+1)});
+  });
+  await page.goto(base+'walkthrough/');
+  const play=page.getByRole('button',{name:'Play · 0:45 — Trail guide walkthrough'});
+  await play.focus();
+  await page.keyboard.press('Enter');
+  const film=page.locator('video[controls][playsinline]');
+  await expect(film).toBeFocused();
+  await expect(film.locator('track[default][kind="captions"][srclang="en"]')).toHaveCount(1);
+  await expect.poll(()=>film.evaluate(v=>v.error?.message||v.currentTime),{timeout:15000}).toBeGreaterThan(.4);
+  // WebKit follows the system subtitle setting even for a default track.
+  await film.evaluate(v=>{v.textTracks[0].mode="showing";});
+  await expect.poll(()=>film.evaluate(v=>v.textTracks[0].cues?.length)).toBe(12);
+  expect(await film.evaluate(v=>v.duration)).toBeCloseTo(45,1);
+  await film.evaluate(v=>{v.currentTime=29.6;});
+  await expect.poll(()=>film.evaluate(v=>!v.seeking && v.readyState>=2 && v.currentTime>=29.85),
+    {timeout:15000,intervals:[50,100]}).toBe(true);
+  await film.evaluate(v=>v.pause());
+  await expect.poll(()=>film.evaluate(v=>v.textTracks[0].activeCues[0]?.text)).toContain('45 minutes to 36.');
+  await page.screenshot({path:info.outputPath('watch-captions.png')});
+});

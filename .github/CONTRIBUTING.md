@@ -106,3 +106,23 @@ The results go to `pkgdown/assets/community/images`. Keep
 with the running app. Keep all controls visible and use the original
 app configuration apart from the documented profile. The GitHub
 dashboard requires a live service and stays out of the captures.
+
+## Trail guide walkthrough
+
+The [walkthrough](../pkgdown/assets/walkthrough/index.html) records two
+live R apps in Chromium. To review the composition, install FFmpeg, the
+R development dependencies and Playwright as above. From
+`inst/scripts/browser`, run the following commands.
+
+```sh
+node walkthrough.mjs test-results/proof
+node walkthrough.mjs test-results/film ../../../pkgdown/assets/walkthrough/trail-guide.mp4
+RUN_DOCS=1 npx playwright test docs.spec.js -g walkthrough
+```
+
+The first call captures sample frames. The second records the complete
+45 seconds, using the existing narration as its soundtrack. You can
+also supply a new audio file with the same timing. Review both video
+formats and the poster in `test-results/film` before copying them to
+`pkgdown/assets/walkthrough`. Update the transcript, captions and test
+if you change the timing or what the viewer sees.
