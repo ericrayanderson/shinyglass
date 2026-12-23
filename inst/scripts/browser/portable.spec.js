@@ -131,7 +131,9 @@ test('the editor link opens both source files and a live R app', async({page,bro
   test.skip(!process.env.RUN_PORTABLE_SITES || browserName!=='chromium');
   test.setTimeout(150000);
   const examples=path.resolve(__dirname,'../../examples');
-  const url=new URL(fs.readFileSync(path.join(examples,'shinylive-editor.txt'),'utf8').trim());
+  const launch=fs.readFileSync(path.join(__dirname,'../../../pkgdown/assets/playground/index.html'),'utf8');
+  const url=new URL(launch.match(/<a href="([^"]+)"/)[1]);
+  expect(launch).toContain('content="0; url='+url.href+'"');
   expect(url.origin+url.pathname).toBe('https://shinylive.io/r/editor/');
   const code=new URLSearchParams(url.hash.slice(1)).get('code');
   const files=JSON.parse(require('lz-string').decompressFromEncodedURIComponent(code));
@@ -149,7 +151,13 @@ test('the editor link opens both source files and a live R app', async({page,bro
         'runApp(document.getElementById("root"), "editor-viewer", { allowCodeUrl: true }, "r");');
     await route.fulfill({response,body:html});
   });
-  await page.goto('http://127.0.0.1:3988/editor-test.html'+url.hash);
+  // Follow the local equivalent of the published entry point.
+  const localEditor='http://127.0.0.1:3988/editor-test.html'+url.hash;
+  await page.route('**/playground/index.html', route=>route.fulfill({
+    contentType:'text/html',body:launch.replaceAll(url.href,()=>localEditor)
+  }));
+  await page.goto('http://127.0.0.1:3988/playground/index.html');
+  await page.waitForURL(localEditor);
   const app=page.frameLocator('iframe[src*="app_"]').first();
   await expect(app.locator('#heading')).toHaveText('Tree 1 growth',{timeout:100000});
   await expect(app.locator('body')).toHaveCSS('background-color',bg.light);
