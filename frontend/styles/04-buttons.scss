@@ -102,9 +102,9 @@
 // default actionButton: body ink, not locked Sass $primary.
 // $primary here was the root cause of Light/Dark/Auto (and every other
 // default actionButton) staying Apple-blue in dark mode.
-.btn-default:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info):not(.btn-secondary):not(.btn-file):not(.shiny-download-link),
-.action-button.btn-default:not(.btn-primary):not(.btn-success):not(.btn-danger):not(.btn-warning):not(.btn-info):not(.btn-secondary) {
-  @include glass-button-ghost(var(--glass-body-color));
+.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-secondary,.btn-file,.shiny-download-link)),
+.action-button.btn-default:not(:is(.btn-primary,.btn-success,.btn-danger,.btn-warning,.btn-info,.btn-secondary)) {
+  @include glass-button-ghost();
 }
 
 .btn-secondary,
