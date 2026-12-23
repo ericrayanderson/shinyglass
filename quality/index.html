@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Browser quality · shinyglass</title>
+<style>
+[hidden]{display:none!important} *{box-sizing:border-box} :root{font:100%/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+--canvas:#f2f2f7;--paper:#fff;--ink:#18181d;--sub:#54545d;--link:#0058b5;--rim:#fff;--hair:#e4e4e9;--tint:#146ddf;--bar:#ffffffcf}
+@media(prefers-color-scheme:dark){:root{--canvas:#060607;--paper:#1c1c1e;--ink:#fafafa;--sub:#c4c4cc;
+--link:#81c3ff;--rim:#44444a;--hair:#39393d;--tint:#49a1ff;--bar:#27272bdb}}
+body{margin:0;color:var(--ink);background:var(--canvas);padding:0 max(1rem,env(safe-area-inset-left)) 3rem}
+a{color:var(--link);text-underline-offset:.19em} :focus-visible{outline:3px solid var(--link);outline-offset:3px}
+header,main{max-width:65rem;margin:auto}header{position:sticky;top:0;z-index:1;padding-top:max(.75rem,env(safe-area-inset-top))}
+nav{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap;border:1px solid var(--rim);
+background:var(--bar);backdrop-filter:saturate(180%) blur(24px);-webkit-backdrop-filter:saturate(180%) blur(24px);
+border-radius:2rem;box-shadow:0 3px 15px #15151f0e,0 1px 4px #15151f09;padding:.3rem .6rem}
+nav a{color:var(--ink);display:inline-flex;align-items:center;border-radius:2rem;font-size:.94rem;text-decoration:none;font-weight:550;min-height:44px;padding:0 .75rem}
+nav a:hover{background:var(--hair)}nav a:first-child{margin-right:auto;font-weight:690;font-size:1.1rem;letter-spacing:-.04em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(2.3rem,5vw,3.6rem);letter-spacing:-.055em;line-height:1.1;margin-block:.32rem .7rem}
+h2{font-size:1.45rem;letter-spacing:-.035em;margin:2.3rem 0 .6rem}
+p{max-width:78ch;color:var(--sub);text-wrap:pretty}.eyebrow{font-weight:590;font-size:.94rem;margin-top:2.8rem}
+.stats,.pair,.screens{display:grid;gap:.9rem}.stats{grid-template-columns:repeat(4,1fr);margin:1.7rem 0}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.screens{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+article,figure,.block{margin:0;min-width:0;background:var(--paper);border-radius:1.45rem;padding:1.24rem 1.36rem}
+dt,figcaption{color:var(--sub);font-size:.95rem;font-weight:550}dd{font-weight:620;font-size:clamp(1.9rem,4vw,2.7rem);line-height:1.24;margin:.16rem 0 0;letter-spacing:-.05em}
+dd,td{font-variant-numeric:tabular-nums}.table{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:.92rem;white-space:nowrap;text-align:left}
+th{color:var(--sub);font-size:.87rem;font-weight:590}th,td{padding:.7rem .56rem;border-bottom:1px solid var(--hair)}
+th:first-child,td:first-child{padding-left:0}th:last-child,td:last-child{padding-right:0}
+td{vertical-align:top}tr:last-child td{border:0}.numbers :is(td,th):not(:first-child){text-align:right}
+.filters{display:flex;align-items:center;gap:.55rem 1rem;flex-wrap:wrap;margin:.3rem 0 1rem}
+label{display:flex;align-items:center;gap:.5rem;min-height:44px;font-weight:550}
+select{font:inherit;min-height:44px;max-width:100%;padding:0 1rem;border-radius:.85rem;color:inherit;background:var(--canvas);border:1px solid var(--hair)}
+input{width:1.4rem;height:1.4rem;accent-color:var(--tint)}.table+p,article p+p{margin-top:.8rem}
+output{margin-left:auto;color:var(--sub)}.block p{margin-block:0 .85rem}
+.screens a{display:block;aspect-ratio:1.25;overflow:hidden;border-radius:.75rem;background:var(--canvas)}
+.screens figure+figure a{aspect-ratio:.38}img{width:100%;display:block}figcaption{margin-top:.8rem}
+aside{margin:2rem 0;padding:1.5rem 0;border-top:1px solid var(--hair)}aside p+p{margin-top:1rem}
+@media(max-width:60rem){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.pair{grid-template-columns:1fr}
+article,.block,figure{padding:1rem}.screens{grid-template-columns:2.3fr 1fr}}
+@media(max-width:42rem){header{position:static}nav{gap:0}nav a{font-size:.9rem;padding:0 .5rem}nav a:first-child{font-size:1rem}
+.eyebrow{margin-top:1.7rem}.stats{gap:.55rem}.screens{display:block}.screens figure+figure{margin-top:1rem}
+.screens figure+figure a{aspect-ratio:1}.filters label{flex-wrap:wrap}.filters output{width:100%}
+.stats>div{padding:.9rem}
+table.numbers :is(th,td){white-space:normal;font-size:.85rem;padding:.5rem .25rem}
+table.numbers :is(th,td):first-child{overflow-wrap:anywhere;padding-left:0}
+#audits tr>:first-child{position:sticky;left:0;background:var(--paper);box-shadow:1px 0 var(--hair)}th,td{padding:.55rem}.screens figure{padding:.75rem}}
+@media(max-width:24rem){.stats{grid-template-columns:1fr}.stats>div{display:flex;align-items:center;justify-content:space-between;gap:.4rem}}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active){nav{background:var(--paper);backdrop-filter:none;-webkit-backdrop-filter:none}}
+@media print{header,.filters{display:none}body{padding:0}h2{break-after:avoid}tr{break-inside:avoid}.table{overflow:visible}}
+</style>
+<header><nav aria-label="Project"><a href="../">shinyglass</a><a href="evidence.json">Data</a><a href="https://github.com/ericrayanderson/shinyglass/actions/runs/51258364841">CI run</a></nav></header>
+<main>
+<p class="eyebrow">Browser tests · <a href="https://github.com/ericrayanderson/shinyglass/commit/553344f533cce70ae28f91b076192f395c460c0d">Commit 553344f5</a> · 2026-12-23 05:52 UTC</p>
+<h1>Quality report</h1>
+<p>Results from Chromium, Firefox and WebKit on Linux. The same examples run in light and dark appearances with native Shiny inputs and bslib layouts.</p>
+<dl class="stats">
+<div class="block"><dt>Browser audits</dt><dd>57</dd></div>
+<div class="block"><dt>axe violations</dt><dd>0</dd></div>
+<div class="block"><dt>Audits needing review</dt><dd>34</dd></div>
+<div class="block"><dt>Contrast samples</dt><dd>1,596</dd></div>
+</dl>
+<h2>Readability</h2>
+<div class="block">
+<div class="table" tabindex="0" role="region" aria-label="Contrast samples"><table class="numbers">
+<thead><tr><th>Surface</th><th>Samples</th><th>Lowest contrast</th><th>Below target</th></tr></thead>
+<tbody><tr><td>Gallery labels</td><td>136</td><td>7.28 to 1</td><td>0</td></tr><tr><td>Accent controls</td><td>1,458</td><td>4.74 to 1</td><td>0</td></tr><tr><td>Printed headings</td><td>2</td><td>18.88 to 1</td><td>0</td></tr></tbody></table></div>
+<p>The test compares text with the background pixels under it. It uses a minimum ratio of 4.5 to 1 for normal text and 3 to 1 for large text. The PDF check samples a printed table heading after a dark appearance export.</p>
+</div>
+<h2>Rendered gallery</h2>
+<div class="filters" hidden id="appearance"><label>Appearance <select id="scheme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+<p>Open a capture for the full page.</p></div>
+<div class="screens">
+<figure><a href="gallery-1280-light.png"><img src="gallery-1280-light.png" data-width="1280" alt="Open the desktop gallery in light appearance" loading="lazy"></a><figcaption>Desktop · 1,280 pixels</figcaption></figure>
+<figure><a href="gallery-390-light.png"><img src="gallery-390-light.png" data-width="390" alt="Open the phone gallery in light appearance" loading="lazy"></a><figcaption>Phone · 390 pixels</figcaption></figure>
+</div>
+<noscript><p><a href="gallery-1280-dark.png">Dark desktop</a> · <a href="gallery-390-dark.png">Dark phone</a></p></noscript>
+<h2>Accessibility checks</h2>
+<div class="block">
+<p>Each row covers one browser, view and appearance. The last column lists rules that axe could not decide automatically. A separate contrast sample above does not resolve every flagged element.</p>
+<div class="filters" hidden id="filters"><label>Browser <select id="browser"><option value="">All engines</option><option value="chromium">Chromium</option><option value="firefox">Firefox</option><option value="webkit">WebKit</option></select></label>
+<label><input type="checkbox" id="review"> Needs review</label><output id="count" aria-live="polite"></output></div>
+<div class="table" tabindex="0" role="region" aria-label="Results by browser"><table id="audits">
+<thead><tr><th>Browser</th><th>View</th><th>Mode</th><th>Rules passed</th><th>Violations</th><th>Manual review</th></tr></thead>
+<tbody><tr data-browser="chromium" data-mode="dark" data-review="0"><td>Chromium</td><td>bslib desktop</td><td>Dark</td><td>31</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="light" data-review="0"><td>Chromium</td><td>bslib desktop</td><td>Light</td><td>31</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="dark" data-review="1"><td>Chromium</td><td>bslib phone</td><td>Dark</td><td>24</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="light" data-review="1"><td>Chromium</td><td>bslib phone</td><td>Light</td><td>24</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="dark" data-review="1"><td>Chromium</td><td>Feedback</td><td>Dark</td><td>29</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="light" data-review="1"><td>Chromium</td><td>Feedback</td><td>Light</td><td>29</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="dark" data-review="0"><td>Chromium</td><td>Form panel</td><td>Dark</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="light" data-review="0"><td>Chromium</td><td>Form panel</td><td>Light</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="dark" data-review="1"><td>Chromium</td><td>Controls</td><td>Dark</td><td>31</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="light" data-review="1"><td>Chromium</td><td>Controls</td><td>Light</td><td>31</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="dark" data-review="1"><td>Chromium</td><td>Gallery</td><td>Dark</td><td>30</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="light" data-review="1"><td>Chromium</td><td>Gallery</td><td>Light</td><td>30</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="default" data-review="1"><td>Chromium</td><td>Slider keyboard controls</td><td>Default</td><td>22</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="dark" data-review="1"><td>Chromium</td><td>Settings</td><td>Dark</td><td>28</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="light" data-review="1"><td>Chromium</td><td>Settings</td><td>Light</td><td>28</td><td>0</td><td>color-contrast</td></tr><tr data-browser="chromium" data-mode="dark" data-review="0"><td>Chromium</td><td>Shiny desktop</td><td>Dark</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="light" data-review="0"><td>Chromium</td><td>Shiny desktop</td><td>Light</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="dark" data-review="0"><td>Chromium</td><td>Shiny phone</td><td>Dark</td><td>22</td><td>0</td><td>None</td></tr><tr data-browser="chromium" data-mode="light" data-review="0"><td>Chromium</td><td>Shiny phone</td><td>Light</td><td>22</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="dark" data-review="0"><td>Firefox</td><td>bslib desktop</td><td>Dark</td><td>31</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="light" data-review="0"><td>Firefox</td><td>bslib desktop</td><td>Light</td><td>31</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="dark" data-review="1"><td>Firefox</td><td>bslib phone</td><td>Dark</td><td>24</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="light" data-review="1"><td>Firefox</td><td>bslib phone</td><td>Light</td><td>24</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="dark" data-review="1"><td>Firefox</td><td>Feedback</td><td>Dark</td><td>29</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="light" data-review="1"><td>Firefox</td><td>Feedback</td><td>Light</td><td>29</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="dark" data-review="0"><td>Firefox</td><td>Form panel</td><td>Dark</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="light" data-review="0"><td>Firefox</td><td>Form panel</td><td>Light</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="dark" data-review="1"><td>Firefox</td><td>Controls</td><td>Dark</td><td>31</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="light" data-review="1"><td>Firefox</td><td>Controls</td><td>Light</td><td>31</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="dark" data-review="1"><td>Firefox</td><td>Gallery</td><td>Dark</td><td>30</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="light" data-review="1"><td>Firefox</td><td>Gallery</td><td>Light</td><td>30</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="default" data-review="1"><td>Firefox</td><td>Slider keyboard controls</td><td>Default</td><td>22</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="dark" data-review="1"><td>Firefox</td><td>Settings</td><td>Dark</td><td>28</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="light" data-review="1"><td>Firefox</td><td>Settings</td><td>Light</td><td>28</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="dark" data-review="0"><td>Firefox</td><td>Shiny desktop</td><td>Dark</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="light" data-review="1"><td>Firefox</td><td>Shiny desktop</td><td>Light</td><td>26</td><td>0</td><td>color-contrast</td></tr><tr data-browser="firefox" data-mode="dark" data-review="0"><td>Firefox</td><td>Shiny phone</td><td>Dark</td><td>22</td><td>0</td><td>None</td></tr><tr data-browser="firefox" data-mode="light" data-review="0"><td>Firefox</td><td>Shiny phone</td><td>Light</td><td>22</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="dark" data-review="0"><td>WebKit</td><td>bslib desktop</td><td>Dark</td><td>30</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="light" data-review="0"><td>WebKit</td><td>bslib desktop</td><td>Light</td><td>31</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="dark" data-review="1"><td>WebKit</td><td>bslib phone</td><td>Dark</td><td>24</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="light" data-review="1"><td>WebKit</td><td>bslib phone</td><td>Light</td><td>24</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="dark" data-review="1"><td>WebKit</td><td>Feedback</td><td>Dark</td><td>29</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="light" data-review="1"><td>WebKit</td><td>Feedback</td><td>Light</td><td>29</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="dark" data-review="0"><td>WebKit</td><td>Form panel</td><td>Dark</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="light" data-review="0"><td>WebKit</td><td>Form panel</td><td>Light</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="dark" data-review="1"><td>WebKit</td><td>Controls</td><td>Dark</td><td>31</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="light" data-review="1"><td>WebKit</td><td>Controls</td><td>Light</td><td>31</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="dark" data-review="1"><td>WebKit</td><td>Gallery</td><td>Dark</td><td>30</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="light" data-review="1"><td>WebKit</td><td>Gallery</td><td>Light</td><td>30</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="default" data-review="1"><td>WebKit</td><td>Slider keyboard controls</td><td>Default</td><td>22</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="dark" data-review="1"><td>WebKit</td><td>Settings</td><td>Dark</td><td>28</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="light" data-review="1"><td>WebKit</td><td>Settings</td><td>Light</td><td>28</td><td>0</td><td>color-contrast</td></tr><tr data-browser="webkit" data-mode="dark" data-review="0"><td>WebKit</td><td>Shiny desktop</td><td>Dark</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="light" data-review="0"><td>WebKit</td><td>Shiny desktop</td><td>Light</td><td>26</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="dark" data-review="0"><td>WebKit</td><td>Shiny phone</td><td>Dark</td><td>22</td><td>0</td><td>None</td></tr><tr data-browser="webkit" data-mode="light" data-review="0"><td>WebKit</td><td>Shiny phone</td><td>Light</td><td>22</td><td>0</td><td>None</td></tr></tbody></table></div>
+</div>
+<h2>Delivery and runtime</h2>
+<div class="pair">
+<article>
+<div class="table" tabindex="0" role="region" aria-label="Size budgets"><table class="numbers"><thead>
+<tr><th>Asset</th><th>Gzip bytes</th><th>Budget</th><th>Used</th></tr></thead><tbody><tr><td>glass-ios27.min.js</td><td>8,921</td><td>14,000</td><td>64%</td></tr><tr><td>glass-lens.min.js</td><td>2,922</td><td>5,000</td><td>58%</td></tr><tr><td>glass-mobile.min.js</td><td>5,357</td><td>6,000</td><td>89%</td></tr><tr><td>lens-loader.min.js</td><td>574</td><td>1,000</td><td>57%</td></tr><tr><td>shiny-glass.min.js</td><td>18,185</td><td>22,000</td><td>83%</td></tr><tr><td>shinyglass-react.min.js</td><td>2,345</td><td>9,000</td><td>26%</td></tr><tr><td>shinyglass.min.css</td><td>51,742</td><td>60,000</td><td>86%</td></tr></tbody></table></div>
+<p>The default app loaded up to 31.7 KiB of package scripts after compression. The table includes optional assets measured individually.</p>
+</article>
+<article>
+<p>After 10 warmup cycles, two Chromium sessions replaced the same controls 80 times. The table shows changes after garbage collection.</p>
+<div class="table" tabindex="0" role="region" aria-label="Changes in memory"><table class="numbers"><thead>
+<tr><th>App</th><th>Nodes</th><th>Listeners</th><th>JS heap</th></tr></thead><tbody><tr><td>shinyglass</td><td>+16</td><td>+0</td><td>+0.68 MiB</td></tr><tr><td>Plain bslib</td><td>+14,336</td><td>+270</td><td>+1.83 MiB</td></tr></tbody></table></div>
+<p>In a separate stress test with 120 cards and 1,000 table rows, the median render took 94 ms and the median update took 33 ms over 10 rounds.</p>
+<p>Timing depends on the runner. Use the <a href="https://github.com/ericrayanderson/shinyglass/tree/main/frontend/benchmarks">benchmark instructions</a> to measure your own app.</p>
+</article>
+</div>
+<aside>
+<p>R 4.6.2 · shiny 1.16.1 · bslib 0.12.0</p>
+<p>These checks cover selected views. Screen reader output, physical phone behavior and real app content still need hands-on testing. See the <a href="https://github.com/ericrayanderson/shinyglass/blob/main/frontend/DEVICE-TESTS.md">device checklist</a> and <a href="../articles/accessibility.html">accessibility guide</a>.</p>
+</aside>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const options = byId("filters");
+const rows = [...document.querySelectorAll("#audits tbody tr")];
+function filter() {
+  const browser = byId("browser").value;
+  const manual = byId("review").checked;
+  for (const row of rows) {
+    row.hidden = (browser && row.dataset.browser !== browser) || (manual && row.dataset.review !== "1");
+  }
+  byId("count").textContent = rows.filter(row=>!row.hidden).length + " of " + rows.length + " audits";
+}
+function images() {
+  const mode = byId("scheme").value === "dark" ? "dark" : "light";
+  for (const img of document.querySelectorAll(".screens img")) {
+    const width = img.dataset.width;
+    const path = "gallery-" + width + "-" + mode + ".png";
+    img.src = path;
+    img.parentElement.href = path;
+    img.alt = "Open the " + (width === "390" ? "phone" : "desktop") + " gallery in " + mode + " appearance";
+  }
+}
+options.addEventListener("change",filter);
+byId("scheme").addEventListener("change",images);
+byId("scheme").value = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+options.hidden = byId("appearance").hidden = false;
+filter();
+images();
+</script>
+</html>

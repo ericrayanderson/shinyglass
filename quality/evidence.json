@@ -1,0 +1,610 @@
+{
+  "revision": "553344f533cce70ae28f91b076192f395c460c0d",
+  "run": "51258364841",
+  "versions": {
+    "shiny": "1.16.1",
+    "R": "4.6.2",
+    "bslib": "0.12.0"
+  },
+  "timestamp": "2026-12-23T05:52:39+00:00",
+  "audits": [
+    {
+      "browser": "chromium",
+      "surface": "bslib-desktop",
+      "mode": "dark",
+      "rules": 31,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "bslib-desktop",
+      "mode": "light",
+      "rules": 31,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "bslib-phone",
+      "mode": "dark",
+      "rules": 24,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "bslib-phone",
+      "mode": "light",
+      "rules": 24,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "feedback",
+      "mode": "dark",
+      "rules": 29,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "feedback",
+      "mode": "light",
+      "rules": 29,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "form-panel",
+      "mode": "dark",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "form-panel",
+      "mode": "light",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "inputs",
+      "mode": "dark",
+      "rules": 31,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "inputs",
+      "mode": "light",
+      "rules": 31,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "overview",
+      "mode": "dark",
+      "rules": 30,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "overview",
+      "mode": "light",
+      "rules": 30,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "ranges",
+      "mode": "default",
+      "rules": 22,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "settings",
+      "mode": "dark",
+      "rules": 28,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "settings",
+      "mode": "light",
+      "rules": 28,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "chromium",
+      "surface": "shiny-desktop",
+      "mode": "dark",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "shiny-desktop",
+      "mode": "light",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "shiny-phone",
+      "mode": "dark",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "shiny-phone",
+      "mode": "light",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "bslib-desktop",
+      "mode": "dark",
+      "rules": 31,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "bslib-desktop",
+      "mode": "light",
+      "rules": 31,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "bslib-phone",
+      "mode": "dark",
+      "rules": 24,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "bslib-phone",
+      "mode": "light",
+      "rules": 24,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "feedback",
+      "mode": "dark",
+      "rules": 29,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "feedback",
+      "mode": "light",
+      "rules": 29,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "form-panel",
+      "mode": "dark",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "form-panel",
+      "mode": "light",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "inputs",
+      "mode": "dark",
+      "rules": 31,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "inputs",
+      "mode": "light",
+      "rules": 31,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "overview",
+      "mode": "dark",
+      "rules": 30,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "overview",
+      "mode": "light",
+      "rules": 30,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "ranges",
+      "mode": "default",
+      "rules": 22,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "settings",
+      "mode": "dark",
+      "rules": 28,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "settings",
+      "mode": "light",
+      "rules": 28,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "shiny-desktop",
+      "mode": "dark",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "shiny-desktop",
+      "mode": "light",
+      "rules": 26,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "firefox",
+      "surface": "shiny-phone",
+      "mode": "dark",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "shiny-phone",
+      "mode": "light",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "bslib-desktop",
+      "mode": "dark",
+      "rules": 30,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "bslib-desktop",
+      "mode": "light",
+      "rules": 31,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "bslib-phone",
+      "mode": "dark",
+      "rules": 24,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "bslib-phone",
+      "mode": "light",
+      "rules": 24,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "feedback",
+      "mode": "dark",
+      "rules": 29,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "feedback",
+      "mode": "light",
+      "rules": 29,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "form-panel",
+      "mode": "dark",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "form-panel",
+      "mode": "light",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "inputs",
+      "mode": "dark",
+      "rules": 31,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "inputs",
+      "mode": "light",
+      "rules": 31,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "overview",
+      "mode": "dark",
+      "rules": 30,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "overview",
+      "mode": "light",
+      "rules": 30,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "ranges",
+      "mode": "default",
+      "rules": 22,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "settings",
+      "mode": "dark",
+      "rules": 28,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "settings",
+      "mode": "light",
+      "rules": 28,
+      "violations": 0,
+      "review": [
+        "color-contrast"
+      ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "shiny-desktop",
+      "mode": "dark",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "shiny-desktop",
+      "mode": "light",
+      "rules": 26,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "shiny-phone",
+      "mode": "dark",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "shiny-phone",
+      "mode": "light",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    }
+  ],
+  "contrast": [
+    {
+      "name": "Gallery labels",
+      "samples": 136,
+      "minimum": 7.279370533552064,
+      "below": 0
+    },
+    {
+      "name": "Accent controls",
+      "samples": 1458,
+      "minimum": 4.741667181590045,
+      "below": 0
+    },
+    {
+      "name": "Printed headings",
+      "samples": 2,
+      "minimum": 18.883060964594996,
+      "below": 0
+    }
+  ],
+  "budgets": {
+    "shiny-glass.min.js": {
+      "gzip": 18185,
+      "budget": 22000
+    },
+    "glass-ios27.min.js": {
+      "gzip": 8921,
+      "budget": 14000
+    },
+    "glass-lens.min.js": {
+      "gzip": 2922,
+      "budget": 5000
+    },
+    "glass-mobile.min.js": {
+      "gzip": 5357,
+      "budget": 6000
+    },
+    "shinyglass-react.min.js": {
+      "gzip": 2345,
+      "budget": 9000
+    },
+    "lens-loader.min.js": {
+      "gzip": 574,
+      "budget": 1000
+    },
+    "shinyglass.min.css": {
+      "gzip": 51742,
+      "budget": 60000
+    }
+  },
+  "delivery": {
+    "webkit": 32475,
+    "chromium": 32475,
+    "firefox": 32475
+  },
+  "cycles": 80,
+  "warmup": 10,
+  "growth": {
+    "glass": {
+      "nodes": 16,
+      "jsEventListeners": 0,
+      "usedSize": 712180
+    },
+    "plain": {
+      "nodes": 14336,
+      "jsEventListeners": 270,
+      "usedSize": 1913992
+    }
+  },
+  "stress": {
+    "rounds": 10,
+    "render": 93.75,
+    "update": 33.350000000034925
+  }
+}
