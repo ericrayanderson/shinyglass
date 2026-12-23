@@ -9,6 +9,7 @@ SRC = ROOT / "frontend"
 BUNDLES = {"styles": "inst/scss/glass.scss", "runtime": "inst/js/shiny-glass.js",
            "optics": "inst/js/glass-ios27.js", "workspace": "inst/js/glass-workspace.js",
            "diagnostics": "inst/js/glass-diagnostics.js",
+           "appearance": "inst/js/glass-appearance.js",
            "lens": "inst/js/glass-lens.js", "mobile": "inst/js/glass-mobile.js"}
 
 

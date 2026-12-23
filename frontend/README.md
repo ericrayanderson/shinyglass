@@ -123,6 +123,10 @@ JavaScript sources and before vendoring the wheel. This writes the
 distributed scripts to `inst/js/min` and measures compressed size. Keep the
 full readable scripts alongside them. CI runs `node assets.mjs --check`,
 then records the actual script responses from a fresh Shiny page.
+Count the core, optics and mobile scripts together with their final newlines.
+The default path must stay under 110,000 bytes raw and 35,000 bytes gzip.
+The preference API and system listeners are always available in this path.
+The extra appearance dialog ships only when `controls` is enabled.
 The image lens dependency ships its loader and renderer in a shared
 directory. Relative URLs and an inherited script nonce also work in
 a directory exported with htmltools. The original UI remains usable

@@ -57,12 +57,22 @@ function write(name, code, budget) {
   report[name] = {gzip: bytes, budget};
   fs.writeFileSync(out + '/' + name, code + '\n');
 }
-for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['glass-workspace',5500],['glass-diagnostics',8500],['shinyglass-react',9000]]) {
+for (const [name,budget] of [['shiny-glass',22000],['glass-ios27',14000],['glass-lens',5000],['glass-mobile',6000],['glass-appearance',3800],['glass-workspace',5500],['glass-diagnostics',8500],['shinyglass-react',9000]]) {
   const code = fs.readFileSync('../../js/' + name + '.js','utf8');
   const bundle = await minify(code,{module:name==='shinyglass-react', compress:{passes:2}});
   write(name+'.min.js',bundle.code,budget);
   serve(prod + '/' + (name==='glass-lens' ? 'lens/render' : name) + '.js', bundle.code);
 }
+// Include each trailing newline and account for per-file transfer encoding,
+// just as the live htmlDependency download test does.
+const defaults=['shiny-glass','glass-ios27','glass-mobile'].map(name=>
+  fs.readFileSync(out+'/'+name+'.min.js'));
+const raw=defaults.reduce((total,file)=>total+file.length,0);
+const compressed=defaults.reduce((total,file)=>total+gzipSync(file).length,0);
+if(raw>=110000 || compressed>=35000) {
+  throw Error('Default scripts exceed the 110 kB / 35 kB gzip budgets: '+raw+' / '+compressed);
+}
+console.log('Default scripts (raw / gzip):',raw,compressed);
 for (const [name,source,budget] of [
   ['glass-workspace','workspace/layout.css',2000],
   ['glass-diagnostics','diagnostics/panel.css',2300]

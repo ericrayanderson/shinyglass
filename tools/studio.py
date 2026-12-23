@@ -38,7 +38,7 @@ def stage(site):
     out = site / "designer" / "engine"
     out.mkdir(exist_ok=True, parents=True)
     design_kit(out)
-    for asset in ("shiny-glass.js", "glass-mobile.js", "glass-ios27.js",
+    for asset in ("shiny-glass.js", "glass-mobile.js", "glass-ios27.js", "glass-appearance.js",
                   "glass-diagnostics.js", "glass-diagnostics.css"):
         shutil.copyfile(ROOT / "inst/js/min" / asset, out / asset)
     jquery = next((site / "deps").glob("jquery-*/jquery-*.min.js"), None)

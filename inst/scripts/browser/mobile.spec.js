@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
 test('sidebar and appearance have independent touch targets in the phone title',async ({page},info)=>{
   const toggle=page.locator('.collapse-toggle').first();
   const appearance=page.getByRole('button',{name:'Appearance'});
+  await expect(page.locator('script[src*="/glass-appearance.js"]')).toHaveCount(1);
   await expect(page.locator('.sg-phone-nav')).toBeVisible();
   for(const direction of ['ltr','rtl']) {
     await page.evaluate(d=>document.documentElement.dir=d,direction);

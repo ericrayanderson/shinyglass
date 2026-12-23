@@ -57,3 +57,14 @@ def test_wheel_includes_production_scripts_and_lazy_renderer():
     for dependency in glass_theme()._html_dependencies():
         if dependency.name in {"shinyglass", "shinyglass-mobile", "shinyglass-ios27"}:
             assert Path(dependency.source["subdir"]) == runtime
+
+
+def test_appearance_dialog_is_optional():
+    for controls in (False, True):
+        theme = glass_theme(controls=controls, persist=True)
+        scripts = [d for d in theme._html_dependencies() if d.name == "shinyglass-appearance"]
+        assert len(scripts) == int(controls)
+        if controls:
+            directory = Path(scripts[0].source["subdir"])
+            assert directory == static_dir() / "min"
+            assert (directory / "glass-appearance.js").is_file()

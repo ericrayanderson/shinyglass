@@ -379,6 +379,16 @@ class GlassTheme(Theme):
                 all_files=False,
             )
         )
+        if self._controls:
+            deps.append(
+                HTMLDependency(
+                    name="shinyglass-appearance",
+                    version=__version__,
+                    source={"subdir": js_src},
+                    script={"src": "glass-appearance.js"},
+                    all_files=False,
+                )
+            )
         if self._mobile:
             deps.append(
                 HTMLDependency(

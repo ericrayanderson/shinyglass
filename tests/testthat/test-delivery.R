@@ -25,3 +25,18 @@ test_that("client appearance settings reuse a compiled sheet while brands stay d
   expect_identical(light, css(preset = "dark", intensity = .2, controls = TRUE))
   expect_false(identical(light, css(primary = "#354938")))
 })
+
+test_that("only the optional appearance dialog adds a script", {
+  scripts <- function(theme) {
+    deps <- sass::as_sass_layer(theme)$html_deps
+    own <- Filter(function(d) identical(d$name, "shinyglass"), deps)
+    unname(unlist(lapply(own, function(d) d$script)))
+  }
+  core <- c("shiny-glass.js", "glass-ios27.js")
+  expect_identical(scripts(glass_theme()), core)
+  expect_identical(scripts(glass_theme(persist = TRUE)), core)
+  expect_identical(scripts(glass_theme(controls = TRUE)), c(core, "glass-appearance.js"))
+  overlay <- glass(shiny::fluidPage(), controls = TRUE, strategy = "overlay")
+  files <- unlist(lapply(htmltools::findDependencies(overlay), function(d) d$script))
+  expect_equal(sum(files == "glass-appearance.js"), 1)
+})
