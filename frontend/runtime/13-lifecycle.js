@@ -21,11 +21,13 @@
     if (el) el.classList.remove("is-active");
   }
 
-  $(document).on("mousedown.glassFileScrim focusin.glassFileScrim", "input[type='file']", function () {
-    showFileScrim();
+  // Merely tabbing to a file input never opens the OS dialog. Current
+  // designs rely on system dimming. Keep the extra veil for classic.
+  $(document).on("click.glassFileScrim", "input[type='file']", function (event) {
+    if (rootEl().dataset.glassDesign === "classic" && !event.isDefaultPrevented()) showFileScrim();
   });
 
-  $(document).on("change.glassFileScrim", "input[type='file']", function () {
+  $(document).on("change.glassFileScrim cancel.glassFileScrim", "input[type='file']", function () {
     // Dialog closed via selection
     setTimeout(hideFileScrim, 50);
   });
@@ -33,15 +35,11 @@
   // Dialog cancelled: window regains focus without a change event
   $(window).on("focus.glassFileScrim", function () {
     setTimeout(function () {
-      var a = document.activeElement;
-      if (a && a.tagName === "INPUT" && a.type === "file") return;
       hideFileScrim();
     }, 120);
   });
 
-  $(document).on("keydown.glassFileScrim", function (ev) {
-    if (ev.key === "Escape") hideFileScrim();
-  });
+  $(document).on("keydown.glassFileScrim pointerdown.glassFileScrim", hideFileScrim);
 
   $(function () {
     // Ensure mode/preset are coherent if head script ran or was skipped

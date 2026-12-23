@@ -2,6 +2,7 @@
   // Shiny, bslib and ion.rangeSlider create some controls after the page
   // has mounted. Preserve accessible names and state supplied by the host.
   var nativeSelector = "input.js-range-slider,.irs--shiny,.bslib-sidebar-resize-handle," +
+    ".shiny-date-range-input,input.shiny-input-file," +
     "i[role=presentation][aria-label],.sg-phone-nav i[aria-label]";
   var pendingNative = new Set();
   var nativeFrame = 0;
@@ -31,6 +32,44 @@
       input.setAttribute("aria-describedby",(prior + " " + message.id).trim());
       feedbackLinks.set(group,{input:input,message:message});
     }
+  }
+
+  function nameDateRange(group) {
+    var inputs = group.querySelectorAll(".input-daterange > input");
+    var label = group.querySelector("label.control-label[id]");
+    if (!label || !group.id || inputs.length !== 2) return;
+    var lang = (group.closest("[lang]")?.lang || navigator.language || "").slice(0, 2).toLowerCase();
+    var names = {
+      ar:["البداية","النهاية"], de:["Beginn","Ende"], en:["Start","End"],
+      es:["Inicio","Fin"], fr:["Début","Fin"], it:["Inizio","Fine"],
+      ja:["開始","終了"], ko:["시작","종료"], nl:["Begin","Einde"],
+      pt:["Início","Fim"], zh:["开始","结束"]
+    }[lang] || ["1","2"];
+    inputs.forEach(function (input, i) {
+      // Preserve app-supplied names. Reference the original label so
+      // updateDateRangeInput() can still change the shared part.
+      if (input.hasAttribute("aria-label") || input.getAttribute("aria-labelledby") !== label.id) return;
+      var id = group.id + (i ? "-sg-end" : "-sg-start");
+      if (document.getElementById(id)) return;
+      var suffix = document.createElement("span");
+      suffix.id = id;
+      suffix.textContent = names[i];
+      suffix.hidden = true;
+      group.appendChild(suffix);
+      input.setAttribute("aria-labelledby", label.id + " " + id);
+    });
+  }
+
+  function fileHitbox(input) {
+    // R positions the real input far off screen. Place it over its own
+    // label to preserve keyboard scroll position and OS file-picker events.
+    if (rootEl().dataset.glassDesign !== "adaptive" ||
+        input.style.top !== "-99999px" || input.style.left !== "-99999px" ||
+        !input.closest(".shiny-input-container .input-group > label.input-group-btn .btn-file") ||
+        !window.CSS || !CSS.supports("selector(:has(*))")) return;
+    input.dataset.sgHitbox = "";
+    input.style.setProperty("top","0","important");
+    input.style.setProperty("left","0","important");
   }
 
   function nativeRange(input) {
@@ -90,6 +129,8 @@
     pendingNative.clear();
     items.forEach(function (el) {
       if (!el.isConnected) return;
+      if (el.matches(".shiny-date-range-input")) return nameDateRange(el);
+      if (el.matches("input.shiny-input-file")) return fileHitbox(el);
       if (el.matches("input.js-range-slider")) return nativeRange(el);
       if (el.matches(".irs--shiny")) {
         var input = el.nextElementSibling;
