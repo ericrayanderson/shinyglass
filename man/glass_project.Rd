@@ -5,7 +5,7 @@
 \alias{glass_install_files}
 \title{Create an editable project or add home screen assets}
 \usage{
-glass_project(path, template = c("starter", "mobile"))
+glass_project(path, template = c("starter", "mobile", "dashboard"))
 
 glass_install_files(path = "www", name = "Shiny app", short_name = name)
 }
@@ -13,7 +13,7 @@ glass_install_files(path = "www", name = "Shiny app", short_name = name)
 \item{path}{Project folder or, for \code{glass_install_files()}, the folder
 served at the app root. Existing files are never overwritten.}
 
-\item{template}{A standard forecast app or an installable day hike planner.}
+\item{template}{A forecast app, an installable day hike planner or a dashboard.}
 
 \item{name}{Name shown by the device when installing the app.}
 

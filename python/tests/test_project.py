@@ -7,7 +7,7 @@ from shiny import App
 from shinyglass import glass_install_files, glass_mobile, glass_project
 
 
-@pytest.mark.parametrize("template", ["starter", "mobile"])
+@pytest.mark.parametrize("template", ["starter", "mobile", "dashboard"])
 def test_project(tmp_path, template):
     folder = glass_project(tmp_path / template, template)
     app = folder / "app.py"

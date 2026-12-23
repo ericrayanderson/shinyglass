@@ -14,7 +14,7 @@
 #'
 #' @param path Project folder or, for `glass_install_files()`, the folder
 #'   served at the app root. Existing files are never overwritten.
-#' @param template A standard forecast app or an installable day hike planner.
+#' @param template A forecast app, an installable day hike planner or a dashboard.
 #' @param name Name shown by the device when installing the app.
 #' @param short_name Abbreviated name for the home screen.
 #' @return The project directory or paths of the generated assets, invisibly.
@@ -24,7 +24,7 @@
 #' list.files(project)
 #' unlink(project, recursive = TRUE)
 #' @export
-glass_project <- function(path, template = c("starter", "mobile")) {
+glass_project <- function(path, template = c("starter", "mobile", "dashboard")) {
   template <- match.arg(template)
   .sg_project_folder(path)
   dest <- file.path(path, "app.R")

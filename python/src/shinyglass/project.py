@@ -11,8 +11,8 @@ from .demo import glass_demo
 
 def glass_project(path: str | Path, template: str = "starter") -> Path:
     """Copy a new runnable app into a project folder without replacing files."""
-    if template not in ("starter", "mobile"):
-        raise ValueError("Choose starter or mobile.")
+    if template not in ("starter", "mobile", "dashboard"):
+        raise ValueError("Choose starter, mobile or dashboard.")
     if not str(path).strip():
         raise ValueError("Choose a project folder.")
     folder = Path(path)

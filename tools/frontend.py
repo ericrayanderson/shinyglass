@@ -7,7 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT / "frontend"
 BUNDLES = {"styles": "inst/scss/glass.scss", "runtime": "inst/js/shiny-glass.js",
-           "optics": "inst/js/glass-ios27.js",
+           "optics": "inst/js/glass-ios27.js", "workspace": "inst/js/glass-workspace.js",
            "lens": "inst/js/glass-lens.js", "mobile": "inst/js/glass-mobile.js"}
 
 

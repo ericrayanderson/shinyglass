@@ -7,6 +7,8 @@ import re
 from htmltools import Tag, tags
 from shiny import ui
 
+from .workspace import _layout
+
 
 def glass_surface(*children, material="content", class_=None):
     """Assign a semantic material to one group of components."""
@@ -21,8 +23,18 @@ def _group(kind, label, *children):
     return tags.div(*children, class_=f"sg-group sg-{kind}", role="group", aria_label=label)
 
 
-def glass_toolbar(*children, label="Tools"):
-    return _group("toolbar", label, *children)
+def glass_toolbar(*children, label="Tools", customize=False, id=None, keys=None, persist=False):
+    """Group tools and optionally let users rearrange or hide actions."""
+    if not isinstance(customize, bool):
+        raise ValueError("customize must be True or False.")
+    if customize:
+        return _layout(children, "toolbar", id, label, None, keys, persist)
+    if persist is not False or keys is not None:
+        raise ValueError("Set customize=True for layout options.")
+    group = _group("toolbar", label, *children)
+    if id is not None:
+        group.attrs["id"] = id
+    return group
 
 
 def glass_tabbar(id, label, choices, selected=None):
@@ -178,7 +190,7 @@ def glass_confirmation_dialog(id, trigger, title, message, confirm="Confirm"):
 
 
 def glass_metric(label, value, unit=None, previous=None):
-    return tags.div(tags.span(label), tags.strong(value, tags.small(unit), class_="sg-numeric"),
+    return tags.div(tags.span(label), tags.strong(value, " " if unit else None, tags.small(unit), class_="sg-numeric"),
                     glass_trend(value, previous, unit) if previous is not None else None,
                     class_="sg-metric")
 
@@ -187,15 +199,28 @@ def glass_metric_group(*children, label="Key figures"):
     return _group("metrics", label, *children)
 
 
-def glass_sparkline(values, label="Trend"):
+def glass_sparkline(values, label="Trend", area=False):
+    """Draw a compact trend, optionally filling to the zero baseline."""
     if len(values) < 2 or not all(map(math.isfinite, values)):
         raise ValueError("At least two finite numbers are required.")
+    if not isinstance(area, bool):
+        raise ValueError("area must be True or False.")
     lo, hi = min(values), max(values)
-    series = [16 if hi == lo else 30 - 28 * (v - lo) / (hi - lo) for v in values]
+    if area:
+        lo, hi = min(lo, 0), max(hi, 0)
+
+    def scale(v):
+        return 16 if hi == lo else 30 - 28 * ((v - lo) / (hi - lo))
+
+    series = [scale(v) for v in values]
     points = " ".join(f"{2 + 116*i/(len(series)-1):.2f},{y:.2f}" for i, y in enumerate(series))
     line = Tag("polyline", points=points, fill="none", stroke="currentColor",
                stroke_width="2", stroke_linejoin="round")
-    return tags.svg(line, viewBox="0 0 120 32", class_="sg-sparkline", role="img",
+    shade = None
+    if area:
+        shade = Tag("polygon", points=f"2,{scale(0):.2f} {points} 118,{scale(0):.2f}",
+                    fill="currentColor", fill_opacity=".12")
+    return tags.svg(shade, line, viewBox="0 0 120 32", class_="sg-sparkline", role="img",
                     aria_label=label + " " + ", ".join(map(str, values)))
 
 

@@ -16,4 +16,4 @@
 .hikes .sg-choices label > span { justify-content: center; width: 100%; }
 .hikes .sg-metric { flex-basis: 7rem; padding-block: .5rem 0; }
 #profile .sg-sparkline { width: 100%; margin-block: .5rem; }
-#profile polyline { fill: currentColor; fill-opacity: .12; vector-effect: non-scaling-stroke; stroke-width: 3; }
+#profile polyline { vector-effect: non-scaling-stroke; stroke-width: 3; }

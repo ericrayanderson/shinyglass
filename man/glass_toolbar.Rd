@@ -13,7 +13,14 @@
 \alias{glass_dock}
 \title{Navigation and toolbars}
 \usage{
-glass_toolbar(..., label = "Tools")
+glass_toolbar(
+  ...,
+  label = "Tools",
+  customize = FALSE,
+  id = NULL,
+  keys = NULL,
+  persist = FALSE
+)
 
 glass_tabbar(inputId, label, choices, selected = NULL)
 
@@ -37,6 +44,10 @@ glass_dock(..., label = "Quick actions")
 \item{...}{Child tags, or nav panels in a navigation stack.}
 
 \item{label}{Accessible name or visible input label.}
+
+\item{customize}{Offer controls for hiding and reordering toolbar items.}
+
+\item{id, keys, persist}{Layout settings as in \code{\link[=glass_dashboard]{glass_dashboard()}}.}
 
 \item{inputId}{Shiny input ID.}
 

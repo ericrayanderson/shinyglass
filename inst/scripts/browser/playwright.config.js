@@ -31,7 +31,11 @@ module.exports = defineConfig({
     const servers = [];
     if (process.env.RUN_PROJECTS) {
       for (const [runner,port] of [['Rscript project-host.R',4185],['python project-host.py',4186]]) {
-        servers.push({command:runner+' mobile '+port,url:'http://127.0.0.1:'+port,timeout:90000});
+        for (const [template,offset] of [['mobile',0],['dashboard',2]]) {
+          const address=port+offset;
+          servers.push({command:runner+' '+template+' '+address,
+            url:'http://127.0.0.1:'+address,timeout:90000});
+        }
       }
     }
     if (process.env.RUN_REPORT) {
