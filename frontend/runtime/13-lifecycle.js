@@ -53,9 +53,9 @@
     bindGlassOverlayMenus(document);
 
     // Re-apply primary from head/data if present
-    if (rootEl().dataset.glassPrimary) {
-      setPrimary(rootEl().dataset.glassPrimary);
-    }
+    var accent = rootEl().dataset.glassPrimary ||
+      getComputedStyle(rootEl()).getPropertyValue("--bs-primary").trim();
+    if (accent) setPrimary(accent);
     bindBootstrapTheme();
     syncAccentWells(rootEl().dataset.glassPrimary);
 

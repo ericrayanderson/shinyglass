@@ -6,7 +6,14 @@
 [![visual-qa](https://github.com/ericrayanderson/shinyglass/actions/workflows/visual-qa.yaml/badge.svg)](https://github.com/ericrayanderson/shinyglass/actions/workflows/visual-qa.yaml)
 <!-- badges: end -->
 
-Glass themes for [Shiny](https://shiny.posit.co/), built on [bslib](https://rstudio.github.io/bslib/). Add translucent surfaces, live light/dark switching, and adjustable glass intensity to your app.
+Add Liquid Glass to an existing [Shiny](https://shiny.posit.co/) app by changing its last line. Keep your UI, server, modules and [bslib](https://rstudio.github.io/bslib/) theme.
+
+```diff
+- shinyApp(ui, server)
++ shinyglass::glass_app(ui, server)
+```
+
+The development version uses adaptive navigation and controls, follows the system appearance, and keeps data surfaces readable. No `library(shinyglass)` or observer is needed.
 
 [Documentation](https://ericrayanderson.github.io/shinyglass/) · [Theming guide](https://ericrayanderson.github.io/shinyglass/articles/theming.html) · [Release notes](https://ericrayanderson.github.io/shinyglass/news/index.html)
 
@@ -31,21 +38,21 @@ remotes::install_github("ericrayanderson/shinyglass")
 
 ## Apply glass in one line
 
-On the development branch, add this just before `shinyApp(ui, server)` in a
-classic Shiny or bslib application. No observer or server edit is required.
+If a framework launches your app, decorate the completed page where you return it.
 
 ```r
 ui <- shinyglass::glass(ui)
 ```
 
-To preserve a Bootstrap 5 brand theme, pass it directly.
+Existing Bootstrap 5 themes keep their branding. You can also compose a theme directly.
 
 ```r
 theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia") |>
   shinyglass::glass()
 ```
 
-For a new page use `theme = shinyglass::glass_theme(preset = "auto")`.
+For a new page, the same launcher works. For the original design, use
+`theme = shinyglass::glass_theme(preset = "auto")` at page creation.
 Use `glass_inspect(ui)` to preview migration. Classic pages without a theme move
 to Bootstrap 5. Check older CSS and plugins, or use
 `glass(ui, strategy = "overlay")` for a lighter visual treatment that keeps
@@ -63,6 +70,15 @@ The same app works on desktop and phone with no extra code. Controls are sized f
 <p align="center"><em>Harbor notes on desktop and on a phone, from the same code.</em></p>
 
 ## Optional appearance controls
+
+To let visitors switch appearance locally, add `controls = TRUE` to `glass_app()`.
+Use `persist = TRUE` to remember their choices in the browser.
+
+```r
+shinyglass::glass_app(ui, server, controls = TRUE, persist = TRUE)
+```
+
+If a plot needs to react to explicit Shiny inputs, these helpers also work with the original page API.
 
 ```r
 library(shiny)

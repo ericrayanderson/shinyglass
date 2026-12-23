@@ -3,6 +3,18 @@
 Liquid Glass themes for **Shiny for Python**, sharing design assets with the R
 package under [`inst/`](https://github.com/ericrayanderson/shinyglass/tree/main/inst).
 
+## Start with your existing app
+
+In the development version, change only the launcher. Keep your page, server and static assets.
+
+```python
+from shinyglass import glass_app
+
+app = glass_app(app_ui, server)
+```
+
+Use `glass(app_ui)` when a framework launches your app. A custom Bootstrap stylesheet stays in place. `glass_inspect(app_ui)` reports which strategy will be used.
+
 ## Install
 
 ### From PyPI
