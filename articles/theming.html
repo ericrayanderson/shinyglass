@@ -82,26 +82,22 @@
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_page.html">glass_page</a></span><span class="op">(</span></span>
+<span>  controls <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"Liquid Glass"</span>,</span>
 <span>  persist <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  scene <span class="op">=</span> <span class="st">"tahoe"</span>,</span>
 <span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"p"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/glass_page.html">glass_page()</a></code> is <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> plus
-[glass_theme()], the Light / Dark / Auto toggle, intensity slider, and
-accent wells. Pair it with [observe_glass()] in the server. For a bare
-page, still pass <code>theme = glass_theme()</code> to
-<code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> / <code><a href="https://rdrr.io/pkg/shiny/man/navbarPage.html" class="external-link">navbarPage()</a></code> /
-<code><a href="https://rstudio.github.io/bslib/reference/page_sidebar.html" class="external-link">bslib::page_sidebar()</a></code>.</p>
+<p><code>glass_page(controls = TRUE)</code> adds the Light / Dark / Auto
+toggle, intensity slider, and accent wells. Use [observe_glass()] if the
+server needs the values. For a bare page, pass
+<code>theme = glass_theme()</code> to <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> /
+<code><a href="https://rdrr.io/pkg/shiny/man/navbarPage.html" class="external-link">navbarPage()</a></code> / <code><a href="https://rstudio.github.io/bslib/reference/page_sidebar.html" class="external-link">bslib::page_sidebar()</a></code>.</p>
 </div>
 <div class="section level2">
 <h2 id="presets">Presets<a class="anchor" aria-label="anchor" href="#presets"></a>
 </h2>
 <table class="table">
-<colgroup>
-<col width="50%">
-<col width="50%">
-</colgroup>
 <thead><tr class="header">
 <th><code>preset</code></th>
 <th>Behavior</th>
@@ -109,7 +105,7 @@ page, still pass <code>theme = glass_theme()</code> to
 <tbody>
 <tr class="odd">
 <td><code>"light"</code></td>
-<td>Light glass pack (default)</td>
+<td>Light glass pack</td>
 </tr>
 <tr class="even">
 <td><code>"dark"</code></td>
@@ -117,8 +113,7 @@ page, still pass <code>theme = glass_theme()</code> to
 </tr>
 <tr class="odd">
 <td><code>"auto"</code></td>
-<td>Follows <code>prefers-color-scheme</code>; updates when the OS theme
-changes</td>
+<td>Follows <code>prefers-color-scheme</code> (default)</td>
 </tr>
 </tbody>
 </table>
@@ -235,7 +230,7 @@ server can stay in sync.</p>
 <span>  saturation <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  radius <span class="op">=</span> <span class="st">"1.5rem"</span>,</span>
 <span>  material <span class="op">=</span> <span class="st">"regular"</span>, <span class="co"># "clear" is deprecated; use a low intensity</span></span>
-<span>  plot_surface <span class="op">=</span> <span class="st">"clear"</span>, <span class="co"># or "opaque" for dense charts/tables</span></span>
+<span>  plot_surface <span class="op">=</span> <span class="st">"opaque"</span>, <span class="co"># or "clear" for a transparent host</span></span>
 <span>  intensity <span class="op">=</span> <span class="fl">0.5</span>,      <span class="co"># 0 Ultra Clear to 1 Tinted (iOS 27 midpoint)</span></span>
 <span>  tint <span class="op">=</span> <span class="cn">TRUE</span>,      <span class="co"># sample plot/image colors into glass surfaces</span></span>
 <span>  specular <span class="op">=</span> <span class="cn">TRUE</span>,  <span class="co"># static top and bottom highlights (no pointer tilt)</span></span>
@@ -269,12 +264,11 @@ default for bar and button icons. Light mode uses near-black ink, not
 pure white, so the glyph stays above the contrast floor.
 <code>floating_sidebar = TRUE</code> is the opt-in iPadOS 26 detached
 sidebar.</p>
-<p><code>plot_surface = "clear"</code> is the default: plot and table
-hosts stay translucent so the wallpaper shows through. Use
-<code>"opaque"</code> when dense charts or tables need a regular ~94%
-panel (HIG: glass for nav/controls, stronger materials for content).
-That is also the CSS class <code>.glass-plot-surface-opaque</code> on a
-host or ancestor, and
+<p>The default <code>plot_surface = "opaque"</code> keeps charts and
+tables on a steady background. The classic design uses
+<code>"clear"</code>, which allows wallpaper to show through. You can
+also apply the denser fill using <code>.glass-plot-surface-opaque</code>
+on a host or ancestor, and
 <code>update_glass_theme(session, plot_surface = "opaque")</code> /
 <code>window.shinyglass.setPlotSurface("opaque")</code> switch it
 live.</p>
@@ -293,8 +287,8 @@ follows that split:</p>
 </colgroup>
 <thead><tr class="header">
 <th>Host</th>
-<th>Clear (default)</th>
-<th>Opaque</th>
+<th>Clear</th>
+<th>Opaque (default)</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
@@ -412,10 +406,9 @@ instead.</p>
 <h2 id="persistence">Persistence<a class="anchor" aria-label="anchor" href="#persistence"></a>
 </h2>
 <p><code>glass_theme(persist = TRUE)</code> (and
-<code><a href="../reference/glass_page.html">glass_page()</a></code>, which defaults to on) writes preset,
-intensity, accent, material, plot surface, and scene to
-<code>localStorage</code> for this app path so a refresh restores the
-last look.</p>
+<code>glass_page(persist = TRUE)</code>) writes preset, intensity,
+accent, material, plot surface, and scene to <code>localStorage</code>
+for this app path so a refresh restores the last look.</p>
 </div>
 <div class="section level2">
 <h2 id="wallpaper-scenes">Wallpaper scenes<a class="anchor" aria-label="anchor" href="#wallpaper-scenes"></a>

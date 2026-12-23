@@ -17,7 +17,7 @@ shinyreact would suppress Bootstrap and drop this CSS).
 
 ``` r
 glass_theme(
-  preset = c("light", "dark", "auto"),
+  preset = c("auto", "light", "dark"),
   primary = "#007AFF",
   blur = 36,
   saturation = 200,
@@ -48,7 +48,7 @@ glass_theme(
   font = c("matched", "system"),
   ...,
   .base = NULL,
-  design = c("classic", "adaptive", "minimal"),
+  design = c("adaptive", "classic", "minimal"),
   controls = FALSE,
   density = c("auto", "compact", "comfortable"),
   performance = c("auto", "full", "light"),
@@ -60,7 +60,7 @@ glass_theme(
 
 - preset:
 
-  `"light"`, `"dark"`, or `"auto"`. `"auto"` follows
+  `"light"`, `"dark"`, or `"auto"`. The default `"auto"` follows
   `prefers-color-scheme` and updates when the OS theme changes.
 
 - primary:
@@ -90,11 +90,12 @@ glass_theme(
 
 - plot_surface:
 
-  `"clear"` (default) keeps plot/table hosts translucent so wallpaper
-  shows through. `"opaque"` densifies `.shiny-plot-output`, plotly, gt,
-  and DT hosts (~94% panel fill, readable ink) while leaving nav and
-  controls on Liquid Glass. Also available as the CSS class
-  `.glass-plot-surface-opaque` on a host or ancestor.
+  `"clear"` (classic design) keeps plot/table hosts translucent so
+  wallpaper shows through. `"opaque"` (default) densifies
+  `.shiny-plot-output`, plotly, gt, and DT hosts (~94% panel fill,
+  readable ink) while leaving nav and controls on Liquid Glass. Also
+  available as the CSS class `.glass-plot-surface-opaque` on a host or
+  ancestor.
 
 - intensity:
 
@@ -129,9 +130,8 @@ glass_theme(
 - persist:
 
   Remember preset, intensity, accent, material, plot surface, and scene
-  in `localStorage` for this app path. Default `FALSE` (opt in).
-  [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)
-  turns this on.
+  in `localStorage` for this app path. Default `FALSE` (opt in). Set to
+  `TRUE` to restore preferences on the next visit.
 
 - scene:
 
@@ -253,7 +253,8 @@ glass_theme(
 
 - design:
 
-  Use classic glass, adaptive content surfaces or minimal styling.
+  Use adaptive content surfaces (default), classic glass or minimal
+  styling.
 
 - controls:
 

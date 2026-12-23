@@ -61,8 +61,8 @@ theme <- bslib::bs_theme(version = 5, primary = "#006747", base_font = "Georgia"
 ```
 
 For a new page, the same launcher works. For the original design, use
-`theme = shinyglass::glass_theme(preset = "auto")` at page creation. The
-[migration
+`theme = shinyglass::glass_theme(design = "classic", preset = "light")`
+at page creation. The [migration
 guide](https://ericrayanderson.github.io/shinyglass/articles/migrating.html)
 covers dashboards, split apps and optional checks. Use
 `shinyglass::glass_migrate("app.R")` to preview the change without
@@ -106,6 +106,7 @@ library(shiny)
 library(shinyglass)
 
 ui <- glass_page(
+  controls = TRUE,
   title = "Hello, glass",
   persist = TRUE,
   scene = "tahoe",
@@ -124,17 +125,14 @@ server <- function(input, output, session) {
 shinyApp(ui, server)
 ```
 
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)
-includes Light / Dark / Auto, the intensity slider, and accent wells.
-`persist = TRUE` (the default for
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md))
-remembers those choices between visits.
+`glass_page(controls = TRUE)` includes Light / Dark / Auto, the
+intensity slider, and accent wells. `persist = TRUE` remembers those
+choices between visits.
 
 ## Quick recipe
 
-On an existing bslib page, pass
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-as `theme` and observe the controls:
+To place your own controls inside a bslib sidebar, use the theme
+directly.
 
 ``` r
 
@@ -192,7 +190,7 @@ is opt-in: `floating_sidebar = TRUE`.
 
 Dense charts and tables can opt into a regular panel with
 `glass_theme(plot_surface = "opaque")` while nav and controls stay on
-glass. The default `"clear"` look still shows the wallpaper through plot
+glass. Choose `plot_surface = "clear"` to show wallpaper through plot
 hosts. Use
 [`glass_plot_surface_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.md)
 to toggle live (ggplot / plotly / gt / DT).
@@ -261,12 +259,10 @@ package](https://github.com/ericrayanderson/shinyglass/tree/main/python)
 
 ## Choose a material hierarchy
 
-The development version keeps
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-on the classic design. `glass(ui)` starts in adaptive mode with OS color
-mode, opaque chart panels and quiet content cards. Minimal mode removes
-background effects. To add an appearance dialog and save preferences
-locally for this app, use
+All entry points start in adaptive mode with OS color mode, opaque chart
+panels and quiet content cards. Minimal mode removes background effects.
+To add an appearance dialog and save preferences locally for this app,
+use
 
 ``` r
 

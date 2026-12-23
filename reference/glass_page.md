@@ -3,11 +3,13 @@
 Wraps
 [`shiny::fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html)
 with
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-and, by default, the Light / Dark / Auto toggle, intensity slider, and
-accent wells. Pair with
+[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
+For an existing app keep the original UI and use
+[`glass_app()`](https://ericrayanderson.github.io/shinyglass/reference/glass_app.md)
+to launch it instead. Opt in to a row of appearance controls with
+`controls = TRUE`. Use
 [`observe_glass()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass.md)
-in the server function.
+if the server also needs to respond to the controls.
 
 ## Usage
 
@@ -17,10 +19,10 @@ glass_page(
   title = NULL,
   preset = "auto",
   intensity = 0.5,
-  persist = TRUE,
-  scene = "tahoe",
+  persist = FALSE,
+  scene = "default",
   wallpaper = NULL,
-  plot_surface = "clear",
+  plot_surface = if (design == "classic") "clear" else "opaque",
   flatten = FALSE,
   refraction = TRUE,
   morph = TRUE,
@@ -29,8 +31,9 @@ glass_page(
   minimize_tabs = TRUE,
   icon_style = c("clear", "color", "all"),
   floating_sidebar = FALSE,
-  controls = TRUE,
-  theme = NULL
+  controls = FALSE,
+  theme = NULL,
+  design = c("adaptive", "classic", "minimal")
 )
 ```
 
@@ -46,21 +49,10 @@ glass_page(
   Optional page title
   ([`shiny::titlePanel()`](https://rdrr.io/pkg/shiny/man/titlePanel.html)).
 
-- preset, intensity, persist, scene, wallpaper, plot_surface, flatten,
-  refraction, morph, press, scroll_edge, minimize_tabs, icon_style,
-  floating_sidebar:
-
-  Forwarded to
-  [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
-  `preset` is `"light"`, `"dark"`, or `"auto"` (default `"auto"`).
-  `intensity` is numeric from `0` (Ultra Clear) to `1` (Tinted), default
-  `0.5`. Persistence defaults to `TRUE` here. `floating_sidebar` stays
-  off unless you opt in.
-
 - controls:
 
-  `TRUE` for the default control row (toggle, intensity, accent),
-  `FALSE` for none, or a character vector subset of `"toggle"`,
+  `TRUE` for the control row (toggle, intensity, accent), `FALSE`
+  (default) for none, or a character vector subset of `"toggle"`,
   `"intensity"`, `"accent"`.
 
 - theme:
@@ -68,6 +60,17 @@ glass_page(
   Optional pre-built
   [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
   object. When `NULL`, one is created from the arguments above.
+
+- design, preset, intensity, persist, scene, wallpaper, plot_surface,
+  flatten, refraction, morph, press, scroll_edge, minimize_tabs,
+  icon_style, floating_sidebar:
+
+  Forwarded to
+  [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md).
+  `preset` is `"light"`, `"dark"`, or `"auto"` (default `"auto"`).
+  `intensity` is numeric from `0` (Ultra Clear) to `1` (Tinted), default
+  `0.5`. Persistence defaults to `FALSE` here. `floating_sidebar` stays
+  off unless you opt in.
 
 ## Value
 
@@ -99,7 +102,6 @@ if (interactive()) {
     plotOutput("plot")
   )
   server <- function(input, output, session) {
-    observe_glass(input, session)
     output$plot <- renderPlot(plot(1:10), bg = "transparent")
   }
   shinyApp(ui, server)

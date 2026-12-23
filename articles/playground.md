@@ -21,6 +21,7 @@ library(shiny)
 library(shinyglass)
 
 ui <- glass_page(
+  controls = TRUE,
   title = "shinyglass playground",
   persist = TRUE,
   scene = "tahoe",

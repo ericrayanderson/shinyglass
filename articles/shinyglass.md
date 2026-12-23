@@ -1,135 +1,65 @@
 # Using shinyglass
 
-This vignette is installed with the package. Open it with
-[`vignette("shinyglass")`](https://ericrayanderson.github.io/shinyglass/articles/shinyglass.md).
-`browseVignettes("shinyglass")` lists it with the other vignettes. The
-same recipe is
-[`help("shinyglass")`](https://ericrayanderson.github.io/shinyglass/reference/shinyglass-package.md),
-also available as
-[`help("shinyglass-package")`](https://ericrayanderson.github.io/shinyglass/reference/shinyglass-package.md).
+For a single-file app, replace `shinyApp(ui, server)` with
+`shinyglass::glass_app(ui, server)`. Keep the original UI and server. If
+a framework launches the app, return `shinyglass::glass(ui)` from the
+page factory. Both routes preserve Bootstrap 5 themes and use the system
+appearance by default.
 
-Intensity runs from `0` (Ultra Clear) to `1` (Tinted). The default is
-`0.5`. Do not pass `material = "clear"`; that argument is deprecated.
-
-``` r
-
-library(shinyglass)
-inherits(glass_theme(preset = "auto", intensity = 0.5), "bs_theme")
-#> [1] TRUE
-```
-
-## Minimal app
-
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)
-is the one-call page. It includes Light / Dark / Auto, the intensity
-slider, and accent wells, and it remembers the choices for that path.
-Call
-[`observe_glass()`](https://ericrayanderson.github.io/shinyglass/reference/observe_glass.md)
-in the server.
+### A small example
 
 ``` r
 
 library(shiny)
-library(shinyglass)
-
-ui <- glass_page(
-  title = "Hello, glass",
-  sliderInput("n", "Bars", 5, 30, 15),
-  plotOutput("plot")
-)
-
-server <- function(input, output, session) {
-  observe_glass(input, session)
-  output$plot <- renderPlot({
-    pal <- glass_plot_colors(input = input)
-    barplot(seq_len(input$n), col = pal$fill, border = NA, col.axis = pal$ink)
-  }, bg = "transparent")
-}
-
-shinyApp(ui, server)
-```
-
-## Mobile support
-
-The same app works on desktop and phone with no extra code. Controls are
-sized for touch, sidebars and popovers open and close as expected on a
-phone, and pages do not scroll sideways. On a desktop, each live demo
-has a Phone view button that shows it in a phone-sized frame.
-
-![Basics demo in a phone-sized
-frame](../reference/figures/phone-frame-demo.png)
-
-## Add glass to an existing app
-
-Keep the page you already have. bslib
-[`page_sidebar()`](https://rstudio.github.io/bslib/reference/page_sidebar.html),
-[`page_fluid()`](https://rstudio.github.io/bslib/reference/page.html),
-[`page_navbar()`](https://rstudio.github.io/bslib/reference/page_navbar.html),
-and
-[`page_fillable()`](https://rstudio.github.io/bslib/reference/page_fillable.html)
-take `theme`. So do
-[`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) and
-[`navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html).
-
-``` r
-
-library(shiny)
-library(bslib)
-library(shinyglass)
-
-ui <- page_sidebar(
-  title = "Existing app",
-  theme = glass_theme(preset = "auto", intensity = 0.5),
-  sidebar = sidebar(
-    glass_theme_toggle(),
-    glass_intensity_slider()
-  ),
-  card(
-    card_header("Series"),
-    plotOutput("plot")
-  )
-)
-
-server <- function(input, output, session) {
-  observe_glass(input, session)
-  output$plot <- renderPlot({
-    pal <- glass_plot_colors(input = input)
-    barplot(seq_len(15), col = pal$fill, border = NA, col.axis = pal$ink)
-  }, bg = "transparent")
-}
-
-shinyApp(ui, server)
-```
-
-The same theme works on
-[`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) and
-[`navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html):
-
-``` r
 
 ui <- fluidPage(
-  theme = glass_theme(preset = "auto", intensity = 0.5),
-  glass_theme_toggle(),
-  glass_intensity_slider(),
-  plotOutput("plot")
+  titlePanel("Observations"),
+  sliderInput("n", "Rows to show", 1, 10, 5),
+  tableOutput("rows")
 )
+server <- function(input, output, session) {
+  output$rows <- renderTable(head(iris, input$n))
+}
+shinyglass::glass_app(ui, server)
 ```
 
-[`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
-does not persist choices unless you set `persist = TRUE`.
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)
-turns persistence on for you.
+No server changes are required. The adaptive design uses glass for
+controls and navigation and keeps charts and tables on a steady
+background. For a client-side appearance menu, add `controls = TRUE` to
+the launcher. Use `persist = TRUE` to remember preferences for this app
+path. Both options are off by default.
+
+### Choosing an entry point
+
+| Your app                         | Apply once                          |
+|----------------------------------|-------------------------------------|
+| Ends with `shinyApp(ui, server)` | `shinyglass::glass_app(ui, server)` |
+| Returns a UI in `ui.R`           | `shinyglass::glass(ui)`             |
+| Shares a Bootstrap 5 theme       | `theme <- shinyglass::glass(theme)` |
+| Builds a new bslib page          | `theme = shinyglass::glass_theme()` |
+| Uses a new fluid page            | `shinyglass::glass_page(...)`       |
+
+For the older row of theme, intensity and accent controls, use
+`glass_page(controls = TRUE)`. Keep `observe_glass(input, session)` if
+your server uses these inputs. See the migration guide for older
+Bootstrap layouts and new defaults.
+
+### Mobile support
+
+On phones, simple navbar tabs move into a floating bottom bar and
+collapsible sidebars open in a sheet. Set `mobile = FALSE` to keep your
+own navigation. The controls use the original inputs and Shiny bindings.
 
 ## Key options
 
 | Argument | Default | Allowed |
 |----|----|----|
-| `preset` | `"light"` on [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md), `"auto"` on [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md) | `"light"`, `"dark"`, `"auto"` |
+| `preset` | `"auto"` | `"light"`, `"dark"`, `"auto"` |
 | `intensity` | `0.5` | `0` to `1` |
 | `primary` | `"#007AFF"` | hex, [`rgb()`](https://rdrr.io/r/grDevices/rgb.html), or a name from [`glass_system_colors()`](https://ericrayanderson.github.io/shinyglass/reference/glass_system_colors.md) |
-| `plot_surface` | `"clear"` | `"clear"`, `"opaque"` |
-| `scene` | `"default"` (`"tahoe"` on [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)) | `names(glass_scenes())` |
-| `persist` | `FALSE` (`TRUE` on [`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)) | `TRUE` or `FALSE` |
+| `plot_surface` | `"opaque"` | `"clear"`, `"opaque"` |
+| `scene` | `"default"` | `names(glass_scenes())` |
+| `persist` | `FALSE` | `TRUE` or `FALSE` |
 | `icon_style` | `"clear"` | `"clear"`, `"color"`, `"all"` |
 | `floating_sidebar` | `FALSE` | `TRUE` or `FALSE` |
 | `refraction`, `morph`, `press`, `scroll_edge`, `minimize_tabs` | `TRUE` | `TRUE` or `FALSE` |

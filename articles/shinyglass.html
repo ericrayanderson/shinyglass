@@ -74,100 +74,84 @@
 
     
     
-<p>This vignette is installed with the package. Open it with
-<code><a href="../articles/shinyglass.html">vignette("shinyglass")</a></code>.
-<code>browseVignettes("shinyglass")</code> lists it with the other
-vignettes. The same recipe is <code><a href="../reference/shinyglass-package.html">help("shinyglass")</a></code>, also
-available as <code><a href="../reference/shinyglass-package.html">help("shinyglass-package")</a></code>.</p>
-<p>Intensity runs from <code>0</code> (Ultra Clear) to <code>1</code>
-(Tinted). The default is <code>0.5</code>. Do not pass
-<code>material = "clear"</code>; that argument is deprecated.</p>
+<p>For a single-file app, replace <code>shinyApp(ui, server)</code> with
+<code>shinyglass::glass_app(ui, server)</code>. Keep the original UI and
+server. If a framework launches the app, return
+<code>shinyglass::glass(ui)</code> from the page factory. Both routes
+preserve Bootstrap 5 themes and use the system appearance by
+default.</p>
+<div class="section level3">
+<h3 id="a-small-example">A small example<a class="anchor" aria-label="anchor" href="#a-small-example"></a>
+</h3>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/class.html" class="external-link">inherits</a></span><span class="op">(</span><span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span>, intensity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>, <span class="st">"bs_theme"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
-<div class="section level2">
-<h2 id="minimal-app">Minimal app<a class="anchor" aria-label="anchor" href="#minimal-app"></a>
-</h2>
-<p><code><a href="../reference/glass_page.html">glass_page()</a></code> is the one-call page. It includes Light /
-Dark / Auto, the intensity slider, and accent wells, and it remembers
-the choices for that path. Call <code><a href="../reference/observe_glass.html">observe_glass()</a></code> in the
-server.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_page.html">glass_page</a></span><span class="op">(</span></span>
-<span>  title <span class="op">=</span> <span class="st">"Hello, glass"</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html" class="external-link">sliderInput</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"Bars"</span>, <span class="fl">5</span>, <span class="fl">30</span>, <span class="fl">15</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"plot"</span><span class="op">)</span></span>
+<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/titlePanel.html" class="external-link">titlePanel</a></span><span class="op">(</span><span class="st">"Observations"</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html" class="external-link">sliderInput</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"Rows to show"</span>, <span class="fl">1</span>, <span class="fl">10</span>, <span class="fl">5</span><span class="op">)</span>,</span>
+<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderTable.html" class="external-link">tableOutput</a></span><span class="op">(</span><span class="st">"rows"</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
-<span></span>
 <span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="../reference/observe_glass.html">observe_glass</a></span><span class="op">(</span><span class="va">input</span>, <span class="va">session</span><span class="op">)</span></span>
-<span>  <span class="va">output</span><span class="op">$</span><span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="va">pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_plot_colors.html">glass_plot_colors</a></span><span class="op">(</span>input <span class="op">=</span> <span class="va">input</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">pal</span><span class="op">$</span><span class="va">fill</span>, border <span class="op">=</span> <span class="cn">NA</span>, col.axis <span class="op">=</span> <span class="va">pal</span><span class="op">$</span><span class="va">ink</span><span class="op">)</span></span>
-<span>  <span class="op">}</span>, bg <span class="op">=</span> <span class="st">"transparent"</span><span class="op">)</span></span>
+<span>  <span class="va">output</span><span class="op">$</span><span class="va">rows</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderTable.html" class="external-link">renderTable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">iris</span>, <span class="va">input</span><span class="op">$</span><span class="va">n</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">shinyglass</span><span class="fu">::</span><span class="fu"><a href="../reference/glass_app.html">glass_app</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
+<p>No server changes are required. The adaptive design uses glass for
+controls and navigation and keeps charts and tables on a steady
+background. For a client-side appearance menu, add
+<code>controls = TRUE</code> to the launcher. Use
+<code>persist = TRUE</code> to remember preferences for this app path.
+Both options are off by default.</p>
 </div>
-<div class="section level2">
-<h2 id="mobile-support">Mobile support<a class="anchor" aria-label="anchor" href="#mobile-support"></a>
-</h2>
-<p>The same app works on desktop and phone with no extra code. Controls
-are sized for touch, sidebars and popovers open and close as expected on
-a phone, and pages do not scroll sideways. On a desktop, each live demo
-has a Phone view button that shows it in a phone-sized frame.</p>
-<p><img src="../reference/figures/phone-frame-demo.png" class="r-plt" alt="Basics demo in a phone-sized frame" width="280px"></p>
+<div class="section level3">
+<h3 id="choosing-an-entry-point">Choosing an entry point<a class="anchor" aria-label="anchor" href="#choosing-an-entry-point"></a>
+</h3>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th>Your app</th>
+<th>Apply once</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td>Ends with <code>shinyApp(ui, server)</code>
+</td>
+<td><code>shinyglass::glass_app(ui, server)</code></td>
+</tr>
+<tr class="even">
+<td>Returns a UI in <code>ui.R</code>
+</td>
+<td><code>shinyglass::glass(ui)</code></td>
+</tr>
+<tr class="odd">
+<td>Shares a Bootstrap 5 theme</td>
+<td><code>theme &lt;- shinyglass::glass(theme)</code></td>
+</tr>
+<tr class="even">
+<td>Builds a new bslib page</td>
+<td><code>theme = shinyglass::glass_theme()</code></td>
+</tr>
+<tr class="odd">
+<td>Uses a new fluid page</td>
+<td><code>shinyglass::glass_page(...)</code></td>
+</tr>
+</tbody>
+</table>
+<p>For the older row of theme, intensity and accent controls, use
+<code>glass_page(controls = TRUE)</code>. Keep
+<code>observe_glass(input, session)</code> if your server uses these
+inputs. See the migration guide for older Bootstrap layouts and new
+defaults.</p>
 </div>
-<div class="section level2">
-<h2 id="add-glass-to-an-existing-app">Add glass to an existing app<a class="anchor" aria-label="anchor" href="#add-glass-to-an-existing-app"></a>
-</h2>
-<p>Keep the page you already have. bslib <code><a href="https://rstudio.github.io/bslib/reference/page_sidebar.html" class="external-link">page_sidebar()</a></code>,
-<code><a href="https://rstudio.github.io/bslib/reference/page.html" class="external-link">page_fluid()</a></code>, <code><a href="https://rstudio.github.io/bslib/reference/page_navbar.html" class="external-link">page_navbar()</a></code>, and
-<code><a href="https://rstudio.github.io/bslib/reference/page_fillable.html" class="external-link">page_fillable()</a></code> take <code>theme</code>. So do
-<code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> and <code><a href="https://rdrr.io/pkg/shiny/man/navbarPage.html" class="external-link">navbarPage()</a></code>.</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://shiny.posit.co/" class="external-link">shiny</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://rstudio.github.io/bslib/" class="external-link">bslib</a></span><span class="op">)</span></span>
-<span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://ericrayanderson.github.io/shinyglass/">shinyglass</a></span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/page_sidebar.html" class="external-link">page_sidebar</a></span><span class="op">(</span></span>
-<span>  title <span class="op">=</span> <span class="st">"Existing app"</span>,</span>
-<span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span>, intensity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  sidebar <span class="op">=</span> <span class="fu"><a href="https://rstudio.github.io/bslib/reference/sidebar.html" class="external-link">sidebar</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="../reference/glass_theme_toggle.html">glass_theme_toggle</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="../reference/glass_intensity_slider.html">glass_intensity_slider</a></span><span class="op">(</span><span class="op">)</span></span>
-<span>  <span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rstudio.github.io/bslib/reference/card.html" class="external-link">card</a></span><span class="op">(</span></span>
-<span>    <span class="fu"><a href="https://rstudio.github.io/bslib/reference/card_body.html" class="external-link">card_header</a></span><span class="op">(</span><span class="st">"Series"</span><span class="op">)</span>,</span>
-<span>    <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"plot"</span><span class="op">)</span></span>
-<span>  <span class="op">)</span></span>
-<span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">server</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">input</span>, <span class="va">output</span>, <span class="va">session</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="fu"><a href="../reference/observe_glass.html">observe_glass</a></span><span class="op">(</span><span class="va">input</span>, <span class="va">session</span><span class="op">)</span></span>
-<span>  <span class="va">output</span><span class="op">$</span><span class="va">plot</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/renderPlot.html" class="external-link">renderPlot</a></span><span class="op">(</span><span class="op">{</span></span>
-<span>    <span class="va">pal</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_plot_colors.html">glass_plot_colors</a></span><span class="op">(</span>input <span class="op">=</span> <span class="va">input</span><span class="op">)</span></span>
-<span>    <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fl">15</span><span class="op">)</span>, col <span class="op">=</span> <span class="va">pal</span><span class="op">$</span><span class="va">fill</span>, border <span class="op">=</span> <span class="cn">NA</span>, col.axis <span class="op">=</span> <span class="va">pal</span><span class="op">$</span><span class="va">ink</span><span class="op">)</span></span>
-<span>  <span class="op">}</span>, bg <span class="op">=</span> <span class="st">"transparent"</span><span class="op">)</span></span>
-<span><span class="op">}</span></span>
-<span></span>
-<span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/shinyApp.html" class="external-link">shinyApp</a></span><span class="op">(</span><span class="va">ui</span>, <span class="va">server</span><span class="op">)</span></span></code></pre></div>
-<p>The same theme works on <code><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage()</a></code> and
-<code><a href="https://rdrr.io/pkg/shiny/man/navbarPage.html" class="external-link">navbarPage()</a></code>:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
-<span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span>, intensity <span class="op">=</span> <span class="fl">0.5</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/glass_theme_toggle.html">glass_theme_toggle</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="../reference/glass_intensity_slider.html">glass_intensity_slider</a></span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/plotOutput.html" class="external-link">plotOutput</a></span><span class="op">(</span><span class="st">"plot"</span><span class="op">)</span></span>
-<span><span class="op">)</span></span></code></pre></div>
-<p><code><a href="../reference/glass_theme.html">glass_theme()</a></code> does not persist choices unless you set
-<code>persist = TRUE</code>. <code><a href="../reference/glass_page.html">glass_page()</a></code> turns persistence
-on for you.</p>
+<div class="section level3">
+<h3 id="mobile-support">Mobile support<a class="anchor" aria-label="anchor" href="#mobile-support"></a>
+</h3>
+<p>On phones, simple navbar tabs move into a floating bottom bar and
+collapsible sidebars open in a sheet. Set <code>mobile = FALSE</code> to
+keep your own navigation. The controls use the original inputs and Shiny
+bindings.</p>
 </div>
 <div class="section level2">
 <h2 id="key-options">Key options<a class="anchor" aria-label="anchor" href="#key-options"></a>
@@ -186,10 +170,7 @@ on for you.</p>
 <tbody>
 <tr class="odd">
 <td><code>preset</code></td>
-<td>
-<code>"light"</code> on <code><a href="../reference/glass_theme.html">glass_theme()</a></code>,
-<code>"auto"</code> on <code><a href="../reference/glass_page.html">glass_page()</a></code>
-</td>
+<td><code>"auto"</code></td>
 <td>
 <code>"light"</code>, <code>"dark"</code>, <code>"auto"</code>
 </td>
@@ -210,23 +191,19 @@ on for you.</p>
 </tr>
 <tr class="even">
 <td><code>plot_surface</code></td>
-<td><code>"clear"</code></td>
+<td><code>"opaque"</code></td>
 <td>
 <code>"clear"</code>, <code>"opaque"</code>
 </td>
 </tr>
 <tr class="odd">
 <td><code>scene</code></td>
-<td>
-<code>"default"</code> (<code>"tahoe"</code> on
-<code><a href="../reference/glass_page.html">glass_page()</a></code>)</td>
+<td><code>"default"</code></td>
 <td><code>names(glass_scenes())</code></td>
 </tr>
 <tr class="even">
 <td><code>persist</code></td>
-<td>
-<code>FALSE</code> (<code>TRUE</code> on
-<code><a href="../reference/glass_page.html">glass_page()</a></code>)</td>
+<td><code>FALSE</code></td>
 <td>
 <code>TRUE</code> or <code>FALSE</code>
 </td>
@@ -284,7 +261,7 @@ helpers are <code><a href="../reference/theme_glass.html">theme_glass()</a></cod
 panel can be <code><a href="https://rstudio.github.io/bslib/reference/offcanvas.html" class="external-link">bslib::offcanvas()</a></code>.</p>
 <p>shinyreact: the theme argument must be named, or the compiled CSS is
 dropped.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_page_react.html">glass_page_react</a></span><span class="op">(</span>theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>preset <span class="op">=</span> <span class="st">"auto"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
 <p><code><a href="https://posit-dev.github.io/shinyreact/r/reference/page_react_html.html" class="external-link">shinyreact::page_react_html()</a></code> has no <code>theme</code>
 argument. Pass <code>extra_deps = glass_theme_dependencies()</code>.

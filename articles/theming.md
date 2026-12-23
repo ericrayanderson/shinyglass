@@ -8,6 +8,7 @@ library(shiny)
 library(shinyglass)
 
 ui <- glass_page(
+  controls = TRUE,
   title = "Liquid Glass",
   persist = TRUE,
   scene = "tahoe",
@@ -15,22 +16,20 @@ ui <- glass_page(
 )
 ```
 
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md)
-is [`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) plus
-\[glass_theme()\], the Light / Dark / Auto toggle, intensity slider, and
-accent wells. Pair it with \[observe_glass()\] in the server. For a bare
-page, still pass `theme = glass_theme()` to
-[`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) /
+`glass_page(controls = TRUE)` adds the Light / Dark / Auto toggle,
+intensity slider, and accent wells. Use \[observe_glass()\] if the
+server needs the values. For a bare page, pass `theme = glass_theme()`
+to [`fluidPage()`](https://rdrr.io/pkg/shiny/man/fluidPage.html) /
 [`navbarPage()`](https://rdrr.io/pkg/shiny/man/navbarPage.html) /
 [`bslib::page_sidebar()`](https://rstudio.github.io/bslib/reference/page_sidebar.html).
 
 ## Presets
 
-| `preset` | Behavior |
-|----|----|
-| `"light"` | Light glass pack (default) |
-| `"dark"` | Dark glass pack |
-| `"auto"` | Follows `prefers-color-scheme`; updates when the OS theme changes |
+| `preset`  | Behavior                                 |
+|-----------|------------------------------------------|
+| `"light"` | Light glass pack                         |
+| `"dark"`  | Dark glass pack                          |
+| `"auto"`  | Follows `prefers-color-scheme` (default) |
 
 Light and dark surface tokens ship as dual CSS custom-property packs on
 `[data-glass-preset]`. Switching preset updates
@@ -105,7 +104,7 @@ glass_theme(
   saturation = 200,
   radius = "1.5rem",
   material = "regular", # "clear" is deprecated; use a low intensity
-  plot_surface = "clear", # or "opaque" for dense charts/tables
+  plot_surface = "opaque", # or "clear" for a transparent host
   intensity = 0.5,      # 0 Ultra Clear to 1 Tinted (iOS 27 midpoint)
   tint = TRUE,      # sample plot/image colors into glass surfaces
   specular = TRUE,  # static top and bottom highlights (no pointer tilt)
@@ -142,10 +141,9 @@ icons. Light mode uses near-black ink, not pure white, so the glyph
 stays above the contrast floor. `floating_sidebar = TRUE` is the opt-in
 iPadOS 26 detached sidebar.
 
-`plot_surface = "clear"` is the default: plot and table hosts stay
-translucent so the wallpaper shows through. Use `"opaque"` when dense
-charts or tables need a regular ~94% panel (HIG: glass for nav/controls,
-stronger materials for content). That is also the CSS class
+The default `plot_surface = "opaque"` keeps charts and tables on a
+steady background. The classic design uses `"clear"`, which allows
+wallpaper to show through. You can also apply the denser fill using
 `.glass-plot-surface-opaque` on a host or ancestor, and
 `update_glass_theme(session, plot_surface = "opaque")` /
 `window.shinyglass.setPlotSurface("opaque")` switch it live.
@@ -156,7 +154,7 @@ Apple HIG keeps Liquid Glass on chrome (nav, sidebars, controls) and
 uses a denser material for content that must stay readable. shinyglass
 follows that split:
 
-| Host | Clear (default) | Opaque |
+| Host | Clear | Opaque (default) |
 |----|----|----|
 | ggplot ([`theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/theme_glass.md)) | Transparent paper | ~94% panel fill |
 | plotly ([`plotly_glass()`](https://ericrayanderson.github.io/shinyglass/reference/plotly_glass.md)) | Transparent paper/plot | Same paper token |
@@ -264,11 +262,9 @@ options(teal.bs_theme = glass_theme(preset = "auto"))
 
 ## Persistence
 
-`glass_theme(persist = TRUE)` (and
-[`glass_page()`](https://ericrayanderson.github.io/shinyglass/reference/glass_page.md),
-which defaults to on) writes preset, intensity, accent, material, plot
-surface, and scene to `localStorage` for this app path so a refresh
-restores the last look.
+`glass_theme(persist = TRUE)` (and `glass_page(persist = TRUE)`) writes
+preset, intensity, accent, material, plot surface, and scene to
+`localStorage` for this app path so a refresh restores the last look.
 
 ## Wallpaper scenes
 
