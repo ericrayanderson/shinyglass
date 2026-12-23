@@ -167,8 +167,8 @@ test('a long transcript fades under the header and the composer', async ({ page 
   // Wait until the extra notes are tall enough to scroll, then move the
   // transcript. A still-streaming reply stays one short row.
   await expect.poll(async () => page.locator('.shiny-chat-messages').evaluate((el) => {
-    if (el.scrollHeight <= el.clientHeight + 40) return 0;
-    el.scrollTop = 160;
+    if (el.scrollHeight <= el.clientHeight + 60) return 0;
+    el.scrollTop = Math.min(160, Math.floor((el.scrollHeight - el.clientHeight) / 2));
     el.dispatchEvent(new Event('scroll', { bubbles: true }));
     return el.scrollTop;
   }), { timeout: 20000 }).toBeGreaterThan(8);
@@ -425,7 +425,13 @@ test('mocked live replies show thinking and topic citations', async ({ page }) =
   await expect(page.locator('a.harbor-pill').first()).toBeVisible({ timeout: 20000 });
   expect(await liveBubble.innerText()).not.toMatch(/\+\d+/);
 
-  await page.evaluate(() => localStorage.clear());
+});
+
+// Use a fresh browser context. The previous chat can flush a debounced
+// transcript save during navigation, after a localStorage.clear().
+test('mocked live tide answer starts without sources', async ({ page }) => {
+  const live = process.env.CHAT_MOCK_URL || 'http://127.0.0.1:3944/';
+  const panel = page.locator('#sources_panel.offcanvas, .offcanvas.show').first();
   await page.goto(live, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => window.Shiny && Shiny.shinyapp && Shiny.shinyapp.isConnected());
   await page.evaluate(() => {

@@ -16,7 +16,14 @@ function chromeArgs() {
 module.exports = defineConfig({
   testDir: '.',
   testMatch: '*.spec.js',
-  use: { headless: true, launchOptions: { executablePath: process.env.CHROME_PATH, args: chromeArgs() } },
+  use: { headless: true },
+  projects: (process.env.GLASS_BROWSERS || 'chromium').split(',').map(browserName => ({
+    name: browserName,
+    use: {
+      browserName,
+      ...(browserName === 'chromium' ? { launchOptions: { executablePath: process.env.CHROME_PATH, args: chromeArgs() } } : {}),
+    },
+  })),
   reporter: 'list',
   workers: (process.env.RUN_SHINY_TESTS || process.env.RUN_COMPAT_TESTS || process.env.RUN_CHAT_TESTS || process.env.RUN_PHONE_TESTS) ? 1 : undefined,
   timeout: 45000,

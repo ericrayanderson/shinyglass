@@ -45,3 +45,38 @@ legacy message handling until both the R and Python adapters have migrated.
 Use component classes prefixed with `sg-` for new markup and scope all
 optional styles to a material, component, or design. Never change a host's
 input IDs or infer a user's appearance preferences from sensitive data.
+
+## Browser checks
+
+Run `Rscript tools/lint.R` at the repository root. Then run these commands
+inside `inst/scripts/browser`. Node 24 is used for linting and minification.
+
+```sh
+npm ci
+node lint.mjs
+node assets.mjs
+npx playwright install --with-deps chromium firefox webkit
+RUN_GALLERY=1 GLASS_BROWSERS=chromium,firefox,webkit npx playwright test gallery.spec.js quality.spec.js regression.spec.js --workers=2
+```
+
+The size report and minified files go into `frontend/dist`. A release
+build needs the canonical JS in both languages. Minified copies are for
+standalone sites. The CSS is an overlay and requires the host framework.
+The audit artifacts include screenshots, automated failures and unresolved
+manual checks. Inspect those checks before claiming conformance.
+
+Only Chromium on Linux has pixel baselines and CDP heap counters. Use
+`RUN_GALLERY=1 npx playwright test regression.spec.js --update-snapshots`
+on Linux after intentional visual changes. Review the image diff, including
+the gallery outside the fixed crop. For a longer test set
+`GLASS_STRESS_ROUNDS=250`. Each round renders 120 cards, inserts 1,000
+table rows, updates the card content and removes the nodes. The median
+update limit is 1.5 seconds on CI, with less than 16 MiB retained heap
+growth and fewer than 100 additional listeners after collection. These
+are regression ceilings, not target interaction times.
+
+WebKit on Linux does not test Safari on an iPhone. For release checks,
+open the gallery and dashboard on physical iOS and Android devices. Exercise
+the software keyboard, rotation, safe areas, voice navigation, increased
+text size and reduced motion. Record OS and browser versions with
+screenshots and any differences from automation.

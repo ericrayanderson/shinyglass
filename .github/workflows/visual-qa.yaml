@@ -10,6 +10,44 @@ permissions:
   contents: read
 
 jobs:
+  cross-browser:
+    name: Gallery accessibility, layout and performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::pkgload, any::lintr, local::.
+          needs: install
+      - run: Rscript tools/lint.R
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci
+        working-directory: inst/scripts/browser
+      - run: node lint.mjs && node assets.mjs
+        working-directory: inst/scripts/browser
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: inst/scripts/browser
+      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js --workers=2
+        working-directory: inst/scripts/browser
+        env:
+          RUN_GALLERY: '1'
+          GLASS_BROWSERS: chromium,firefox,webkit
+      - run: python tools/quality_report.py
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gallery-screenshots-audits-and-sizes
+          path: |
+            inst/scripts/browser/test-results/
+            frontend/dist/
+
   shiny-integration:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -29,12 +67,11 @@ jobs:
         working-directory: inst/scripts/browser
       - run: npx playwright install --with-deps chromium
         working-directory: inst/scripts/browser
-      - run: npx playwright test shiny.spec.js benchmark.spec.js gallery.spec.js
+      - run: npx playwright test shiny.spec.js benchmark.spec.js
         working-directory: inst/scripts/browser
         env:
           RUN_SHINY_TESTS: '1'
           RUN_BENCHMARK: '1'
-          RUN_GALLERY: '1'
       - uses: actions/upload-artifact@v4
         if: always()
         with:

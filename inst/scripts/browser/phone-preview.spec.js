@@ -270,6 +270,7 @@ const IPHONE_APPS = [
     url: 'http://127.0.0.1:3946/',
     selectors: ['.bslib-page-title', '.bslib-value-box', '#dist_plot', '#tabs'],
     ready: '.bslib-page-title',
+    outputs: ['#metric_n', '#metric_species', '#metric_sepal'],
   },
   {
     name: 'inputs',
@@ -332,6 +333,11 @@ async function settle(page, app) {
     { timeout: 60000 }
   );
   await page.waitForSelector(app.ready, { timeout: 30000 });
+  // Ten quiet frames can precede the first Shiny payload. Empty boxes
+  // shrink by a line, so compare only after both pages receive their data.
+  for (const selector of app.outputs || []) {
+    await expect(page.locator(selector)).toHaveText(/\S/, { timeout: 30000 });
+  }
   if (app.img) {
     await page.waitForFunction((sel) => {
       const img = document.querySelector(sel);

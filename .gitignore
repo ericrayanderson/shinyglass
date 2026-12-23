@@ -30,3 +30,4 @@ node_modules/
 test-results/
 playwright-report/
 Rplots.pdf
+frontend/dist/
