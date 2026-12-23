@@ -263,6 +263,66 @@
       "--glass-icon-clear",
       "ink",
       "Monochrome clear-glass icon ink."
+    ],
+    [
+      "bg-content-hover",
+      "--glass-bg-content-hover",
+      "surface",
+      "Hovered content panel fill."
+    ],
+    [
+      "rim",
+      "--glass-rim",
+      "surface",
+      "Top rim light."
+    ],
+    [
+      "edge-sheen",
+      "--glass-edge-sheen",
+      "surface",
+      "Reflected light at the outer edge."
+    ],
+    [
+      "stroke-tb",
+      "--glass-stroke-tb",
+      "surface",
+      "Upper and lower rim stroke."
+    ],
+    [
+      "inner-glow",
+      "--glass-inner-glow",
+      "surface",
+      "Internal light along the edge."
+    ],
+    [
+      "sheen-end",
+      "--glass-sheen-end",
+      "surface",
+      "End of the top sheen."
+    ],
+    [
+      "fill-sheen-end",
+      "--glass-fill-sheen-end",
+      "surface",
+      "End of the surface reflection."
+    ],
+    [
+      "edge-span",
+      "--glass-edge-span",
+      "surface",
+      "Width of the edge reflection."
+    ],
+    [
+      "table-scrim",
+      "--glass-table-scrim",
+      "content",
+      "Background below table rows."
+    ],
+    [
+      "table-stripe",
+      "--glass-table-stripe",
+      "content",
+      "Alternating table row fill."
     ]
   ],
   "_SCENES": {

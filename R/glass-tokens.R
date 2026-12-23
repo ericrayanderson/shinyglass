@@ -202,7 +202,17 @@ glass_css_tokens <- function() {
     c("press-scale", "--glass-press-scale", "motion", "Pressed control scale."),
     c("scroll-edge-fade", "--glass-scroll-edge-fade", "motion", "Toolbar edge fade length."),
     c("minimize-scale", "--glass-minimize-scale", "motion", "Shrunk tab bar scale."),
-    c("icon-clear", "--glass-icon-clear", "ink", "Monochrome clear-glass icon ink.")
+    c("icon-clear", "--glass-icon-clear", "ink", "Monochrome clear-glass icon ink."),
+    c("bg-content-hover", "--glass-bg-content-hover", "surface", "Hovered content panel fill."),
+    c("rim", "--glass-rim", "surface", "Top rim light."),
+    c("edge-sheen", "--glass-edge-sheen", "surface", "Reflected light at the outer edge."),
+    c("stroke-tb", "--glass-stroke-tb", "surface", "Upper and lower rim stroke."),
+    c("inner-glow", "--glass-inner-glow", "surface", "Internal light along the edge."),
+    c("sheen-end", "--glass-sheen-end", "surface", "End of the top sheen."),
+    c("fill-sheen-end", "--glass-fill-sheen-end", "surface", "End of the surface reflection."),
+    c("edge-span", "--glass-edge-span", "surface", "Width of the edge reflection."),
+    c("table-scrim", "--glass-table-scrim", "content", "Background below table rows."),
+    c("table-stripe", "--glass-table-stripe", "content", "Alternating table row fill.")
   )
   as.data.frame(
     do.call(rbind, lapply(rows, function(r) {
@@ -233,80 +243,7 @@ glass_css_tokens <- function() {
 #' @family glass tokens
 glass_token_pack <- function(preset = c("light", "dark")) {
   preset <- match.arg(preset)
-  tok <- .glass_tokens(preset, blur = 36, saturation = 200, radius = "1.5rem")
-  list(
-    `--glass-bg` = tok$glass_bg,
-    `--glass-bg-hover` = tok$glass_bg_hover,
-    `--glass-border` = tok$glass_border,
-    `--glass-shadow` = tok$glass_shadow,
-    `--glass-elevated-shadow` = tok$glass_elevated_shadow,
-    `--glass-highlight` = tok$glass_highlight,
-    `--glass-specular` = tok$glass_specular,
-    `--glass-menu-bg` = tok$glass_menu_bg,
-    `--glass-menu-color` = tok$glass_menu_color,
-    `--glass-page-bg` = tok$page_bg,
-    `--glass-orb-1` = tok$orb_1,
-    `--glass-orb-2` = tok$orb_2,
-    `--glass-orb-3` = tok$orb_3,
-    `--glass-body-bg` = tok$body_bg,
-    `--glass-body-color` = tok$body_color,
-    `--glass-blur` = "calc(var(--glass-blur-base, 36px) * 1.11)",
-    `--glass-saturate` = "200%",
-    `--glass-radius` = "1.5rem",
-    `--glass-intensity` = "0.5",
-    `--glass-refract-a` = if (identical(preset, "dark")) {
-      "rgba(100, 200, 255, 0.15)"
-    } else {
-      "rgba(120, 200, 255, 0.19)"
-    },
-    `--glass-refract-b` = if (identical(preset, "dark")) {
-      "rgba(220, 140, 255, 0.11)"
-    } else {
-      "rgba(255, 140, 200, 0.12)"
-    },
-    `--glass-refract-brightness` = "1.04",
-    `--glass-refract-contrast` = "1.04",
-    `--glass-ior` = "1.5",
-    `--glass-refraction-scale` = "42",
-    `--glass-dispersion` = "0.06",
-    `--glass-diffusion` = "1.06",
-    `--glass-specular-top` = if (identical(preset, "dark")) {
-      "rgba(255, 255, 255, 0.20)"
-    } else {
-      "rgba(255, 255, 255, 1)"
-    },
-    `--glass-specular-bottom` = if (identical(preset, "dark")) {
-      "rgba(255, 255, 255, 0.16)"
-    } else {
-      "rgba(255, 255, 255, 0.78)"
-    },
-    `--glass-sheen-end` = if (identical(preset, "dark")) "8px" else "26%",
-    `--glass-fill-sheen-end` = if (identical(preset, "dark")) "12px" else "30%",
-    `--glass-edge-span` = if (identical(preset, "dark")) "10px" else "34%",
-    `--glass-edge` = if (identical(preset, "dark")) {
-      "rgba(0, 0, 0, 0.88)"
-    } else {
-      "rgba(0, 0, 0, 0.38)"
-    },
-    `--glass-press-scale` = "0.965",
-    `--glass-scroll-edge-fade` = "28px",
-    `--glass-minimize-scale` = "0.92",
-    `--glass-icon-clear` = if (identical(preset, "dark")) {
-      "rgba(255, 255, 255, 0.92)"
-    } else {
-      "#1d1d1f"
-    },
-    `--glass-wallpaper-wash` = if (identical(preset, "dark")) {
-      "rgba(0, 0, 0, 0.55)"
-    } else {
-      "rgba(245, 245, 247, 0.48)"
-    },
-    `--glass-plot-panel` = if (identical(preset, "dark")) {
-      "rgba(28, 28, 30, 0.94)"
-    } else {
-      "rgba(245, 245, 247, 0.94)"
-    }
-  )
+  .sg_token_packs[[preset]]
 }
 
 #' Override glass CSS tokens on a theme

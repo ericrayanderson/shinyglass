@@ -186,3 +186,13 @@ A missing audit, engine, PDF sample or gallery screenshot interrupts the
 build. The dashboard separates unresolved axe rules from measured contrast
 samples. Those samples cover specific labels and controls, and are only one
 part of a manual review.
+
+## Shared token values
+
+Edit the base custom properties in `styles/00-foundations.scss`, the plot
+panel in `11-widgets.scss` or the photo wash in `17-scenes.scss`. The
+catalog identifies which properties are public. Running
+`python tools/frontend.py` generates `R/glass-packs.R` and
+`python/src/shinyglass/_packs.py` with matching defaults. The packages
+use those files for Sass defaults, JSON exchange and the token browser.
+These base values precede scene, intensity, brand and accessibility overrides.

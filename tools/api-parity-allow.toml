@@ -4,9 +4,6 @@
 # entries so this list stays accurate.
 
 [r_only]
-glass_brand = "R PNG raster and contrast helper."
-glass_export_tokens = "R jsonlite token exchange."
-glass_import_tokens = "R jsonlite token exchange."
 scale_color_glass = "ggplot2 scale for R."
 scale_fill_glass = "ggplot2 scale for R."
 glass_map_options = "Options for the leaflet and mapgl R packages."

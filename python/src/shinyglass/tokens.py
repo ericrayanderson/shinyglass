@@ -6,7 +6,8 @@ import copy
 import re
 from typing import Any, Literal, Mapping
 
-from .theme import GlassTheme, _tokens
+from ._packs import PACKS
+from .theme import GlassTheme
 
 _TOKEN_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ('blur', '--glass-blur', 'material', 'Backdrop blur radius (CSS length).'),
@@ -53,6 +54,16 @@ _TOKEN_ROWS: tuple[tuple[str, str, str, str], ...] = (
     ('scroll-edge-fade', '--glass-scroll-edge-fade', 'motion', 'Toolbar edge fade length.'),
     ('minimize-scale', '--glass-minimize-scale', 'motion', 'Shrunk tab bar scale.'),
     ('icon-clear', '--glass-icon-clear', 'ink', 'Monochrome clear-glass icon ink.'),
+    ('bg-content-hover', '--glass-bg-content-hover', 'surface', 'Hovered content panel fill.'),
+    ('rim', '--glass-rim', 'surface', 'Top rim light.'),
+    ('edge-sheen', '--glass-edge-sheen', 'surface', 'Reflected light at the outer edge.'),
+    ('stroke-tb', '--glass-stroke-tb', 'surface', 'Upper and lower rim stroke.'),
+    ('inner-glow', '--glass-inner-glow', 'surface', 'Internal light along the edge.'),
+    ('sheen-end', '--glass-sheen-end', 'surface', 'End of the top sheen.'),
+    ('fill-sheen-end', '--glass-fill-sheen-end', 'surface', 'End of the surface reflection.'),
+    ('edge-span', '--glass-edge-span', 'surface', 'Width of the edge reflection.'),
+    ('table-scrim', '--glass-table-scrim', 'content', 'Background below table rows.'),
+    ('table-stripe', '--glass-table-stripe', 'content', 'Alternating table row fill.'),
 )
 
 _SCENES: dict[str, str] = {
@@ -91,61 +102,7 @@ def glass_token_pack(preset: Literal["light", "dark"] = "light") -> dict[str, st
     """Default CSS variable values for a preset (names include ``--``)."""
     if preset not in ("light", "dark"):
         raise ValueError('preset must be "light" or "dark"')
-    tok = _tokens(preset)
-    dark = preset == "dark"
-    return {
-        "--glass-bg": tok["glass_bg"],
-        "--glass-bg-hover": tok["glass_bg_hover"],
-        "--glass-border": tok["glass_border"],
-        "--glass-shadow": tok["glass_shadow"],
-        "--glass-elevated-shadow": tok["glass_elevated_shadow"],
-        "--glass-highlight": tok["glass_highlight"],
-        "--glass-specular": tok["glass_specular"],
-        "--glass-menu-bg": tok["glass_menu_bg"],
-        "--glass-menu-color": tok["glass_menu_color"],
-        "--glass-page-bg": tok["page_bg"],
-        "--glass-orb-1": tok["orb_1"],
-        "--glass-orb-2": tok["orb_2"],
-        "--glass-orb-3": tok["orb_3"],
-        "--glass-body-bg": tok["body_bg"],
-        "--glass-body-color": tok["body_color"],
-        "--glass-blur": "calc(var(--glass-blur-base, 36px) * 1.11)",
-        "--glass-saturate": "200%",
-        "--glass-radius": "1.5rem",
-        "--glass-intensity": "0.5",
-        "--glass-refract-a": (
-            "rgba(100, 200, 255, 0.15)" if dark else "rgba(120, 200, 255, 0.19)"
-        ),
-        "--glass-refract-b": (
-            "rgba(220, 140, 255, 0.11)" if dark else "rgba(255, 140, 200, 0.12)"
-        ),
-        "--glass-refract-brightness": "1.04",
-        "--glass-refract-contrast": "1.04",
-        "--glass-ior": "1.5",
-        "--glass-refraction-scale": "42",
-        "--glass-dispersion": "0.06",
-        "--glass-diffusion": "1.06",
-        "--glass-specular-top": (
-            "rgba(255, 255, 255, 0.20)" if dark else "rgba(255, 255, 255, 1)"
-        ),
-        "--glass-specular-bottom": (
-            "rgba(255, 255, 255, 0.16)" if dark else "rgba(255, 255, 255, 0.78)"
-        ),
-        "--glass-sheen-end": "8px" if dark else "26%",
-        "--glass-fill-sheen-end": "12px" if dark else "30%",
-        "--glass-edge-span": "10px" if dark else "34%",
-        "--glass-edge": "rgba(0, 0, 0, 0.88)" if dark else "rgba(0, 0, 0, 0.38)",
-        "--glass-press-scale": "0.965",
-        "--glass-scroll-edge-fade": "28px",
-        "--glass-minimize-scale": "0.92",
-        "--glass-icon-clear": "rgba(255, 255, 255, 0.92)" if dark else "#1d1d1f",
-        "--glass-wallpaper-wash": (
-            "rgba(0, 0, 0, 0.55)" if dark else "rgba(245, 245, 247, 0.48)"
-        ),
-        "--glass-plot-panel": (
-            "rgba(28, 28, 30, 0.94)" if dark else "rgba(245, 245, 247, 0.94)"
-        ),
-    }
+    return PACKS[preset].copy()
 
 
 def _resolve_token_name(name: str) -> str:

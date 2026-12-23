@@ -55,3 +55,29 @@ test_that("tokens round trip through both exchange formats", {
   expect_error(glass_import_tokens('{"--glass-blur":"url(https://example.org)"}'))
   expect_error(glass_import_tokens('{"--x;":"bad"}'))
 })
+
+test_that("PNG sampling ignores transparency and favors visible chroma", {
+  skip_if_not_installed("png")
+  file <- tempfile(fileext = ".png")
+  logo <- array(0, c(12, 12, 4))
+  logo[, , 1] <- 1
+  png::writePNG(logo, file)
+  expect_error(glass_brand(file), "visible")
+  logo[, 1:6, ] <- 1
+  logo[, 1:3, 1] <- 0
+  logo[, 1:3, 2] <- 103 / 255
+  logo[, 1:3, 3] <- 71 / 255
+  png::writePNG(logo, file)
+  expect_identical(glass_brand(file), glass_brand("#006747"))
+  unlink(file)
+})
+
+test_that("brand interpolation and generated values agree with shared fixtures", {
+  expect_identical(glass_brand("#ff9500")$text, "#AD6500")
+  expect_identical(glass_brand("#000000", "#000000", 21)$text, "#FFFFFF")
+  expect_identical(glass_token_pack("dark")[["--glass-highlight"]], "rgba(255, 255, 255, 0.22)")
+  expect_identical(glass_import_tokens(glass_export_tokens(list())), list())
+  expect_error(glass_import_tokens('{"--x":"blue","--x":"red"}'))
+  expect_error(glass_import_tokens('{"--x":{"value":"blue","value":"red"}}'))
+  expect_error(glass_import_tokens('{"--x":"   "}'))
+})

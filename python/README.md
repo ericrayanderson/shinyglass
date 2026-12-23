@@ -268,3 +268,23 @@ place. This option follows the system by default and supports
 `preset="light"` or `preset="dark"`. It omits shinyglass scripts,
 inline styles, live theme messages and automatic mobile navigation.
 Your host and third-party widgets may still need their own scripts.
+
+### Brand colors and design tokens
+
+A hex color works with the base install. For a local PNG logo, install
+`shinyglass[logo]` and pass its path to `glass_brand`. Logos stay local.
+The ratio is measured against one solid background. Check actual text over
+charts, images and floating controls separately.
+
+```python
+from shinyglass import glass_brand, glass_export_tokens, glass_import_tokens
+
+colors = glass_brand("#ff9500", background="#ffffff", ratio=4.5)
+tokens = {"primary": colors["primary"], "on-primary": colors["on_primary"]}
+data = glass_export_tokens(tokens, format="figma")
+shared = glass_import_tokens(data)
+```
+
+Use `colors["text"]` on the specified background. Apply the original
+`colors["primary"]` to the app for responsive light and dark ink.
+Both R and Python read the same flat Tokens Studio or plain JSON files.

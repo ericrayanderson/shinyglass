@@ -35,13 +35,21 @@ glass_brand <- function(source, background = "#FFFFFF", ratio = 4.5) {
     candidates <- c("#000000", "#FFFFFF")
     candidates[which.max(contrast(fill, candidates))]
   }
-  ramp <- grDevices::colorRampPalette(c(source, ink(background)))(256)
+  # Match the integer interpolation in Python, including half-step rounding.
+  interpolate <- function(a, b, steps) {
+    rgb <- grDevices::col2rgb(c(a, b))
+    channel <- function(i) {
+      floor((rgb[i, 1] * (steps:0) + rgb[i, 2] * (0:steps)) / steps + 0.5)
+    }
+    grDevices::rgb(channel(1), channel(2), channel(3), maxColorValue = 255)
+  }
+  ramp <- interpolate(source, ink(background), 255)
   scores <- contrast(ramp, background)
   i <- which(scores >= ratio)[1]
   if (is.na(i)) stop("The requested contrast is impossible on this background.")
   list(primary = toupper(source), on_primary = ink(source), text = ramp[i],
        background = background, ratio = scores[i],
-       tints = grDevices::colorRampPalette(c(background, ramp[i]))(6))
+       tints = interpolate(background, ramp[i], 5))
 }
 
 .sg_logo_color <- function(file) {
@@ -56,11 +64,11 @@ glass_brand <- function(source, background = "#FFFFFF", ratio = 4.5) {
   if (anyNA(size) || any(size <= 0) || prod(size) > 8e6) stop("Use a logo up to eight megapixels.")
   img <- png::readPNG(file)
   channels <- if (length(dim(img)) == 2) 1 else dim(img)[3]
-  pixels <- matrix(img, ncol = channels)
-  if (channels %in% c(2, 4)) pixels <- pixels[pixels[, channels] > .5, , drop = FALSE]
-  if (!nrow(pixels)) stop("No visible logo pixels.")
-  rgb <- pixels[, if (channels < 3) c(1,1,1) else 1:3, drop = FALSE]
-  rgb <- rgb[seq(1, nrow(rgb), by = max(1, ceiling(nrow(rgb) / 50000))), , drop = FALSE]
+  dim(img) <- c(prod(size), channels)
+  visible <- if (channels %in% c(2, 4)) which(img[, channels] > .5) else seq_len(nrow(img))
+  if (!length(visible)) stop("No visible logo pixels.")
+  keep <- visible[seq(1L, length(visible), by = ceiling(length(visible) / 50000))]
+  rgb <- img[keep, if (channels < 3) c(1, 1, 1) else 1:3, drop = FALSE]
   bins <- as.vector(floor(rgb * 15) %*% c(256, 16, 1))
   weights <- .025 + (do.call(pmax, as.data.frame(rgb)) - do.call(pmin, as.data.frame(rgb)))^2
   score <- rowsum(matrix(weights), bins)
@@ -97,7 +105,8 @@ glass_export_tokens <- function(tokens = glass_token_pack(), file = NULL,
       list(value = value, type = type)
     })
   }
-  text <- as.character(jsonlite::toJSON(tokens, auto_unbox = TRUE, pretty = TRUE))
+  text <- if (!length(tokens)) "{}" else
+    as.character(jsonlite::toJSON(tokens, auto_unbox = TRUE, pretty = TRUE))
   if (!is.null(file)) writeLines(text, file, useBytes = TRUE)
   text
 }
@@ -105,21 +114,15 @@ glass_export_tokens <- function(tokens = glass_token_pack(), file = NULL,
 #' @rdname glass_export_tokens
 #' @export
 glass_import_tokens <- function(text = NULL, file = NULL) {
-  if (is.null(text) == is.null(file)) stop("Supply either text or a file.")
-  if (!is.null(file)) {
-    if (!is.character(file) || length(file) != 1L || !file.exists(file) || file.size(file) > 1e6) {
-      stop("Expected a local JSON file up to 1 MB.")
-    }
-    text <- paste(readLines(file, warn = FALSE), collapse = "\n")
-  }
-  if (!is.character(text) || length(text) != 1L || is.na(text) || nchar(text) > 1e6 ||
-      !startsWith(trimws(text), "{")) stop("Expected a JSON object.")
-  values <- jsonlite::parse_json(text, simplifyVector = FALSE)
+  values <- .sg_read_object(text, file, 1000000L)
   if (!length(values)) return(list())
   if (!all(grepl("^--[A-Za-z_][A-Za-z0-9_-]*$", names(values)))) stop("Invalid CSS variable name.")
   out <- lapply(values, function(x) {
-    if (is.list(x)) x <- x[["value"]]
-    if (!is.character(x) || length(x) != 1L || is.na(x) ||
+    if (is.list(x)) {
+      if (anyDuplicated(names(x))) stop("Duplicate JSON field.")
+      x <- x[["value"]]
+    }
+    if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(trimws(x)) ||
         !grepl("^[a-zA-Z0-9 ,./%#()*+_-]+$", x) ||
         grepl("(url|image|image-set|expression)[[:space:]]*\\(|/[*]", x, ignore.case = TRUE)) {
       stop("Expected one plain CSS value per property.")

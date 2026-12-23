@@ -78,17 +78,7 @@ glass_export_profile <- function(profile = glass_profile(), file = NULL) {
 #' @rdname glass_profiles
 #' @export
 glass_import_profile <- function(text = NULL, file = NULL) {
-  if (is.null(text) == is.null(file)) stop("Supply either text or a file.")
-  if (!is.null(file)) {
-    if (!is.character(file) || length(file) != 1L || !file.exists(file) ||
-        dir.exists(file) || file.size(file) > 16384L) stop("Expected a local profile up to 16,384 bytes.")
-    text <- paste(readLines(file, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
-  }
-  if (!is.character(text) || length(text) != 1L || is.na(text) ||
-      nchar(text, type = "bytes") > 16384L || !startsWith(trimws(text), "{")) {
-    stop("Expected a JSON profile up to 16,384 bytes.")
-  }
-  data <- jsonlite::parse_json(text, simplifyVector = FALSE)
+  data <- .sg_read_object(text, file, 16384L)
   catalog <- .sg_profile_catalog()
   if (!identical(sort(names(data)), c("settings", "version")) ||
       !identical(data$version, catalog$version)) stop("Unsupported profile format or version.")
