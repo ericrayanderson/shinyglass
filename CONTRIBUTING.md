@@ -79,10 +79,17 @@ stage the preview assets. Run
 to check the previews, actual downloads, copy controls and keyboard
 access. To preview the site with search, run
 [`pkgdown::build_site_github_pages()`](https://pkgdown.r-lib.org/reference/build_site_github_pages.html)
-in R, then
-`python tools/studio.py --site docs && python tools/site_search.py` and
-`python -m http.server --bind 127.0.0.1 --directory docs` at the project
-root. The quality page is published independently by the visual QA job.
+in R, then run these commands at the project root.
+
+``` sh
+python tools/studio.py --site docs
+python tools/site_search.py
+python tools/site_links.py
+python -m http.server --bind 127.0.0.1 --directory docs
+```
+
+The link check treats `docs/` as the whole deployed site. The visual QA
+job publishes the quality page independently.
 
 ## Community examples
 
@@ -116,7 +123,7 @@ requires a live service and stays out of the captures.
 ## Trail guide walkthrough
 
 The
-[walkthrough](https://ericrayanderson.github.io/pkgdown/assets/walkthrough/index.md)
+[walkthrough](https://ericrayanderson.github.io/shinyglass/walkthrough/index.html)
 records two live R apps in Chromium. To review the composition, install
 FFmpeg, the R development dependencies and Playwright as above. From
 `inst/scripts/browser`, run the following commands.
