@@ -180,6 +180,62 @@ image renderer is experimental. A blocked image, reduced transparency or
 a device without WebGL must still leave every action identifiable.</p>
 </div>
 <div class="section level2">
+<h2 id="controls-in-an-existing-app">Controls in an existing app<a class="anchor" aria-label="anchor" href="#controls-in-an-existing-app"></a>
+</h2>
+<p>Choose the native Shiny input by meaning. Its ID, value, keyboard
+events and server update functions stay the same when you apply the
+theme.</p>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Existing control</th>
+<th align="left">Adaptive presentation</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">A single <code><a href="https://rdrr.io/pkg/shiny/man/checkboxInput.html" class="external-link">checkboxInput()</a></code> in a sidebar or
+form</td>
+<td align="left">A labeled switch row</td>
+</tr>
+<tr class="even">
+<td align="left"><code><a href="https://rdrr.io/pkg/shiny/man/checkboxGroupInput.html" class="external-link">checkboxGroupInput()</a></code></td>
+<td align="left">Multiple independent check marks</td>
+</tr>
+<tr class="odd">
+<td align="left">Two to four inline <code><a href="https://rdrr.io/pkg/shiny/man/radioButtons.html" class="external-link">radioButtons()</a></code>
+choices</td>
+<td align="left">A segmented control</td>
+</tr>
+<tr class="even">
+<td align="left">Standard <code><a href="https://rdrr.io/pkg/shiny/man/sliderInput.html" class="external-link">sliderInput()</a></code>
+</td>
+<td align="left">A labeled track with a thumb that catches light when
+dragged</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton()</a></code></td>
+<td align="left">A rounded action with a quiet fill</td>
+</tr>
+<tr class="even">
+<td align="left"><code>actionButton(class = "btn-primary")</code></td>
+<td align="left">A tinted primary action with contrasting text</td>
+</tr>
+<tr class="odd">
+<td align="left"><code><a href="https://rdrr.io/pkg/shiny/man/selectInput.html" class="external-link">selectInput()</a></code></td>
+<td align="left">A field with the selected option marked in the
+menu</td>
+</tr>
+</tbody>
+</table>
+<p>Use short labels for inline choices. Keep longer lists vertical. Give
+a single action visual priority in a group. Use a button group or a
+toolbar when related controls operate on the same content. An explicit
+<code>btn-danger</code> continues to signal a destructive action.</p>
+</div>
+<div class="section level2">
 <h2 id="typography-rhythm-and-color">Typography, rhythm and color<a class="anchor" aria-label="anchor" href="#typography-rhythm-and-color"></a>
 </h2>
 <p>Use one large page title, a short heading per group and one dominant
@@ -278,6 +334,10 @@ describe the design goals.</li>
 <li>
 <a href="https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass" class="external-link">Adopting
 Liquid Glass</a> covers grouping, concentricity and scrolling.</li>
+<li>The guidance on <a href="https://developer.apple.com/design/human-interface-guidelines/toggles" class="external-link">toggles</a>,
+<a href="https://developer.apple.com/design/human-interface-guidelines/sliders" class="external-link">sliders</a>
+and <a href="https://developer.apple.com/design/human-interface-guidelines/buttons" class="external-link">buttons</a>
+explains switch rows, interaction feedback and action prominence.</li>
 <li>
 <a href="https://github.com/ericrayanderson/shinyglass/blob/main/frontend/DEVICE-TESTS.md" class="external-link">Device
 checks</a> describe the browser and hardware test procedures.</li>

@@ -61,6 +61,26 @@ Its image renderer is experimental. A blocked image, reduced
 transparency or a device without WebGL must still leave every action
 identifiable.
 
+## Controls in an existing app
+
+Choose the native Shiny input by meaning. Its ID, value, keyboard events
+and server update functions stay the same when you apply the theme.
+
+| Existing control | Adaptive presentation |
+|:---|:---|
+| A single [`checkboxInput()`](https://rdrr.io/pkg/shiny/man/checkboxInput.html) in a sidebar or form | A labeled switch row |
+| [`checkboxGroupInput()`](https://rdrr.io/pkg/shiny/man/checkboxGroupInput.html) | Multiple independent check marks |
+| Two to four inline [`radioButtons()`](https://rdrr.io/pkg/shiny/man/radioButtons.html) choices | A segmented control |
+| Standard [`sliderInput()`](https://rdrr.io/pkg/shiny/man/sliderInput.html) | A labeled track with a thumb that catches light when dragged |
+| [`actionButton()`](https://rdrr.io/pkg/shiny/man/actionButton.html) | A rounded action with a quiet fill |
+| `actionButton(class = "btn-primary")` | A tinted primary action with contrasting text |
+| [`selectInput()`](https://rdrr.io/pkg/shiny/man/selectInput.html) | A field with the selected option marked in the menu |
+
+Use short labels for inline choices. Keep longer lists vertical. Give a
+single action visual priority in a group. Use a button group or a
+toolbar when related controls operate on the same content. An explicit
+`btn-danger` continues to signal a destructive action.
+
 ## Typography, rhythm and color
 
 Use one large page title, a short heading per group and one dominant
@@ -122,6 +142,12 @@ without a design keep the classic look.
 - [Adopting Liquid
   Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
   covers grouping, concentricity and scrolling.
+- The guidance on
+  [toggles](https://developer.apple.com/design/human-interface-guidelines/toggles),
+  [sliders](https://developer.apple.com/design/human-interface-guidelines/sliders)
+  and
+  [buttons](https://developer.apple.com/design/human-interface-guidelines/buttons)
+  explains switch rows, interaction feedback and action prominence.
 - [Device
   checks](https://github.com/ericrayanderson/shinyglass/blob/main/frontend/DEVICE-TESTS.md)
   describe the browser and hardware test procedures.
