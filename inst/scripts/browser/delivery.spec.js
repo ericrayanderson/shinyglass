@@ -1,8 +1,8 @@
+const {adoptionUrl} = require('./adoption-hosts');
 const {test,expect} = require('@playwright/test');
 const {gzipSync} = require('node:zlib');
 const fs = require('node:fs');
 test.skip(!process.env.RUN_ADOPTION,'Set RUN_ADOPTION=1 for real htmlDependency downloads');
-const url = 'http://127.0.0.1:3955/?host=';
 test('a native app gets one compact copy of each core script',async({page},info)=>{
   const scripts = [];
   page.on('response', response => {
@@ -10,7 +10,7 @@ test('a native app gets one compact copy of each core script',async({page},info)
       scripts.push(response);
     }
   });
-  await page.goto(url+'bslib');
+  await page.goto(adoptionUrl('bslib'));
   await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
   const sizes = [];
   for (const response of scripts) {
@@ -31,7 +31,7 @@ test('two distant lenses share one renderer on approach',async({page})=>{
   page.on('request',r=>{ if(r.url().includes('/shinyglass-lens-')) requests.push(r.url().split('/').pop()); });
   await page.route('**/delivery-img.svg',r=>r.fulfill({contentType:'image/svg+xml',
     body:'<svg xmlns="http://www.w3.org/2000/svg" width="128" height="64"><rect width="128" height="64" fill="#67bfd9"/></svg>'}));
-  await page.goto(url+'delivery');
+  await page.goto(adoptionUrl('delivery'));
   await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
   expect(requests).toEqual(['glass-lens.js']);
   await page.evaluate(()=>window.shinyglass.configure({performance:'full'}));

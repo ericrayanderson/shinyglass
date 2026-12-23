@@ -3,6 +3,10 @@ pkgload::load_all("../../..", quiet = TRUE)
 library(shiny)
 library(bslib)
 
+args <- commandArgs(trailingOnly = TRUE)
+port <- if (length(args)) as.integer(args[[1L]]) else 3955L
+host_app <- if (length(args) > 1L) args[[2L]] else "native"
+
 filters <- function() {
   tagList(
     selectInput("metric", "Measure", c("Temperature" = "Temp", "Wind" = "Wind")),
@@ -32,7 +36,7 @@ summary_view <- function() {
 
 ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
-  host <- query$host
+  host <- if (host_app == "native") query$host else host_app
   if (is.null(host)) host <- "bslib"
   if (host == "delivery") {
     return(fluidPage(lang = "en", titlePanel("Expedition"),
@@ -178,4 +182,4 @@ app$httpHandler <- function(req) {
   if (identical(parseQueryString(req$QUERY_STRING)$plain, "1")) plain$httpHandler(req)
   else handler(req)
 }
-runApp(app, host = "127.0.0.1", port = 3955, launch.browser = FALSE)
+runApp(app, host = "127.0.0.1", port = port, launch.browser = FALSE)

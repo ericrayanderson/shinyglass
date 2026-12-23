@@ -1,9 +1,9 @@
+const {adoptionUrl} = require('./adoption-hosts');
 const {test,expect} = require('@playwright/test');
 test.skip(!process.env.RUN_ADOPTION,'Set RUN_ADOPTION=1 for native sidebar tests');
 test.use({hasTouch:true,viewport:{width:390,height:844}});
-const url='http://127.0.0.1:3955/?host=';
 async function open(page,host) {
-  await page.goto(url+host);
+  await page.goto(adoptionUrl(host));
   await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
 }
 for (const host of ['shiny','bs3','bs4']) {

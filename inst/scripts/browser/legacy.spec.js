@@ -1,6 +1,6 @@
+const {adoptionUrl} = require('./adoption-hosts');
 const { test, expect } = require('@playwright/test');
 test.skip(!process.env.RUN_LEGACY,'Install the three dashboard packages and set RUN_LEGACY=1');
-const url = 'http://127.0.0.1:3955/?host=';
 const hosts = ['bs3','bs4','shinydashboard','shinydashboardPlus','bs4Dash'];
 const dashboard = name => !['bs3','bs4'].includes(name);
 const version = name => ['bs4Dash','bs4'].includes(name) ? '4' : '3';
@@ -8,7 +8,7 @@ const version = name => ['bs4Dash','bs4'].includes(name) ? '4' : '3';
 async function visit(page,host,scheme,width) {
   await page.emulateMedia({colorScheme:scheme,reducedMotion:'reduce'});
   await page.setViewportSize({width,height:844});
-  await page.goto(url+host);
+  await page.goto(adoptionUrl(host));
   await expect(page.locator('#heading')).toContainText('July 1973',{timeout:20000});
   await expect(page.locator('#trend img')).toBeVisible({timeout:20000});
   const root=page.locator('html');

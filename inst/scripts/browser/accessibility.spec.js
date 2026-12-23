@@ -1,11 +1,11 @@
+const {adoptionUrl} = require('./adoption-hosts');
 const { test, expect } = require('@playwright/test');
 const { AxeBuilder } = require('@axe-core/playwright');
 const fs = require('node:fs');
 test.skip(!process.env.RUN_ADOPTION,'Set RUN_ADOPTION=1 with Shiny installed');
-const url = 'http://127.0.0.1:3955/?host=';
 
 async function visit(page,host) {
-  await page.goto(url+host);
+  await page.goto(adoptionUrl(host));
   await expect(page.locator('#heading')).toContainText('1973',{timeout:20000});
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   await page.evaluate(()=>document.fonts.ready);
@@ -144,6 +144,7 @@ test('a fresh small tablet has visible data and respects the mobile sidebar sett
   await visit(page,'bslib');
   await expect(page.locator('.collapse-toggle')).toHaveAttribute('aria-expanded','false');
   await expect(page.locator('#mean')).toBeInViewport();
-  await expect(page.locator('#trend img')).toBeVisible();
+  await expect(page.locator('#trend img')).toBeVisible({timeout:20000});
+  await expect(page.locator('#mean')).toContainText('83.9');
   await expect(page.locator('.shiny-output-error')).toHaveCount(0);
 });
