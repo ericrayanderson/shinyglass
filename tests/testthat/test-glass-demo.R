@@ -1,0 +1,43 @@
+test_that("starter exports are standalone and differ only at launch", {
+  catalog <- glass_demo()
+  expect_named(catalog, c("name", "title", "description"))
+  expect_identical(anyDuplicated(catalog$name), 0L)
+  expect_true(all(nzchar(catalog$title) & nzchar(catalog$description)))
+  files <- system.file("starters", package = "shinyglass", mustWork = TRUE)
+  expect_setequal(list.files(files, pattern = "[.]R$"), paste0(catalog$name, ".R"))
+  dest <- tempfile()
+  dir.create(dest)
+  on.exit(unlink(dest, recursive = TRUE), add = TRUE)
+  for (name in catalog$name) {
+    path <- file.path(dest, paste0(name, ".R"))
+    plain <- file.path(dest, paste0(name, "-plain.R"))
+    expect_identical(glass_demo(name, file = path), path)
+    glass_demo(name, plain = TRUE, file = plain)
+    styled <- readLines(path, encoding = "UTF-8")
+    original <- readLines(plain, encoding = "UTF-8")
+    expect_identical(which(styled != original), length(styled))
+    expect_identical(tail(styled, 1L), "shinyglass::glass_app(ui, server)")
+    expect_false(any(grepl("shinyglass", original, fixed = TRUE)))
+    expect_silent(parse(file = path, encoding = "UTF-8"))
+    expect_silent(parse(file = plain, encoding = "UTF-8"))
+  }
+})
+
+test_that("starter paths never overwrite user files or select arbitrary code", {
+  path <- tempfile(fileext = ".R")
+  on.exit(unlink(path), add = TRUE)
+  writeLines('stop("This file must not run")', path)
+  expect_error(glass_demo("health", file = path), "new .R file")
+  expect_identical(readLines(path), 'stop("This file must not run")')
+  expect_error(glass_demo(path), "starter name")
+  expect_error(glass_demo("../examples/demo-app"), "starter name")
+  expect_error(glass_demo(c("health", "maps")), "starter name")
+  expect_error(glass_demo("health", NA), "TRUE or FALSE")
+  expect_error(glass_demo("health", file = tempfile()), "new .R file")
+})
+
+test_that("the launcher creates a Shiny app in both modes", {
+  skip_if_not_installed("bslib", "0.6.2")
+  expect_s3_class(glass_demo("weather"), "shiny.appobj")
+  expect_s3_class(glass_demo("weather", plain = TRUE), "shiny.appobj")
+})
