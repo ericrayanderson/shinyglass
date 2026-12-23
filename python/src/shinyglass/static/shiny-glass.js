@@ -2197,6 +2197,30 @@
   var nativeFrame = 0;
   var rangeTargets = new WeakMap();
 
+  // Idle Ion sliders poll their width every 300 ms. A narrower card can
+  // therefore paint a whole desktop grid of labels on the phone track.
+  // Let Ion do its normal width-dependent layout before paint. An update()
+  // would replace the handles and interrupt focus or a drag.
+  var rangeSizes;
+  function resizeRanges(entries, observer) {
+    entries.forEach(function (entry) {
+      var host = entry.target;
+      var input = host.nextElementSibling;
+      if (!host.isConnected || !input || !input.matches("input.js-range-slider")) {
+        observer.unobserve(host);
+        return;
+      }
+      var width = entry.contentRect.width;
+      var range = $.data(input, "ionRangeSlider");
+      // A host with a different renderer keeps its own resize behavior.
+      if (width && range && range.options && !range.is_active && !range.dragging &&
+          range.coords && Math.abs(range.coords.w_rs_old - width) > .5 &&
+          typeof range.drawHandles === "function") {
+        range.drawHandles();
+      }
+    });
+  }
+
   // shinyFeedback adds and removes a sibling named <input id>-text.
   // Associate only that node. A warning or a success is not a validity
   // decision, and other descriptions belong to the application.
@@ -2266,6 +2290,10 @@
     var host = input.previousElementSibling;
     if (!range || !range.result || !range.options || !host ||
         !host.classList.contains("irs--shiny")) return;
+    if (window.ResizeObserver) {
+      if (!rangeSizes) rangeSizes = new ResizeObserver(resizeRanges);
+      rangeSizes.observe(host);
+    }
     var options = range.options;
     var result = range.result;
     var line = host.querySelector(".irs-line");
