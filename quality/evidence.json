@@ -1,12 +1,12 @@
 {
-  "revision": "4a7eaf01866cc6c65b41d629bb7fefb428486349",
-  "run": "51261479443",
+  "revision": "85a2d7c84f7d78cf794640fbd0ce271d5d71c3f1",
+  "run": "51268925346",
   "versions": {
     "shiny": "1.16.1",
     "R": "4.6.2",
     "bslib": "0.12.0"
   },
-  "timestamp": "2026-12-23T06:19:43+00:00",
+  "timestamp": "2026-12-23T07:49:38+00:00",
   "audits": [
     {
       "browser": "chromium",
@@ -46,6 +46,22 @@
     },
     {
       "browser": "chromium",
+      "surface": "choices",
+      "mode": "dark",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
+      "surface": "choices",
+      "mode": "light",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "chromium",
       "surface": "feedback",
       "mode": "dark",
       "rules": 29,
@@ -70,7 +86,9 @@
       "mode": "dark",
       "rules": 26,
       "violations": 0,
-      "review": []
+      "review": [
+        "color-contrast"
+      ]
     },
     {
       "browser": "chromium",
@@ -78,7 +96,9 @@
       "mode": "light",
       "rules": 26,
       "violations": 0,
-      "review": []
+      "review": [
+        "color-contrast"
+      ]
     },
     {
       "browser": "chromium",
@@ -220,6 +240,22 @@
     },
     {
       "browser": "firefox",
+      "surface": "choices",
+      "mode": "dark",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
+      "surface": "choices",
+      "mode": "light",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "firefox",
       "surface": "feedback",
       "mode": "dark",
       "rules": 29,
@@ -244,7 +280,9 @@
       "mode": "dark",
       "rules": 26,
       "violations": 0,
-      "review": []
+      "review": [
+        "color-contrast"
+      ]
     },
     {
       "browser": "firefox",
@@ -252,7 +290,9 @@
       "mode": "light",
       "rules": 26,
       "violations": 0,
-      "review": []
+      "review": [
+        "color-contrast"
+      ]
     },
     {
       "browser": "firefox",
@@ -370,7 +410,7 @@
       "browser": "webkit",
       "surface": "bslib-desktop",
       "mode": "light",
-      "rules": 30,
+      "rules": 31,
       "violations": 0,
       "review": []
     },
@@ -393,6 +433,22 @@
       "review": [
         "color-contrast"
       ]
+    },
+    {
+      "browser": "webkit",
+      "surface": "choices",
+      "mode": "dark",
+      "rules": 22,
+      "violations": 0,
+      "review": []
+    },
+    {
+      "browser": "webkit",
+      "surface": "choices",
+      "mode": "light",
+      "rules": 22,
+      "violations": 0,
+      "review": []
     },
     {
       "browser": "webkit",
@@ -420,7 +476,9 @@
       "mode": "dark",
       "rules": 26,
       "violations": 0,
-      "review": []
+      "review": [
+        "color-contrast"
+      ]
     },
     {
       "browser": "webkit",
@@ -428,7 +486,9 @@
       "mode": "light",
       "rules": 26,
       "violations": 0,
-      "review": []
+      "review": [
+        "color-contrast"
+      ]
     },
     {
       "browser": "webkit",
@@ -512,7 +572,7 @@
       "browser": "webkit",
       "surface": "shiny-desktop",
       "mode": "light",
-      "rules": 26,
+      "rules": 25,
       "violations": 0,
       "review": []
     },
@@ -555,7 +615,7 @@
   ],
   "budgets": {
     "shiny-glass.min.js": {
-      "gzip": 18185,
+      "gzip": 18690,
       "budget": 22000
     },
     "glass-ios27.min.js": {
@@ -567,7 +627,7 @@
       "budget": 5000
     },
     "glass-mobile.min.js": {
-      "gzip": 5357,
+      "gzip": 5393,
       "budget": 6000
     },
     "shinyglass-react.min.js": {
@@ -579,14 +639,14 @@
       "budget": 1000
     },
     "shinyglass.min.css": {
-      "gzip": 51742,
+      "gzip": 53606,
       "budget": 60000
     }
   },
   "delivery": {
-    "webkit": 32475,
-    "chromium": 32475,
-    "firefox": 32475
+    "webkit": 33015,
+    "firefox": 33015,
+    "chromium": 33015
   },
   "cycles": 80,
   "warmup": 10,
@@ -594,17 +654,17 @@
     "glass": {
       "nodes": 16,
       "jsEventListeners": 0,
-      "usedSize": 717240
+      "usedSize": 718488
     },
     "plain": {
       "nodes": 14336,
       "jsEventListeners": 270,
-      "usedSize": 1937092
+      "usedSize": 1942128
     }
   },
   "stress": {
     "rounds": 10,
-    "render": 101.95000000001164,
-    "update": 33.34999999999127
+    "render": 85.79999999998836,
+    "update": 33.25
   }
 }
