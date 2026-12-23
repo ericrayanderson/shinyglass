@@ -49,7 +49,7 @@
       color: var(--sg-muted);
     }
     > .help-block { color: var(--sg-muted); }
-    .form-control:not(.selectized):not(.shiny-input-checkbox):not(.irs-hidden-input),
+    .form-control:not(.selectized):not(.shiny-input-checkbox):not(.irs-hidden-input):not(.bootstrap-select),
     .form-select, select.shiny-input-select:not(.selectized),
     .selectize-control:is(.multi,.single) .selectize-input {
       color: var(--sg-ink) !important;

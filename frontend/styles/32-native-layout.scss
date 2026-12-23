@@ -5,8 +5,8 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  body > .container-fluid > h2:first-child,
-  body > .container > h2:first-child {
+  body > .container-fluid > :is(h1,h2):first-child,
+  body > .container > :is(h1,h2):first-child {
     font-size: var(--sg-title);
     font-weight: 710;
     letter-spacing: -.035em;
@@ -44,6 +44,59 @@
     .card-body { gap: var(--sg-step); }
     .card-body > :is(.shiny-plot-output,.shiny-image-output,.shiny-html-output) {
       border-radius: var(--sg-inner);
+    }
+  }
+  // A navlistPanel() uses its well as a grid column. Put the floating
+  // material on the list itself, leaving the extra width inside the column.
+  .row > div.well[class*="col-"]:has(> .nav-stacked) {
+    background: transparent !important;
+    margin: 0;
+    padding: 0 calc(var(--bs-gutter-x,1.5rem) * .5);
+    > .nav-stacked {
+      @include sg-floating;
+      gap: .15rem;
+      border-radius: var(--sg-radius);
+      padding: .35rem;
+      &.glass-refract {
+        -webkit-backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
+        backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
+      }
+      > li > a {
+        min-height: var(--sg-touch);
+        padding: .58rem .8rem;
+        overflow-wrap: anywhere;
+        color: var(--sg-ink) !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: calc(var(--sg-radius) - .35rem);
+        &:hover { background: var(--sg-subtle) !important; }
+      }
+      > li.active > a, > li > a.active {
+        color: var(--sg-tint-ink) !important;
+        background: var(--sg-plate) !important;
+        box-shadow: var(--sg-selection);
+        font-weight: 660;
+      }
+      &.glass-morph-group:has(> .glass-morph-indicator[data-ready="1"]) {
+        > li.active > a, > li > a.active {
+          background: transparent !important;
+          box-shadow: none;
+        }
+      }
+      .glass-morph-indicator {
+        background: var(--sg-plate);
+        box-shadow: var(--sg-selection);
+        border-radius: calc(var(--sg-radius) - .35rem);
+      }
+    }
+    @media (max-width: 575.98px) {
+      margin-block-end: var(--sg-section);
+      // Only switch to a compact strip for a short, flat set of tabs.
+      > .nav-stacked:has(> li.nav-item):not(:has(> li:nth-child(4),> li:not(.nav-item),.dropdown)) {
+        flex-flow: row wrap;
+        > li { flex: 1 1 auto; min-width: 0; }
+        > li > a { text-align: center; padding-inline: .57rem; }
+      }
     }
   }
   // Shiny textOutput() uses a span inside value_box(), while literal

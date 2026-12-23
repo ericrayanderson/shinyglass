@@ -4460,11 +4460,11 @@ body .product-info {
   min-width: 0;
 }
 
-.row:has(.stati) {
+.row:has(> [class*="col-"] > .stati) {
   align-items: stretch;
 }
 
-.row:has(.stati) > [class*="col-"] {
+.row:has(> [class*="col-"] > .stati) > [class*="col-"] {
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -8687,8 +8687,8 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }
-  body > .container-fluid > h2:first-child,
-  body > .container > h2:first-child {
+  body > .container-fluid > :is(h1,h2):first-child,
+  body > .container > :is(h1,h2):first-child {
     font-size: var(--sg-title);
     font-weight: 710;
     letter-spacing: -.035em;
@@ -8726,6 +8726,59 @@ html[data-glass-preset] .offcanvas-backdrop.show {
     .card-body { gap: var(--sg-step); }
     .card-body > :is(.shiny-plot-output,.shiny-image-output,.shiny-html-output) {
       border-radius: var(--sg-inner);
+    }
+  }
+  // A navlistPanel() uses its well as a grid column. Put the floating
+  // material on the list itself, leaving the extra width inside the column.
+  .row > div.well[class*="col-"]:has(> .nav-stacked) {
+    background: transparent !important;
+    margin: 0;
+    padding: 0 calc(var(--bs-gutter-x,1.5rem) * .5);
+    > .nav-stacked {
+      @include sg-floating;
+      gap: .15rem;
+      border-radius: var(--sg-radius);
+      padding: .35rem;
+      &.glass-refract {
+        -webkit-backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
+        backdrop-filter: var(--sg-lens-filter) var(--glass-refract-filter);
+      }
+      > li > a {
+        min-height: var(--sg-touch);
+        padding: .58rem .8rem;
+        overflow-wrap: anywhere;
+        color: var(--sg-ink) !important;
+        background: transparent !important;
+        border: 0 !important;
+        border-radius: calc(var(--sg-radius) - .35rem);
+        &:hover { background: var(--sg-subtle) !important; }
+      }
+      > li.active > a, > li > a.active {
+        color: var(--sg-tint-ink) !important;
+        background: var(--sg-plate) !important;
+        box-shadow: var(--sg-selection);
+        font-weight: 660;
+      }
+      &.glass-morph-group:has(> .glass-morph-indicator[data-ready="1"]) {
+        > li.active > a, > li > a.active {
+          background: transparent !important;
+          box-shadow: none;
+        }
+      }
+      .glass-morph-indicator {
+        background: var(--sg-plate);
+        box-shadow: var(--sg-selection);
+        border-radius: calc(var(--sg-radius) - .35rem);
+      }
+    }
+    @media (max-width: 575.98px) {
+      margin-block-end: var(--sg-section);
+      // Only switch to a compact strip for a short, flat set of tabs.
+      > .nav-stacked:has(> li.nav-item):not(:has(> li:nth-child(4),> li:not(.nav-item),.dropdown)) {
+        flex-flow: row wrap;
+        > li { flex: 1 1 auto; min-width: 0; }
+        > li > a { text-align: center; padding-inline: .57rem; }
+      }
     }
   }
   // Shiny textOutput() uses a span inside value_box(), while literal
@@ -9057,7 +9110,7 @@ html[data-glass-preset] .offcanvas-backdrop.show {
       color: var(--sg-muted);
     }
     > .help-block { color: var(--sg-muted); }
-    .form-control:not(.selectized):not(.shiny-input-checkbox):not(.irs-hidden-input),
+    .form-control:not(.selectized):not(.shiny-input-checkbox):not(.irs-hidden-input):not(.bootstrap-select),
     .form-select, select.shiny-input-select:not(.selectized),
     .selectize-control:is(.multi,.single) .selectize-input {
       color: var(--sg-ink) !important;
@@ -10231,4 +10284,126 @@ html[data-glass-preset] .offcanvas-backdrop.show {
 }
 @media print {
   :root[data-glass-preset] .sg-preferences[open] { display: none !important; }
+}
+
+// shinyWidgets keeps the final formatted value on the input, including
+// after updateStatiCard(). Skip the roll for people who limit motion.
+@mixin sg-still-number {
+  .stati-value.stati-card-animated[data-value]:has(> svg) {
+    > svg { display: none; }
+    &::before { content: attr(data-value); }
+  }
+}
+
+// Widget authors often assign inline fills as data arrives. Feed the same
+// values to those overrides and to CSS so a theme change needs no rerender.
+:root:is([data-glass-design="adaptive"],[data-glass-design="minimal"]) {
+  :is(.stati,.Reactable) {
+    --sg-widget-bg: var(--sg-paper);
+    --sg-widget-shadow: none;
+  }
+  body :is(.stati,.reactable,.Reactable) {
+    @include sg-reading;
+    border-radius: var(--sg-radius);
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .stati {
+    height: auto;
+    min-height: 6rem;
+    align-items: center;
+    margin: var(--sg-step) 0;
+    padding: var(--sg-pad);
+    > i { font-size: 2.4rem; opacity: .8; }
+    .stati-content {
+      min-width: 0;
+      .stati-value {
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(1.55rem, 2.5vw, 2rem);
+        font-weight: 660;
+        line-height: 1.23;
+        vertical-align: middle;
+        margin: 0;
+        svg { max-width: 100%; height: auto; vertical-align: middle; opacity: 1; }
+        // Animated digits are SVG text. SVG defaults to a black fill
+        // independently of the inherited foreground color.
+        svg text { fill: currentColor; }
+      }
+      .stati-subtitle { font-size: .9375rem; overflow-wrap: anywhere; margin-top: 0 !important; }
+    }
+  }
+  &[data-glass-motion="false"], &[data-sg-motion-limited="true"] { @include sg-still-number; }
+  @media (prefers-reduced-motion: reduce) { @include sg-still-number; }
+  body .reactable:has(.Reactable) {
+    padding: 0;
+    margin: 0;
+    background: transparent !important;
+    .Reactable { margin: 0; border-radius: var(--sg-inner); }
+  }
+
+  // Preserve the chart author's data colors. A light ApexCharts canvas
+  // with transparent backing cannot sit on the dark page and vice versa.
+  .apexcharter {
+    container-type: inline-size;
+    container-name: sg-apex;
+  }
+  @container sg-apex (max-width: 29rem) {
+    .apexcharts-canvas:has(.apexcharts-title-text):not(:has(.apexcharts-subtitle-text)) .apexcharts-toolbar {
+      top: 1.35rem !important;
+    }
+  }
+  .apexcharter .apexcharts-canvas:is(.apexcharts-theme-light,.apexcharts-theme-dark) {
+    --sg-chart-bg: #fff;
+    --sg-chart-ink: #27272c;
+    --sg-chart-line: #d8d8de;
+    &.apexcharts-theme-dark {
+      --sg-chart-bg: #1c1c1e;
+      --sg-chart-ink: #f7f7fa;
+      --sg-chart-line: #616169;
+    }
+    color-scheme: light;
+    &.apexcharts-theme-dark { color-scheme: dark; }
+    border-radius: var(--sg-inner);
+    background-color: var(--sg-chart-bg);
+    color: var(--sg-chart-ink);
+    :is(.apexcharts-xaxis-label,.apexcharts-yaxis-label,.apexcharts-title-text,
+        .apexcharts-subtitle-text,.apexcharts-xaxis-title,.apexcharts-yaxis-title) {
+      fill: var(--sg-chart-ink) !important;
+    }
+    :is(.apexcharts-gridline,.apexcharts-xaxis line,.apexcharts-yaxis line) {
+      stroke: var(--sg-chart-line) !important;
+    }
+  }
+}
+
+:root[data-glass-design="adaptive"] {
+  // The menu is its own control. Keep the outer bootstrap-select container
+  // out of the form-control rule, or it grows a second field around it.
+  .shiny-input-container .bootstrap-select.form-control {
+    background: transparent !important;
+    border: 0 !important;
+    padding: 0;
+    box-shadow: none;
+    height: auto;
+    .dropdown-toggle { min-height: var(--sg-touch); }
+  }
+  .vscomp-wrapper {
+    font-family: inherit;
+    color: var(--sg-ink);
+    .vscomp-toggle-button {
+      min-height: var(--sg-touch);
+      background: var(--sg-control-fill);
+      color: inherit;
+      font-size: 1rem;
+      border: 1px solid transparent;
+      border-radius: .85rem;
+      box-shadow: none;
+      .vscomp-arrow::after { border-right-color: var(--sg-muted); border-bottom-color: var(--sg-muted); }
+    }
+    &:focus-visible .vscomp-toggle-button { border-color: var(--sg-tint-ink); }
+    &:not(.has-value) .vscomp-value { opacity: 1; color: var(--sg-muted); }
+    .vscomp-dropbox { background: var(--sg-paper) !important; color: var(--sg-ink) !important; }
+    .vscomp-option:is(.focused,.selected), .vscomp-option:hover { background: var(--sg-track); color: inherit; }
+    .vscomp-search-container input { background: transparent; color: inherit; }
+  }
 }

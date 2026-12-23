@@ -120,6 +120,13 @@
         mutations.forEach(function (mutation) {
           var target = mutation.target;
           if (mutation.type === "attributes") {
+            if (mutation.attributeName === "data-value") {
+              syncWidgetValue(target);
+              return;
+            }
+            // Bounty updates the SVG glyph filters every frame. They
+            // cannot change a card's surface, so avoid a widget rescan.
+            if (target.closest(".stati-card-animated > svg > *")) return;
             // A body/class change is not a reason to scan every chart on the page.
             if (mutation.attributeName === "src" && target.matches(media)) {
               imageSamples.delete(target);
@@ -169,7 +176,7 @@
         childList: true,
         subtree: true,
         attributes: true,
-        attributeFilter: ["src", "style", "class"],
+        attributeFilter: ["src", "style", "class", "data-value"],
       });
     }
   });

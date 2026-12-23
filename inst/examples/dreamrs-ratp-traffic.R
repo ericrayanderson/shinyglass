@@ -2,9 +2,9 @@
 # Source: https://github.com/dreamRs/shinyapps/tree/main/ratp-traffic
 #
 # Run:
-#   shiny::runApp(system.file("examples", "dreamrs-ratp-traffic.R", package = "shinyglass"))
+#   Rscript inst/examples/dreamrs-ratp-traffic.R
 #
-# Requires: shinydashboard, shinyWidgets, leaflet, leaflet.extras, sf,
+# Requires: shinydashboard, shinythemes, shinyWidgets, leaflet, leaflet.extras, sf,
 #   billboarder, dplyr, scales, stringr
 
 args <- commandArgs(trailingOnly = FALSE)

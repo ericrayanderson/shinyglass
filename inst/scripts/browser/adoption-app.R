@@ -38,6 +38,34 @@ ui <- function(request) {
   query <- parseQueryString(request$QUERY_STRING)
   host <- if (host_app == "native") query$host else host_app
   if (is.null(host)) host <- "bslib"
+  if (host == "widgets") {
+    return(fluidPage(
+      h1("Annual survey"),
+      navlistPanel(
+        id = "sections", widths = c(2, 10),
+        tabPanel("Results",
+          fluidRow(
+            column(6, shinyWidgets::statiCard("127", "Observations", icon = icon("chart-line"),
+                                               animate = TRUE, id = "observed")),
+            column(6, shinyWidgets::statiCard(3, "Places", icon = icon("map")))
+          ),
+          actionButton("change_total", "Add samples"),
+          shinyWidgets::virtualSelectInput("site", "Site", c("Beach", "Jetty", "Lagoon")),
+          textOutput("selected_site")
+        ),
+        tabPanel("Map", p("Map view")),
+        tabPanel("Data", p("Data view"))
+      )
+    ))
+  }
+  if (host == "bs3" && identical(query$wrap, "1")) {
+    return(navbarPage(
+      "Le M\u00e9tro parisien en 2017", collapsible = TRUE, id = "trip_tabs",
+      theme = bs_theme(version = 3),
+      tabPanel("Map", actionButton("route", "Choose a line")),
+      tabPanel("Info", p("More information"))
+    ))
+  }
   if (host == "choices") {
     return(fluidPage(
       lang = "en", titlePanel("Trip preferences"),
@@ -166,6 +194,8 @@ ui <- function(request) {
 }
 
 server <- function(input, output, session) {
+  observeEvent(input$change_total, shinyWidgets::updateStatiCard("observed", "192"))
+  output$selected_site <- renderText(input$site)
   output$journey <- renderText(paste(c(input$transit, input$ticket, input$station_choice,
                                         input$activities, input$regions), collapse = ", "))
   observeEvent(input$change, {
