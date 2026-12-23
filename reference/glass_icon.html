@@ -26,6 +26,7 @@ possible. A decorative icon next to a text label needs no accessible name."></he
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><a class="dropdown-item" href="../articles/starters.html">Run a starter app</a></li>
     <li><a class="dropdown-item" href="../community/index.html">Community examples</a></li>
+    <li><a class="dropdown-item" href="../icons/index.html">Icon library</a></li>
     <li><a class="dropdown-item" href="../articles/interface.html">Designing a glass interface</a></li>
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
     <li><a class="dropdown-item" href="../walkthrough/index.html">Watch the one-line change</a></li>
@@ -86,7 +87,8 @@ possible. A decorative icon next to a text label needs no accessible name.</p>
 
 
 <dt id="arg-label">label<a class="anchor" aria-label="anchor" href="#arg-label"></a></dt>
-<dd><p>Optional accessible name when the image stands alone.</p></dd>
+<dd><p>Optional accessible name when the image stands alone. A blank
+label makes the icon decorative.</p></dd>
 
 
 <dt id="arg-size">size<a class="anchor" aria-label="anchor" href="#arg-size"></a></dt>
@@ -101,12 +103,15 @@ possible. A decorative icon next to a text label needs no accessible name.</p>
     <div class="section level2">
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">glass_icon_names</span><span class="op">(</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "add"      "back"     "bell"     "calendar" "chart"    "chat"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  [7] "check"    "clock"    "close"    "download" "edit"     "eye"     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [13] "filter"   "folder"   "globe"    "heart"    "home"     "info"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [19] "layers"   "leaf"     "list"     "location" "map"      "moon"    </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [25] "more"     "person"   "pulse"    "search"   "share"    "spark"   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "sun"      "table"   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [1] "add"        "back"       "bell"       "bicycle"    "binoculars"</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  [6] "book"       "building"   "calendar"   "chart"      "chat"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [11] "check"      "checklist"  "clock"      "close"      "cloud-sun" </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [16] "download"   "edit"       "eye"        "filter"     "folder"    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [21] "globe"      "heart"      "home"       "hospital"   "info"      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [26] "layers"     "leaf"       "list"       "location"   "map"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [31] "moon"       "more"       "music"      "person"     "pie"       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [36] "pulse"      "receipt"    "search"     "share"      "spark"     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [41] "sun"        "table"      "tray"       "trend"      "waves"     </span>
 <span class="r-in"><span><span class="fu">shiny</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/shiny/man/actionButton.html" class="external-link">actionButton</a></span><span class="op">(</span><span class="st">"go"</span>, <span class="st">"Search"</span>, icon <span class="op">=</span> <span class="fu">glass_icon</span><span class="op">(</span><span class="st">"search"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;button id="go" type="button" class="btn btn-default action-button"&gt;&lt;span class="action-icon"&gt;&lt;svg class="sg-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true"&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>       &lt;path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"&gt;&lt;/path&gt;</span>

@@ -60,6 +60,10 @@ Import JSON Save JSON
 
 ### Design tokens
 
+[Browse the icon
+library](https://ericrayanderson.github.io/shinyglass/icons/index.md) to
+copy a button or tab symbol.
+
 Save a snapshot of the current preview as JSON. Choose CSS values or the
 Tokens Studio format for Figma.
 

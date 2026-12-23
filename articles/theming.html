@@ -37,6 +37,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/starters.html">Run a starter app</a></li>
     <li><a class="dropdown-item" href="../community/index.html">Community examples</a></li>
+    <li><a class="dropdown-item" href="../icons/index.html">Icon library</a></li>
     <li><a class="dropdown-item" href="../articles/interface.html">Designing a glass interface</a></li>
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
     <li><a class="dropdown-item" href="../walkthrough/index.html">Watch the one-line change</a></li>
@@ -337,9 +338,16 @@ live.</p>
 <div class="section level2">
 <h2 id="plot-and-table-surfaces">Plot and table surfaces<a class="anchor" aria-label="anchor" href="#plot-and-table-surfaces"></a>
 </h2>
-<p>Apple HIG keeps Liquid Glass on chrome (nav, sidebars, controls) and
-uses a denser material for content that must stay readable. shinyglass
-follows that split:</p>
+<p>The adaptive theme places a solid background behind charts and
+tables. The classic design keeps its translucent background. Use
+<code>plot_surface = "clear"</code> or
+<code>plot_surface = "opaque"</code> to set the panel explicitly. This
+controls the browser surface around the chart.</p>
+<p>The plot helpers have their own <code>surface</code> argument. It
+defaults to <code>"clear"</code>, allowing the panel to show through.
+Choose <code>"opaque"</code> for a file that will be displayed outside
+the app. A solid image produced by a graphics device keeps its own
+background when the page appearance changes.</p>
 <table class="table">
 <colgroup>
 <col width="19%">
@@ -347,38 +355,38 @@ follows that split:</p>
 <col width="25%">
 </colgroup>
 <thead><tr class="header">
-<th>Host</th>
+<th>Output</th>
 <th>Clear</th>
-<th>Opaque (default)</th>
+<th>Opaque</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td>ggplot (<code><a href="../reference/theme_glass.html">theme_glass()</a></code>)</td>
+<td>ggplot2 (<code><a href="../reference/theme_glass.html">theme_glass()</a></code>)</td>
 <td>Transparent paper</td>
-<td>~94% panel fill</td>
+<td>Solid paper</td>
 </tr>
 <tr class="even">
 <td>plotly (<code><a href="../reference/plotly_glass.html">plotly_glass()</a></code>)</td>
-<td>Transparent paper/plot</td>
-<td>Same paper token</td>
+<td>Transparent paper and plot</td>
+<td>Both use the panel color</td>
 </tr>
 <tr class="odd">
 <td>gt (<code><a href="../reference/gt_theme_glass.html">gt_theme_glass()</a></code>)</td>
-<td>Transparent table chrome</td>
-<td>Panel + header wash</td>
+<td>Transparent table</td>
+<td>Panel and header fills</td>
 </tr>
 <tr class="even">
 <td>DT</td>
-<td>CSS host is translucent</td>
+<td>Translucent host</td>
 <td>
 <code>--glass-plot-panel</code> fill</td>
 </tr>
 </tbody>
 </table>
-<p><code><a href="../reference/glass_plot_surface_input.html">glass_plot_surface_input()</a></code> is the drop-in control.
-Optional <code><a href="../reference/dt_options_glass.html">dt_options_glass()</a></code> keeps DataTables inside the
-card (<code>scrollX</code>, wrapping headers). The visible skin is still
-package CSS, not a DT theme dialect.</p>
+<p><code><a href="../reference/glass_plot_surface_input.html">glass_plot_surface_input()</a></code> changes the browser panel.
+Match its initial selection to the page.
+<code>dt_options_glass(scroll_x = TRUE)</code> keeps wide tables inside
+the card.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ui</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/shiny/man/fluidPage.html" class="external-link">fluidPage</a></span><span class="op">(</span></span>
 <span>  theme <span class="op">=</span> <span class="fu"><a href="../reference/glass_theme.html">glass_theme</a></span><span class="op">(</span>plot_surface <span class="op">=</span> <span class="st">"opaque"</span><span class="op">)</span>,</span>

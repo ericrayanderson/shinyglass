@@ -204,22 +204,27 @@ wallpaper to show through. You can also apply the denser fill using
 
 ## Plot and table surfaces
 
-Apple HIG keeps Liquid Glass on chrome (nav, sidebars, controls) and
-uses a denser material for content that must stay readable. shinyglass
-follows that split:
+The adaptive theme places a solid background behind charts and tables.
+The classic design keeps its translucent background. Use
+`plot_surface = "clear"` or `plot_surface = "opaque"` to set the panel
+explicitly. This controls the browser surface around the chart.
 
-| Host | Clear | Opaque (default) |
+The plot helpers have their own `surface` argument. It defaults to
+`"clear"`, allowing the panel to show through. Choose `"opaque"` for a
+file that will be displayed outside the app. A solid image produced by a
+graphics device keeps its own background when the page appearance
+changes.
+
+| Output | Clear | Opaque |
 |----|----|----|
-| ggplot ([`theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/theme_glass.md)) | Transparent paper | ~94% panel fill |
-| plotly ([`plotly_glass()`](https://ericrayanderson.github.io/shinyglass/reference/plotly_glass.md)) | Transparent paper/plot | Same paper token |
-| gt ([`gt_theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/gt_theme_glass.md)) | Transparent table chrome | Panel + header wash |
-| DT | CSS host is translucent | `--glass-plot-panel` fill |
+| ggplot2 ([`theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/theme_glass.md)) | Transparent paper | Solid paper |
+| plotly ([`plotly_glass()`](https://ericrayanderson.github.io/shinyglass/reference/plotly_glass.md)) | Transparent paper and plot | Both use the panel color |
+| gt ([`gt_theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/gt_theme_glass.md)) | Transparent table | Panel and header fills |
+| DT | Translucent host | `--glass-plot-panel` fill |
 
 [`glass_plot_surface_input()`](https://ericrayanderson.github.io/shinyglass/reference/glass_plot_surface_input.md)
-is the drop-in control. Optional
-[`dt_options_glass()`](https://ericrayanderson.github.io/shinyglass/reference/dt_options_glass.md)
-keeps DataTables inside the card (`scrollX`, wrapping headers). The
-visible skin is still package CSS, not a DT theme dialect.
+changes the browser panel. Match its initial selection to the page.
+`dt_options_glass(scroll_x = TRUE)` keeps wide tables inside the card.
 
 ``` r
 

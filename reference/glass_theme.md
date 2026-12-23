@@ -92,7 +92,7 @@ glass_theme(
 
   `"clear"` (classic design) keeps plot/table hosts translucent so
   wallpaper shows through. `"opaque"` (default) densifies
-  `.shiny-plot-output`, plotly, gt, and DT hosts (~94% panel fill,
+  `.shiny-plot-output`, plotly, gt, and DT hosts (solid panel fill,
   readable ink) while leaving nav and controls on Liquid Glass. Also
   available as the CSS class `.glass-plot-surface-opaque` on a host or
   ancestor.

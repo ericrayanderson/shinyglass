@@ -54,7 +54,7 @@ glass_map_options("leaflet")
 #> 
 glass_map_options("mapgl", preset = "dark")
 #> $background_color
-#> [1] "#1B1E24"
+#> [1] "#1C1C1E"
 #> 
 #> $background_opacity
 #> [1] 1

@@ -37,6 +37,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><a class="dropdown-item" href="../articles/starters.html">Run a starter app</a></li>
     <li><a class="dropdown-item" href="../community/index.html">Community examples</a></li>
+    <li><a class="dropdown-item" href="../icons/index.html">Icon library</a></li>
     <li><a class="dropdown-item" href="../articles/interface.html">Designing a glass interface</a></li>
     <li><a class="dropdown-item" href="../articles/accessibility.html">Accessibility and verification</a></li>
     <li><a class="dropdown-item" href="../walkthrough/index.html">Watch the one-line change</a></li>
@@ -134,6 +135,25 @@ chart, center the limits on the meaningful reference value.</p>
 <span>    <span class="fu"><a href="../reference/theme_glass.html">theme_glass</a></span><span class="op">(</span>input <span class="op">=</span> <span class="va">input</span>, surface <span class="op">=</span> <span class="st">"opaque"</span><span class="op">)</span></span>
 <span><span class="op">}</span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
+<h2 id="save-a-plot">Save a plot<a class="anchor" aria-label="anchor" href="#save-a-plot"></a>
+</h2>
+<p>A browser background is separate from the plot file. Pass
+<code>surface = "opaque"</code> to <code><a href="../reference/theme_glass.html">theme_glass()</a></code> to make
+the exported plot and panel solid. Pick an explicit appearance for a
+file that someone will view away from the app.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">ink</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_plot_colors.html">glass_plot_colors</a></span><span class="op">(</span><span class="st">"dark"</span><span class="op">)</span><span class="op">$</span><span class="va">ink</span></span>
+<span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggplot.html" class="external-link">ggplot</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/aes.html" class="external-link">aes</a></span><span class="op">(</span><span class="va">wt</span>, <span class="va">mpg</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/geom_point.html" class="external-link">geom_point</a></span><span class="op">(</span>colour <span class="op">=</span> <span class="va">ink</span><span class="op">)</span> <span class="op">+</span></span>
+<span>  <span class="fu"><a href="../reference/theme_glass.html">theme_glass</a></span><span class="op">(</span><span class="st">"dark"</span>, surface <span class="op">=</span> <span class="st">"opaque"</span>,</span>
+<span>              axis.title.x <span class="op">=</span> <span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/element.html" class="external-link">element_text</a></span><span class="op">(</span>face <span class="op">=</span> <span class="st">"bold"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu">ggplot2</span><span class="fu">::</span><span class="fu"><a href="https://ggplot2.tidyverse.org/reference/ggsave.html" class="external-link">ggsave</a></span><span class="op">(</span><span class="st">"mileage.png"</span>, <span class="va">p</span>, width <span class="op">=</span> <span class="fl">6</span>, height <span class="op">=</span> <span class="fl">4</span>, dpi <span class="op">=</span> <span class="fl">180</span><span class="op">)</span></span></code></pre></div>
+<p>With ggplot2 4.0 or later the default points and lines already follow
+the theme. Earlier releases use the color set on each layer. The setting
+in the example works with either version and leaves other plots
+alone.</p>
+</div>
+<div class="section level2">
 <h2 id="interactive-outputs">Interactive outputs<a class="anchor" aria-label="anchor" href="#interactive-outputs"></a>
 </h2>
 <table class="table">
@@ -196,11 +216,11 @@ calculate the colors.</p>
 candidate accent, or start from a hex value. Use the original for large
 marks, the adjusted text on the measured background and the matching ink
 on solid buttons. Contrast depends on the final rendered backdrop.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">brand</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_brand.html">glass_brand</a></span><span class="op">(</span><span class="st">"#007AFF"</span>, background <span class="op">=</span> <span class="st">"#FFFFFF"</span><span class="op">)</span></span>
 <span><span class="va">brand</span><span class="op">$</span><span class="va">ratio</span></span></code></pre></div>
 <pre><code><span><span class="co">## [1] 4.512903</span></span></code></pre>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tokens</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>primary <span class="op">=</span> <span class="va">brand</span><span class="op">$</span><span class="va">primary</span>, <span class="st">"on-primary"</span> <span class="op">=</span> <span class="va">brand</span><span class="op">$</span><span class="va">on_primary</span><span class="op">)</span></span>
 <span><span class="va">json</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/glass_export_tokens.html">glass_export_tokens</a></span><span class="op">(</span><span class="va">tokens</span>, format <span class="op">=</span> <span class="st">"figma"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/glass_export_tokens.html">glass_import_tokens</a></span><span class="op">(</span><span class="va">json</span><span class="op">)</span></span></code></pre></div>

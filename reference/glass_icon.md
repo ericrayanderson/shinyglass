@@ -21,7 +21,8 @@ glass_icon_names()
 
 - label:
 
-  Optional accessible name when the image stands alone.
+  Optional accessible name when the image stands alone. A blank label
+  makes the icon decorative.
 
 - size:
 
@@ -35,12 +36,15 @@ An inline SVG tag, or a character vector of available names.
 
 ``` r
 glass_icon_names()
-#>  [1] "add"      "back"     "bell"     "calendar" "chart"    "chat"    
-#>  [7] "check"    "clock"    "close"    "download" "edit"     "eye"     
-#> [13] "filter"   "folder"   "globe"    "heart"    "home"     "info"    
-#> [19] "layers"   "leaf"     "list"     "location" "map"      "moon"    
-#> [25] "more"     "person"   "pulse"    "search"   "share"    "spark"   
-#> [31] "sun"      "table"   
+#>  [1] "add"        "back"       "bell"       "bicycle"    "binoculars"
+#>  [6] "book"       "building"   "calendar"   "chart"      "chat"      
+#> [11] "check"      "checklist"  "clock"      "close"      "cloud-sun" 
+#> [16] "download"   "edit"       "eye"        "filter"     "folder"    
+#> [21] "globe"      "heart"      "home"       "hospital"   "info"      
+#> [26] "layers"     "leaf"       "list"       "location"   "map"       
+#> [31] "moon"       "more"       "music"      "person"     "pie"       
+#> [36] "pulse"      "receipt"    "search"     "share"      "spark"     
+#> [41] "sun"        "table"      "tray"       "trend"      "waves"     
 shiny::actionButton("go", "Search", icon = glass_icon("search"))
 #> <button id="go" type="button" class="btn btn-default action-button"><span class="action-icon"><svg class="sg-icon" viewBox="0 0 24 24" width="1.2em" height="1.2em" focusable="false" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.9" aria-hidden="true">
 #>       <path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0Zm-2 5 6 6"></path>

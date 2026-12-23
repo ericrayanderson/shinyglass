@@ -1,8 +1,8 @@
 # ggplot2 theme that follows glass light/dark ink
 
 Transparent panel and plot backgrounds so the page wallpaper shows
-through glass cards. Use `surface = "opaque"` for a near-solid panel
-when dense charts must stay readable. Requires ggplot2 (a Suggests
+through glass cards. Use `surface = "opaque"` for a solid panel when
+dense charts must stay readable. Requires ggplot2 (a Suggests
 dependency).
 
 ## Usage
@@ -42,11 +42,18 @@ theme_glass(
 
   Additional
   [`ggplot2::theme()`](https://ggplot2.tidyverse.org/reference/theme.html)
-  arguments.
+  arguments, applied last.
 
 ## Value
 
 A ggplot2 theme object.
+
+## Details
+
+With ggplot2 4.0 or later, default points and lines follow the
+appearance. Earlier versions need an explicit color on the layer, such
+as `geom_point(colour = glass_plot_colors("dark")$ink)`. The theme
+preserves explicit colors and the session's defaults.
 
 ## See also
 

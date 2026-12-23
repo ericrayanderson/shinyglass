@@ -59,6 +59,28 @@ output$chart <- shiny::renderPlot({
 })
 ```
 
+## Save a plot
+
+A browser background is separate from the plot file. Pass
+`surface = "opaque"` to
+[`theme_glass()`](https://ericrayanderson.github.io/shinyglass/reference/theme_glass.md)
+to make the exported plot and panel solid. Pick an explicit appearance
+for a file that someone will view away from the app.
+
+``` r
+
+ink <- glass_plot_colors("dark")$ink
+p <- ggplot2::ggplot(mtcars, ggplot2::aes(wt, mpg)) +
+  ggplot2::geom_point(colour = ink) +
+  theme_glass("dark", surface = "opaque",
+              axis.title.x = ggplot2::element_text(face = "bold"))
+ggplot2::ggsave("mileage.png", p, width = 6, height = 4, dpi = 180)
+```
+
+With ggplot2 4.0 or later the default points and lines already follow
+the theme. Earlier releases use the color set on each layer. The setting
+in the example works with either version and leaves other plots alone.
+
 ## Interactive outputs
 
 | Library | Usage |

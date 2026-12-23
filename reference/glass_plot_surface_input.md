@@ -12,7 +12,7 @@ so the server stays in sync.
 glass_plot_surface_input(
   inputId = "plot_surface",
   label = "Plot / table surface",
-  selected = c("clear", "opaque"),
+  selected = c("opaque", "clear"),
   width = NULL
 )
 ```
@@ -29,7 +29,8 @@ glass_plot_surface_input(
 
 - selected:
 
-  `"clear"` or `"opaque"`.
+  `"opaque"` (default) or `"clear"`. Match the initial `plot_surface`
+  setting in your app.
 
 - width:
 

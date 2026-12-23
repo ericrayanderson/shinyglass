@@ -1,8 +1,7 @@
 # Ink and grid colors for the current glass appearance
 
 Returns the ink, grid, fill, and paper colors for a light or dark glass
-page. Pass `surface = "opaque"` when a chart must sit on a near-solid
-panel.
+page. Pass `surface = "opaque"` when a chart must sit on a solid panel.
 
 ## Usage
 
@@ -24,8 +23,8 @@ glass_plot_colors(preset = NULL, input = NULL, surface = c("clear", "opaque"))
 
 - surface:
 
-  `"clear"` (transparent paper, default) or `"opaque"` (~94% panel
-  fill). Pair `"opaque"` with
+  `"clear"` (transparent paper, default) or `"opaque"` (solid paper).
+  Pair `"opaque"` with
   [`glass_theme()`](https://ericrayanderson.github.io/shinyglass/reference/glass_theme.md)
   `plot_surface = "opaque"` when the host CSS is not enough (for example
   exported ggplot images).
@@ -69,5 +68,5 @@ glass_plot_colors("light")
 #> [1] "clear"
 #> 
 glass_plot_colors("dark", surface = "opaque")$paper
-#> [1] "rgba(28,28,30,0.94)"
+#> [1] "#1C1C1E"
 ```
