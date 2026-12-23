@@ -10,6 +10,8 @@
   interface](https://ericrayanderson.github.io/shinyglass/articles/interface.md):
 - [Accessibility and
   verification](https://ericrayanderson.github.io/shinyglass/articles/accessibility.md):
+- [Startup and rendering
+  performance](https://ericrayanderson.github.io/shinyglass/articles/performance.md):
 - [Upgrading an existing
   app](https://ericrayanderson.github.io/shinyglass/articles/migrating.md):
 - [Ecosystem
