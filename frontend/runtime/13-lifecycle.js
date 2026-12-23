@@ -56,6 +56,7 @@
     if (rootEl().dataset.glassPrimary) {
       setPrimary(rootEl().dataset.glassPrimary);
     }
+    bindBootstrapTheme();
     syncAccentWells(rootEl().dataset.glassPrimary);
 
     // iOS 27 intensity (0 Ultra Clear → Tinted)

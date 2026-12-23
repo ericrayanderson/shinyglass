@@ -107,6 +107,15 @@ glass <- function(x, ..., config = getOption("shinyglass.defaults", list()),
   NULL
 }
 
+# bslib::bs_theme_update() rebuilds a bundle and drops custom attributes.
+# Read the public Sass layer metadata without compiling CSS or evaluating UI.
+.glass_has_runtime <- function(theme) {
+  if (!bslib::is_bs_theme(theme)) return(FALSE)
+  if (isTRUE(attr(theme, "shinyglass"))) return(TRUE)
+  deps <- sass::as_sass_layer(theme)$html_deps
+  any(vapply(deps, function(d) identical(d$name, "shinyglass"), logical(1)))
+}
+
 #' @rdname glass
 #' @export
 glass_inspect <- function(x) {
@@ -132,7 +141,7 @@ glass_inspect <- function(x) {
     if (version != "5") strategy <- "overlay"
   }
   list(bootstrap = version, strategy = strategy,
-       decorated = isTRUE(attr(x, "shinyglass")) || isTRUE(attr(theme, "shinyglass")),
+       decorated = isTRUE(attr(x, "shinyglass")) || .glass_has_runtime(theme),
        advice = switch(strategy,
          theme = "Apply glass() once. Check any Bootstrap 3-specific CSS.",
          overlay = "Keep host layout and Bootstrap. Check color and contrast.",

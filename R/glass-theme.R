@@ -182,6 +182,13 @@ glass_theme <- function(
   performance <- match.arg(performance)
   .glass_assert_flag(controls, "controls")
   if (design != "classic" && missing(plot_surface)) plot_surface <- "opaque"
+  overrides <- .glass_merge(list(), list(...))
+  if (!is.null(overrides$version) && !identical(as.character(overrides$version), "5")) {
+    stop("This theme requires Bootstrap 5. Use glass(page) for legacy pages.", call. = FALSE)
+  }
+  overrides$version <- NULL
+  if (missing(font) && any(c("base_font", "font-family-sans-serif", "font-family-base", "brand") %in%
+                           names(overrides))) font <- "system"
   if (!is.null(.base)) {
     if (!bslib::is_bs_theme(.base) || bslib::theme_version(.base) != "5") {
       stop(".base must be a Bootstrap 5 bslib theme.")
@@ -240,9 +247,7 @@ glass_theme <- function(
   # fight Bootswatch dark chrome.
   pack <- .glass_tokens("light", blur, saturation, radius)
 
-  theme <- if (!is.null(.base)) {
-    bslib::bs_theme_update(.base, primary = primary, ...)
-  } else bslib::bs_theme(
+  defaults <- list(
     version = 5,
     preset = "bootstrap",
     primary = primary,
@@ -274,10 +279,44 @@ glass_theme <- function(
     "form-check-input-checked-color" = "#ffffff",
     "form-check-input-indeterminate-color" = "#ffffff",
     "form-switch-checked-color" = "#ffffff",
-    "pagination-active-color" = "#ffffff",
-    ...
+    "pagination-active-color" = "#ffffff"
   )
-
+  if (design != "classic") {
+    # Use the upstream color-contrast() calculation for text. Keep the
+    # white glyph on checked boxes as a non-text indicator.
+    defaults[["min-contrast-ratio"]] <- 4.5
+    defaults[["card-spacer-y"]] <- "1rem"
+    defaults[["card-spacer-x"]] <- "1rem"
+    defaults[["card-cap-padding-y"]] <- ".75rem"
+    defaults[["nav-link-font-weight"]] <- 500
+    defaults[["nav-pills-border-radius"]] <- "1.5rem"
+  }
+  # Respect bslib's own bg/fg and font arguments when provided. Bootstrap
+  # variable names passed through ... override shinyglass defaults once.
+  if (!is.null(overrides$bg)) defaults[["body-bg"]] <- NULL
+  if (!is.null(overrides$fg)) defaults[["body-color"]] <- NULL
+  if (!is.null(overrides$base_font)) defaults[["font-family-sans-serif"]] <- NULL
+  theme <- if (!is.null(.base)) {
+    do.call(bslib::bs_theme_update, c(list(theme = .base, primary = primary), overrides))
+  } else {
+    do.call(bslib::bs_theme, .glass_merge(defaults, overrides))
+  }
+  # These values need upstream variables to exist. Use the declarations
+  # layer after Bootstrap defaults and before it emits any component rules.
+  if (design != "classic" && is.null(.base)) {
+    derived <- list(
+      "component-active-color" = "color-contrast($primary)",
+      "pagination-active-color" = "color-contrast($primary)",
+      "card-cap-padding-x" = "$card-spacer-x",
+      "accordion-button-active-bg" = "rgba($primary, .08)",
+      "accordion-button-active-color" = "$body-color",
+      "input-focus-border-color" = "$primary"
+    )
+    derived <- derived[setdiff(names(derived), names(overrides))]
+    if (length(derived)) {
+      theme <- do.call(bslib::bs_add_variables, c(list(theme = theme, .where = "declarations"), derived))
+    }
+  }
   theme <- bslib::bs_add_variables(
     theme,
     # Shared knobs still used by Sass ($glass-blur, etc.)
@@ -301,6 +340,26 @@ glass_theme <- function(
 
   glass_scss <- system.file("scss", "glass.scss", package = "shinyglass")
   theme <- bslib::bs_add_rules(theme, sass::sass_file(glass_scss))
+  # Independent tokens follow a later bs_theme_update(), including a theme
+  # replaced via session$setCurrentTheme(). Client overrides never write them.
+  bridge <- paste0(
+    ":root { --sg-bslib-primary: #{$primary};",
+    " --sg-bslib-button-weight: #{$btn-font-weight};",
+    " --sg-bslib-button-size: #{$btn-font-size};",
+    " --sg-bslib-button-line: #{$btn-line-height}; }"
+  )
+  if (!is.null(.base) || any(c("bg", "fg", "body-bg", "body-color", "brand") %in% names(overrides))) {
+    # Apply the original color pair in its matching mode only.
+    bridge <- paste0(bridge,
+      "@if type-of($body-bg) == color and type-of($body-color) == color {",
+      "$mode: if(lightness($body-bg) < 50%, dark, light);",
+      ":root[data-glass-design]:not([data-glass-design='classic'])[data-glass-preset='#{$mode}'] {",
+      "--sg-paper: #{$body-bg}; --sg-ink: #{$body-color};",
+      "--sg-muted: #{mix($body-color, $body-bg, 75%)};",
+      "--sg-canvas: #{mix($body-color, $body-bg, 4%)};",
+      "--glass-body-color: #{$body-color}; --glass-body-bg: #{$body-bg}; }}")
+  }
+  theme <- bslib::bs_add_rules(theme, bridge)
 
   pkg_version <- as.character(utils::packageVersion("shinyglass"))
   js_src <- system.file("js", package = "shinyglass")

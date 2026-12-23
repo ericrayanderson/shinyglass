@@ -12,11 +12,11 @@
 }
 
 .tooltip {
-  z-index: 1090 !important;
+  z-index: 1090;
 }
 
 .popover {
-  z-index: 1085 !important;
+  z-index: 1085;
 }
 
 .modal {
@@ -32,22 +32,22 @@
 .bslib-card > .card-header .nav,
 .bslib-navs-card-title {
   background: color-mix(in srgb, var(--glass-bg) 70%, transparent);
-  border-color: var(--glass-border) !important;
+  border-color: var(--glass-border);
 }
 
 .navset-pill .nav-link,
 .navset-underline .nav-link,
 .navset-card-tab .nav-link,
 .navset-card-pill .nav-link {
-  color: var(--glass-body-color) !important;
+  color: var(--glass-body-color);
   border-radius: 0.75rem;
 }
 
 .navset-pill .nav-link.active,
 .navset-card-tab .nav-link.active,
 .navset-card-pill .nav-link.active {
-  background: var(--glass-bg-hover) !important;
-  color: var(--glass-body-color) !important;
+  background: var(--glass-bg-hover);
+  color: var(--glass-body-color);
 }
 
 .navset-underline .nav-link.active {
@@ -61,8 +61,8 @@
 .card .bslib-value-box,
 .bslib-card .bslib-value-box {
   background: color-mix(in srgb, var(--glass-bg-content, var(--glass-bg)) 82%, var(--glass-menu-bg)) !important;
-  backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(var(--glass-saturate)) !important;
-  -webkit-backdrop-filter: blur(calc(var(--glass-blur) * 0.45)) saturate(var(--glass-saturate)) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 .bslib-value-box:focus-within,
@@ -97,16 +97,16 @@
   --bs-toast-bg: var(--glass-menu-bg);
   --bs-toast-color: var(--glass-menu-color);
   --bs-toast-border-color: var(--glass-border);
-  background: var(--glass-menu-bg) !important;
-  color: var(--glass-menu-color) !important;
-  border: 1px solid var(--glass-border) !important;
+  background: var(--glass-menu-bg);
+  color: var(--glass-menu-color);
+  border: 1px solid var(--glass-border);
   border-radius: 0.9rem;
 }
 
 .toast-header {
-  background: transparent !important;
-  color: inherit !important;
-  border-color: var(--glass-border) !important;
+  background: transparent;
+  color: inherit;
+  border-color: var(--glass-border);
 }
 
 .toast-body {

@@ -33,11 +33,12 @@ jobs:
         working-directory: inst/scripts/browser
       - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: inst/scripts/browser
-      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js lens.spec.js mobile.spec.js --workers=2
+      - run: npx playwright test gallery.spec.js quality.spec.js regression.spec.js lens.spec.js mobile.spec.js bslib.spec.js --workers=2
         working-directory: inst/scripts/browser
         env:
           RUN_GALLERY: '1'
           RUN_MOBILE: '1'
+          RUN_BSLIB: '1'
           GLASS_BROWSERS: chromium,firefox,webkit
       - run: python tools/quality_report.py
         if: always()
